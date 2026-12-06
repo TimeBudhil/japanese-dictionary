@@ -60,7 +60,7 @@ _Module: `sentences`_
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R4.1 | `GET /api/v1/sentences/{id}` returns a Japanese sentence with its English translation, without the raw `index_words`. Retired sentences are returned unchanged (D98) | Seed sentence 170682 returns 200. An unknown id returns 404 | `⬜` |
-| R4.2 | `GET /api/v1/sentences?word=` returns sentences whose index words contain that headword, paged. Sentences marked as a good example of the word (`~`) come first, then shorter ones, then by id (D97) | `word=食べる` returns only sentences that list 食べる in `index_words`, with the seed sentence marked `~` first | `⬜` blocked by X12 |
+| R4.2 | `GET /api/v1/sentences?word=` returns sentences whose index words contain that headword, paged. Sentences marked as a good example of the word (`~`) come first, then shorter ones, then by id (D97) | `word=食べる` returns only sentences that list 食べる in `index_words`, with the seed sentence marked `~` first | `⬜` |
 | R4.3 | `GET /api/v1/sentences?q=` searches the Japanese or English text in ES, paged, with no retired sentences. Until X2 it uses the default analyzers (D98) | `q=eat` returns sentences whose English contains "eat" | `⬜` (match quality needs X2) |
 | R4.4 | `SentencesApi` exposes both searches to `search` and for "example sentences of this word" | `ApplicationModules.verify()` passes, and `search` uses only `SentencesApi` | `⬜` |
 | R4.5 | Sentence detail returns its words as segments, each linked to a vocab `ent_seq` when one matches (uses `ParsingApi` R6.3 and `VocabularyApi`) | Every segment of seed sentence 170682 that is a dictionary word carries an `ent_seq` | `⬜` needs R6 |
@@ -463,7 +463,7 @@ _Skipped areas:_ usability: covered by the front-end requirements and N4.1, data
 - **D98:** Sentence detail returns retired sentences unchanged and leaves out raw `index_words`. Text search uses ES default analyzers until X2: `match_phrase` on Japanese, `match` on English, then by id
 - **D99:** Integration tests are `*IT`, run by Failsafe in `./mvnw verify` only; single Postgres and ES containers load the same `docker/` seed files; a minimal GitHub Actions workflow runs `./mvnw verify`
 - **D100:** Work without Docker goes on to 🔵; its Docker-only steps collect in the phase doc (`docs/phases/NN-slug/phase.md`), done in one sitting on a Docker machine
-- **D101:** The five-step build order, now PLAN phases 02–06
+- **D101:** The build order: phase 02 (normalization and parsing) first, then phases 03 (search), 04 (sentences) and 05 (lists) in parallel. The one ordering inside them: 04's task that adds sentences to unified search waits until 03's search module is merged
 - **D102:** _Retired 2026-11-26: replaced by D103._
 - **D103:** Docs follow the standard `docs/` set: REQUIREMENTS, GLOSSARY, PLAN with `phases/`, HISTORY and JUMPPOINT; REQUIREMENTS rows and phase task files are the task list (replaces D78, D95, D102)
 - **D104:** Normalization is our own table-driven code, with unit tests per table (was O2)

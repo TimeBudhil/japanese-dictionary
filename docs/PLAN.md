@@ -12,8 +12,8 @@ _Last updated: 2026-12-06_
 | 01 | Name search and integration tests | R3.2, R14.1, R14.8 | N1.5 | none | `✅` |
 | 02 | Normalization and parsing | R5.1–R5.4, R6.1–R6.4 | none | none | `✅` |
 | 03 | Search and ranking | R7.1–R7.7, R1.5, R2.5, R14.6 | none | 02 | `⬜` |
-| 04 | Sentences | R4.1–R4.5 | none | 02, 03 | `⬜` |
-| 05 | Lists and word of the day | R8.1–R8.3, R14.3, R10.1 | none | 04 | `⬜` |
+| 04 | Sentences | R4.1–R4.5 | none | 02 | `⬜` |
+| 05 | Lists and word of the day | R8.1–R8.3, R14.3, R10.1 | none | 02 | `⬜` |
 | 06 | Containerized stack | R15.1 | N1.8, N1.1, N1.2 | 01, 05, 07, 08, 09, 11, 12 | `⬜` |
 | 07 | Japanese analyzers | R14.2, R1.4 | none | 01 | `⬜` |
 | 08 | Furigana | R14.7, R9.1–R9.2 | none | 04 | `⬜` |
@@ -24,33 +24,33 @@ _Last updated: 2026-12-06_
 | 13 | Deployment | R15.2–R15.6, R13.2, R12.6 | N1.6, N1.7, N2.2, N2.3, N2.4, N2.6, N5.2 | 06 | `⬜` |
 | 14 | Production tuning | R12.7, R13.3 | N2.1, N5.1, N5.6 | 13 | `⬜` |
 
-**Parallel:** 01 and 07 are Docker-only and run beside 02–05 on a Docker machine; 02–05 run in order (D101). Once 04 is done, 08 and 10 can run beside 05; once 05 is done, 09 too. 11 and 12 follow 10 and can run side by side. 06 waits for every build phase, then 13 and 14 run in order.
+**Parallel:** 01 and 07 are Docker-only and run beside 02–05 on a Docker machine. After 02, phases 03, 04 and 05 run side by side; only 04's task that adds sentences to search waits for 03 to be merged (D101). Once 03 and 04 are done, 10 can start; once 04 is done, 08; once 05 is done, 09. 11 and 12 follow 10 and can run side by side. 06 waits for every build phase, then 13 and 14 run in order.
 
 ## 03: Search and ranking
 
 - **Closes:** R7.1–R7.7 (`search`: unified endpoint, flow, ranking, no retired, tag filter, input report, `lang`), R1.5 (words using this kanji), R2.5 (kanji text search), R14.6 (X10: POS and misc as JMdict codes, updater `jmdict`).
-- **Why here:** Step 2 of the build order (D101); needs 02's APIs. R7.5 needs X10, so X10 is built here first in the updater (D96).
+- **Why here:** Runs beside 04 and 05 after 02 (D101); needs 02's APIs. R7.5 needs X10, so X10 is built here first in the updater (D96).
 - **Done when:** `GET /api/v1/search?q=tabenakatta` ranks 食べる first, checked by `SearchModuleIT` on seed data.
 - **Phase doc:** not written yet
 
 ## 04: Sentences
 
 - **Closes:** R4.1–R4.5 (`sentences`: detail, word search, text search, `SentencesApi`, segments), added to search.
-- **Why here:** Step 3 of the build order (D101). R4.5 needs `ParsingApi` (02), and sentences join the unified search (03). R4.2 needs phase 01's X12 data.
+- **Why here:** Runs beside 03 and 05 after 02 (D101). R4.5 needs `ParsingApi` (02). Its last task adds sentences to unified search, so that task waits for 03 to be merged. R4.2 needs X12, which the updater has verified.
 - **Done when:** `SentencesModuleIT` is green, with seed sentence 170682 returned for `word=食べる` in D97's order.
 - **Phase doc:** not written yet
 
 ## 05: Lists and word of the day
 
 - **Closes:** R8.1–R8.3 (`lists`: catalogue, lists from current data, subject and dialect lists), R14.3 (X3: `<field>` and `<dial>` tags, updater `jmdict`), R10.1 (word of the day).
-- **Why here:** Step 4 of the build order (D101). R8.3 needs X3, built here first in the updater (D96).
+- **Why here:** Runs beside 03 and 04 after 02 (D101). R8.3 needs X3, built here first in the updater (D96).
 - **Done when:** `ListsModuleIT` is green for the catalogue, a subject list, a dialect list and word of the day.
 - **Phase doc:** not written yet
 
 ## 06: Containerized stack
 
 - **Closes:** R15.1 (container images, CI runs `./mvnw verify` first); checks N1.8 (containerized e2e) and N1.1–N1.2 (timing on the full load).
-- **Why here:** Step 5 of the build order (D101), widened to the whole app: it runs once every build phase is done, so the e2e run covers the dictionary service, the updater and the front-end. No R row asks for a front-end image yet (R15.1 says "each backend"). Deployment (13) waits for it.
+- **Why here:** The last build step (D101), widened to the whole app: it runs once every build phase is done, so the e2e run covers the dictionary service, the updater and the front-end. No R row asks for a front-end image yet (R15.1 says "each backend"). Deployment (13) waits for it.
 - **Done when:** the dictionary service, updater and front-end each run from their image, and the e2e suite passes against the composed stack on seed data.
 - **Phase doc:** not written yet
 
@@ -64,21 +64,21 @@ _Last updated: 2026-12-06_
 ## 08: Furigana
 
 - **Closes:** R14.7 (new updater spoke `furigana`: JmdictFurigana), R9.1–R9.2 (furigana segments on vocabulary and sentence detail).
-- **Why here:** Waits on O17 (licence check against U12). R9.2 needs sentence detail (04).
+- **Why here:** The source is JmdictFurigana (D106). R9.2 needs sentence detail (04).
 - **Done when:** vocabulary detail for 1358280 (食べる) returns aligned furigana segments in an IT on seed data.
 - **Phase doc:** not written yet
 
 ## 09: JLPT lists
 
 - **Closes:** R14.4 (X6: new updater spoke for word-level JLPT), R8.4 (words by JLPT level).
-- **Why here:** Waits on O3 (which list). It extends 05's lists module.
+- **Why here:** The source is OpenJLPT (D111). It extends 05's lists module.
 - **Done when:** `GET /api/v1/lists/{id}` for a JLPT level returns its words in an IT on seed data.
 - **Phase doc:** not written yet
 
 ## 10: Front-end: search and pages
 
 - **Closes:** R20.1–R20.7 (search box, detail pages, example sentences, error states, `#tag`, empty result, type selector and language toggle), R21.1–R21.3 (radical picker, stroke order, drawing pad), R22.1 (search history), R25.1 (about page), R26.1–R26.4 (cross-links).
-- **Why here:** Waits on O18 (framework) and the new front-end repo. Needs unified search (03) and sentences (04). Lists (11) and extras (12) build on its pages.
+- **Why here:** Next.js on S3 + CloudFront (D108); waits on the new front-end repo. Needs unified search (03) and sentences (04). Lists (11) and extras (12) build on its pages.
 - **Done when:** a learner can search `taberu`, open 食べる, follow a kanji link and see example sentences, against the local service.
 - **Phase doc:** not written yet
 
