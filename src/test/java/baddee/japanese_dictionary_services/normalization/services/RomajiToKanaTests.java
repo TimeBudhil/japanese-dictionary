@@ -39,7 +39,8 @@ class RomajiToKanaTests {
 			"shimbun, しんぶん",
 			"sempai, せんぱい",
 			"kampai, かんぱい",
-			"ammari, あっまり",
+			"ammari, あんまり",
+			"samma, さんま",
 	})
 	void mainSpelling(String romaji, String kana) {
 		assertThat(api.romajiToKana(romaji)).hasValueSatisfying(r -> assertThat(r.kana()).isEqualTo(kana));

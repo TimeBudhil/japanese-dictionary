@@ -94,15 +94,14 @@ final class RomajiConverter {
 	/**
 	 * How many characters of a moraic ん start at {@code i}: 0 if none (na, nya and doubled consonants
 	 * go through the table), -1 for {@code n'} not followed by a vowel or y. A lone {@code n}, {@code nn}
-	 * and {@code n'} are ん, and so is classic Hepburn {@code m} before b or p (shimbun, sempai); {@code mm}
-	 * stays っ+ま as in wāpuro.
+	 * and {@code n'} are ん, and so is classic Hepburn {@code m} before b, m or p (shimbun, sempai, samma).
 	 */
 	private static int moraicNWidth(String s, int i) {
 		char c = s.charAt(i);
 		char next = i + 1 < s.length() ? s.charAt(i + 1) : 0;
 		char after = i + 2 < s.length() ? s.charAt(i + 2) : 0;
 		if (c == 'm') {
-			return next == 'b' || next == 'p' ? 1 : 0;
+			return next == 'b' || next == 'm' || next == 'p' ? 1 : 0;
 		}
 		if (c != 'n' || isVowel(next) || next == 'y') {
 			return 0;
