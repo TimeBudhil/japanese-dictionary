@@ -1,6 +1,6 @@
 # Phase 02: Normalization and parsing
 
-_Written 2026-12-05 · closes R5.1–R5.4, R6.1–R6.4 · checks none · decisions D7, D9, D10, D37, D101, D104, D105, D109, D110, D112, D116, D117, D118, D119, D120, D121, D122, D123 · blocked by: none · runs beside 07 · status `⬜`_
+_Written 2026-12-05 · closes R5.1–R5.4, R6.1–R6.4 · checks none · decisions D7, D9, D10, D37, D101, D104, D105, D109, D110, D112, D116, D117, D118, D119, D120, D121, D122, D123 · blocked by: none · runs beside 07 · status `🟡`_
 
 ## Problem Statement
 
