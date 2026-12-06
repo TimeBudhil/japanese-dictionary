@@ -946,3 +946,10 @@ Append-only, newest at bottom. Not read by default; grep by ID.
 - **R20.7 old criterion:** Picking Names sends `types=names`. Picking Japanese sends `lang=ja`. An ambiguous result offers a one-click "search as Japanese" (cited D107)
 - **D122:** Romaji converts to hiragana only. R5.1's examples are hiragana and katakana words match once X2's kana variants land. Rejected: uppercase → katakana (clashes with capitalized romaji like `Taberu`).
 - **D123:** An era-change year converts to both era readings. Neither date is lost in search. Rejected: the later era only.
+
+## 2026-12-06: Phase 02 Normalization and parsing archived (R5.1–R5.4, R6.1–R6.4)
+
+- **R-ids closed:** R5.1–R5.4, R6.1–R6.4
+- **Decisions:** D7, D9, D10, D37, D101, D104, D105, D109, D110, D112, D116, D117, D118, D119, D120, D121, D122, D123
+- **Notable choices:** Romaji: mid-word nya/nyu/nyo reads as ん+や/ゆ/よ with the yōon as alternative; word-initial is always yōon (kanyuu → かんゆう, alt かにゅう); Romaji: classic Hepburn m before b/m/p is ん (shimbun, ammari); ō → とう main with おう alt, oo → おお main with とう-style alt; at most 16 spellings per word; Era input accepts ASCII, full-width and kanji-numeral years (令和七年) via NFKC and the numeral converter; era-change years return both readings, oldest first; Numerals: numberToKanji takes a digit string; 万/億/兆 need a coefficient; output keeps 一 before 万/億/兆 only; max 9999兆9999億9999万9999; zero is 〇; Input type: blank input throws IllegalArgumentException; any kana/kanji makes input Japanese even inside quotes; Deinflection: WordClass enum carries JMdict POS tags; the unchanged input is returned first as UNSPECIFIED; intermediate forms are candidates too; step names are romanized (tai, conditional-ba, progressive); Sentence splitting: Lucene 10.4.0 (ES 9.4.x); readings stay Kuromoji katakana (user choice); auxiliary runs after a noun merge into one word (学生 / でした)
+- **Branch:** phase/02-normalization-and-parsing

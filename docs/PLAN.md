@@ -26,13 +26,6 @@ _Last updated: 2026-12-06_
 
 **Parallel:** 01 and 07 are Docker-only and run beside 02–05 on a Docker machine; 02–05 run in order (D101). Once 04 is done, 08 and 10 can run beside 05; once 05 is done, 09 too. 11 and 12 follow 10 and can run side by side. 06 waits for every build phase, then 13 and 14 run in order.
 
-## 02: Normalization and parsing
-
-- **Closes:** R5.1–R5.4 (`normalization`: romaji, era years, numerals, `NormalizationApi`), R6.1–R6.4 (`parsing`: input type, deinflection, sentence splitting, `ParsingApi`).
-- **Why here:** Step 1 of the build order (D101): search is built on top of normalization and parsing. Own table-driven normalization (D104); Kuromoji + own deinflector (D105).
-- **Done when:** every R5 and R6 acceptance criterion passes in `./mvnw test`, and the Modulith check is green.
-- **Phase doc:** [phases/02-normalization-and-parsing/phase.md](phases/02-normalization-and-parsing/phase.md)
-
 ## 03: Search and ranking
 
 - **Closes:** R7.1–R7.7 (`search`: unified endpoint, flow, ranking, no retired, tag filter, input report, `lang`), R1.5 (words using this kanji), R2.5 (kanji text search), R14.6 (X10: POS and misc as JMdict codes, updater `jmdict`).
