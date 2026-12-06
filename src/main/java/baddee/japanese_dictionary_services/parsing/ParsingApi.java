@@ -26,4 +26,13 @@ public interface ParsingApi {
 	 */
 	List<Word> splitSentence(String sentence);
 
+	/**
+	 * Returns every candidate dictionary form of {@code text} with its deinflection chain and assumed
+	 * word class, shortest chain first, at most 5 steps (R6.2, D119). The input itself comes first with
+	 * an empty chain. Nothing is checked against the dictionary.
+	 *
+	 * @throws IllegalArgumentException if {@code text} is null or blank
+	 */
+	List<Deinflection> deinflect(String text);
+
 }

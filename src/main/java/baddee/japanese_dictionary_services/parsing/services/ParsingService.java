@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import baddee.japanese_dictionary_services.normalization.NormalizationApi;
+import baddee.japanese_dictionary_services.parsing.Deinflection;
 import baddee.japanese_dictionary_services.parsing.InputType;
 import baddee.japanese_dictionary_services.parsing.ParsingApi;
 import baddee.japanese_dictionary_services.parsing.Word;
@@ -38,6 +39,14 @@ public class ParsingService implements ParsingApi {
 	@Override
 	public List<Word> splitSentence(String sentence) {
 		return splitter.split(sentence);
+	}
+
+	@Override
+	public List<Deinflection> deinflect(String text) {
+		if (text == null || text.isBlank()) {
+			throw new IllegalArgumentException("Input must not be blank");
+		}
+		return Deinflector.deinflect(text.strip());
 	}
 
 	private static boolean containsJapanese(String text) {
