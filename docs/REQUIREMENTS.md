@@ -73,8 +73,8 @@ _Module: `normalization` · own table-driven code (D104)_
 |----|-------------|----------------------|--------|
 | R5.1 | Converts romaji to kana in Hepburn and wāpuro spellings: ん before a vowel or y, っ from doubled consonants, long vowels. Spellings with two kana forms return a main form plus alternatives (D120) | `konnichiha`→こんにちは, `kan'i`→かんい, `gakkou`→がっこう, `tōkyō`→とうきょう, `zu`→ず with alternative づ | `✅` |
 | R5.2 | Converts era years to Gregorian years and back, for the Meiji to Reiwa eras, including 元年. A year past its era's end is rejected (D109) | 令和7年 ↔ 2025, 平成元年 → 1989. 平成40年 is rejected | `🟡` |
-| R5.3 | Converts kanji numerals to digits and back, up to 兆, including mixed forms and 〇-style digits. No decimals (D109) | 二千二十五 ↔ 2025, 三億 → 300000000, 2万5千 → 25000, 二〇二五 → 2025 | `⬜` |
-| R5.4 | `NormalizationApi` is the only entry point other modules use | `verify()` passes. Unit tests cover each table | `⬜` |
+| R5.3 | Converts kanji numerals to digits and back, up to 兆, including mixed forms and 〇-style digits. No decimals (D109) | 二千二十五 ↔ 2025, 三億 → 300000000, 2万5千 → 25000, 二〇二五 → 2025 | `🟡` |
+| R5.4 | `NormalizationApi` is the only entry point other modules use | `verify()` passes. Unit tests cover each table | `🟡` |
 
 ### R6: Input parsing `⬜`
 
