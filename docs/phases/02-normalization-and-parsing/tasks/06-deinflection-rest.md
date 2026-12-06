@@ -6,7 +6,7 @@
 
 **Covers:** R6.2 [する, 来る, i/na-adjectives, volitional, imperative, ば/たら, ている/てる]
 
-**Status:** `🟡` in progress (branch `phase/02-normalization-and-parsing-t06`)
+**Status:** `✅` verified (branch `phase/02-normalization-and-parsing`)
 
 - [x] しなかった → する, and こなかった and 来なかった → 来る, each with negative + past
 - [x] 高くなかった → 高い (negative + past), and 静かだった → 静か (past)

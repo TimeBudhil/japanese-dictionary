@@ -10,7 +10,7 @@ _Last updated: 2026-12-05_
 |---|---|---|---|---|---|
 | 00 | Done before this plan | R1.1–R1.3, R2, R3.1, R11, R12.1–R12.5, R13.1, R14.5 | N1.3, N1.4, N2.5 | none | `✅` |
 | 01 | Name search and integration tests | R3.2, R14.1, R14.8 | N1.5 | none | `✅` |
-| 02 | Normalization and parsing | R5.1–R5.4, R6.1–R6.4 | none | none | `🟡` |
+| 02 | Normalization and parsing | R5.1–R5.4, R6.1–R6.4 | none | none | `✅` |
 | 03 | Search and ranking | R7.1–R7.7, R1.5, R2.5, R14.6 | none | 02 | `⬜` |
 | 04 | Sentences | R4.1–R4.5 | none | 02, 03 | `⬜` |
 | 05 | Lists and word of the day | R8.1–R8.3, R14.3, R10.1 | none | 04 | `⬜` |
