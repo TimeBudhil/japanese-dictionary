@@ -1,5 +1,7 @@
 package baddee.japanese_dictionary_services.parsing;
 
+import java.util.List;
+
 /**
  * The parsing module's public API (D37, R6.4). Other modules use only this interface and the
  * records next to it. Later tasks add deinflection and sentence splitting here.
@@ -14,5 +16,14 @@ public interface ParsingApi {
 	 * @throws IllegalArgumentException if {@code text} is null or blank
 	 */
 	InputType detectInputType(String text);
+
+	/**
+	 * Returns every candidate dictionary form of {@code text} with its deinflection chain and assumed
+	 * word class, shortest chain first, at most 5 steps (R6.2, D119). The input itself comes first with
+	 * an empty chain. Nothing is checked against the dictionary.
+	 *
+	 * @throws IllegalArgumentException if {@code text} is null or blank
+	 */
+	List<Deinflection> deinflect(String text);
 
 }
