@@ -3,6 +3,7 @@ package baddee.japanese_dictionary_services.normalization.services;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 
@@ -24,7 +25,7 @@ final class RomajiConverter {
 		if (text == null || text.isEmpty()) {
 			return Optional.empty();
 		}
-		String s = expandMacrons(text.toLowerCase(java.util.Locale.ROOT));
+		String s = expandMacrons(text.toLowerCase(Locale.ROOT));
 		List<List<String>> tokens = new ArrayList<>();
 		char lastVowel = 0;
 		int i = 0;
@@ -50,30 +51,16 @@ final class RomajiConverter {
 					i += 3;
 					continue;
 				}
-				if (isVowel(next) || next == 'y') {
-					// na, nya ...: falls through to the table below
-				}
-				else if (next == '\'') {
-					if (!(isVowel(after) || after == 'y')) {
-						return Optional.empty();
-					}
-					tokens.add(List.of("ん"));
-					i += 2;
-					lastVowel = 0;
-					continue;
-				}
-				else if (next == 'n' && !isVowel(after) && after != 'y') {
-					tokens.add(List.of("ん"));
-					i += 2;
-					lastVowel = 0;
-					continue;
-				}
-				else {
-					tokens.add(List.of("ん"));
-					i++;
-					lastVowel = 0;
-					continue;
-				}
+			}
+			int moraic = moraicNWidth(s, i);
+			if (moraic < 0) {
+				return Optional.empty();
+			}
+			if (moraic > 0) {
+				tokens.add(List.of("ん"));
+				i += moraic;
+				lastVowel = 0;
+				continue;
 			}
 			if (isDoubled(s, i)) {
 				tokens.add(List.of("っ"));
@@ -102,6 +89,28 @@ final class RomajiConverter {
 			i += len;
 		}
 		return Optional.of(combine(tokens));
+	}
+
+	/**
+	 * How many characters of a moraic ん start at {@code i}: 0 if none (na, nya and doubled consonants
+	 * go through the table), -1 for {@code n'} not followed by a vowel or y. A lone {@code n}, {@code nn}
+	 * and {@code n'} are ん, and so is classic Hepburn {@code m} before b, m or p (shimbun, sempai, samma).
+	 */
+	private static int moraicNWidth(String s, int i) {
+		char c = s.charAt(i);
+		char next = i + 1 < s.length() ? s.charAt(i + 1) : 0;
+		char after = i + 2 < s.length() ? s.charAt(i + 2) : 0;
+		if (c == 'm') {
+			return next == 'b' || next == 'm' || next == 'p' ? 1 : 0;
+		}
+		if (c != 'n' || isVowel(next) || next == 'y') {
+			return 0;
+		}
+		boolean vowelOrY = isVowel(after) || after == 'y';
+		if (next == '\'') {
+			return vowelOrY ? 2 : -1;
+		}
+		return next == 'n' && !vowelOrY ? 2 : 1;
 	}
 
 	private static boolean isDoubled(String s, int i) {

@@ -18,7 +18,9 @@ import baddee.japanese_dictionary_services.parsing.Word;
 
 /**
  * Splits a sentence into words with Kuromoji's bundled IPADIC and merges auxiliaries and て/で
- * endings into the verb or adjective before them (D118). The analyzer is built once; Lucene
+ * endings into the verb or adjective before them (D118). Auxiliaries that follow anything else
+ * (a noun or na-adjective: 学生でした, 静かだった) are merged with each other into one word, so no
+ * segment is a fragment such as でし. The analyzer is built once; Lucene
  * keeps one tokenizer per thread, so {@link #split} is thread-safe.
  */
 final class SentenceSplitter {
@@ -43,7 +45,7 @@ final class SentenceSplitter {
 			return List.of();
 		}
 		List<Word> words = new ArrayList<>();
-		Builder open = null;
+		Builder current = null;
 		try (TokenStream stream = analyzer.tokenStream("", sentence)) {
 			CharTermAttribute term = stream.addAttribute(CharTermAttribute.class);
 			BaseFormAttribute baseForm = stream.addAttribute(BaseFormAttribute.class);
@@ -55,24 +57,25 @@ final class SentenceSplitter {
 				String partOfSpeech = pos.getPartOfSpeech();
 				String tag = partOfSpeech == null ? "" : partOfSpeech;
 				if (tag.startsWith(SYMBOL) || surface.isBlank()) {
-					open = flush(words, open);
+					current = flush(words, current);
 					continue;
 				}
-				String read = reading.getReading() == null ? surface : reading.getReading();
-				if (open != null && open.head && isTail(tag, surface)) {
-					open.append(surface, read);
+				String katakana = reading.getReading() == null ? surface : reading.getReading();
+				boolean auxiliary = tag.startsWith(AUXILIARY);
+				if (current != null && current.canTake(isTail(tag, surface), auxiliary)) {
+					current.append(surface, katakana);
 					continue;
 				}
-				open = flush(words, open);
+				current = flush(words, current);
 				String base = baseForm.getBaseForm() == null ? surface : baseForm.getBaseForm();
 				boolean head = tag.startsWith(VERB) || tag.startsWith(ADJECTIVE);
-				open = new Builder(surface, base, read, head);
+				current = new Builder(surface, base, katakana, head, auxiliary);
 			}
 			stream.end();
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}
-		flush(words, open);
+		flush(words, current);
 		return List.copyOf(words);
 	}
 
@@ -82,9 +85,9 @@ final class SentenceSplitter {
 				|| (tag.startsWith(PARTICLE + "-" + CONJUNCTIVE) && (surface.equals("て") || surface.equals("で")));
 	}
 
-	private static Builder flush(List<Word> words, Builder open) {
-		if (open != null) {
-			words.add(open.build());
+	private static Builder flush(List<Word> words, Builder current) {
+		if (current != null) {
+			words.add(current.build());
 		}
 		return null;
 	}
@@ -94,12 +97,19 @@ final class SentenceSplitter {
 		private final String dictionaryForm;
 		private final StringBuilder reading;
 		private final boolean head;
+		private final boolean auxiliaryRun;
 
-		Builder(String surface, String dictionaryForm, String reading, boolean head) {
+		Builder(String surface, String dictionaryForm, String reading, boolean head, boolean auxiliaryRun) {
+			this.auxiliaryRun = auxiliaryRun;
 			this.surface = new StringBuilder(surface);
 			this.dictionaryForm = dictionaryForm;
 			this.reading = new StringBuilder(reading);
 			this.head = head;
+		}
+
+		/** A verb or adjective takes any tail; a run of auxiliaries takes only more auxiliaries. */
+		boolean canTake(boolean tail, boolean auxiliary) {
+			return head ? tail : auxiliaryRun && auxiliary;
 		}
 
 		void append(String s, String r) {

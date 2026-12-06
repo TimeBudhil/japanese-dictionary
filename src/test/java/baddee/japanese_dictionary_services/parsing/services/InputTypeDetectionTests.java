@@ -3,10 +3,12 @@ package baddee.japanese_dictionary_services.parsing.services;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import baddee.japanese_dictionary_services.normalization.NormalizationApi;
 import baddee.japanese_dictionary_services.normalization.services.NormalizationService;
 import baddee.japanese_dictionary_services.parsing.InputType;
 import baddee.japanese_dictionary_services.parsing.ParsingApi;
@@ -14,7 +16,9 @@ import baddee.japanese_dictionary_services.parsing.ParsingApi;
 /** R6.1 through {@link ParsingApi} only; no Spring context (D121). */
 class InputTypeDetectionTests {
 
-	private final ParsingApi api = new ParsingService(new NormalizationService());
+	// The concrete service is built directly because tests run without Spring (D121); the field type stays the API.
+	private final NormalizationApi normalization = new NormalizationService();
+	private final ParsingApi api = new ParsingService(normalization);
 
 	@ParameterizedTest
 	@CsvSource({
@@ -43,7 +47,7 @@ class InputTypeDetectionTests {
 		assertThatThrownBy(() -> api.detectInputType(input)).isInstanceOf(IllegalArgumentException.class);
 	}
 
-	@org.junit.jupiter.api.Test
+	@Test
 	void rejectsNull() {
 		assertThatThrownBy(() -> api.detectInputType(null)).isInstanceOf(IllegalArgumentException.class);
 	}

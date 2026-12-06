@@ -28,13 +28,17 @@ class EraYearTests {
 			"大正15年, 1926",
 			"明治元年, 1868",
 			"明治45年, 1912",
+			"令和七年, 2025",
+			"令和７年, 2025",
+			"平成三十一年, 2019",
+			"昭和六十四年, 1989",
 	})
 	void eraYearToGregorian(String text, int year) {
 		assertThat(api.eraYearToGregorian(text)).hasValue(year);
 	}
 
 	@ParameterizedTest
-	@ValueSource(strings = { "平成40年", "令和0年", "昭和65年", "明治46年", "江戸元年", "慶応3年", "令和", "7年", "令和7", "令和-1年", "", "令和七年x" })
+	@ValueSource(strings = { "平成40年", "令和0年", "昭和65年", "明治46年", "江戸元年", "慶応3年", "令和", "7年", "令和7", "令和-1年", "", "令和七年x", "平成四十年", "令和〇年" })
 	void impossibleEraYearIsRejected(String text) {
 		assertThat(api.eraYearToGregorian(text)).isEmpty();
 	}
