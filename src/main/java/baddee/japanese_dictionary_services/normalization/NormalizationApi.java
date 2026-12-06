@@ -41,4 +41,21 @@ public interface NormalizationApi {
 		return romajiToKana(text).isPresent();
 	}
 
+	/**
+	 * Converts a kanji numeral to its value (D109): plain kanji (二千二十五), mixed digits and kanji
+	 * (2万5千), 〇-style positional digits (二〇二五) or plain digits, up to 兆. Decimals, fractions
+	 * and malformed numerals are rejected.
+	 *
+	 * @return the value, or empty if {@code text} is not a valid numeral
+	 */
+	Optional<Long> kanjiToNumber(String text);
+
+	/**
+	 * Converts a whole number written in ASCII digits to its standard positional kanji form
+	 * (2025 gives 二千二十五), up to 9999兆 and below.
+	 *
+	 * @return the kanji numeral, or empty if {@code digits} is not a non-negative whole number in range
+	 */
+	Optional<String> numberToKanji(String digits);
+
 }

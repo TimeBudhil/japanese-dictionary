@@ -6,7 +6,7 @@
 
 **Covers:** R6.3, R6.4 [splitting]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/02-normalization-and-parsing-t07`)
 
 - [ ] R6.3's criterion holds: 私は学生です → 私 / は / 学生 / です
 - [ ] 食べました is one word with dictionary form 食べる and a reading

@@ -6,10 +6,10 @@
 
 **Covers:** R5.3, R5.4 [numeral table]
 
-**Status:** `🟡` in progress (branch `phase/02-normalization-and-parsing-t03`)
+**Status:** `✅` verified (branch `phase/02-normalization-and-parsing`)
 
-- [ ] R5.3's criterion holds: 二千二十五 ↔ 2025, 三億 → 300000000, 2万5千 → 25000, 二〇二五 → 2025
-- [ ] 一兆 → 1000000000000, and 十万 → 100000
-- [ ] `1.5`, 千千 and 三分の一 are rejected
-- [ ] A table test for the numeral table runs through `NormalizationApi` only
-- [ ] `ModularityTests` passes
+- [x] R5.3's criterion holds: 二千二十五 ↔ 2025, 三億 → 300000000, 2万5千 → 25000, 二〇二五 → 2025
+- [x] 一兆 → 1000000000000, and 十万 → 100000
+- [x] `1.5`, 千千 and 三分の一 are rejected
+- [x] A table test for the numeral table runs through `NormalizationApi` only
+- [x] `ModularityTests` passes

@@ -19,6 +19,16 @@ public class NormalizationService implements NormalizationApi {
 	}
 
 	@Override
+	public Optional<Long> kanjiToNumber(String text) {
+		return KanjiNumeralConverter.toNumber(text);
+	}
+
+	@Override
+	public Optional<String> numberToKanji(String digits) {
+		return KanjiNumeralConverter.toKanji(digits);
+	}
+
+	@Override
 	public Optional<Integer> eraYearToGregorian(String text) {
 		return EraConverter.toGregorian(text);
 	}
