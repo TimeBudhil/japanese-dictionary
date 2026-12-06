@@ -72,17 +72,17 @@ _Module: `normalization` · own table-driven code (D104)_
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R5.1 | Converts romaji to kana in Hepburn and wāpuro spellings: ん before a vowel or y, っ from doubled consonants, long vowels. Spellings with two kana forms return a main form plus alternatives (D120) | `konnichiha`→こんにちは, `kan'i`→かんい, `gakkou`→がっこう, `tōkyō`→とうきょう, `zu`→ず with alternative づ | `✅` |
-| R5.2 | Converts era years to Gregorian years and back, for the Meiji to Reiwa eras, including 元年. A year past its era's end is rejected (D109) | 令和7年 ↔ 2025, 平成元年 → 1989. 平成40年 is rejected | `🟡` |
+| R5.2 | Converts era years to Gregorian years and back, for the Meiji to Reiwa eras, including 元年. A year past its era's end is rejected (D109) | 令和7年 ↔ 2025, 平成元年 → 1989. 平成40年 is rejected | `✅` |
 | R5.3 | Converts kanji numerals to digits and back, up to 兆, including mixed forms and 〇-style digits. No decimals (D109) | 二千二十五 ↔ 2025, 三億 → 300000000, 2万5千 → 25000, 二〇二五 → 2025 | `🟡` |
 | R5.4 | `NormalizationApi` is the only entry point other modules use | `verify()` passes. Unit tests cover each table | `🟡` |
 
-### R6: Input parsing `⬜`
+### R6: Input parsing `🟡`
 
 _Module: `parsing` · Kuromoji + own deinflector (D105)_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R6.1 | Detects the input type: English, romaji or Japanese. ASCII that is valid romaji is romaji unless it's in double quotes; other ASCII is English. There is no name detection: the learner picks the type (D112, D116) | `eat`→English, `taberu`→romaji, `sake`→romaji, `"sake"`→English, `食べる`→Japanese | `⬜` |
+| R6.1 | Detects the input type: English, romaji or Japanese. ASCII that is valid romaji is romaji unless it's in double quotes; other ASCII is English. There is no name detection: the learner picks the type (D112, D116) | `eat`→English, `taberu`→romaji, `sake`→romaji, `"sake"`→English, `食べる`→Japanese | `✅` |
 | R6.2 | Deinflects a word to its dictionary form and names the chain of inflections, for the forms in D110, up to 5 steps | 食べられなかった → 食べる (potential + negative + past). 行かせられたくない → 行く (causative-passive + たい + negative) | `⬜` |
 | R6.3 | Splits a sentence into words | 私は学生です → 私 / は / 学生 / です | `⬜` |
 | R6.4 | `ParsingApi` is the only entry point other modules use | `verify()` passes | `⬜` |

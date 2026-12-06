@@ -6,10 +6,10 @@
 
 **Covers:** R6.1, R6.4 [API + detection]
 
-**Status:** `⬜` ready
+**Status:** `✅` verified (branch `phase/02-normalization-and-parsing`)
 
-- [ ] R6.1's criterion holds: `eat`→English, `taberu`→romaji, `sake`→romaji, `"sake"`→English, `食べる`→Japanese
-- [ ] `食べるto`→Japanese, and blank or whitespace-only input is rejected
-- [ ] Romaji validity comes from `NormalizationApi`; `parsing` holds no romaji table of its own
-- [ ] A table test runs through `ParsingApi` only, with no Spring context
-- [ ] `ModularityTests` passes
+- [x] R6.1's criterion holds: `eat`→English, `taberu`→romaji, `sake`→romaji, `"sake"`→English, `食べる`→Japanese
+- [x] `食べるto`→Japanese, and blank or whitespace-only input is rejected
+- [x] Romaji validity comes from `NormalizationApi`; `parsing` holds no romaji table of its own
+- [x] A table test runs through `ParsingApi` only, with no Spring context
+- [x] `ModularityTests` passes
