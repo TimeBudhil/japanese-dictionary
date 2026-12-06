@@ -6,7 +6,7 @@
 
 **Covers:** R5.1, R5.4 [API + romaji table]
 
-**Status:** `🟡` in progress (branch `phase/02-normalization-and-parsing-t01`)
+**Status:** `✅` verified (branch `phase/02-normalization-and-parsing`)
 
 - [x] R5.1's criterion holds: `konnichiha`→こんにちは, `kan'i`→かんい, `gakkou`→がっこう, `tōkyō`→とうきょう, `zu`→ず with alternative づ
 - [x] `kani`→かに, `nyuu`→にゅう, `konya`→こんや, and `Taberu`→たべる (the same as lowercase)
