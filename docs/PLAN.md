@@ -2,7 +2,7 @@
 
 Ordered phases of R-ids from [REQUIREMENTS.md](REQUIREMENTS.md). No task text here; tasks live in `phases/NN-slug/tasks/`.
 
-_Last updated: 2026-12-05_
+_Last updated: 2026-12-06_
 
 ## Phases
 

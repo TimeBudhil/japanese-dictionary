@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * The parsing module's public API (D37, R6.4). Other modules use only this interface and the
- * records next to it. Later tasks add deinflection and sentence splitting here.
+ * records next to it.
  */
 public interface ParsingApi {
 

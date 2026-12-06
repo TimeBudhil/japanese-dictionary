@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import baddee.japanese_dictionary_services.normalization.NormalizationApi;
 import baddee.japanese_dictionary_services.normalization.services.NormalizationService;
 import baddee.japanese_dictionary_services.parsing.Deinflection;
 import baddee.japanese_dictionary_services.parsing.ParsingApi;
@@ -17,9 +18,11 @@ import baddee.japanese_dictionary_services.parsing.WordClass;
  * R6.2, task 06: する, 来る, i- and na-adjectives, volitional, imperative, ば and たら conditionals and
  * ている/てる, through {@link ParsingApi} only; no Spring context (D121).
  */
-class DeinflectionRestOfD110Tests {
+class DeinflectionIrregularAndAdjectiveTests {
 
-	private final ParsingApi api = new ParsingService(new NormalizationService());
+	// The concrete service is built directly because tests run without Spring (D121); the field type stays the API.
+	private final NormalizationApi normalization = new NormalizationService();
+	private final ParsingApi api = new ParsingService(normalization);
 
 	@ParameterizedTest
 	@CsvSource({

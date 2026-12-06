@@ -5,9 +5,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.List;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import baddee.japanese_dictionary_services.normalization.NormalizationApi;
 import baddee.japanese_dictionary_services.normalization.services.NormalizationService;
 import baddee.japanese_dictionary_services.parsing.Deinflection;
 import baddee.japanese_dictionary_services.parsing.ParsingApi;
@@ -16,7 +18,9 @@ import baddee.japanese_dictionary_services.parsing.WordClass;
 /** R6.2 (godan and ichidan core) through {@link ParsingApi} only; no Spring context (D121). */
 class DeinflectionVerbCoreTests {
 
-	private final ParsingApi api = new ParsingService(new NormalizationService());
+	// The concrete service is built directly because tests run without Spring (D121); the field type stays the API.
+	private final NormalizationApi normalization = new NormalizationService();
+	private final ParsingApi api = new ParsingService(normalization);
 
 	private boolean has(String word, String dictionaryForm, String chain, WordClass wordClass) {
 		List<String> expected = chain.isEmpty() ? List.of() : List.of(chain.split("\\+"));
@@ -63,7 +67,7 @@ class DeinflectionVerbCoreTests {
 		assertThat(sizes).isSorted();
 	}
 
-	@org.junit.jupiter.api.Test
+	@Test
 	void noChainIsLongerThanFiveSteps() {
 		// causative + causative-passive + passive + polite + negative + past would be 6 steps
 		List<Deinflection> result = api.deinflect("食べさせさせられられませんでした");
@@ -73,12 +77,12 @@ class DeinflectionVerbCoreTests {
 				.isTrue();
 	}
 
-	@org.junit.jupiter.api.Test
+	@Test
 	void blankInputIsRejected() {
 		assertThatThrownBy(() -> api.deinflect("  ")).isInstanceOf(IllegalArgumentException.class);
 	}
 
-	@org.junit.jupiter.api.Test
+	@Test
 	void wordClassesCarryJmdictTags() {
 		assertThat(WordClass.ICHIDAN.posTag()).isEqualTo("v1");
 		assertThat(WordClass.GODAN_K_IKU.posTag()).isEqualTo("v5k-s");

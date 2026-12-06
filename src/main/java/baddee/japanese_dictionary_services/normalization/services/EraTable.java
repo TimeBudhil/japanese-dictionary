@@ -16,6 +16,11 @@ final class EraTable {
 			new Era("平成", 1989),
 			new Era("令和", 2019));
 
+	/** The last Gregorian year of the era at {@code index}; the current era is open-ended. */
+	static int endYear(int index) {
+		return index + 1 < ERAS.size() ? ERAS.get(index + 1).startYear() : Integer.MAX_VALUE;
+	}
+
 	private EraTable() {
 	}
 

@@ -23,10 +23,7 @@ public class ParsingService implements ParsingApi {
 
 	@Override
 	public InputType detectInputType(String text) {
-		if (text == null || text.isBlank()) {
-			throw new IllegalArgumentException("Input must not be blank");
-		}
-		String trimmed = text.strip();
+		String trimmed = requireText(text);
 		if (containsJapanese(trimmed)) {
 			return InputType.JAPANESE;
 		}
@@ -43,10 +40,14 @@ public class ParsingService implements ParsingApi {
 
 	@Override
 	public List<Deinflection> deinflect(String text) {
+		return Deinflector.deinflect(requireText(text));
+	}
+
+	private static String requireText(String text) {
 		if (text == null || text.isBlank()) {
 			throw new IllegalArgumentException("Input must not be blank");
 		}
-		return Deinflector.deinflect(text.strip());
+		return text.strip();
 	}
 
 	private static boolean containsJapanese(String text) {

@@ -5,8 +5,7 @@ import java.util.Optional;
 
 /**
  * The normalization module's public API (D37, R5.4). Other modules ({@code search},
- * {@code parsing}) use only this interface and the records next to it. Later tasks add era
- * year and kanji numeral methods here.
+ * {@code parsing}) use only this interface and the records next to it.
  */
 public interface NormalizationApi {
 

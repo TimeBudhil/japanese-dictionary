@@ -1,5 +1,6 @@
 package baddee.japanese_dictionary_services.normalization.services;
 
+import java.util.List;
 import java.util.Optional;
 
 /** Kanji numeral table and conversion in both directions (D104, D109). */
@@ -8,12 +9,14 @@ final class KanjiNumeralConverter {
 	private static final String DIGITS = "〇一二三四五六七八九";
 
 	/** Units inside a group of four digits, largest first. */
-	private static final String SMALL_UNITS = "千百十";
-	private static final long[] SMALL_VALUES = { 1000, 100, 10 };
+	private record Unit(char symbol, long value) {
+	}
+
+	private static final List<Unit> SMALL = List.of(new Unit('千', 1000), new Unit('百', 100), new Unit('十', 10));
 
 	/** Units that scale a group of four digits, largest first (up to 兆). */
-	private static final String BIG_UNITS = "兆億万";
-	private static final long[] BIG_VALUES = { 1_000_000_000_000L, 100_000_000L, 10_000L };
+	private static final List<Unit> BIG = List.of(new Unit('兆', 1_000_000_000_000L),
+			new Unit('億', 100_000_000L), new Unit('万', 10_000L));
 
 	private static final long MAX = 10_000_000_000_000_000L - 1;
 
@@ -24,13 +27,13 @@ final class KanjiNumeralConverter {
 		if (text == null || text.isEmpty()) {
 			return Optional.empty();
 		}
-		if (text.chars().noneMatch(c -> SMALL_UNITS.indexOf(c) >= 0 || BIG_UNITS.indexOf(c) >= 0)) {
+		if (text.chars().noneMatch(c -> isUnit(SMALL, c) || isUnit(BIG, c))) {
 			return positional(text);
 		}
 		long total = 0;
 		String rest = text;
-		for (int i = 0; i < BIG_UNITS.length(); i++) {
-			int at = rest.indexOf(BIG_UNITS.charAt(i));
+		for (Unit unit : BIG) {
+			int at = rest.indexOf(unit.symbol());
 			if (at < 0) {
 				continue;
 			}
@@ -38,7 +41,7 @@ final class KanjiNumeralConverter {
 			if (group.isEmpty() || group.get() == 0) {
 				return Optional.empty();
 			}
-			total += group.get() * BIG_VALUES[i];
+			total += group.get() * unit.value();
 			rest = rest.substring(at + 1);
 		}
 		if (!rest.isEmpty()) {
@@ -72,21 +75,21 @@ final class KanjiNumeralConverter {
 		if (text.isEmpty()) {
 			return Optional.empty();
 		}
-		if (text.chars().allMatch(c -> c >= '0' && c <= '9')) {
+		if (isAsciiDigits(text)) {
 			return text.length() <= 4 ? positional(text) : Optional.empty();
 		}
 		long value = 0;
 		int pos = 0;
-		for (int i = 0; i < SMALL_UNITS.length(); i++) {
-			int at = text.indexOf(SMALL_UNITS.charAt(i), pos);
+		for (Unit unit : SMALL) {
+			int at = text.indexOf(unit.symbol(), pos);
 			if (at < 0) {
 				continue;
 			}
 			if (at == pos) {
-				value += SMALL_VALUES[i];
+				value += unit.value();
 			}
 			else if (at == pos + 1 && digit(text.charAt(pos)) > 0) {
-				value += digit(text.charAt(pos)) * SMALL_VALUES[i];
+				value += digit(text.charAt(pos)) * unit.value();
 			}
 			else {
 				return Optional.empty();
@@ -103,6 +106,14 @@ final class KanjiNumeralConverter {
 		return Optional.of(value);
 	}
 
+	private static boolean isUnit(List<Unit> units, int c) {
+		return units.stream().anyMatch(u -> u.symbol() == c);
+	}
+
+	private static boolean isAsciiDigits(String text) {
+		return text.chars().allMatch(c -> c >= '0' && c <= '9');
+	}
+
 	private static int digit(char c) {
 		if (c >= '0' && c <= '9') {
 			return c - '0';
@@ -112,7 +123,7 @@ final class KanjiNumeralConverter {
 
 	static Optional<String> toKanji(String digits) {
 		if (digits == null || digits.isEmpty() || digits.length() > 16
-				|| !digits.chars().allMatch(c -> c >= '0' && c <= '9')) {
+				|| !isAsciiDigits(digits)) {
 			return Optional.empty();
 		}
 		long value = Long.parseLong(digits);
@@ -123,11 +134,11 @@ final class KanjiNumeralConverter {
 			return Optional.empty();
 		}
 		StringBuilder out = new StringBuilder();
-		for (int i = 0; i < BIG_UNITS.length(); i++) {
-			long g = value / BIG_VALUES[i] % 10000;
+		for (Unit unit : BIG) {
+			long g = value / unit.value() % 10000;
 			if (g > 0) {
 				// the coefficient 一 is kept before 万, 億 and 兆 (一万), but dropped inside a group (千)
-				out.append(groupToKanji(g, true)).append(BIG_UNITS.charAt(i));
+				out.append(groupToKanji(g, true)).append(unit.symbol());
 			}
 		}
 		long last = value % 10000;
@@ -142,13 +153,13 @@ final class KanjiNumeralConverter {
 			return "一";
 		}
 		StringBuilder out = new StringBuilder();
-		for (int i = 0; i < SMALL_UNITS.length(); i++) {
-			long d = g / SMALL_VALUES[i] % 10;
+		for (Unit unit : SMALL) {
+			long d = g / unit.value() % 10;
 			if (d > 0) {
 				if (d > 1) {
 					out.append(DIGITS.charAt((int) d));
 				}
-				out.append(SMALL_UNITS.charAt(i));
+				out.append(unit.symbol());
 			}
 		}
 		long ones = g % 10;
