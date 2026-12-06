@@ -8,12 +8,14 @@ import baddee.japanese_dictionary_services.normalization.NormalizationApi;
 import baddee.japanese_dictionary_services.parsing.Deinflection;
 import baddee.japanese_dictionary_services.parsing.InputType;
 import baddee.japanese_dictionary_services.parsing.ParsingApi;
+import baddee.japanese_dictionary_services.parsing.Word;
 
 /** Implements {@link ParsingApi}. */
 @Service
 public class ParsingService implements ParsingApi {
 
 	private final NormalizationApi normalization;
+	private final SentenceSplitter splitter = new SentenceSplitter();
 
 	public ParsingService(NormalizationApi normalization) {
 		this.normalization = normalization;
@@ -32,6 +34,11 @@ public class ParsingService implements ParsingApi {
 			return InputType.ENGLISH;
 		}
 		return normalization.isRomaji(trimmed) ? InputType.ROMAJI : InputType.ENGLISH;
+	}
+
+	@Override
+	public List<Word> splitSentence(String sentence) {
+		return splitter.split(sentence);
 	}
 
 	@Override

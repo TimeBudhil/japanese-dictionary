@@ -6,10 +6,10 @@
 
 **Covers:** R6.3, R6.4 [splitting]
 
-**Status:** `🟡` in progress (branch `phase/02-normalization-and-parsing-t07`)
+**Status:** `✅` verified (branch `phase/02-normalization-and-parsing`)
 
-- [ ] R6.3's criterion holds: 私は学生です → 私 / は / 学生 / です
-- [ ] 食べました is one word with dictionary form 食べる and a reading
-- [ ] Punctuation (。、！) gives no word, and an empty sentence gives no words
-- [ ] The Lucene version added doesn't clash with the Elasticsearch client's dependencies (`./mvnw test` green)
-- [ ] `ModularityTests` passes, and only `ParsingApi` and its records are public in `parsing`
+- [x] R6.3's criterion holds: 私は学生です → 私 / は / 学生 / です
+- [x] 食べました is one word with dictionary form 食べる and a reading
+- [x] Punctuation (。、！) gives no word, and an empty sentence gives no words
+- [x] The Lucene version added doesn't clash with the Elasticsearch client's dependencies (`./mvnw test` green)
+- [x] `ModularityTests` passes, and only `ParsingApi` and its records are public in `parsing`

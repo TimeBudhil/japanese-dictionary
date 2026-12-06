@@ -84,8 +84,8 @@ _Module: `parsing` · Kuromoji + own deinflector (D105)_
 |----|-------------|----------------------|--------|
 | R6.1 | Detects the input type: English, romaji or Japanese. ASCII that is valid romaji is romaji unless it's in double quotes; other ASCII is English. There is no name detection: the learner picks the type (D112, D116) | `eat`→English, `taberu`→romaji, `sake`→romaji, `"sake"`→English, `食べる`→Japanese | `✅` |
 | R6.2 | Deinflects a word to its dictionary form and names the chain of inflections, for the forms in D110, up to 5 steps | 食べられなかった → 食べる (potential + negative + past). 行かせられたくない → 行く (causative-passive + たい + negative) | `🟡` |
-| R6.3 | Splits a sentence into words | 私は学生です → 私 / は / 学生 / です | `🟡` |
-| R6.4 | `ParsingApi` is the only entry point other modules use | `verify()` passes | `🟡` |
+| R6.3 | Splits a sentence into words | 私は学生です → 私 / は / 学生 / です | `✅` |
+| R6.4 | `ParsingApi` is the only entry point other modules use | `verify()` passes | `✅` |
 
 ### R7: Unified search `⬜`
 

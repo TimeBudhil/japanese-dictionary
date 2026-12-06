@@ -18,6 +18,15 @@ public interface ParsingApi {
 	InputType detectInputType(String text);
 
 	/**
+	 * Splits a sentence into words with Kuromoji (R6.3, D118). Auxiliaries and て/で endings are
+	 * merged into the verb or adjective before them; punctuation and whitespace are left out.
+	 * The reading is IPADIC's katakana reading, as given.
+	 *
+	 * @return the words in order; empty for a null, blank or punctuation-only sentence
+	 */
+	List<Word> splitSentence(String sentence);
+
+	/**
 	 * Returns every candidate dictionary form of {@code text} with its deinflection chain and assumed
 	 * word class, shortest chain first, at most 5 steps (R6.2, D119). The input itself comes first with
 	 * an empty chain. Nothing is checked against the dictionary.
