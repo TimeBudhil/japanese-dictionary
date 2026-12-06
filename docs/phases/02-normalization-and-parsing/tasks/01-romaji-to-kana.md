@@ -8,9 +8,9 @@
 
 **Status:** `🟡` in progress (branch `phase/02-normalization-and-parsing-t01`)
 
-- [ ] R5.1's criterion holds: `konnichiha`→こんにちは, `kan'i`→かんい, `gakkou`→がっこう, `tōkyō`→とうきょう, `zu`→ず with alternative づ
-- [ ] `kani`→かに, `nyuu`→にゅう, `konya`→こんや, and `Taberu`→たべる (the same as lowercase)
-- [ ] `ji`→じ with alternative ぢ, and `toukyou` and `tookyoo` give とうきょう or list it as an alternative
-- [ ] `eat` and `xyz` are reported as not convertible
-- [ ] A table test runs through `NormalizationApi` only, with no Spring context
-- [ ] `ModularityTests` passes
+- [x] R5.1's criterion holds: `konnichiha`→こんにちは, `kan'i`→かんい, `gakkou`→がっこう, `tōkyō`→とうきょう, `zu`→ず with alternative づ
+- [x] `kani`→かに, `nyuu`→にゅう, `konya`→こんや, and `Taberu`→たべる (the same as lowercase)
+- [x] `ji`→じ with alternative ぢ, and `toukyou` and `tookyoo` give とうきょう or list it as an alternative
+- [x] `eat` and `xyz` are reported as not convertible
+- [x] A table test runs through `NormalizationApi` only, with no Spring context
+- [x] `ModularityTests` passes
