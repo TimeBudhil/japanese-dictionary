@@ -6,7 +6,7 @@
 
 **Covers:** R6.2 [godan + ichidan core forms]
 
-**Status:** `🟡` in progress (branch `phase/02-normalization-and-parsing-t05`)
+**Status:** `✅` verified (branch `phase/02-normalization-and-parsing`)
 
 - [x] R6.2's criterion holds: 食べられなかった → 食べる with potential + negative + past among the candidates, and 行かせられたくない → 行く with causative-passive + たい + negative
 - [x] 食べられなかった also lists 食べる with passive + negative + past, and the candidates are shortest chain first
