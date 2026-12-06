@@ -2,8 +2,7 @@ package baddee.japanese_dictionary_services.parsing;
 
 /**
  * The word class a deinflection candidate assumes (D119). Each value carries the JMdict part-of-speech
- * tag that vocabulary entries use, so {@code search} can keep candidates whose POS matches. Task rows
- * for する/来る and na-adjectives add their values here.
+ * tag that vocabulary entries use, so {@code search} can keep candidates whose POS matches.
  */
 public enum WordClass {
 
@@ -21,7 +20,12 @@ public enum WordClass {
 	GODAN_B("v5b"),
 	GODAN_M("v5m"),
 	GODAN_R("v5r"),
-	ADJ_I("adj-i");
+	ADJ_I("adj-i"),
+	ADJ_NA("adj-na"),
+	/** する and compounds of a noun with する. */
+	VS_I("vs-i"),
+	/** 来る, in kanji or kana. */
+	VK("vk");
 
 	private final String posTag;
 
