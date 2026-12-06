@@ -6,7 +6,7 @@
 
 **Covers:** R5.2, R5.4 [era table]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/02-normalization-and-parsing-t02`)
 
 - [ ] R5.2's criterion holds: 令和7年 ↔ 2025, 平成元年 → 1989, 平成40年 rejected
 - [ ] 1989 → 昭和64年 and 平成元年, and 2019 → 平成31年 and 令和元年
