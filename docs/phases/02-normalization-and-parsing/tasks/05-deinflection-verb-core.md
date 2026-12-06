@@ -8,8 +8,8 @@
 
 **Status:** `🟡` in progress (branch `phase/02-normalization-and-parsing-t05`)
 
-- [ ] R6.2's criterion holds: 食べられなかった → 食べる with potential + negative + past among the candidates, and 行かせられたくない → 行く with causative-passive + たい + negative
-- [ ] 食べられなかった also lists 食べる with passive + negative + past, and the candidates are shortest chain first
-- [ ] 食べる returns itself with an empty chain, and たべなかった → たべる (negative + past)
-- [ ] No chain is longer than 5 steps
-- [ ] A table test runs through `ParsingApi` only
+- [x] R6.2's criterion holds: 食べられなかった → 食べる with potential + negative + past among the candidates, and 行かせられたくない → 行く with causative-passive + たい + negative
+- [x] 食べられなかった also lists 食べる with passive + negative + past, and the candidates are shortest chain first
+- [x] 食べる returns itself with an empty chain, and たべなかった → たべる (negative + past)
+- [x] No chain is longer than 5 steps
+- [x] A table test runs through `ParsingApi` only

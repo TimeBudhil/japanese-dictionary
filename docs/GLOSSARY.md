@@ -9,6 +9,7 @@ _Last updated: 2026-12-06_
 | bare row | A `kanji` row with only KanjiVG stroke paths (radical forms such as ⺉); `codepoint IS NULL` identifies them | |
 | candidate | A hit a module returns to `search` before ranking | |
 | deinflection chain | The named steps from an inflected form back to its dictionary form (potential + negative + past) (D110) | |
+| assumed word class | The word class a deinflection candidate is taken to have (`WordClass`, carrying its JMdict POS tag), so `search` can match it to vocabulary (D119) | |
 | Dictionary service | This repo: the read-only dictionary API, a Spring Modulith monolith; writes nothing, reads Postgres + ES | |
 | drawing pad | Front-end tool: draw a kanji, KanjiCanvas lists candidates in the browser (R21.3) | handwriting search |
 | ent_seq | JMdict / JMnedict entry id; primary key of vocab and names | |
