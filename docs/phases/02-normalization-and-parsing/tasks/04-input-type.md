@@ -6,7 +6,7 @@
 
 **Covers:** R6.1, R6.4 [API + detection]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/02-normalization-and-parsing-t04`)
 
 - [ ] R6.1's criterion holds: `eat`→English, `taberu`→romaji, `sake`→romaji, `"sake"`→English, `食べる`→Japanese
 - [ ] `食べるto`→Japanese, and blank or whitespace-only input is rejected
