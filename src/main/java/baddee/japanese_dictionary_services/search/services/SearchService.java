@@ -66,7 +66,11 @@ public class SearchService {
 		this.names = names;
 	}
 
-	public SearchResult search(String typed, Lang lang, Set<CandidateType> types, Pageable pageable) {
+	/**
+	 * @param typed the query, or null to list the words carrying {@code tags} (R7.5)
+	 * @param tags JMdict POS or misc codes, all of which must match; non-empty means vocabulary only
+	 */
+	public SearchResult search(String typed, Lang lang, Set<CandidateType> types, List<String> tags, Pageable pageable) {
 		long wanted = (long) (pageable.getPageNumber() + 1) * pageable.getPageSize();
 		if (wanted > MAX_HITS) {
 			throw new ErrorResponseException(HttpStatus.BAD_REQUEST, ProblemDetail.forStatusAndDetail(
@@ -74,37 +78,51 @@ public class SearchService {
 					"Only the first " + MAX_HITS + " results can be paged through. Refine the query."), null);
 		}
 		int limit = (int) wanted;
+		if (typed == null) {
+			Found listed = new Found();
+			vocabulary.findCandidates("", tags, PageRequest.of(0, limit)).forEach(c -> {
+				listed.add(new Candidate(CandidateType.VOCABULARY, String.valueOf(c.entSeq()), tier(c.tier().name()),
+						c.common(), null));
+			});
+			listed.total = vocabulary.findCandidates("", tags, PageRequest.of(0, 1)).getTotalElements();
+			return result(listed, new RankingComparator(InputKind.ENGLISH, ""), pageable, InputReport.none());
+		}
 		SearchInput input = inputReader.read(typed, lang);
 
-		Found found = collect(input, input.query(), types, limit);
+		Found found = collect(input, input.query(), types, tags, limit);
 		List<String> alternativesTried = new ArrayList<>();
 		if (found.candidates.isEmpty()) { // D120: alternatives only when the main spelling finds nothing
 			for (String alternative : input.alternatives()) {
 				alternativesTried.add(alternative);
-				found.addAll(collect(input, alternative, types, limit));
+				found.addAll(collect(input, alternative, types, tags, limit));
 			}
 		}
 
+		return result(found, new RankingComparator(input.kind(), input.query()), pageable,
+				new InputReport(input.typed(), input.inputType().name().toLowerCase(Locale.ROOT), input.query(),
+						alternativesTried, input.offerEnglish() ? input.typed() : null, found.tried));
+	}
+
+	private SearchResult result(Found found, RankingComparator comparator, Pageable pageable, InputReport report) {
 		List<Candidate> candidates = found.candidates;
-		candidates.sort(new RankingComparator(input.kind(), input.query()));
+		candidates.sort(comparator);
 		int from = (int) Math.min(pageable.getOffset(), candidates.size());
 		List<Candidate> slice = candidates.subList(from, Math.min(from + pageable.getPageSize(), candidates.size()));
 		long total = Math.max(found.total, candidates.size());
 		Page<SearchHit> page = new PageImpl<>(load(slice, found.kanjiById), pageable, total);
-		return new SearchResult(page, new InputReport(input.typed(), input.inputType().name().toLowerCase(Locale.ROOT),
-				input.query(), alternativesTried, input.offerEnglish() ? input.typed() : null, found.tried));
+		return new SearchResult(page, report);
 	}
 
 	/** Asks each chosen module about one spelling; vocabulary also gets its deinflected forms (D119). */
-	private Found collect(SearchInput input, String spelling, Set<CandidateType> types, int limit) {
+	private Found collect(SearchInput input, String spelling, Set<CandidateType> types, List<String> tags, int limit) {
 		Found found = new Found();
 		if (types.contains(CandidateType.VOCABULARY)) {
-			Page<VocabCandidate> direct = vocabulary.findCandidates(spelling, PageRequest.of(0, limit));
+			Page<VocabCandidate> direct = vocabulary.findCandidates(spelling, tags, PageRequest.of(0, limit));
 			direct.forEach(c -> found.add(new Candidate(CandidateType.VOCABULARY, String.valueOf(c.entSeq()),
 					tier(c.tier().name()), c.common(), null)));
 			found.total += direct.getTotalElements();
 			if (input.kind() == InputKind.JAPANESE) {
-				deinflect(spelling, found);
+				deinflect(spelling, tags, found);
 			}
 		}
 		if (types.contains(CandidateType.KANJI)) {
@@ -131,13 +149,13 @@ public class SearchService {
 	 * Keeps the deinflection candidates that exist in vocabulary as an exact match with a word class
 	 * the candidate assumes (D119). Every candidate tried goes in the report.
 	 */
-	private void deinflect(String spelling, Found found) {
+	private void deinflect(String spelling, List<String> tags, Found found) {
 		for (Deinflection d : parsing.deinflect(spelling)) {
 			if (d.chain().isEmpty()) {
 				continue; // the input itself, already searched
 			}
 			String posTag = d.wordClass().posTag();
-			List<Long> ids = vocabulary.findCandidates(d.dictionaryForm(), PageRequest.of(0, DEINFLECT_LOOKUP))
+			List<Long> ids = vocabulary.findCandidates(d.dictionaryForm(), tags, PageRequest.of(0, DEINFLECT_LOOKUP))
 					.stream().filter(c -> c.tier() == baddee.japanese_dictionary_services.vocabulary.MatchTier.EXACT)
 					.map(VocabCandidate::entSeq).toList();
 			List<String> headwords = new ArrayList<>();

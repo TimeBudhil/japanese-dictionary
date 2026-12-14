@@ -16,6 +16,11 @@ import java.util.List;
 public record InputReport(String typed, String inputType, String normalized, List<String> alternativesTried,
 		String englishAlternative, List<Tried> deinflected) {
 
+	/** The report for a request with no {@code q} (tags only): nothing was read, so the text fields are null. */
+	public static InputReport none() {
+		return new InputReport(null, null, null, List.of(), null, List.of());
+	}
+
 	/**
 	 * One deinflection candidate.
 	 *

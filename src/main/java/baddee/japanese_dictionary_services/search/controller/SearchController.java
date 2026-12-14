@@ -49,17 +49,29 @@ public class SearchController {
 
 	@GetMapping
 	public SearchResponse search(
-			@RequestParam @Size(max = MAX_QUERY_LENGTH) String q,
+			@RequestParam(required = false) @Size(max = MAX_QUERY_LENGTH) String q,
+			@RequestParam(required = false) List<String> tags,
 			@RequestParam(required = false) List<String> types,
 			@RequestParam(defaultValue = "auto") String lang,
 			@RequestParam(defaultValue = "0") @Min(0) int page,
 			@RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-		if (q.isBlank()) {
-			throw badRequest("q must not be blank.");
+		List<String> tagCodes = tags == null ? List.of() : tags.stream().map(String::strip).filter(t -> !t.isEmpty()).toList();
+		boolean hasQuery = q != null && !q.isBlank();
+		if (!hasQuery && tagCodes.isEmpty()) {
+			throw badRequest("Give q, or tags to list the words with those tags.");
 		}
 		Lang parsedLang = Lang.parse(lang)
 				.orElseThrow(() -> badRequest("Unknown lang '" + lang + "'. Use auto, ja or en."));
-		SearchResult result = search.search(q, parsedLang, parseTypes(types), PageRequest.of(page, size));
+		Set<CandidateType> parsedTypes = parseTypes(types);
+		if (!tagCodes.isEmpty()) {
+			// D126: tags only apply to vocabulary
+			if (types != null && !types.isEmpty() && !parsedTypes.equals(EnumSet.of(CandidateType.VOCABULARY))) {
+				throw badRequest("tags can only be combined with types=vocabulary.");
+			}
+			parsedTypes = EnumSet.of(CandidateType.VOCABULARY);
+		}
+		SearchResult result = search.search(hasQuery ? q : null, parsedLang, parsedTypes, tagCodes,
+				PageRequest.of(page, size));
 		Page<SearchHit> found = result.page();
 		return new SearchResponse(found.getContent(), new PagedModel.PageMetadata(found.getSize(), found.getNumber(),
 				found.getTotalElements(), found.getTotalPages()), result.report());
