@@ -44,7 +44,7 @@ public abstract class IntegrationTest {
 	public static final String READER_ROLE = "dictionary_reader";
 	private static final String READER_PASSWORD = READER_ROLE;
 
-	static final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16")
+	public static final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16")
 			.withDatabaseName("dictionary")
 			.withUsername("dictionary_owner")
 			.withPassword("dictionary_owner")

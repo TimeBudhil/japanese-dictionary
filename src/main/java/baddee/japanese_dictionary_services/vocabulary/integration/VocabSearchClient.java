@@ -98,6 +98,45 @@ public class VocabSearchClient {
 		return new PageImpl<>(candidates, page, hits.getTotalHits());
 	}
 
+	/**
+	 * Active words whose kanji writing contains {@code kanji}, common first then by id (R1.5).
+	 * Retired entries are not in the index (D76), so they are never found. The tier is always
+	 * {@code EXACT}: it is a filter, not a ranked search.
+	 *
+	 * @throws VocabPageTooDeepException if the page ends past the first 10,000 hits
+	 */
+	public Page<VocabCandidate> findContainingKanji(String kanji, Pageable pageable) {
+		String text = kanji == null ? "" : kanji.strip();
+		if (text.isEmpty()) {
+			return Page.empty(pageable);
+		}
+		if (pageable.getOffset() + pageable.getPageSize() > MAX_RESULT_WINDOW) {
+			throw new VocabPageTooDeepException(MAX_RESULT_WINDOW);
+		}
+		Pageable page = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize());
+		NativeQuery request = NativeQuery.builder()
+				.withQuery(containsKanjiQuery(text))
+				.withSort(
+						SortOptions.of(s -> s.field(f -> f.field(VocabDocument.COMMON).order(SortOrder.Desc))),
+						SortOptions.of(s -> s.field(f -> f.field(VocabDocument.ID_KEYWORD)
+								.order(SortOrder.Asc).unmappedType(FieldType.Keyword))))
+				.withPageable(page)
+				.withTrackTotalHits(true)
+				.build();
+		SearchHits<VocabDocument> hits = operations.search(request, VocabDocument.class);
+		List<VocabCandidate> candidates = hits.getSearchHits().stream()
+				.map(hit -> new VocabCandidate(Long.parseLong(hit.getId()), MatchTier.EXACT,
+						hit.getContent().isCommon()))
+				.toList();
+		return new PageImpl<>(candidates, page, hits.getTotalHits());
+	}
+
+	/** A wildcard on the kanji writings; {@code \\}, {@code *} and {@code ?} in the input are escaped. */
+	static Query containsKanjiQuery(String kanji) {
+		String escaped = kanji.replace("\\", "\\\\").replace("*", "\\*").replace("?", "\\?");
+		return Query.of(q -> q.wildcard(w -> w.field(VocabDocument.KANJI).value("*" + escaped + "*")));
+	}
+
 	static Query candidateQuery(String text) {
 		return Query.of(q -> q.bool(b -> b
 				.should(s -> s.constantScore(c -> c

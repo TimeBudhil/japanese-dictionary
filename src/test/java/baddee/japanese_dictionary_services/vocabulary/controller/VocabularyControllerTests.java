@@ -144,6 +144,53 @@ class VocabularyControllerTests {
 	}
 
 	@Nested
+	class ContainsKanji {
+
+		@Test
+		void returnsWordsInServiceOrderWithPageMetadata() throws Exception {
+			given(vocabulary.searchEntriesContainingKanji("猫", PageRequest.of(0, 20)))
+				.willReturn(new PageImpl<>(List.of(TABERU, TANMA), PageRequest.of(0, 20), 2));
+
+			mvc.perform(get(BASE).param("containsKanji", "猫"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[0].entSeq", is(1358280)))
+				.andExpect(jsonPath("$.content[1].entSeq", is(2083020)))
+				.andExpect(jsonPath("$.page.totalElements", is(2)));
+		}
+
+		@Test
+		void isPagedByPageAndSize() throws Exception {
+			given(vocabulary.searchEntriesContainingKanji(anyString(), any())).willReturn(new PageImpl<>(List.of()));
+
+			mvc.perform(get(BASE).param("containsKanji", "猫").param("page", "2").param("size", "5"))
+				.andExpect(status().isOk());
+
+			verify(vocabulary).searchEntriesContainingKanji(eq("猫"), eq(PageRequest.of(2, 5)));
+		}
+
+		@Test
+		void invalidPageOrSizeIs400() throws Exception {
+			mvc.perform(get(BASE).param("containsKanji", "猫").param("page", "-1")).andExpect(status().isBadRequest());
+			mvc.perform(get(BASE).param("containsKanji", "猫").param("size", "101")).andExpect(status().isBadRequest());
+			verifyNoInteractions(vocabulary);
+		}
+
+		@Test
+		void blankOrMultiCharacterValueIs400() throws Exception {
+			mvc.perform(get(BASE).param("containsKanji", " ")).andExpect(status().isBadRequest());
+			mvc.perform(get(BASE).param("containsKanji", "猫犬")).andExpect(status().isBadRequest());
+			verifyNoInteractions(vocabulary);
+		}
+
+		@Test
+		void givingBothQAndContainsKanjiIs400() throws Exception {
+			mvc.perform(get(BASE).param("q", "cat").param("containsKanji", "猫"))
+				.andExpect(status().isBadRequest());
+			verifyNoInteractions(vocabulary);
+		}
+	}
+
+	@Nested
 	class Search {
 
 		@Test

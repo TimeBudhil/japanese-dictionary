@@ -8,12 +8,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.Statement;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
 import baddee.japanese_dictionary_services.support.IntegrationTest;
 
-/** Checks R1.1 to R1.3 over HTTP against the seed data (D99). */
+/** Checks R1.1 to R1.3 and R1.5 over HTTP against the seed data (D99). */
 class VocabularyModuleIT extends IntegrationTest {
 
 	private static final String BASE = "/api/v1/vocabulary";
@@ -51,5 +55,44 @@ class VocabularyModuleIT extends IntegrationTest {
 		mockMvc.perform(get(BASE).param("q", "日本").param("page", "600").param("size", "20"))
 				.andExpect(status().isBadRequest())
 				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+	}
+
+	@Test
+	void containsKanjiListsActiveWordsUsingItCommonFirst() throws Exception {
+		mockMvc.perform(get(BASE).param("containsKanji", "猫"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[0].kanji", hasItem("猫")))
+				.andExpect(jsonPath("$.content[0].common").value(true))
+				.andExpect(jsonPath("$.content[?(@.kanji[0] == '猫タワー')]").exists())
+				.andExpect(jsonPath("$.page.totalElements").value(2));
+	}
+
+	@Test
+	void containsKanjiIsPagedByPageAndSize() throws Exception {
+		mockMvc.perform(get(BASE).param("containsKanji", "猫").param("page", "1").param("size", "1"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content.length()").value(1))
+				.andExpect(jsonPath("$.content[0].kanji[0]").value("猫タワー"))
+				.andExpect(jsonPath("$.page.number").value(1))
+				.andExpect(jsonPath("$.page.totalElements").value(2));
+	}
+
+	/**
+	 * A retired entry keeps its Postgres row but has no search document (D76), so it is inserted into
+	 * Postgres only, as the owner (the app's role is read-only), with a writing that contains 猫.
+	 */
+	@Test
+	void retiredWordContainingTheKanjiIsNotReturned() throws Exception {
+		try (Connection c = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(),
+				postgres.getPassword()); Statement st = c.createStatement()) {
+			st.execute("insert into vocab_entry (ent_seq, common, retired_at) values (9999001, true, now())"
+					+ " on conflict do nothing");
+			st.execute("insert into reading (kanji, text, ent_seq) select true, '猫又', 9999001"
+					+ " where not exists (select 1 from reading where ent_seq = 9999001)");
+		}
+		mockMvc.perform(get(BASE).param("containsKanji", "猫").param("size", "100"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[?(@.entSeq == 9999001)]").isEmpty())
+				.andExpect(jsonPath("$.page.totalElements").value(2));
 	}
 }

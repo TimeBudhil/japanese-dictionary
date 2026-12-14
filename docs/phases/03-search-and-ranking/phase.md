@@ -105,3 +105,4 @@ This phase builds the `search` module's `GET /api/v1/search`. It detects the inp
 - X10 must land in the updater and the data be re-imported before R7.5 and R14.6 can be verified; `JmdictModuleIT` there currently asserts the expanded text and changes with it (D96, D124). On this service, `VocabSense` and the `Sense` columns for POS and misc then hold codes.
 - Docker-only IT runs collect here if this machine has no Docker, and the tasks stay 🔵 (D100).
 - Phase 04's task that adds sentences to unified search waits for this phase's merge (D101).
+- Task 03 (R1.5), Docker-only: run `VocabularyModuleIT` and check the three `containsKanji` cases (猫 then 猫タワー, paging, and the retired 猫又 inserted as owner without an ES document is absent).
