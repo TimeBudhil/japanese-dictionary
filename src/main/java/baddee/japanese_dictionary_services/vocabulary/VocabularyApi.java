@@ -42,4 +42,13 @@ public interface VocabularyApi {
 	 * @throws VocabPageTooDeepException (400) if the page ends past the first 10,000 hits
 	 */
 	Page<VocabEntryDetail> searchEntries(String query, Pageable pageable);
+
+	/**
+	 * Active words whose writing contains {@code kanji}, common words first, paged (R1.5).
+	 * Retired entries have no search document, so they never appear. An empty or blank
+	 * {@code kanji} returns an empty page.
+	 *
+	 * @throws VocabPageTooDeepException (400) if the page ends past the first 10,000 hits
+	 */
+	Page<VocabEntryDetail> searchEntriesContainingKanji(String kanji, Pageable pageable);
 }

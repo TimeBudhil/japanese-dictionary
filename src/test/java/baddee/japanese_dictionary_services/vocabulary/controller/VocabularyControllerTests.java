@@ -58,21 +58,21 @@ class VocabularyControllerTests {
 	private static final String BASE = "/api/v1/vocabulary";
 	private static final String ALLOWED_ORIGIN = "http://localhost:5173"; // from application.properties
 
-	// Fixtures copy real JMdict entries as the updater stores them (D77), including the
-	// expanded POS/misc text (not codes, X10).
+	// Fixtures copy real JMdict entries as the updater stores them (D77), with POS/misc as
+	// JMdict codes (X10, D124).
 
 	/** 食べる: two kanji writings, one kana reading, two senses, common. */
 	private static final VocabEntryDetail TABERU = new VocabEntryDetail(1358280L, true,
 			List.of("食べる", "喰べる"), List.of("たべる"),
-			List.of(new VocabSense(List.of("to eat"), List.of("Ichidan verb", "transitive verb"), List.of()),
+			List.of(new VocabSense(List.of("to eat"), List.of("v1", "vt"), List.of()),
 					new VocabSense(List.of("to live on (e.g. a salary)", "to live off", "to subsist on"),
-							List.of("Ichidan verb", "transitive verb"), List.of())));
+							List.of("v1", "vt"), List.of())));
 
 	/** たんま: kana-only (no kanji writing), not common, one misc tag. */
 	private static final VocabEntryDetail TANMA = new VocabEntryDetail(2083020L, false,
 			List.of(), List.of("タンマ", "たんま"),
 			List.of(new VocabSense(List.of("truce (during a children's game)", "time out", "King's X"),
-					List.of("noun (common) (futsuumeishi)"), List.of("children's language"))));
+					List.of("n"), List.of("chn"))));
 
 	@Autowired
 	private MockMvc mvc;
@@ -96,7 +96,7 @@ class VocabularyControllerTests {
 				.andExpect(jsonPath("$.readings", contains("たべる")))
 				.andExpect(jsonPath("$.senses", hasSize(2)))
 				.andExpect(jsonPath("$.senses[0].glosses", contains("to eat")))
-				.andExpect(jsonPath("$.senses[0].partsOfSpeech", contains("Ichidan verb", "transitive verb")))
+				.andExpect(jsonPath("$.senses[0].partsOfSpeech", contains("v1", "vt")))
 				.andExpect(jsonPath("$.senses[1].glosses", contains("to live on (e.g. a salary)", "to live off", "to subsist on")));
 		}
 
@@ -108,7 +108,7 @@ class VocabularyControllerTests {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.kanji", hasSize(0)))
 				.andExpect(jsonPath("$.common", is(false)))
-				.andExpect(jsonPath("$.senses[0].miscTags", contains("children's language")));
+				.andExpect(jsonPath("$.senses[0].miscTags", contains("chn")));
 		}
 
 		@Test
@@ -140,6 +140,53 @@ class VocabularyControllerTests {
 				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
 				.andExpect(jsonPath("$.detail", is("An unexpected error occurred.")))
 				.andExpect(content().string(not(containsString("hunter2"))));
+		}
+	}
+
+	@Nested
+	class ContainsKanji {
+
+		@Test
+		void returnsWordsInServiceOrderWithPageMetadata() throws Exception {
+			given(vocabulary.searchEntriesContainingKanji("猫", PageRequest.of(0, 20)))
+				.willReturn(new PageImpl<>(List.of(TABERU, TANMA), PageRequest.of(0, 20), 2));
+
+			mvc.perform(get(BASE).param("containsKanji", "猫"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[0].entSeq", is(1358280)))
+				.andExpect(jsonPath("$.content[1].entSeq", is(2083020)))
+				.andExpect(jsonPath("$.page.totalElements", is(2)));
+		}
+
+		@Test
+		void isPagedByPageAndSize() throws Exception {
+			given(vocabulary.searchEntriesContainingKanji(anyString(), any())).willReturn(new PageImpl<>(List.of()));
+
+			mvc.perform(get(BASE).param("containsKanji", "猫").param("page", "2").param("size", "5"))
+				.andExpect(status().isOk());
+
+			verify(vocabulary).searchEntriesContainingKanji(eq("猫"), eq(PageRequest.of(2, 5)));
+		}
+
+		@Test
+		void invalidPageOrSizeIs400() throws Exception {
+			mvc.perform(get(BASE).param("containsKanji", "猫").param("page", "-1")).andExpect(status().isBadRequest());
+			mvc.perform(get(BASE).param("containsKanji", "猫").param("size", "101")).andExpect(status().isBadRequest());
+			verifyNoInteractions(vocabulary);
+		}
+
+		@Test
+		void blankOrMultiCharacterValueIs400() throws Exception {
+			mvc.perform(get(BASE).param("containsKanji", " ")).andExpect(status().isBadRequest());
+			mvc.perform(get(BASE).param("containsKanji", "猫犬")).andExpect(status().isBadRequest());
+			verifyNoInteractions(vocabulary);
+		}
+
+		@Test
+		void givingBothQAndContainsKanjiIs400() throws Exception {
+			mvc.perform(get(BASE).param("q", "cat").param("containsKanji", "猫"))
+				.andExpect(status().isBadRequest());
+			verifyNoInteractions(vocabulary);
 		}
 	}
 
