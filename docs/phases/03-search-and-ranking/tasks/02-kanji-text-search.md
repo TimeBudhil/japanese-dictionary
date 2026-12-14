@@ -6,13 +6,13 @@
 
 **Covers:** R2.5
 
-**Status:** `🔵` built, not verified (branch `phase/03-search-and-ranking`)
+**Status:** `✅` verified (branch `phase/03-search-and-ranking`)
 
-- [ ] R2.5's criterion holds: `q=cat` and `q=ねこ` each return 猫 first
-- [ ] `q=neko` (romaji) returns 猫 first
-- [ ] `q=日本語` returns 日, 本 and 語
-- [ ] An exact match ranks before a prefix match, and equal tiers are ordered by frequency
-- [ ] Results are paged, and bare rows and retired kanji never appear
-- [ ] The public kanji API returns candidates for a query, and `KanjiModuleIT` covers these cases
+- [x] R2.5's criterion holds: `q=cat` and `q=ねこ` each return 猫 first
+- [x] `q=neko` (romaji) returns 猫 first
+- [x] `q=日本語` returns 日, 本 and 語
+- [x] An exact match ranks before a prefix match, and equal tiers are ordered by frequency
+- [x] Results are paged, and bare rows and retired kanji never appear
+- [x] The public kanji API returns candidates for a query, and `KanjiModuleIT` covers these cases
 
-_Unverified:_ every item. Their checks are `KanjiModuleIT` cases (written, compile) that need Testcontainers, and this machine has no Docker (D100). Run `./mvnw -o verify -Dit.test=KanjiModuleIT` where Docker is available. The controller and query-term unit tests (`KanjiControllerTests$SearchByText`, `KanjiQueryTermsTests`) and `ModularityTests` pass without Docker, but the native SQL in `KanjiRepository.searchText` has not run against Postgres.
+_Verified 2026-12-14:_ `KanjiModuleIT` passes (17/17) on the regenerated seed. Its first Docker run found the empty-list placeholder `\u0000` rejected by Postgres; it is now U+FFFF.

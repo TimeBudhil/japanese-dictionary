@@ -6,11 +6,11 @@
 
 **Covers:** R1.5
 
-**Status:** `🔵` built, not verified (branch `phase/03-search-and-ranking`)
+**Status:** `✅` verified (branch `phase/03-search-and-ranking`)
 
-- [ ] R1.5's criterion holds: `containsKanji=猫` on seed data returns 猫 and 猫タワー, with 猫 (common) first
-- [ ] The list is paged by `page` and `size`
-- [ ] A retired word containing the kanji is not returned
+- [x] R1.5's criterion holds: `containsKanji=猫` on seed data returns 猫 and 猫タワー, with 猫 (common) first
+- [x] The list is paged by `page` and `size`
+- [x] A retired word containing the kanji is not returned
 - [x] `VocabularyModuleIT` covers these cases
 
-_Unverified:_ the first three items need the Docker-only `VocabularyModuleIT` (Testcontainers Postgres and Elasticsearch), and this machine has no Docker. Their cases are written and compile (`containsKanjiListsActiveWordsUsingItCommonFirst`, `containsKanjiIsPagedByPageAndSize`, `retiredWordContainingTheKanjiIsNotReturned`); the controller's parameter handling and the wildcard query text are covered by plain unit tests that pass.
+_Verified 2026-12-14:_ `VocabularyModuleIT` passes (8/8) on the regenerated seed, including the three `containsKanji` cases.
