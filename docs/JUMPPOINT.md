@@ -2,13 +2,13 @@
 
 Read this first, every session. It points to the rest; read only what the task needs.
 
-_Last updated: 2026-12-05_
+_Last updated: 2026-12-06_
 
 ## Next
 
-- **Phase 02: Normalization and parsing:** `⬜`, blocked by nothing. Closes R5.1–R5.4, R6.1–R6.4. See [PLAN.md § 02](PLAN.md#02-normalization-and-parsing).
-- **Next action:** frontier task [01: Romaji to kana and NormalizationApi](phases/02-normalization-and-parsing/tasks/01-romaji-to-kana.md); run `implement-phase` on phase 02. Context: [phases/02-normalization-and-parsing/phase.md](phases/02-normalization-and-parsing/phase.md).
-- **After that:** 03, 04 and 05 in order (D101). Phase 07 (Docker-only) can run beside them on a Docker machine; once 04 is done, 08 and 10 can run beside 05.
+- **Phase 03: Search and ranking:** `⬜`, blocked by nothing (02 is `✅`). Closes R7.1–R7.7, R1.5, R2.5, R14.6. See [PLAN.md § 03](PLAN.md#03-search-and-ranking).
+- **Next action:** no phase doc yet; run `to-phase-doc` on phase 03, then `to-tasks`. R14.6 (X10 in the updater) still says "decision pending" and R7.5 waits on it.
+- **After that:** phases 04 and 05 are also unblocked and can run beside 03 in other windows, each needing `to-phase-doc` first; only 04's task that adds sentences to search waits for 03 to be merged (D101). Phase 07 (Docker-only) can run beside them on a Docker machine. Once 03 and 04 are done, 10 can start; once 04 is done, 08; once 05 is done, 09.
 
 ## Open questions
 
@@ -44,4 +44,4 @@ Bump `_Last updated_` in each doc you change.
 | [PLAN.md](PLAN.md) | Ordered phases of R-ids with dependencies and status (≤ 150 lines) |
 | [GLOSSARY.md](GLOSSARY.md) | Domain terms |
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
-| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Only 02 has a folder now: phase doc and 7 tasks, all `⬜`. |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. None exist now: 00–02 are archived and 03–05 have no phase doc yet |

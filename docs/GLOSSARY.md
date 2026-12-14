@@ -1,11 +1,12 @@
 # japanese-dictionary-services: Glossary
 
-_Last updated: 2026-12-05_
+_Last updated: 2026-12-06_
 
 ## Terms
 
 | Term | Meaning | Avoid |
 |---|---|---|
+| assumed word class | The word class a deinflection candidate is taken to have (`WordClass`, carrying its JMdict POS tag), so `search` can match it to vocabulary (D119) | |
 | bare row | A `kanji` row with only KanjiVG stroke paths (radical forms such as ⺉); `codepoint IS NULL` identifies them | |
 | candidate | A hit a module returns to `search` before ranking | |
 | deinflection chain | The named steps from an inflected form back to its dictionary form (potential + negative + past) (D110) | |
@@ -19,16 +20,16 @@ _Last updated: 2026-12-05_
 | index words | `example_sentence.index_words`: a space-separated list of headwords, a loose link to vocab with no foreign key | |
 | input language | `lang=auto\|ja\|en` on search, romaji first in `auto`, and the search box's Auto \| Japanese \| English toggle (R7.7, D116) | |
 | JmdictFurigana | Furigana source (CC BY-SA), keyed by writing + reading, no `ent_seq` (D106) | |
-| kana alternative | A second kana spelling of romaji (zu → づ besides ず), tried only when the main spelling finds nothing (D120) | |
+| kana alternative | A second kana spelling of romaji (zu → づ besides ず), tried only when the main spelling finds nothing (D120); in `KanaConversion`, `kana` is the main spelling and `alternatives` the rest | |
 | `kanji` (module) | Kanji, radicals, radical search (Postgres only) | |
 | keb / reb | JMdict kanji writing / kana reading | |
 | `lists` (module) | Premade read-only lists, and word of the day | |
 | match tier | Ranking class: exact > deinflected > prefix > partial | |
 | `names` (module) | Names, search by kanji, reading or translation (Postgres only) | |
-| `normalization` (module) | Romaji → kana, era years, numerals | |
+| `normalization` (module) | Romaji → kana, era years, numerals; public API `NormalizationApi` | |
 | old JLPT | `kanji.jlpt`: the old 1–4 scale, `oldJlpt` in the API | |
 | OpenJLPT | Word-level JLPT source (CC BY-SA 4.0), each word carries a `jmdict_id` (D111) | |
-| `parsing` (module) | Input type, deinflection, sentence splitting | |
+| `parsing` (module) | Input type, deinflection, sentence splitting; public API `ParsingApi` | |
 | quoted input | ASCII in double quotes (`"date"`): always searched as English, never converted to kana (D116) | ambiguous input |
 | RADKFILE stand-in | A radical written as a kanji containing it (犯 for 犭); returned as stored | |
 | retired entry | Gone upstream; row kept, ES document deleted | |

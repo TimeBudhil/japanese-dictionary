@@ -30,6 +30,7 @@
 		<java.version>25</java.version>
 		<spring-modulith.version>2.1.2</spring-modulith.version>
 		<springdoc.version>3.2.0</springdoc.version>
+		<lucene.version>10.4.0</lucene.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -68,6 +69,13 @@
 			<groupId>org.springdoc</groupId>
 			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
 			<version>${springdoc.version}</version>
+		</dependency>
+		<!-- Kuromoji sentence splitting (D117). Version pinned to the Lucene the ES 9.4.x server bundles
+		     (lucene-core 10.4.0 in elasticsearch 9.4.0-9.4.8 poms; docker-compose runs 9.4.8). -->
+		<dependency>
+			<groupId>org.apache.lucene</groupId>
+			<artifactId>lucene-analysis-kuromoji</artifactId>
+			<version>${lucene.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.postgresql</groupId>

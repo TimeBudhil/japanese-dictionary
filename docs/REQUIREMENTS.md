@@ -1,6 +1,6 @@
 # japanese-dictionary-services: Requirements
 
-_Last updated: 2026-12-05_
+_Last updated: 2026-12-06_
 
 ## Summary
 
@@ -60,32 +60,32 @@ _Module: `sentences`_
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R4.1 | `GET /api/v1/sentences/{id}` returns a Japanese sentence with its English translation, without the raw `index_words`. Retired sentences are returned unchanged (D98) | Seed sentence 170682 returns 200. An unknown id returns 404 | `⬜` |
-| R4.2 | `GET /api/v1/sentences?word=` returns sentences whose index words contain that headword, paged. Sentences marked as a good example of the word (`~`) come first, then shorter ones, then by id (D97) | `word=食べる` returns only sentences that list 食べる in `index_words`, with the seed sentence marked `~` first | `⬜` blocked by X12 |
+| R4.2 | `GET /api/v1/sentences?word=` returns sentences whose index words contain that headword, paged. Sentences marked as a good example of the word (`~`) come first, then shorter ones, then by id (D97) | `word=食べる` returns only sentences that list 食べる in `index_words`, with the seed sentence marked `~` first | `⬜` |
 | R4.3 | `GET /api/v1/sentences?q=` searches the Japanese or English text in ES, paged, with no retired sentences. Until X2 it uses the default analyzers (D98) | `q=eat` returns sentences whose English contains "eat" | `⬜` (match quality needs X2) |
 | R4.4 | `SentencesApi` exposes both searches to `search` and for "example sentences of this word" | `ApplicationModules.verify()` passes, and `search` uses only `SentencesApi` | `⬜` |
 | R4.5 | Sentence detail returns its words as segments, each linked to a vocab `ent_seq` when one matches (uses `ParsingApi` R6.3 and `VocabularyApi`) | Every segment of seed sentence 170682 that is a dictionary word carries an `ent_seq` | `⬜` needs R6 |
 
-### R5: Input normalization `⬜`
+### R5: Input normalization `✅`
 
 _Module: `normalization` · own table-driven code (D104)_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R5.1 | Converts romaji to kana in Hepburn and wāpuro spellings: ん before a vowel or y, っ from doubled consonants, long vowels. Spellings with two kana forms return a main form plus alternatives (D120) | `konnichiha`→こんにちは, `kan'i`→かんい, `gakkou`→がっこう, `tōkyō`→とうきょう, `zu`→ず with alternative づ | `⬜` |
-| R5.2 | Converts era years to Gregorian years and back, for the Meiji to Reiwa eras, including 元年. A year past its era's end is rejected (D109) | 令和7年 ↔ 2025, 平成元年 → 1989. 平成40年 is rejected | `⬜` |
-| R5.3 | Converts kanji numerals to digits and back, up to 兆, including mixed forms and 〇-style digits. No decimals (D109) | 二千二十五 ↔ 2025, 三億 → 300000000, 2万5千 → 25000, 二〇二五 → 2025 | `⬜` |
-| R5.4 | `NormalizationApi` is the only entry point other modules use | `verify()` passes. Unit tests cover each table | `⬜` |
+| R5.1 | Converts romaji to kana in Hepburn and wāpuro spellings: ん before a vowel or y, っ from doubled consonants, long vowels. Spellings with two kana forms return a main form plus alternatives (D120) | `konnichiha`→こんにちは, `kan'i`→かんい, `gakkou`→がっこう, `tōkyō`→とうきょう, `zu`→ず with alternative づ | `✅` |
+| R5.2 | Converts era years to Gregorian years and back, for the Meiji to Reiwa eras, including 元年. A year past its era's end is rejected (D109) | 令和7年 ↔ 2025, 平成元年 → 1989. 平成40年 is rejected | `✅` |
+| R5.3 | Converts kanji numerals to digits and back, up to 兆, including mixed forms and 〇-style digits. No decimals (D109) | 二千二十五 ↔ 2025, 三億 → 300000000, 2万5千 → 25000, 二〇二五 → 2025 | `✅` |
+| R5.4 | `NormalizationApi` is the only entry point other modules use | `verify()` passes. Unit tests cover each table | `✅` |
 
-### R6: Input parsing `⬜`
+### R6: Input parsing `✅`
 
 _Module: `parsing` · Kuromoji + own deinflector (D105)_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R6.1 | Detects the input type: English, romaji or Japanese. ASCII that is valid romaji is romaji unless it's in double quotes; other ASCII is English. There is no name detection: the learner picks the type (D112, D116) | `eat`→English, `taberu`→romaji, `sake`→romaji, `"sake"`→English, `食べる`→Japanese | `⬜` |
-| R6.2 | Deinflects a word to its dictionary form and names the chain of inflections, for the forms in D110, up to 5 steps | 食べられなかった → 食べる (potential + negative + past). 行かせられたくない → 行く (causative-passive + たい + negative) | `⬜` |
-| R6.3 | Splits a sentence into words | 私は学生です → 私 / は / 学生 / です | `⬜` |
-| R6.4 | `ParsingApi` is the only entry point other modules use | `verify()` passes | `⬜` |
+| R6.1 | Detects the input type: English, romaji or Japanese. ASCII that is valid romaji is romaji unless it's in double quotes; other ASCII is English. There is no name detection: the learner picks the type (D112, D116) | `eat`→English, `taberu`→romaji, `sake`→romaji, `"sake"`→English, `食べる`→Japanese | `✅` |
+| R6.2 | Deinflects a word to its dictionary form and names the chain of inflections, for the forms in D110, up to 5 steps | 食べられなかった → 食べる (potential + negative + past). 行かせられたくない → 行く (causative-passive + たい + negative) | `✅` |
+| R6.3 | Splits a sentence into words | 私は学生です → 私 / は / 学生 / です | `✅` |
+| R6.4 | `ParsingApi` is the only entry point other modules use | `verify()` passes | `✅` |
 
 ### R7: Unified search `⬜`
 
@@ -463,7 +463,7 @@ _Skipped areas:_ usability: covered by the front-end requirements and N4.1, data
 - **D98:** Sentence detail returns retired sentences unchanged and leaves out raw `index_words`. Text search uses ES default analyzers until X2: `match_phrase` on Japanese, `match` on English, then by id
 - **D99:** Integration tests are `*IT`, run by Failsafe in `./mvnw verify` only; single Postgres and ES containers load the same `docker/` seed files; a minimal GitHub Actions workflow runs `./mvnw verify`
 - **D100:** Work without Docker goes on to 🔵; its Docker-only steps collect in the phase doc (`docs/phases/NN-slug/phase.md`), done in one sitting on a Docker machine
-- **D101:** The five-step build order, now PLAN phases 02–06
+- **D101:** The build order: phase 02 (normalization and parsing) first, then phases 03 (search), 04 (sentences) and 05 (lists) in parallel. The one ordering inside them: 04's task that adds sentences to unified search waits until 03's search module is merged
 - **D102:** _Retired 2026-11-26: replaced by D103._
 - **D103:** Docs follow the standard `docs/` set: REQUIREMENTS, GLOSSARY, PLAN with `phases/`, HISTORY and JUMPPOINT; REQUIREMENTS rows and phase task files are the task list (replaces D78, D95, D102)
 - **D104:** Normalization is our own table-driven code, with unit tests per table (was O2)
