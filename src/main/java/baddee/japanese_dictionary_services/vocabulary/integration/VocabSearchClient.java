@@ -61,15 +61,17 @@ public class VocabSearchClient {
 	}
 
 	/**
-	 * Candidates for {@code query}, one page at a time. A blank query returns an empty page
-	 * (whatever the page). Any {@code Sort} on {@code pageable} is ignored: the order is always
-	 * best first (D36).
+	 * Candidates for {@code query}, one page at a time, narrowed to words carrying every tag (AND,
+	 * none means no narrowing), each matched as a part-of-speech or misc code (R7.5). With a blank
+	 * query and tags it lists the tagged words, tier {@code EXACT} (a filter, not a ranked
+	 * search). Blank query and no tags is an empty page (whatever the page). Any {@code Sort} on
+	 * {@code pageable} is ignored: the order is always best first (D36).
 	 *
 	 * @throws VocabPageTooDeepException if the page ends past the first 10,000 hits
 	 */
-	public Page<VocabCandidate> findCandidates(String query, Pageable pageable) {
+	public Page<VocabCandidate> findCandidates(String query, List<String> tags, Pageable pageable) {
 		String text = query == null ? "" : query.strip();
-		if (text.isEmpty()) {
+		if (text.isEmpty() && tags.isEmpty()) {
 			return Page.empty(pageable);
 		}
 		if (pageable.getOffset() + pageable.getPageSize() > MAX_RESULT_WINDOW) {
@@ -79,7 +81,7 @@ public class VocabSearchClient {
 		Pageable page = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize());
 
 		NativeQuery request = NativeQuery.builder()
-				.withQuery(candidateQuery(text))
+				.withQuery(withTags(text.isEmpty() ? null : candidateQuery(text), tags))
 				// Unique last key: equal-score hits (all exact, all prefix) keep one order across
 				// pages, so none repeat or go missing. unmappedType: no error on an empty index.
 				.withSort(
@@ -93,7 +95,9 @@ public class VocabSearchClient {
 
 		SearchHits<VocabDocument> hits = operations.search(request, VocabDocument.class);
 		List<VocabCandidate> candidates = hits.getSearchHits().stream()
-				.map(VocabSearchClient::toCandidate)
+				.map(hit -> text.isEmpty()
+						? new VocabCandidate(Long.parseLong(hit.getId()), MatchTier.EXACT, hit.getContent().isCommon())
+						: toCandidate(hit))
 				.toList();
 		return new PageImpl<>(candidates, page, hits.getTotalHits());
 	}
@@ -135,6 +139,22 @@ public class VocabSearchClient {
 	static Query containsKanjiQuery(String kanji) {
 		String escaped = kanji.replace("\\", "\\\\").replace("*", "\\*").replace("?", "\\?");
 		return Query.of(q -> q.wildcard(w -> w.field(VocabDocument.KANJI).value("*" + escaped + "*")));
+	}
+
+	/** {@code ranked} (may be null) plus one filter per tag: the code is in {@code pos} or {@code misc}. */
+	static Query withTags(Query ranked, List<String> tags) {
+		return Query.of(q -> q.bool(b -> {
+			if (ranked != null) {
+				b.must(ranked);
+			}
+			for (String tag : tags) {
+				b.filter(f -> f.bool(o -> o
+						.should(t -> t.term(term -> term.field(VocabDocument.POS).value(tag)))
+						.should(t -> t.term(term -> term.field(VocabDocument.MISC).value(tag)))
+						.minimumShouldMatch("1")));
+			}
+			return b;
+		}));
 	}
 
 	static Query candidateQuery(String text) {

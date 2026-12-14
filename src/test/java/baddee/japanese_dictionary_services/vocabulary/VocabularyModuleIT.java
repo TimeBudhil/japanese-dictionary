@@ -1,6 +1,7 @@
 package baddee.japanese_dictionary_services.vocabulary;
 
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasItems;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -17,7 +18,7 @@ import org.springframework.http.MediaType;
 
 import baddee.japanese_dictionary_services.support.IntegrationTest;
 
-/** Checks R1.1 to R1.3 and R1.5 over HTTP against the seed data (D99). */
+/** Checks R1.1 to R1.3, R1.5 and the vocabulary part of R7.5 over HTTP against the seed data (D99). */
 class VocabularyModuleIT extends IntegrationTest {
 
 	private static final String BASE = "/api/v1/vocabulary";
@@ -102,5 +103,53 @@ class VocabularyModuleIT extends IntegrationTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.content[?(@.entSeq == 9999001)]").isEmpty())
 				.andExpect(jsonPath("$.page.totalElements").value(2));
+	}
+
+	// R7.5, vocabulary part. In the seed, やばい (1012840) and 猫 (1467640, a slang sense) carry sl.
+
+	@Test
+	void tagFilterReturnsOnlyWordsTaggedSlang() throws Exception {
+		mockMvc.perform(get(BASE).param("tags", "sl"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.page.totalElements").value(2))
+				.andExpect(jsonPath("$.content[*].entSeq", containsInAnyOrder(1012840, 1467640)));
+	}
+
+	@Test
+	void twoTagsReturnOnlyWordsCarryingBoth() throws Exception {
+		// sl alone is やばい and 猫; adding adj-i (a part of speech) leaves やばい.
+		mockMvc.perform(get(BASE).param("tags", "sl,adj-i"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.page.totalElements").value(1))
+				.andExpect(jsonPath("$.content[0].entSeq").value(1012840));
+		mockMvc.perform(get(BASE).param("tags", "sl,v1"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.page.totalElements").value(0));
+	}
+
+	@Test
+	void tagFilterWithNoQueryIsPaged() throws Exception {
+		mockMvc.perform(get(BASE).param("tags", "sl").param("size", "1").param("page", "1"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content.length()").value(1))
+				.andExpect(jsonPath("$.page.totalElements").value(2))
+				.andExpect(jsonPath("$.page.number").value(1));
+	}
+
+	@Test
+	void tagFilterWithAQueryNarrowsTheQueryResults() throws Exception {
+		mockMvc.perform(get(BASE).param("q", "猫").param("tags", "sl"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.page.totalElements").value(1))
+				.andExpect(jsonPath("$.content[0].entSeq").value(1467640));
+		mockMvc.perform(get(BASE).param("q", "猫"))
+				.andExpect(jsonPath("$.page.totalElements").value(2));
+	}
+
+	@Test
+	void unknownTagIsA400() throws Exception {
+		mockMvc.perform(get(BASE).param("tags", "sl,notatag"))
+				.andExpect(status().isBadRequest())
+				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
 	}
 }
