@@ -55,6 +55,11 @@ public class VocabEntryReader {
 				.toList();
 	}
 
+	@Transactional(readOnly = true)
+	public java.util.Set<String> findAllTagCodes() {
+		return new java.util.HashSet<>(repository.findAllTagCodes());
+	}
+
 	static VocabEntryDetail toDetail(VocabEntry entry) {
 		List<Reading> readings = entry.getReadings();
 		return new VocabEntryDetail(

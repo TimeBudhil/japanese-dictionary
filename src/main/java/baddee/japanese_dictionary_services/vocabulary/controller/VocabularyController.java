@@ -5,6 +5,8 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
@@ -52,26 +54,38 @@ public class VocabularyController {
 	 * as a page (D28). A page past the first 10,000 hits is a 400.
 	 *
 	 * <p>With {@code containsKanji} instead of {@code q}: the active words whose writing
-	 * contains that one kanji, common first (R1.5). Exactly one of the two is required.
+	 * contains that one kanji, common first (R1.5). Give {@code q}, {@code tags} or
+	 * {@code containsKanji}; the last stands alone.
+	 *
+	 * <p>{@code tags}: comma-separated JMdict part-of-speech or misc codes (such as {@code sl}),
+	 * all of which a word must carry (AND), with or without {@code q} (R7.5). Unknown code: 400.
 	 */
 	@GetMapping
 	public Page<VocabEntryDetail> search(
 			@RequestParam(required = false) @Size(max = MAX_QUERY_LENGTH) String q,
 			@RequestParam(required = false) @Pattern(regexp = "^\\S$") String containsKanji,
+			@RequestParam(required = false) List<String> tags,
 			@RequestParam(defaultValue = "0") @Min(0) int page,
 			@RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
 		boolean hasQ = q != null;
 		boolean hasKanji = containsKanji != null;
-		if (hasQ == hasKanji) {
-			throw badRequest("Give exactly one of q and containsKanji.");
+		List<String> tagCodes = tags == null ? List.of() : tags.stream().filter(t -> !t.isBlank()).toList();
+		if (hasKanji && (hasQ || !tagCodes.isEmpty())) {
+			throw badRequest("containsKanji cannot be combined with q or tags.");
+		}
+		if (!hasKanji && !hasQ && tagCodes.isEmpty()) {
+			throw badRequest("Give q, tags or containsKanji.");
 		}
 		if (hasKanji) {
 			return vocabulary.searchEntriesContainingKanji(containsKanji, PageRequest.of(page, size));
 		}
-		if (q.isBlank()) {
+		if (hasQ && q.isBlank()) {
 			throw badRequest("q must not be blank.");
 		}
-		return vocabulary.searchEntries(q, PageRequest.of(page, size));
+		if (tagCodes.isEmpty()) {
+			return vocabulary.searchEntries(q, PageRequest.of(page, size));
+		}
+		return vocabulary.searchEntries(q, tagCodes, PageRequest.of(page, size));
 	}
 
 	private static ErrorResponseException badRequest(String detail) {

@@ -51,4 +51,18 @@ public interface VocabularyApi {
 	 * @throws VocabPageTooDeepException (400) if the page ends past the first 10,000 hits
 	 */
 	Page<VocabEntryDetail> searchEntriesContainingKanji(String kanji, Pageable pageable);
+
+	/**
+	 * {@link #findCandidates(String, Pageable)} narrowed to words carrying <b>every</b> tag in
+	 * {@code tags} (AND), each a JMdict part-of-speech or misc code such as {@code sl} (R7.5,
+	 * D124). With a blank {@code query} it lists the tagged words, common first, then by id. An
+	 * empty {@code tags} behaves like the two-argument method.
+	 *
+	 * @throws UnknownTagException (400) if a tag is not a code in the data
+	 * @throws VocabPageTooDeepException (400) if the page ends past the first 10,000 hits
+	 */
+	Page<VocabCandidate> findCandidates(String query, List<String> tags, Pageable pageable);
+
+	/** {@link #findCandidates(String, List, Pageable)} with each candidate loaded as a full entry. */
+	Page<VocabEntryDetail> searchEntries(String query, List<String> tags, Pageable pageable);
 }

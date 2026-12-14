@@ -102,6 +102,6 @@ This phase builds the `search` module's `GET /api/v1/search`. It detects the inp
 
 ## Further Notes
 
-- X10 is built on the updater branch `x10-tag-codes`, re-imported (snapshot `full-x10`) and checked; the seed files are regenerated from that load. Elasticsearch carries no POS or misc yet: task 05 adds it as X13 (R14.9) before R7.5 (D96, D124).
+- X10 is built on the updater branch `x10-tag-codes`, re-imported (snapshot `full-x10`) and checked; the seed files are regenerated from that load. X13 (R14.9) adds POS and misc codes to the ES `vocab` document; built in task 05 on the updater branch `x13-vocab-tag-codes`, re-imported and seed regenerated (D96, D124).
 - Docker-only IT runs collect here if this machine has no Docker, and the tasks stay 🔵 (D100).
 - Phase 04's task that adds sentences to unified search waits for this phase's merge (D101).
