@@ -11,9 +11,9 @@ import java.util.Objects;
  * the whole entry.
  *
  * @param glosses English translations, most important first
- * @param partsOfSpeech JMdict part-of-speech tags as their expanded text, e.g.
- *        {@code noun (common) (futsuumeishi)}, not the code {@code n}
- * @param miscTags JMdict misc tags as their expanded text, e.g. {@code slang}
+ * @param partsOfSpeech JMdict part-of-speech codes, e.g. {@code n}, {@code v1}; labels belong to the
+ *        front-end (D124)
+ * @param miscTags JMdict misc codes, e.g. {@code sl}
  */
 public record VocabSense(List<String> glosses, List<String> partsOfSpeech, List<String> miscTags) {
 
