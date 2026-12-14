@@ -61,21 +61,13 @@ public class VocabSearchClient {
 	}
 
 	/**
-	 * Candidates for {@code query}, one page at a time. A blank query returns an empty page
-	 * (whatever the page). Any {@code Sort} on {@code pageable} is ignored: the order is always
-	 * best first (D36).
+	 * Candidates for {@code query}, one page at a time, narrowed to words carrying every tag (AND,
+	 * none means no narrowing), each matched as a part-of-speech or misc code (R7.5). With a blank
+	 * query and tags it lists the tagged words, tier {@code EXACT} (a filter, not a ranked
+	 * search). Blank query and no tags is an empty page (whatever the page). Any {@code Sort} on
+	 * {@code pageable} is ignored: the order is always best first (D36).
 	 *
 	 * @throws VocabPageTooDeepException if the page ends past the first 10,000 hits
-	 */
-	public Page<VocabCandidate> findCandidates(String query, Pageable pageable) {
-		return findCandidates(query, List.of(), pageable);
-	}
-
-	/**
-	 * {@link #findCandidates(String, Pageable)} narrowed to words carrying every tag (AND), each
-	 * matched as a part-of-speech or misc code (R7.5). With a blank query and tags it lists the
-	 * tagged words, tier {@code EXACT} (a filter, not a ranked search). Blank query and no tags
-	 * is an empty page.
 	 */
 	public Page<VocabCandidate> findCandidates(String query, List<String> tags, Pageable pageable) {
 		String text = query == null ? "" : query.strip();

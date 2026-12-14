@@ -28,7 +28,9 @@ public interface VocabularyApi {
 	 *
 	 * @throws VocabPageTooDeepException (400) if the page ends past the first 10,000 hits
 	 */
-	Page<VocabCandidate> findCandidates(String query, Pageable pageable);
+	default Page<VocabCandidate> findCandidates(String query, Pageable pageable) {
+		return findCandidates(query, List.of(), pageable);
+	}
 
 	/**
 	 * {@link #findCandidates} with each candidate loaded as a full entry, same order and same
@@ -41,7 +43,9 @@ public interface VocabularyApi {
 	 *
 	 * @throws VocabPageTooDeepException (400) if the page ends past the first 10,000 hits
 	 */
-	Page<VocabEntryDetail> searchEntries(String query, Pageable pageable);
+	default Page<VocabEntryDetail> searchEntries(String query, Pageable pageable) {
+		return searchEntries(query, List.of(), pageable);
+	}
 
 	/**
 	 * Active words whose writing contains {@code kanji}, common words first, paged (R1.5).
@@ -56,7 +60,8 @@ public interface VocabularyApi {
 	 * {@link #findCandidates(String, Pageable)} narrowed to words carrying <b>every</b> tag in
 	 * {@code tags} (AND), each a JMdict part-of-speech or misc code such as {@code sl} (R7.5,
 	 * D124). With a blank {@code query} it lists the tagged words, common first, then by id. An
-	 * empty {@code tags} behaves like the two-argument method.
+	 * empty {@code tags} behaves like the two-argument method. The codes are used as given: callers
+	 * strip them and drop blanks first.
 	 *
 	 * @throws UnknownTagException (400) if a tag is not a code in the data
 	 * @throws VocabPageTooDeepException (400) if the page ends past the first 10,000 hits

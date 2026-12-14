@@ -12,16 +12,14 @@ import jakarta.validation.constraints.Size;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.web.PagedModel;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ProblemDetail;
-import org.springframework.web.ErrorResponseException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import baddee.japanese_dictionary_services.search.dto.SearchHit;
-import baddee.japanese_dictionary_services.search.dto.SearchResponse;
+import baddee.japanese_dictionary_services.search.InvalidSearchRequestException;
+import baddee.japanese_dictionary_services.search.SearchHit;
+import baddee.japanese_dictionary_services.search.SearchResponse;
 import baddee.japanese_dictionary_services.search.models.Lang;
 import baddee.japanese_dictionary_services.search.services.SearchResult;
 import baddee.japanese_dictionary_services.search.models.CandidateType;
@@ -55,18 +53,18 @@ public class SearchController {
 			@RequestParam(defaultValue = "auto") String lang,
 			@RequestParam(defaultValue = "0") @Min(0) int page,
 			@RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-		List<String> tagCodes = tags == null ? List.of() : tags.stream().map(String::strip).filter(t -> !t.isEmpty()).toList();
+		List<String> tagCodes = tagCodes(tags);
 		boolean hasQuery = q != null && !q.isBlank();
 		if (!hasQuery && tagCodes.isEmpty()) {
-			throw badRequest("Give q, or tags to list the words with those tags.");
+			throw new InvalidSearchRequestException("Give q, or tags to list the words with those tags.");
 		}
 		Lang parsedLang = Lang.parse(lang)
-				.orElseThrow(() -> badRequest("Unknown lang '" + lang + "'. Use auto, ja or en."));
+				.orElseThrow(() -> new InvalidSearchRequestException("Unknown lang '" + lang + "'. Use auto, ja or en."));
 		Set<CandidateType> parsedTypes = parseTypes(types);
 		if (!tagCodes.isEmpty()) {
 			// D126: tags only apply to vocabulary
 			if (types != null && !types.isEmpty() && !parsedTypes.equals(EnumSet.of(CandidateType.VOCABULARY))) {
-				throw badRequest("tags can only be combined with types=vocabulary.");
+				throw new InvalidSearchRequestException("tags can only be combined with types=vocabulary.");
 			}
 			parsedTypes = EnumSet.of(CandidateType.VOCABULARY);
 		}
@@ -87,14 +85,14 @@ public class SearchController {
 				parsed.add(CandidateType.valueOf(type.strip().toUpperCase(Locale.ROOT)));
 			}
 			catch (IllegalArgumentException e) {
-				throw badRequest("Unknown type '" + type + "'. Use vocabulary, kanji or names.");
+				throw new InvalidSearchRequestException("Unknown type '" + type + "'. Use vocabulary, kanji or names.");
 			}
 		}
 		return parsed;
 	}
 
-	private static ErrorResponseException badRequest(String detail) {
-		return new ErrorResponseException(HttpStatus.BAD_REQUEST,
-				ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detail), null);
+	/** Stripped tag codes without blanks; the vocabulary API takes them as given. */
+	private static List<String> tagCodes(List<String> tags) {
+		return tags == null ? List.of() : tags.stream().map(String::strip).filter(t -> !t.isEmpty()).toList();
 	}
 }

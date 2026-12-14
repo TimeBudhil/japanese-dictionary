@@ -964,3 +964,9 @@ Append-only, newest at bottom. Not read by default; grep by ID.
 - **D124:** POS and misc tags are stored as JMdict codes and returned as codes. Codes make `tags=n` and `tags=sl` short, exact filter values and need no text parsing. Rejected: keeping the expanded text (awkward filter values, X10 retired), codes plus labels in the response (extra API work, changed shape).
 - **D125:** Merged search fetches the first (page+1)×size candidates per type, ranks them together and slices the page. R7.3 needs one cross-type order, and this is deterministic and simple. Rejected: grouped per-type paging (breaks cross-type ranking).
 - **D126:** `tags=` searches vocabulary only, and `types` naming anything else with `tags=` is 400. Tags exist only on vocabulary senses. Rejected: 400 for any non-vocabulary or missing `types`, filtering every type to nothing.
+
+## 2026-12-14: R7.5 acceptance text amended (D124)
+
+- **R7.5 old text:** `tags=slang` returns only words tagged slang. An unknown tag returns 400
+- **R7.5 new text:** `tags=sl` (slang) returns only words tagged slang. An unknown tag returns 400
+- **Why:** D124 makes tags JMdict codes, so the filter value is `sl`, not the word `slang`. Id and status unchanged.

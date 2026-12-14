@@ -69,7 +69,7 @@ public class VocabularyController {
 			@RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
 		boolean hasQ = q != null;
 		boolean hasKanji = containsKanji != null;
-		List<String> tagCodes = tags == null ? List.of() : tags.stream().filter(t -> !t.isBlank()).toList();
+		List<String> tagCodes = tagCodes(tags);
 		if (hasKanji && (hasQ || !tagCodes.isEmpty())) {
 			throw badRequest("containsKanji cannot be combined with q or tags.");
 		}
@@ -82,10 +82,12 @@ public class VocabularyController {
 		if (hasQ && q.isBlank()) {
 			throw badRequest("q must not be blank.");
 		}
-		if (tagCodes.isEmpty()) {
-			return vocabulary.searchEntries(q, PageRequest.of(page, size));
-		}
 		return vocabulary.searchEntries(q, tagCodes, PageRequest.of(page, size));
+	}
+
+	/** Stripped tag codes without blanks; the API takes them as given. */
+	private static List<String> tagCodes(List<String> tags) {
+		return tags == null ? List.of() : tags.stream().map(String::strip).filter(t -> !t.isEmpty()).toList();
 	}
 
 	private static ErrorResponseException badRequest(String detail) {

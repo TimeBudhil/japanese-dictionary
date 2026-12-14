@@ -289,4 +289,20 @@ class SearchModuleIT extends IntegrationTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.page.totalElements").value(0));
 	}
+
+	@Test
+	void totalCountsEachEntryOnce() throws Exception {
+		// 猫: the word, the kanji and 猫タワー; each once
+		mockMvc.perform(get(BASE).param("q", "猫").param("types", "vocabulary,kanji"))
+				.andExpect(jsonPath("$.page.totalElements").value(3));
+		// the deinflected word is one hit, however many candidates reach it
+		mockMvc.perform(get(BASE).param("q", "tabenakatta").param("types", "vocabulary"))
+				.andExpect(jsonPath("$.content.length()").value(1))
+				.andExpect(jsonPath("$.page.totalElements").value(1));
+		// found through an alternative spelling: still one hit
+		mockMvc.perform(get(BASE).param("q", "gakkoo").param("types", "vocabulary"))
+				.andExpect(jsonPath("$.page.totalElements").value(
+						org.hamcrest.Matchers.lessThanOrEqualTo(3)))
+				.andExpect(jsonPath("$.page.totalElements").value(1));
+	}
 }

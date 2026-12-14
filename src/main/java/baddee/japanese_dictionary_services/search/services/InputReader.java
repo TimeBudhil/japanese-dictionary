@@ -2,15 +2,13 @@ package baddee.japanese_dictionary_services.search.services;
 
 import java.util.List;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ProblemDetail;
 import org.springframework.stereotype.Component;
-import org.springframework.web.ErrorResponseException;
 
 import baddee.japanese_dictionary_services.normalization.KanaConversion;
 import baddee.japanese_dictionary_services.normalization.NormalizationApi;
 import baddee.japanese_dictionary_services.parsing.InputType;
 import baddee.japanese_dictionary_services.parsing.ParsingApi;
+import baddee.japanese_dictionary_services.search.InvalidSearchRequestException;
 import baddee.japanese_dictionary_services.search.models.InputKind;
 import baddee.japanese_dictionary_services.search.models.Lang;
 import baddee.japanese_dictionary_services.search.models.SearchInput;
@@ -36,8 +34,7 @@ class InputReader {
 		if (isQuoted(text)) {
 			String inner = text.substring(1, text.length() - 1).strip();
 			if (inner.isEmpty()) {
-				throw new ErrorResponseException(HttpStatus.BAD_REQUEST,
-						ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "q must not be blank."), null);
+				throw new InvalidSearchRequestException("q must not be blank.");
 			}
 			return english(typed, inner);
 		}

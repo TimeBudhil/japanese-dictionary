@@ -1,4 +1,4 @@
-package baddee.japanese_dictionary_services.search.dto;
+package baddee.japanese_dictionary_services.search;
 
 import baddee.japanese_dictionary_services.search.models.CandidateType;
 
