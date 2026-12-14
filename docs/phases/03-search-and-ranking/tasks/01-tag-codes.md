@@ -6,7 +6,7 @@
 
 **Covers:** R14.6
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/03-search-and-ranking-t01`)
 
 - [ ] R14.6's criterion holds: rows hold `n`, `v1`, not expanded text
 - [ ] The updater's `JmdictModuleIT` asserts codes and passes
