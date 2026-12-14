@@ -6,7 +6,7 @@
 
 **Covers:** R7.3
 
-**Status:** `🟡` in progress (branch `phase/03-search-and-ranking-t04`)
+**Status:** `✅` verified (branch `phase/03-search-and-ranking`)
 
 - [x] R7.3's criterion holds: plain unit tests of the comparator pass with no Spring context
 - [x] Exact outranks deinflected, deinflected outranks prefix, and prefix outranks partial
