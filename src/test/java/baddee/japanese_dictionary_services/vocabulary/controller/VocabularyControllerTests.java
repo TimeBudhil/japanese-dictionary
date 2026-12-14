@@ -195,7 +195,7 @@ class VocabularyControllerTests {
 
 		@Test
 		void returnsEntriesInServiceOrderWithPageMetadata() throws Exception {
-			given(vocabulary.searchEntries("た", PageRequest.of(1, 2)))
+			given(vocabulary.searchEntries("た", List.of(), PageRequest.of(1, 2)))
 				.willReturn(new PageImpl<>(List.of(TABERU, TANMA), PageRequest.of(1, 2), 7));
 
 			mvc.perform(get(BASE).param("q", "た").param("page", "1").param("size", "2"))
@@ -212,20 +212,20 @@ class VocabularyControllerTests {
 
 		@Test
 		void defaultsToFirstPageOfTwenty() throws Exception {
-			given(vocabulary.searchEntries(anyString(), any())).willReturn(new PageImpl<>(List.of()));
+			given(vocabulary.searchEntries(anyString(), eq(List.of()), any())).willReturn(new PageImpl<>(List.of()));
 
 			mvc.perform(get(BASE).param("q", "eat")).andExpect(status().isOk());
 
-			verify(vocabulary).searchEntries(eq("eat"), eq(PageRequest.of(0, 20)));
+			verify(vocabulary).searchEntries(eq("eat"), eq(List.of()), eq(PageRequest.of(0, 20)));
 		}
 
 		@Test
 		void acceptsMaxPageSize() throws Exception {
-			given(vocabulary.searchEntries(anyString(), any())).willReturn(new PageImpl<>(List.of()));
+			given(vocabulary.searchEntries(anyString(), eq(List.of()), any())).willReturn(new PageImpl<>(List.of()));
 
 			mvc.perform(get(BASE).param("q", "eat").param("size", "100")).andExpect(status().isOk());
 
-			verify(vocabulary).searchEntries(eq("eat"), eq(PageRequest.of(0, 100)));
+			verify(vocabulary).searchEntries(eq("eat"), eq(List.of()), eq(PageRequest.of(0, 100)));
 		}
 
 		@Test
@@ -271,7 +271,7 @@ class VocabularyControllerTests {
 
 		@Test
 		void pagePastResultWindowIs400ProblemDetail() throws Exception {
-			given(vocabulary.searchEntries(anyString(), any())).willThrow(new VocabPageTooDeepException(10_000));
+			given(vocabulary.searchEntries(anyString(), eq(List.of()), any())).willThrow(new VocabPageTooDeepException(10_000));
 
 			mvc.perform(get(BASE).param("q", "eat").param("page", "500").param("size", "100"))
 				.andExpect(status().isBadRequest())

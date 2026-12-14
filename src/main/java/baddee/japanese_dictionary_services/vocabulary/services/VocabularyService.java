@@ -44,22 +44,6 @@ public class VocabularyService implements VocabularyApi {
 	}
 
 	@Override
-	public Page<VocabCandidate> findCandidates(String query, Pageable pageable) {
-		return searchClient.findCandidates(query, pageable);
-	}
-
-	/**
-	 * The total comes from Elasticsearch. If an id is in ES but not in Postgres (the updater
-	 * writes them separately), that entry is skipped, so a page can be shorter than its size.
-	 */
-	@Override
-	public Page<VocabEntryDetail> searchEntries(String query, Pageable pageable) {
-		Page<VocabCandidate> candidates = searchClient.findCandidates(query, pageable);
-		List<Long> ids = candidates.getContent().stream().map(VocabCandidate::entSeq).toList();
-		return new PageImpl<>(reader.findAllByEntSeq(ids), pageable, candidates.getTotalElements());
-	}
-
-	@Override
 	public Page<VocabEntryDetail> searchEntriesContainingKanji(String kanji, Pageable pageable) {
 		Page<VocabCandidate> candidates = searchClient.findContainingKanji(kanji, pageable);
 		List<Long> ids = candidates.getContent().stream().map(VocabCandidate::entSeq).toList();
@@ -68,11 +52,15 @@ public class VocabularyService implements VocabularyApi {
 
 	@Override
 	public Page<VocabCandidate> findCandidates(String query, List<String> tags, Pageable pageable) {
-		List<String> wanted = tags == null ? List.of() : tags.stream().map(String::strip).distinct().toList();
+		List<String> wanted = tags == null ? List.of() : tags.stream().distinct().toList();
 		requireKnown(wanted);
 		return searchClient.findCandidates(query, wanted, pageable);
 	}
 
+	/**
+	 * The total comes from Elasticsearch. If an id is in ES but not in Postgres (the updater
+	 * writes them separately), that entry is skipped, so a page can be shorter than its size.
+	 */
 	@Override
 	public Page<VocabEntryDetail> searchEntries(String query, List<String> tags, Pageable pageable) {
 		Page<VocabCandidate> candidates = findCandidates(query, tags, pageable);

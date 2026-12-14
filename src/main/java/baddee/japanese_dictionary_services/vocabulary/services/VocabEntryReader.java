@@ -1,9 +1,11 @@
 package baddee.japanese_dictionary_services.vocabulary.services;
 
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -56,8 +58,8 @@ public class VocabEntryReader {
 	}
 
 	@Transactional(readOnly = true)
-	public java.util.Set<String> findAllTagCodes() {
-		return new java.util.HashSet<>(repository.findAllTagCodes());
+	public Set<String> findAllTagCodes() {
+		return new HashSet<>(repository.findAllTagCodes());
 	}
 
 	static VocabEntryDetail toDetail(VocabEntry entry) {
