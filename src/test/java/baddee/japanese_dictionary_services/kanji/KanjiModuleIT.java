@@ -1,6 +1,7 @@
 package baddee.japanese_dictionary_services.kanji;
 
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasSize;
@@ -12,18 +13,31 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.sql.Statement;
+
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 
 import baddee.japanese_dictionary_services.support.IntegrationTest;
 
 /**
- * Checks R2.1 to R2.4 over HTTP against the seed data (D99). Expected values are read off
+ * Checks R2.1 to R2.5 over HTTP against the seed data (D99). Expected values are read off
  * docker/postgres/seed/seed.sql: 10 active kanji, 17 radicals, ⺉ and 㐆 contain none.
  */
 class KanjiModuleIT extends IntegrationTest {
 
 	private static final String BASE = "/api/v1/kanji";
+
+	@Autowired
+	private KanjiApi kanjiApi;
+
+	@Value("${spring.datasource.url}")
+	private String jdbcUrl;
 
 	@Test
 	void kanjiReturnsReadingsMeaningsAndStrokePaths() throws Exception {
@@ -98,5 +112,121 @@ class KanjiModuleIT extends IntegrationTest {
 				.andExpect(jsonPath("$[1].radicals[2].kanjiCount").value(2))
 				.andExpect(jsonPath("$[3].radicals[1].kanjiCount").value(2))
 				.andExpect(jsonPath("$[7].radicals[0].kanjiCount").value(1));
+	}
+
+	// R2.5: kanji text search (D113). Seed data: 猫 (cat, ねこ, ビョウ, freq 1702), 本 (book, ホン, もと, freq 10).
+
+	@Test
+	void textSearchFindsCatByMeaningAndByKanaReading() throws Exception {
+		mockMvc.perform(get(BASE).param("q", "cat"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[0].character").value("猫"));
+		mockMvc.perform(get(BASE).param("q", "ねこ"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[0].character").value("猫"));
+	}
+
+	@Test
+	void textSearchConvertsRomajiToKanaThroughNormalization() throws Exception {
+		mockMvc.perform(get(BASE).param("q", "neko"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[0].character").value("猫"));
+	}
+
+	@Test
+	void textSearchMatchesKatakanaOnyomiFromHiraganaQuery() throws Exception {
+		mockMvc.perform(get(BASE).param("q", "びょう"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[0].character").value("猫"));
+	}
+
+	@Test
+	void textSearchByCharactersReturnsEachKanjiInTheText() throws Exception {
+		mockMvc.perform(get(BASE).param("q", "日本語"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[*].character", containsInAnyOrder("日", "本", "語")))
+				// Equal tier, so ordered by frequency: 日 (1), 本 (10), 語 (301).
+				.andExpect(jsonPath("$.content[*].character", contains("日", "本", "語")));
+	}
+
+	@Test
+	void exactMatchRanksBeforePrefixMatchAndTiesFollowFrequency() throws Exception {
+		// "word" is an exact meaning of 語 only.
+		mockMvc.perform(get(BASE).param("q", "word"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[0].character").value("語"));
+		// "s" is only a prefix (sun, study, sleep, ...), so frequency decides: 日 (1) first.
+		mockMvc.perform(get(BASE).param("q", "s").param("size", "100"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[0].character").value("日"));
+	}
+
+	@Test
+	void prefixMatchesAreFoundAfterExactOnes() throws Exception {
+		// Exact meaning "day" (日, freq 1) vs prefix of "day off" is the same kanji 休 (642): 日 must precede 休.
+		mockMvc.perform(get(BASE).param("q", "day"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[*].character", contains("日", "休")));
+		// The kunyomi marker "." is ignored: 食's く.う is the prefix hit for く.
+		mockMvc.perform(get(BASE).param("q", "く"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[*].character", contains("食")));
+	}
+
+	@Test
+	void textSearchIsPaged() throws Exception {
+		mockMvc.perform(get(BASE).param("q", "日本語").param("size", "2").param("page", "1"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[*].character", contains("語")))
+				.andExpect(jsonPath("$.page.totalElements").value(3))
+				.andExpect(jsonPath("$.page.totalPages").value(2));
+	}
+
+	@Test
+	void textSearchNeverReturnsBareRows() throws Exception {
+		mockMvc.perform(get(BASE).param("q", "⺉"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content", empty()));
+	}
+
+	@Test
+	void textSearchNeverReturnsRetiredKanji() throws Exception {
+		// The only write in this class: a retired kanji with meaning "cat" and the best frequency,
+		// inserted as the owner and removed again so the shared data is unchanged.
+		try (Connection owner = DriverManager.getConnection(jdbcUrl, "dictionary_owner", "dictionary_owner");
+				Statement statement = owner.createStatement()) {
+			statement.executeUpdate("""
+					insert into kanji (character, codepoint, onyomi, kunyomi, nanori, meanings, frequency, retired_at)
+					values ('猯', '732f', '{}', '{}', '{}', array['cat']::text[], 1, now())""");
+			try {
+				mockMvc.perform(get(BASE).param("q", "cat"))
+						.andExpect(status().isOk())
+						.andExpect(jsonPath("$.content[*].character", contains("猫")));
+				mockMvc.perform(get(BASE).param("q", "猯"))
+						.andExpect(status().isOk())
+						.andExpect(jsonPath("$.content", empty()));
+			}
+			finally {
+				statement.executeUpdate("delete from kanji where character = '猯'");
+			}
+		}
+		catch (SQLException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	@Test
+	void publicApiReturnsRankedCandidatesWithTheirMatchTier() {
+		var candidates = kanjiApi.findCandidates("day", 10);
+
+		org.assertj.core.api.Assertions.assertThat(candidates)
+				.extracting(c -> c.kanji().character(), KanjiCandidate::exact)
+				.containsExactly(org.assertj.core.groups.Tuple.tuple("日", true), org.assertj.core.groups.Tuple.tuple("休", false));
+	}
+
+	@Test
+	void textSearchRejectsBadInputWith400() throws Exception {
+		mockMvc.perform(get(BASE).param("q", "a".repeat(101))).andExpect(status().isBadRequest());
+		mockMvc.perform(get(BASE).param("q", "cat").param("radicals", "日")).andExpect(status().isBadRequest());
 	}
 }

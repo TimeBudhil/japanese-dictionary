@@ -34,6 +34,20 @@ public interface KanjiApi {
 	Page<KanjiSummary> findByRadicals(Collection<String> radicals, KanjiFilters filters, Pageable pageable);
 
 	/**
+	 * Text search (D113): active kanji whose English meaning, on or kun reading (kana, or romaji
+	 * converted through {@code normalization}) or character matches {@code query}. Exact matches
+	 * come before prefix matches, then by frequency (unranked last), then by character. Any
+	 * {@code Sort} on {@code pageable} is ignored. A blank query returns an empty page.
+	 */
+	Page<KanjiSummary> searchText(String query, Pageable pageable);
+
+	/**
+	 * The first {@code limit} results of {@link #searchText} with their match tier, for
+	 * {@code search} to rank together with other types. Same order and exclusions.
+	 */
+	List<KanjiCandidate> findCandidates(String query, int limit);
+
+	/**
 	 * All radicals grouped by stroke count (fewest first), each with the number of kanji that
 	 * {@link #findByRadicals} would return for it alone.
 	 */

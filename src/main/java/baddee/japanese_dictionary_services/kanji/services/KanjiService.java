@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import baddee.japanese_dictionary_services.kanji.KanjiApi;
+import baddee.japanese_dictionary_services.kanji.KanjiCandidate;
 import baddee.japanese_dictionary_services.kanji.KanjiDetail;
 import baddee.japanese_dictionary_services.kanji.KanjiFilters;
 import baddee.japanese_dictionary_services.kanji.KanjiSummary;
@@ -28,6 +29,8 @@ import baddee.japanese_dictionary_services.kanji.models.Kanji;
 import baddee.japanese_dictionary_services.kanji.models.Radical;
 import baddee.japanese_dictionary_services.kanji.repository.KanjiRepository;
 import baddee.japanese_dictionary_services.kanji.repository.RadicalCount;
+import baddee.japanese_dictionary_services.kanji.repository.TextMatch;
+import baddee.japanese_dictionary_services.normalization.NormalizationApi;
 
 /**
  * Implements {@link KanjiApi} from Postgres only. Unlike vocabulary there is no Elasticsearch
@@ -38,10 +41,18 @@ import baddee.japanese_dictionary_services.kanji.repository.RadicalCount;
 @Transactional(readOnly = true)
 public class KanjiService implements KanjiApi {
 
-	private final KanjiRepository repository;
+	/**
+	 * Stands in for an empty list: {@code in ()} is invalid SQL and no kanji or reading is this.
+	 * U+FFFF, not U+0000: Postgres rejects a null byte in UTF-8 text.
+	 */
+	private static final List<String> NO_MATCH = List.of("￿");
 
-	public KanjiService(KanjiRepository repository) {
+	private final KanjiRepository repository;
+	private final NormalizationApi normalization;
+
+	public KanjiService(KanjiRepository repository, NormalizationApi normalization) {
 		this.repository = repository;
+		this.normalization = normalization;
 	}
 
 	@Override
@@ -78,6 +89,42 @@ public class KanjiService implements KanjiApi {
 		KanjiFilters f = filters == null ? KanjiFilters.NONE : filters;
 		return repository.findActiveByAllRadicals(distinct, distinct.size(), f.strokeCount(), f.grade(), f.joyo(), page)
 				.map(KanjiService::toSummary);
+	}
+
+	@Override
+	public Page<KanjiSummary> searchText(String query, Pageable pageable) {
+		Pageable page = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize());
+		return matches(query, page).map(row -> row.summary());
+	}
+
+	@Override
+	public List<KanjiCandidate> findCandidates(String query, int limit) {
+		if (limit < 1) {
+			return List.of();
+		}
+		return matches(query, PageRequest.of(0, limit)).stream()
+				.map(row -> new KanjiCandidate(row.summary(), row.exact()))
+				.toList();
+	}
+
+	private record Match(KanjiSummary summary, boolean exact) {
+	}
+
+	/** One page of text matches in tier, frequency, character order, as summaries with their tier. */
+	private Page<Match> matches(String query, Pageable page) {
+		if (query == null || query.isBlank()) {
+			return Page.empty(page);
+		}
+		KanjiQueryTerms terms = KanjiQueryTerms.of(query, normalization);
+		Page<TextMatch> rows = repository.searchText(
+				terms.characters().isEmpty() ? NO_MATCH : terms.characters(),
+				terms.meaning(), terms.meaningPrefixPattern(),
+				terms.readings().isEmpty() ? NO_MATCH : terms.readings(),
+				terms.readingPrefixRegex(), page);
+		Map<String, Kanji> byCharacter = repository
+				.findActiveByCharacterIn(rows.stream().map(TextMatch::getCharacter).toList()).stream()
+				.collect(Collectors.toMap(Kanji::getCharacter, Function.identity()));
+		return rows.map(row -> new Match(toSummary(byCharacter.get(row.getCharacter())), row.getTier() == 0));
 	}
 
 	@Override

@@ -1,6 +1,6 @@
 # Phase 03: Search and ranking
 
-_Written 2026-12-14 · closes R7.1–R7.7, R1.5, R2.5, R14.6 · checks none · decisions D7, D10, D17, D20, D28, D34, D36, D37, D76, D79, D96, D99, D100, D101, D112, D113, D116, D119, D120, D121, D124, D125, D126 · blocked by: 02 (done) · status `⬜`_
+_Written 2026-12-14 · closes R7.1–R7.7, R1.5, R2.5, R14.6, R14.9 · checks none · decisions D7, D10, D17, D20, D28, D34, D36, D37, D76, D79, D96, D99, D100, D101, D112, D113, D116, D119, D120, D121, D124, D125, D126 · blocked by: 02 (done) · status `🟡`_
 
 Can run beside phases 04 and 05 (D101).
 
@@ -102,6 +102,6 @@ This phase builds the `search` module's `GET /api/v1/search`. It detects the inp
 
 ## Further Notes
 
-- X10 must land in the updater and the data be re-imported before R7.5 and R14.6 can be verified; `JmdictModuleIT` there currently asserts the expanded text and changes with it (D96, D124). On this service, `VocabSense` and the `Sense` columns for POS and misc then hold codes.
+- X10 is built on the updater branch `x10-tag-codes`, re-imported (snapshot `full-x10`) and checked; the seed files are regenerated from that load. Elasticsearch carries no POS or misc yet: task 05 adds it as X13 (R14.9) before R7.5 (D96, D124).
 - Docker-only IT runs collect here if this machine has no Docker, and the tasks stay 🔵 (D100).
 - Phase 04's task that adds sentences to unified search waits for this phase's merge (D101).

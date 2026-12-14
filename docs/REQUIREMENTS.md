@@ -30,9 +30,9 @@ _Module: `vocabulary`_
 | R1.2 | `GET /api/v1/vocabulary?q=` searches ES in tiers: exact > prefix > partial, paged, with no retired entries (D36) | `q=日本` on seed data returns 日本 before longer matches. A retired entry never appears | `✅` |
 | R1.3 | A page past 10,000 hits is rejected | `page=600&size=20` returns 400 | `✅` |
 | R1.4 | Japanese matches tokens and kana variants, and English has an exact tier | `q=cat` ranks entries whose gloss is exactly "cat" first | `⬜` blocked by X2 |
-| R1.5 | "Words using this kanji": active words whose writing contains a given kanji, common words first, paged | `containsKanji=猫` on seed data returns 猫 and 猫タワー, with 猫 (common) first | `⬜` |
+| R1.5 | "Words using this kanji": active words whose writing contains a given kanji, common words first, paged | `containsKanji=猫` on seed data returns 猫 and 猫タワー, with 猫 (common) first | `✅` |
 
-### R2: Kanji and radicals `🟡`
+### R2: Kanji and radicals `✅`
 
 _Module: `kanji`_
 
@@ -42,7 +42,7 @@ _Module: `kanji`_
 | R2.2 | Radical search returns kanji containing **all** the selected radicals, ordered by strokes, then frequency (unranked last), then character. It is paged, with no bare rows or retired kanji (D84) | 化 + 木 returns 休 and 体, in that order | `✅` |
 | R2.3 | Radical search filters `strokes` (exact), `grade` and `joyo`, combined with AND (D89) | `strokes=11&joyo=true` returns only 11-stroke jōyō kanji | `✅` |
 | R2.4 | `GET /api/v1/radicals` returns all radicals grouped by stroke count, with kanji counts, not paged (D87) | The response has one group per stroke count. Each radical's count equals its kanji in the data | `✅` |
-| R2.5 | `GET /api/v1/kanji?q=` finds kanji by English meaning, by on or kun reading (kana, or romaji through `normalization`), or by the kanji characters in `q`. Tiers are exact > prefix, then frequency. It is paged, with no bare rows or retired kanji (D113) | `q=cat` and `q=ねこ` each return 猫 first. `q=日本語` returns 日, 本 and 語 | `⬜` |
+| R2.5 | `GET /api/v1/kanji?q=` finds kanji by English meaning, by on or kun reading (kana, or romaji through `normalization`), or by the kanji characters in `q`. Tiers are exact > prefix, then frequency. It is paged, with no bare rows or retired kanji (D113) | `q=cat` and `q=ねこ` each return 猫 first. `q=日本語` returns 日, 本 and 語 | `✅` |
 
 ### R3: Names `✅`
 
@@ -87,7 +87,7 @@ _Module: `parsing` · Kuromoji + own deinflector (D105)_
 | R6.3 | Splits a sentence into words | 私は学生です → 私 / は / 学生 / です | `✅` |
 | R6.4 | `ParsingApi` is the only entry point other modules use | `verify()` passes | `✅` |
 
-### R7: Unified search `⬜`
+### R7: Unified search `🟡`
 
 _Module: `search`_
 
@@ -95,9 +95,9 @@ _Module: `search`_
 |----|-------------|----------------------|--------|
 | R7.1 | `GET /api/v1/search?q=&types=vocabulary,kanji,names,sentences&page=&size=` returns ranked results across types. With no `types`, it searches vocabulary and kanji (D112) | `types=kanji` returns only kanji. No `types` returns only vocabulary and kanji. An unknown type returns 400 | `⬜` |
 | R7.2 | The flow is: detect input → normalize → deinflect → call each module's API. It never reads another module's tables (D10) | `tabenakatta` finds 食べる. `verify()` passes | `⬜` |
-| R7.3 | One deterministic ranking: tier (exact > deinflected > prefix > partial), then common/frequency, then type, adjusted by input type (D17) | Plain unit tests of the comparator. The same query always gives the same order | `⬜` |
+| R7.3 | One deterministic ranking: tier (exact > deinflected > prefix > partial), then common/frequency, then type, adjusted by input type (D17) | Plain unit tests of the comparator. The same query always gives the same order | `✅` |
 | R7.4 | Never returns retired entries (D76) | Searching a retired entry's headword doesn't return it | `⬜` |
-| R7.5 | Tag filter as a `tags=` parameter (POS or misc codes, combined with AND), with or without `q` | `tags=slang` returns only words tagged slang. An unknown tag returns 400 | `⬜` blocked by X10 |
+| R7.5 | Tag filter as a `tags=` parameter (POS or misc codes, combined with AND), with or without `q` | `tags=slang` returns only words tagged slang. An unknown tag returns 400 | `⬜` blocked by X13 |
 | R7.6 | The response says how the input was read: input type, normalized form, and the deinflected forms tried | `q=tabenakatta` reports romaji → たべなかった → 食べる (negative + past), even when there are no results | `⬜` |
 | R7.7 | `lang=auto\|ja\|en` (default `auto`) sets the input language. `ja` always converts romaji to kana, `en` never converts, and `auto` uses R6.1. When `auto` converts, the response offers the English search as an alternative (D116) | `q=sake` searches さけ and offers English. `q="sake"` and `q=sake&lang=en` search English. `lang=fr` returns 400 | `⬜` |
 
@@ -180,9 +180,10 @@ _Updater: spokes as listed_
 | R14.3 | X3 (`jmdict`): store `<field>` and `<dial>` tags with order columns, for R8.3 | Rows exist after a re-import, in JMdict order | `⬜` |
 | R14.4 | X6 (new spoke `jlpt`): word-level JLPT from OpenJLPT (CC BY-SA 4.0), pinned to a release and joined on its `jmdict_id`, for R8.4 (D111) | Vocab rows carry a JLPT level. A `jmdict_id` with no vocab row is logged and skipped | `⬜` |
 | R14.5 | X8: keep upstream order for X3's new tables | Order columns exist | `✅` kanji and names checked; X3's tables get order columns as part of R14.3 |
-| R14.6 | X10 (`jmdict`): store POS and misc as JMdict codes, for R7.5 | Rows hold `n`, `v1`, not expanded text | `⬜` decided (D124) |
+| R14.6 | X10 (`jmdict`): store POS and misc as JMdict codes, for R7.5 | Rows hold `n`, `v1`, not expanded text | `✅` |
 | R14.7 | New spoke `furigana`: import JmdictFurigana (CC BY-SA, monthly release). Its entries have no `ent_seq`, so they are matched to vocab by writing + reading, for R9 (D106) | Every common vocab writing that contains kanji has segments | `⬜` |
 | R14.8 | X12 (`tatoeba`): `headwords` and `exampleFor` keyword arrays on the `example-sentence` document, parsed from `index_words`, for R4.2 (D97) | Seed sentence 170682 has `headwords` 最近, 猫, は, 鼠, を, 食べる | `✅` |
+| R14.9 | X13 (`jmdict`): index POS and misc codes on the `vocab` Elasticsearch document, for R7.5 (D124) | After re-import, a `vocab` document carries its senses' POS and misc codes | `⬜` |
 
 ### R15: Deployment `🟡`
 
