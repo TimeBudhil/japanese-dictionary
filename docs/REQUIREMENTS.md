@@ -30,7 +30,7 @@ _Module: `vocabulary`_
 | R1.2 | `GET /api/v1/vocabulary?q=` searches ES in tiers: exact > prefix > partial, paged, with no retired entries (D36) | `q=日本` on seed data returns 日本 before longer matches. A retired entry never appears | `✅` |
 | R1.3 | A page past 10,000 hits is rejected | `page=600&size=20` returns 400 | `✅` |
 | R1.4 | Japanese matches tokens and kana variants, and English has an exact tier | `q=cat` ranks entries whose gloss is exactly "cat" first | `⬜` blocked by X2 |
-| R1.5 | "Words using this kanji": active words whose writing contains a given kanji, common words first, paged | `containsKanji=猫` on seed data returns 猫 and 猫タワー, with 猫 (common) first | `🟡` |
+| R1.5 | "Words using this kanji": active words whose writing contains a given kanji, common words first, paged | `containsKanji=猫` on seed data returns 猫 and 猫タワー, with 猫 (common) first | `🔵` |
 
 ### R2: Kanji and radicals `🟡`
 
