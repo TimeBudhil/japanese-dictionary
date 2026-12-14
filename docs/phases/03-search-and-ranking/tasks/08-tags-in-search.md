@@ -6,7 +6,7 @@
 
 **Covers:** R7.5 [search integration]
 
-**Status:** `🟡` in progress (branch `phase/03-search-and-ranking-t08`)
+**Status:** `✅` verified (branch `phase/03-search-and-ranking`)
 
 - [x] R7.5's criterion holds: `tags=slang` returns only words tagged slang, and an unknown tag returns 400
 - [x] `tags=` with no `types` returns only vocabulary

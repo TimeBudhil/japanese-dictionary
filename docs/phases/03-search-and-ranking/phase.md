@@ -1,6 +1,6 @@
 # Phase 03: Search and ranking
 
-_Written 2026-12-14 · closes R7.1–R7.7, R1.5, R2.5, R14.6, R14.9 · checks none · decisions D7, D10, D17, D20, D28, D34, D36, D37, D76, D79, D96, D99, D100, D101, D112, D113, D116, D119, D120, D121, D124, D125, D126 · blocked by: 02 (done) · status `🟡`_
+_Written 2026-12-14 · closes R7.1–R7.7, R1.5, R2.5, R14.6, R14.9 · checks none · decisions D7, D10, D17, D20, D28, D34, D36, D37, D76, D79, D96, D99, D100, D101, D112, D113, D116, D119, D120, D121, D124, D125, D126 · blocked by: 02 (done) · status `✅`_
 
 Can run beside phases 04 and 05 (D101).
 

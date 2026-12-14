@@ -87,7 +87,7 @@ _Module: `parsing` · Kuromoji + own deinflector (D105)_
 | R6.3 | Splits a sentence into words | 私は学生です → 私 / は / 学生 / です | `✅` |
 | R6.4 | `ParsingApi` is the only entry point other modules use | `verify()` passes | `✅` |
 
-### R7: Unified search `🟡`
+### R7: Unified search `✅`
 
 _Module: `search`_
 
@@ -97,7 +97,7 @@ _Module: `search`_
 | R7.2 | The flow is: detect input → normalize → deinflect → call each module's API. It never reads another module's tables (D10) | `tabenakatta` finds 食べる. `verify()` passes | `✅` |
 | R7.3 | One deterministic ranking: tier (exact > deinflected > prefix > partial), then common/frequency, then type, adjusted by input type (D17) | Plain unit tests of the comparator. The same query always gives the same order | `✅` |
 | R7.4 | Never returns retired entries (D76) | Searching a retired entry's headword doesn't return it | `✅` |
-| R7.5 | Tag filter as a `tags=` parameter (POS or misc codes, combined with AND), with or without `q` | `tags=slang` returns only words tagged slang. An unknown tag returns 400 | `🟡` |
+| R7.5 | Tag filter as a `tags=` parameter (POS or misc codes, combined with AND), with or without `q` | `tags=slang` returns only words tagged slang. An unknown tag returns 400 | `✅` |
 | R7.6 | The response says how the input was read: input type, normalized form, and the deinflected forms tried | `q=tabenakatta` reports romaji → たべなかった → 食べる (negative + past), even when there are no results | `✅` |
 | R7.7 | `lang=auto\|ja\|en` (default `auto`) sets the input language. `ja` always converts romaji to kana, `en` never converts, and `auto` uses R6.1. When `auto` converts, the response offers the English search as an alternative (D116) | `q=sake` searches さけ and offers English. `q="sake"` and `q=sake&lang=en` search English. `lang=fr` returns 400 | `✅` |
 
