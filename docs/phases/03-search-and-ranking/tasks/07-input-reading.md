@@ -6,7 +6,7 @@
 
 **Covers:** R7.2 [the detect, normalize, deinflect flow], R7.6, R7.7
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/03-search-and-ranking-t07`)
 
 - [ ] R7.2's criterion holds: `q=tabenakatta` finds 食べる, and it ranks first in `SearchModuleIT` (the phase's done-when)
 - [ ] R7.6's criterion holds: `q=tabenakatta` reports romaji, then たべなかった, then 食べる with the chain negative + past
