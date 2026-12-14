@@ -224,4 +224,69 @@ class SearchModuleIT extends IntegrationTest {
 		mockMvc.perform(get(BASE).param("q", " ")).andExpect(status().isBadRequest());
 		mockMvc.perform(get(BASE)).andExpect(status().isBadRequest());
 	}
+
+	@Test
+	void tagsSlangReturnsOnlyWordsTaggedSlang() throws Exception {
+		mockMvc.perform(get(BASE).param("q", "猫").param("tags", "sl"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content.length()").value(1))
+				.andExpect(jsonPath("$.content[0].type").value("vocabulary"))
+				.andExpect(jsonPath("$.content[0].result.entSeq").value(1467640));
+	}
+
+	@Test
+	void unknownTagIs400() throws Exception {
+		mockMvc.perform(get(BASE).param("q", "猫").param("tags", "notatag"))
+				.andExpect(status().isBadRequest())
+				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+	}
+
+	@Test
+	void tagsWithNoTypesSearchVocabularyOnly() throws Exception {
+		// Without tags 猫 also returns the kanji; with tags only words come back (D126).
+		mockMvc.perform(get(BASE).param("q", "猫").param("tags", "sl"))
+				.andExpect(jsonPath("$.content[*].type", everyItem(is("vocabulary"))));
+	}
+
+	@Test
+	void explicitNonVocabularyTypeWithTagsIs400() throws Exception {
+		mockMvc.perform(get(BASE).param("q", "猫").param("tags", "sl").param("types", "kanji"))
+				.andExpect(status().isBadRequest())
+				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+		mockMvc.perform(get(BASE).param("q", "猫").param("tags", "sl").param("types", "vocabulary,names"))
+				.andExpect(status().isBadRequest());
+		mockMvc.perform(get(BASE).param("q", "猫").param("tags", "sl").param("types", "vocabulary"))
+				.andExpect(status().isOk());
+	}
+
+	@Test
+	void tagsWithNoQueryReturnTheTaggedWordsPaged() throws Exception {
+		mockMvc.perform(get(BASE).param("tags", "sl"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.page.totalElements").value(2))
+				.andExpect(jsonPath("$.content[*].result.entSeq", containsInAnyOrder(1012840, 1467640)))
+				.andExpect(jsonPath("$.input.typed").value(nullValue()))
+				.andExpect(jsonPath("$.input.deinflected", empty()));
+		mockMvc.perform(get(BASE).param("tags", "sl").param("size", "1").param("page", "1"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content.length()").value(1))
+				.andExpect(jsonPath("$.page.number").value(1))
+				.andExpect(jsonPath("$.page.totalElements").value(2));
+	}
+
+	@Test
+	void noQueryAndNoTagsIs400() throws Exception {
+		mockMvc.perform(get(BASE)).andExpect(status().isBadRequest());
+		mockMvc.perform(get(BASE).param("q", " ")).andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void severalTagsMustAllMatch() throws Exception {
+		mockMvc.perform(get(BASE).param("tags", "sl,adj-i"))
+				.andExpect(jsonPath("$.page.totalElements").value(1))
+				.andExpect(jsonPath("$.content[0].result.entSeq").value(1012840));
+		mockMvc.perform(get(BASE).param("tags", "sl,v1"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.page.totalElements").value(0));
+	}
 }
