@@ -30,8 +30,16 @@ class VocabularyModuleIT extends IntegrationTest {
 				.andExpect(jsonPath("$.kanji", hasItems("食べる", "喰べる")))
 				.andExpect(jsonPath("$.readings", hasItem("たべる")))
 				.andExpect(jsonPath("$.senses[0].glosses", contains("to eat")))
+				.andExpect(jsonPath("$.senses[0].partsOfSpeech", contains("v1", "vt")))
 				.andExpect(jsonPath("$.senses[1].glosses",
 						contains("to live on (e.g. a salary)", "to live off", "to subsist on")));
+	}
+
+	@Test
+	void senseTagsAreJmdictCodesNotExpandedText() throws Exception {
+		mockMvc.perform(get(BASE + "/1012840"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.senses[*].miscTags[*]", hasItem("sl")));
 	}
 
 	@Test
