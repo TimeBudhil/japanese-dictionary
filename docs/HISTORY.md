@@ -958,3 +958,9 @@ Append-only, newest at bottom. Not read by default; grep by ID.
 
 - **D101:** now: The build order: phase 02 (normalization and parsing) first, then phases 03 (search), 04 (sentences) and 05 (lists) in parallel. The one ordering inside them: 04's task that adds sentences to unified search waits until 03's search module is merged. The strict 03 → 04 → 05 order was a sequencing preference, not a code dependency: 04 and 05 need only existing modules and data plus 02's APIs, so running them in parallel windows shortens the path to the front-end (10). Rejected: Keep 03 → 04 → 05 in order (fewest merge conflicts, one phase doc at a time); move only 05 up beside 03.
 - **D101 old text:** The five-step build order, now PLAN phases 02–06
+
+## 2026-12-14: Decisions for phase 03 (D124, D125, D126)
+
+- **D124:** POS and misc tags are stored as JMdict codes and returned as codes. Codes make `tags=n` and `tags=sl` short, exact filter values and need no text parsing. Rejected: keeping the expanded text (awkward filter values, X10 retired), codes plus labels in the response (extra API work, changed shape).
+- **D125:** Merged search fetches the first (page+1)×size candidates per type, ranks them together and slices the page. R7.3 needs one cross-type order, and this is deterministic and simple. Rejected: grouped per-type paging (breaks cross-type ranking).
+- **D126:** `tags=` searches vocabulary only, and `types` naming anything else with `tags=` is 400. Tags exist only on vocabulary senses. Rejected: 400 for any non-vocabulary or missing `types`, filtering every type to nothing.

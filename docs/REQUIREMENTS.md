@@ -1,6 +1,6 @@
 # japanese-dictionary-services: Requirements
 
-_Last updated: 2026-12-06_
+_Last updated: 2026-12-14_
 
 ## Summary
 
@@ -180,7 +180,7 @@ _Updater: spokes as listed_
 | R14.3 | X3 (`jmdict`): store `<field>` and `<dial>` tags with order columns, for R8.3 | Rows exist after a re-import, in JMdict order | `⬜` |
 | R14.4 | X6 (new spoke `jlpt`): word-level JLPT from OpenJLPT (CC BY-SA 4.0), pinned to a release and joined on its `jmdict_id`, for R8.4 (D111) | Vocab rows carry a JLPT level. A `jmdict_id` with no vocab row is logged and skipped | `⬜` |
 | R14.5 | X8: keep upstream order for X3's new tables | Order columns exist | `✅` kanji and names checked; X3's tables get order columns as part of R14.3 |
-| R14.6 | X10 (`jmdict`): store POS and misc as JMdict codes, for R7.5 | Rows hold `n`, `v1`, not expanded text | `⬜` decision pending |
+| R14.6 | X10 (`jmdict`): store POS and misc as JMdict codes, for R7.5 | Rows hold `n`, `v1`, not expanded text | `⬜` decided (D124) |
 | R14.7 | New spoke `furigana`: import JmdictFurigana (CC BY-SA, monthly release). Its entries have no `ent_seq`, so they are matched to vocab by writing + reading, for R9 (D106) | Every common vocab writing that contains kanji has segments | `⬜` |
 | R14.8 | X12 (`tatoeba`): `headwords` and `exampleFor` keyword arrays on the `example-sentence` document, parsed from `index_words`, for R4.2 (D97) | Seed sentence 170682 has `headwords` 最近, 猫, は, 鼠, を, 食べる | `✅` |
 
@@ -486,6 +486,9 @@ _Skipped areas:_ usability: covered by the front-end requirements and N4.1, data
 - **D121:** Phase 02's checks are plain JUnit table tests through `NormalizationApi` and `ParsingApi`, plus `ModularityTests`; no Spring context, no Docker
 - **D122:** Romaji converts to hiragana only, whatever the case of the input
 - **D123:** A Gregorian year in an era change converts to both era readings (1989 → 昭和64年 and 平成元年)
+- **D124:** POS and misc tags are stored as JMdict codes (`n`, `v1`, `sl`) in Postgres and ES, the vocabulary API returns the codes, and `tags=` matches codes; labels are the front-end's (X10, R14.6)
+- **D125:** Unified search ranks all types together: fetch the first (page+1)×size candidates from each type, rank them, return the page slice; past 10,000 hits returns 400 like R1.3
+- **D126:** With `tags=`, search covers vocabulary only: other types are left out, and an explicit non-vocabulary `types` with `tags=` returns 400
 
 ## Open Questions
 

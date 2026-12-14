@@ -2,7 +2,7 @@
 
 Ordered phases of R-ids from [REQUIREMENTS.md](REQUIREMENTS.md). No task text here; tasks live in `phases/NN-slug/tasks/`.
 
-_Last updated: 2026-12-06_
+_Last updated: 2026-12-14_
 
 ## Phases
 
@@ -31,7 +31,7 @@ _Last updated: 2026-12-06_
 - **Closes:** R7.1–R7.7 (`search`: unified endpoint, flow, ranking, no retired, tag filter, input report, `lang`), R1.5 (words using this kanji), R2.5 (kanji text search), R14.6 (X10: POS and misc as JMdict codes, updater `jmdict`).
 - **Why here:** Runs beside 04 and 05 after 02 (D101); needs 02's APIs. R7.5 needs X10, so X10 is built here first in the updater (D96).
 - **Done when:** `GET /api/v1/search?q=tabenakatta` ranks 食べる first, checked by `SearchModuleIT` on seed data.
-- **Phase doc:** not written yet
+- **Phase doc:** [phases/03-search-and-ranking/phase.md](phases/03-search-and-ranking/phase.md)
 
 ## 04: Sentences
 
