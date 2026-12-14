@@ -164,6 +164,53 @@ class KanjiControllerTests {
 	}
 
 	@Nested
+	class SearchByText {
+
+		@Test
+		void passesQueryAndPagingToTheApiAndReturnsSummaries() throws Exception {
+			given(kanji.searchText("cat", PageRequest.of(1, 5)))
+				.willReturn(new PageImpl<>(List.of(NEKO), PageRequest.of(1, 5), 6));
+
+			mvc.perform(get(KANJI).param("q", " cat ").param("page", "1").param("size", "5"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[0].character", is("猫")))
+				.andExpect(jsonPath("$.content[0].strokePaths").doesNotExist())
+				.andExpect(jsonPath("$.page.totalElements", is(6)));
+		}
+
+		@Test
+		void defaultsToPageZeroSizeTwenty() throws Exception {
+			given(kanji.searchText(anyString(), any())).willReturn(new PageImpl<>(List.of()));
+
+			mvc.perform(get(KANJI).param("q", "ねこ")).andExpect(status().isOk());
+
+			verify(kanji).searchText("ねこ", PageRequest.of(0, 20));
+		}
+
+		@Test
+		void blankOrTooLongQueryIs400() throws Exception {
+			mvc.perform(get(KANJI).param("q", "  ")).andExpect(status().isBadRequest());
+			mvc.perform(get(KANJI).param("q", "a".repeat(101))).andExpect(status().isBadRequest());
+			verifyNoInteractions(kanji);
+		}
+
+		@Test
+		void queryTogetherWithRadicalsIs400() throws Exception {
+			mvc.perform(get(KANJI).param("q", "cat").param("radicals", "日"))
+				.andExpect(status().isBadRequest())
+				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+			verifyNoInteractions(kanji);
+		}
+
+		@Test
+		void outOfRangePagingIs400() throws Exception {
+			mvc.perform(get(KANJI).param("q", "cat").param("size", "0")).andExpect(status().isBadRequest());
+			mvc.perform(get(KANJI).param("q", "cat").param("page", "-1")).andExpect(status().isBadRequest());
+			verifyNoInteractions(kanji);
+		}
+	}
+
+	@Nested
 	class SearchByRadicals {
 
 		@Test
