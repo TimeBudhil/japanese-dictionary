@@ -970,3 +970,10 @@ Append-only, newest at bottom. Not read by default; grep by ID.
 - **R7.5 old text:** `tags=slang` returns only words tagged slang. An unknown tag returns 400
 - **R7.5 new text:** `tags=sl` (slang) returns only words tagged slang. An unknown tag returns 400
 - **Why:** D124 makes tags JMdict codes, so the filter value is `sl`, not the word `slang`. Id and status unchanged.
+
+## 2026-12-14: Phase 03 Search and ranking archived (R7.1–R7.7, R1.5, R2.5, R14.6, R14.9)
+
+- **R-ids closed:** R7.1–R7.7, R1.5, R2.5, R14.6, R14.9
+- **Decisions:** D7, D10, D17, D20, D28, D34, D36, D37, D76, D79, D96, D99, D100, D101, D112, D113, D116, D119, D120, D121, D124, D125, D126
+- **Notable choices:** Unified search ranks kanji with a frequency as common (frequency doubles as rank); not in the spec, open for review; Search total is the sum of per-type totals, de-duplicated over collected candidates; a deinflected hit that is also a direct hit beyond the paging window is still counted twice; Search hits are {type, result} with lowercase type; names already searchable, sentences return 400 until phase 04; Input report shows each deinflection candidate's match by its first kanji writing (first reading for kana-only words); lang=ja on non-romaji ASCII searches English, quoted empty q returns 400; tags= takes JMdict codes (sl, not slang); tags with containsKanji returns 400; a tag-only listing is common first then id; blank tag entries are ignored; known codes cached from Postgres; Search requires q or tags (else 400); with tags and no q the input report is empty; Search owns SearchPageTooDeepException and one generic InvalidSearchRequestException for parameter 400s; X13 re-import re-ran only the jmdict feed on the full-x10 stack (vocab index and jmdict hash row dropped); no new snapshot was taken, so full-x10 no longer matches the live index
+- **Branch:** phase/03-search-and-ranking

@@ -26,13 +26,6 @@ _Last updated: 2026-12-14_
 
 **Parallel:** 01 and 07 are Docker-only and run beside 02–05 on a Docker machine. After 02, phases 03, 04 and 05 run side by side; only 04's task that adds sentences to search waits for 03 to be merged (D101). Once 03 and 04 are done, 10 can start; once 04 is done, 08; once 05 is done, 09. 11 and 12 follow 10 and can run side by side. 06 waits for every build phase, then 13 and 14 run in order.
 
-## 03: Search and ranking
-
-- **Closes:** R7.1–R7.7 (`search`: unified endpoint, flow, ranking, no retired, tag filter, input report, `lang`), R1.5 (words using this kanji), R2.5 (kanji text search), R14.6 (X10: POS and misc as JMdict codes, updater `jmdict`), R14.9 (X13: those codes on the ES `vocab` document).
-- **Why here:** Runs beside 04 and 05 after 02 (D101); needs 02's APIs. R7.5 needs X10, so X10 is built here first in the updater (D96).
-- **Done when:** `GET /api/v1/search?q=tabenakatta` ranks 食べる first, checked by `SearchModuleIT` on seed data.
-- **Phase doc:** [phases/03-search-and-ranking/phase.md](phases/03-search-and-ranking/phase.md)
-
 ## 04: Sentences
 
 - **Closes:** R4.1–R4.5 (`sentences`: detail, word search, text search, `SentencesApi`, segments), added to search.
