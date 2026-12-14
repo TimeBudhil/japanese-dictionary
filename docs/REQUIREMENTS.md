@@ -183,7 +183,7 @@ _Updater: spokes as listed_
 | R14.6 | X10 (`jmdict`): store POS and misc as JMdict codes, for R7.5 | Rows hold `n`, `v1`, not expanded text | `✅` |
 | R14.7 | New spoke `furigana`: import JmdictFurigana (CC BY-SA, monthly release). Its entries have no `ent_seq`, so they are matched to vocab by writing + reading, for R9 (D106) | Every common vocab writing that contains kanji has segments | `⬜` |
 | R14.8 | X12 (`tatoeba`): `headwords` and `exampleFor` keyword arrays on the `example-sentence` document, parsed from `index_words`, for R4.2 (D97) | Seed sentence 170682 has `headwords` 最近, 猫, は, 鼠, を, 食べる | `✅` |
-| R14.9 | X13 (`jmdict`): index POS and misc codes on the `vocab` Elasticsearch document, for R7.5 (D124) | After re-import, a `vocab` document carries its senses' POS and misc codes | `⬜` |
+| R14.9 | X13 (`jmdict`): index POS and misc codes on the `vocab` Elasticsearch document, for R7.5 (D124) | After re-import, a `vocab` document carries its senses' POS and misc codes | `🟡` |
 
 ### R15: Deployment `🟡`
 

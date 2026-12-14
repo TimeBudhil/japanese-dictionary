@@ -6,7 +6,7 @@
 
 **Covers:** R14.9, R7.5 [the vocabulary-module filter only]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/03-search-and-ranking-t05`)
 
 - [ ] R14.9's criterion holds: after re-import, seed and full-load `vocab` documents carry POS and misc codes, committed in the updater first
 - [ ] Filtering by `slang` returns only words tagged slang
