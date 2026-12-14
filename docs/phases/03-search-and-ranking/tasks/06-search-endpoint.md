@@ -6,7 +6,7 @@
 
 **Covers:** R7.1, R7.4, R7.2 [modules called only through their public APIs]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/03-search-and-ranking-t06`)
 
 - [ ] R7.1's criterion holds: `types=kanji` returns only kanji, no `types` returns only vocabulary and kanji, and an unknown type returns 400
 - [ ] `types=vocabulary,kanji` returns one ranked list mixing both types
