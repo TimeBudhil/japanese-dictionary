@@ -68,6 +68,45 @@ public interface KanjiRepository extends Repository<Kanji, String> {
 			Pageable pageable);
 
 	/**
+	 * Text search (D113): active kanji whose character is in {@code characters}, whose meaning
+	 * equals {@code meaning} or starts with {@code meaningPattern}, or whose reading (with the
+	 * '-' and '.' KanjiDic2 markers removed) is in {@code readings} or matches
+	 * {@code readingRegex}. Tier 0 is a full match, tier 1 a prefix. Ordered tier, frequency
+	 * (unranked last), character. The lists must not be empty; callers pass a placeholder.
+	 */
+	@Query(value = """
+			select k.character as character,
+			  case when k.character in (:characters)
+			         or exists (select 1 from unnest(coalesce(k.meanings, '{}')) m where lower(m) = :meaning)
+			         or exists (select 1 from unnest(coalesce(k.onyomi, '{}') || coalesce(k.kunyomi, '{}')) r
+			                    where translate(r, '-.', '') in (:readings))
+			       then 0 else 1 end as tier
+			from kanji k
+			where k.retired_at is null and k.codepoint is not null
+			  and (k.character in (:characters)
+			    or exists (select 1 from unnest(coalesce(k.meanings, '{}')) m
+			               where lower(m) like :meaningPattern escape '\\')
+			    or exists (select 1 from unnest(coalesce(k.onyomi, '{}') || coalesce(k.kunyomi, '{}')) r
+			               where translate(r, '-.', '') ~ :readingRegex))
+			order by tier, k.frequency asc nulls last, k.character""",
+			countQuery = """
+			select count(*) from kanji k
+			where k.retired_at is null and k.codepoint is not null
+			  and (k.character in (:characters)
+			    or exists (select 1 from unnest(coalesce(k.meanings, '{}')) m
+			               where lower(m) like :meaningPattern escape '\\')
+			    or exists (select 1 from unnest(coalesce(k.onyomi, '{}') || coalesce(k.kunyomi, '{}')) r
+			               where translate(r, '-.', '') ~ :readingRegex))""",
+			nativeQuery = true)
+	Page<TextMatch> searchText(
+			@Param("characters") Collection<String> characters,
+			@Param("meaning") String meaning,
+			@Param("meaningPattern") String meaningPattern,
+			@Param("readings") Collection<String> readings,
+			@Param("readingRegex") String readingRegex,
+			Pageable pageable);
+
+	/**
 	 * Every radical with its count of active kanji, ordered by stroke count.
 	 * One query; radicals no active kanji contains have count 0.
 	 */

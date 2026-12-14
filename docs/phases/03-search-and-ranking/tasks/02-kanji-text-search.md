@@ -14,3 +14,5 @@
 - [ ] An exact match ranks before a prefix match, and equal tiers are ordered by frequency
 - [ ] Results are paged, and bare rows and retired kanji never appear
 - [ ] The public kanji API returns candidates for a query, and `KanjiModuleIT` covers these cases
+
+_Unverified:_ every item. Their checks are `KanjiModuleIT` cases (written, compile) that need Testcontainers, and this machine has no Docker (D100). Run `./mvnw -o verify -Dit.test=KanjiModuleIT` where Docker is available. The controller and query-term unit tests (`KanjiControllerTests$SearchByText`, `KanjiQueryTermsTests`) and `ModularityTests` pass without Docker, but the native SQL in `KanjiRepository.searchText` has not run against Postgres.
