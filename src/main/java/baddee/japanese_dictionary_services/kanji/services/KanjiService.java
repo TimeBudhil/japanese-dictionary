@@ -41,8 +41,11 @@ import baddee.japanese_dictionary_services.normalization.NormalizationApi;
 @Transactional(readOnly = true)
 public class KanjiService implements KanjiApi {
 
-	/** Stands in for an empty list: {@code in ()} is invalid SQL and no kanji or reading is this. */
-	private static final List<String> NO_MATCH = List.of("\u0000");
+	/**
+	 * Stands in for an empty list: {@code in ()} is invalid SQL and no kanji or reading is this.
+	 * U+FFFF, not U+0000: Postgres rejects a null byte in UTF-8 text.
+	 */
+	private static final List<String> NO_MATCH = List.of("￿");
 
 	private final KanjiRepository repository;
 	private final NormalizationApi normalization;
