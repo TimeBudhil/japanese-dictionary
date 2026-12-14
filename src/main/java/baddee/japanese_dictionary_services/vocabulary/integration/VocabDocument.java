@@ -26,6 +26,9 @@ public class VocabDocument {
 	static final String READINGS = "readings";
 	static final String GLOSSES = "glosses";
 	static final String COMMON = "common";
+	/** JMdict part-of-speech and misc codes of all senses (updater X13). */
+	static final String POS = "pos";
+	static final String MISC = "misc";
 	/**
 	 * Keyword sub-field of the {@code id} (= ent_seq) source field. The updater's
 	 * mapping has no {@code id} field, so ES maps it dynamically as {@code text} +

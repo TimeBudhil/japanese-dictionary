@@ -13,6 +13,8 @@
       "kanji": { "type": "keyword" },
       "readings": { "type": "keyword" },
       "glosses": { "type": "text" },
+      "pos": { "type": "keyword" },
+      "misc": { "type": "keyword" },
       "common": { "type": "boolean" }
     }
   }
