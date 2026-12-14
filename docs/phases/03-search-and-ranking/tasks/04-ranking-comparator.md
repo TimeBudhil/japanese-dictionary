@@ -6,10 +6,10 @@
 
 **Covers:** R7.3
 
-**Status:** `⬜` ready
+**Status:** `✅` verified (branch `phase/03-search-and-ranking`)
 
-- [ ] R7.3's criterion holds: plain unit tests of the comparator pass with no Spring context
-- [ ] Exact outranks deinflected, deinflected outranks prefix, and prefix outranks partial
-- [ ] Within one tier, a common or higher-frequency candidate comes first
-- [ ] Within equal tier and frequency, the type order decides, and it differs for English input and Japanese input
-- [ ] Sorting the same candidates in any starting order gives the same result every time
+- [x] R7.3's criterion holds: plain unit tests of the comparator pass with no Spring context
+- [x] Exact outranks deinflected, deinflected outranks prefix, and prefix outranks partial
+- [x] Within one tier, a common or higher-frequency candidate comes first
+- [x] Within equal tier and frequency, the type order decides, and it differs for English input and Japanese input
+- [x] Sorting the same candidates in any starting order gives the same result every time
