@@ -11,6 +11,7 @@ import jakarta.validation.constraints.Size;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.ErrorResponseException;
@@ -20,6 +21,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import baddee.japanese_dictionary_services.search.dto.SearchHit;
+import baddee.japanese_dictionary_services.search.dto.SearchResponse;
+import baddee.japanese_dictionary_services.search.models.Lang;
+import baddee.japanese_dictionary_services.search.services.SearchResult;
 import baddee.japanese_dictionary_services.search.models.CandidateType;
 import baddee.japanese_dictionary_services.search.services.SearchService;
 
@@ -44,15 +48,21 @@ public class SearchController {
 	}
 
 	@GetMapping
-	public Page<SearchHit> search(
+	public SearchResponse search(
 			@RequestParam @Size(max = MAX_QUERY_LENGTH) String q,
 			@RequestParam(required = false) List<String> types,
+			@RequestParam(defaultValue = "auto") String lang,
 			@RequestParam(defaultValue = "0") @Min(0) int page,
 			@RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
 		if (q.isBlank()) {
 			throw badRequest("q must not be blank.");
 		}
-		return search.search(q, parseTypes(types), PageRequest.of(page, size));
+		Lang parsedLang = Lang.parse(lang)
+				.orElseThrow(() -> badRequest("Unknown lang '" + lang + "'. Use auto, ja or en."));
+		SearchResult result = search.search(q, parsedLang, parseTypes(types), PageRequest.of(page, size));
+		Page<SearchHit> found = result.page();
+		return new SearchResponse(found.getContent(), new PagedModel.PageMetadata(found.getSize(), found.getNumber(),
+				found.getTotalElements(), found.getTotalPages()), result.report());
 	}
 
 	private static Set<CandidateType> parseTypes(List<String> types) {
