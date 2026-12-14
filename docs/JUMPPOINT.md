@@ -6,9 +6,9 @@ _Last updated: 2026-12-14_
 
 ## Next
 
-- **Phase 03: Search and ranking:** `🟡`, blocked by nothing (02 is `✅`). Closes R7.1–R7.7, R1.5, R2.5, R14.6, R14.9. See [PLAN.md § 03](PLAN.md#03-search-and-ranking). In progress on `phase/03-search-and-ranking`: tasks 01–04 are `✅` (verified with Docker on 2026-12-14; seed regenerated from a full X10 load, snapshot `full-x10`). Frontier: 05 [vocabulary tag filter](phases/03-search-and-ranking/tasks/05-vocabulary-tag-filter.md), which now starts with updater work X13 (R14.9: POS and misc codes on the ES `vocab` document), and 06 [search endpoint](phases/03-search-and-ranking/tasks/06-search-endpoint.md). 07 [input reading](phases/03-search-and-ranking/tasks/07-input-reading.md) waits on 06; 08 [tags in search](phases/03-search-and-ranking/tasks/08-tags-in-search.md) waits on 05 and 06. The updater branch `x10-tag-codes` holds the X10/X13 docs and must be merged in the updater alongside this branch.
-- **Next action:** re-identify what is next before building more. Decide the order of the remaining work, especially a front-end test and prototyping (the front-end, phase 10, and whether to prototype or wireframe it first, e.g. with the `prototype` or `wireframe` skills), versus finishing phase 03's tasks 05–08. Context: [phases/03-search-and-ranking/phase.md](phases/03-search-and-ranking/phase.md).
-- **After that:** phases 04 and 05 are unblocked and can run beside 03 in other windows, each needing `to-phase-doc` first; only 04's task that adds sentences to search waits for 03 to be merged (D101). Phase 07 (Docker-only) can run beside them on a Docker machine. Once 03 and 04 are done, 10 can start; once 04 is done, 08; once 05 is done, 09.
+- **Phase 04: Sentences:** `⬜`, blocked by nothing (02 is `✅`). R4.1–R4.5. See [PLAN.md § 04](PLAN.md#04-sentences). It has no phase doc yet. Phase 03 (Search and ranking) is `✅`, built, reviewed, archived and merged to main together with the updater branch `x13-vocab-tag-codes`.
+- **Next action:** (1) Prototype the front-ends (with the `prototype` or `wireframe` skill). (2) Identify which modules have yet to be completed and reorganize [PLAN.md](PLAN.md) (with `to-plan`).
+- **After that:** phase 05 is unblocked too and can run beside 04 (each needs `to-phase-doc` first). Phase 07 (Docker-only) can run on a Docker machine. Phase 10 (front-end) is unblocked once 04 is done (03 is done); once 04 is done, 08; once 05 is done, 09.
 
 ## Open questions
 
@@ -44,4 +44,4 @@ Bump `_Last updated_` in each doc you change.
 | [PLAN.md](PLAN.md) | Ordered phases of R-ids with dependencies and status (≤ 150 lines) |
 | [GLOSSARY.md](GLOSSARY.md) | Domain terms |
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
-| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Only 03 has a folder: phase doc and 8 tasks, 01–04 `✅`, 05–08 `⬜`. 00–02 are archived; 04 and 05 have no phase doc yet |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. No live phase folders: 00–03 are archived; 04 and 05 have no phase doc yet |
