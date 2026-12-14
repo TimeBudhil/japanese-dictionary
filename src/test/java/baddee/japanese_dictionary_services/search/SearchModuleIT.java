@@ -1,11 +1,13 @@
 package baddee.japanese_dictionary_services.search;
 
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.in;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -22,7 +24,7 @@ import org.springframework.http.MediaType;
 
 import baddee.japanese_dictionary_services.support.IntegrationTest;
 
-/** Checks R7.1 and R7.4 over HTTP at {@code GET /api/v1/search} against the seed data (D99). */
+/** Checks R7.1, R7.2, R7.4, R7.6 and R7.7 over HTTP at {@code GET /api/v1/search} against the seed data (D99). */
 class SearchModuleIT extends IntegrationTest {
 
 	private static final String BASE = "/api/v1/search";
@@ -112,6 +114,103 @@ class SearchModuleIT extends IntegrationTest {
 				st.executeUpdate("delete from kanji where character = '猯'");
 			}
 		}
+	}
+
+	@Test
+	void inflectedRomajiFindsTheDictionaryWordFirst() throws Exception {
+		mockMvc.perform(get(BASE).param("q", "tabenakatta"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[0].type").value("vocabulary"))
+				.andExpect(jsonPath("$.content[0].result.entSeq").value(1358280));
+	}
+
+	@Test
+	void inputReportSaysRomajiThenKanaThenDictionaryFormWithChain() throws Exception {
+		mockMvc.perform(get(BASE).param("q", "tabenakatta"))
+				.andExpect(jsonPath("$.input.inputType").value("romaji"))
+				.andExpect(jsonPath("$.input.normalized").value("たべなかった"))
+				.andExpect(jsonPath("$.input.deinflected[?(@.form=='たべる')].matches", contains(contains("食べる"))))
+				.andExpect(jsonPath("$.input.deinflected[?(@.form=='たべる')].chain",
+						contains(contains("negative", "past"))));
+	}
+
+	@Test
+	void inputReportIsReturnedWithAnEmptyPageWhenNothingIsFound() throws Exception {
+		mockMvc.perform(get(BASE).param("q", "tabenakattaa"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content", empty()))
+				.andExpect(jsonPath("$.page.totalElements").value(0))
+				.andExpect(jsonPath("$.input.inputType").value("romaji"))
+				.andExpect(jsonPath("$.input.normalized").value("たべなかったあ"));
+	}
+
+	@Test
+	void romajiIsSearchedAsKanaAndEnglishIsOffered() throws Exception {
+		mockMvc.perform(get(BASE).param("q", "tabenakatta"))
+				.andExpect(jsonPath("$.input.englishAlternative").value("tabenakatta"));
+		mockMvc.perform(get(BASE).param("q", "neko").param("types", "vocabulary"))
+				.andExpect(jsonPath("$.input.normalized").value("ねこ"))
+				.andExpect(jsonPath("$.input.englishAlternative").value("neko"))
+				.andExpect(jsonPath("$.content[0].result.entSeq").value(1467640));
+	}
+
+	@Test
+	void quotedOrEnglishLangSearchesEnglishWithoutConverting() throws Exception {
+		mockMvc.perform(get(BASE).param("q", "\"cat\"").param("types", "vocabulary"))
+				.andExpect(jsonPath("$.input.inputType").value("english"))
+				.andExpect(jsonPath("$.input.normalized").value("cat"))
+				.andExpect(jsonPath("$.input.englishAlternative").value(nullValue()))
+				.andExpect(jsonPath("$.content[0].result.entSeq").value(1467640));
+		mockMvc.perform(get(BASE).param("q", "taberu").param("lang", "en").param("types", "vocabulary"))
+				.andExpect(jsonPath("$.input.inputType").value("english"))
+				.andExpect(jsonPath("$.input.normalized").value("taberu"))
+				.andExpect(jsonPath("$.content", empty()));
+	}
+
+	@Test
+	void unsupportedLangIs400() throws Exception {
+		mockMvc.perform(get(BASE).param("q", "sake").param("lang", "fr"))
+				.andExpect(status().isBadRequest())
+				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+	}
+
+	@Test
+	void langJaAlwaysConvertsRomaji() throws Exception {
+		// ja converts romaji; quotes still force English
+		mockMvc.perform(get(BASE).param("q", "neko").param("lang", "ja").param("types", "vocabulary"))
+				.andExpect(jsonPath("$.input.inputType").value("romaji"))
+				.andExpect(jsonPath("$.input.normalized").value("ねこ"))
+				.andExpect(jsonPath("$.content[0].result.entSeq").value(1467640));
+		mockMvc.perform(get(BASE).param("q", "\"neko\"").param("lang", "ja"))
+				.andExpect(jsonPath("$.input.inputType").value("english"));
+	}
+
+	@Test
+	void alternativeKanaSpellingIsTriedOnlyWhenTheMainOneFindsNothing() throws Exception {
+		// gakkoo: main がっこお finds nothing, alternative がっこう finds 学校
+		mockMvc.perform(get(BASE).param("q", "gakkoo").param("types", "vocabulary"))
+				.andExpect(jsonPath("$.input.normalized").value("がっこお"))
+				.andExpect(jsonPath("$.input.alternativesTried", contains("がっこう")))
+				.andExpect(jsonPath("$.content[0].result.entSeq").value(1206730));
+		// gakkou: the main spelling finds 学校, so no alternative is tried
+		mockMvc.perform(get(BASE).param("q", "gakkou").param("types", "vocabulary"))
+				.andExpect(jsonPath("$.input.alternativesTried", empty()))
+				.andExpect(jsonPath("$.content[0].result.entSeq").value(1206730));
+	}
+
+	@Test
+	void deinflectionCandidateWithAnotherWordClassAddsNothing() throws Exception {
+		// たべった deinflects to たべる as a godan-ru verb; 食べる is ichidan, so it must not match
+		mockMvc.perform(get(BASE).param("q", "tabetta").param("types", "vocabulary"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content", empty()))
+				.andExpect(jsonPath("$.input.deinflected[?(@.form=='たべる')].matches", contains(empty())));
+	}
+
+	@Test
+	void deinflectionCandidateNotInVocabularyAddsNothing() throws Exception {
+		mockMvc.perform(get(BASE).param("q", "tabenakattaa").param("types", "vocabulary"))
+				.andExpect(jsonPath("$.content", empty()));
 	}
 
 	@Test
