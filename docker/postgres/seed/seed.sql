@@ -152,42 +152,42 @@ insert into sense_gloss (sense_id, gloss_order, gloss) values (212218, 1, 'cat t
 insert into sense_gloss (sense_id, gloss_order, gloss) values (212218, 2, 'cat condo');
 
 -- sense_pos: 25 rows
-insert into sense_pos (sense_id, pos_order, pos) values (41, 0, 'pre-noun adjectival (rentaishi)');
-insert into sense_pos (sense_id, pos_order, pos) values (42, 0, 'interjection (kandoushi)');
-insert into sense_pos (sense_id, pos_order, pos) values (1998, 0, 'adjective (keiyoushi)');
-insert into sense_pos (sense_id, pos_order, pos) values (1999, 0, 'adjective (keiyoushi)');
-insert into sense_pos (sense_id, pos_order, pos) values (2000, 0, 'adjective (keiyoushi)');
-insert into sense_pos (sense_id, pos_order, pos) values (2001, 0, 'adjective (keiyoushi)');
-insert into sense_pos (sense_id, pos_order, pos) values (24029, 0, 'noun (common) (futsuumeishi)');
-insert into sense_pos (sense_id, pos_order, pos) values (41638, 0, 'Godan verb with ''ku'' ending');
-insert into sense_pos (sense_id, pos_order, pos) values (41638, 1, 'transitive verb');
-insert into sense_pos (sense_id, pos_order, pos) values (41639, 0, 'Godan verb with ''ku'' ending');
-insert into sense_pos (sense_id, pos_order, pos) values (41639, 1, 'transitive verb');
-insert into sense_pos (sense_id, pos_order, pos) values (43609, 0, 'Ichidan verb');
-insert into sense_pos (sense_id, pos_order, pos) values (43609, 1, 'transitive verb');
-insert into sense_pos (sense_id, pos_order, pos) values (43610, 0, 'Ichidan verb');
-insert into sense_pos (sense_id, pos_order, pos) values (43610, 1, 'transitive verb');
-insert into sense_pos (sense_id, pos_order, pos) values (57551, 0, 'noun (common) (futsuumeishi)');
-insert into sense_pos (sense_id, pos_order, pos) values (57952, 0, 'noun (common) (futsuumeishi)');
-insert into sense_pos (sense_id, pos_order, pos) values (57953, 0, 'noun (common) (futsuumeishi)');
-insert into sense_pos (sense_id, pos_order, pos) values (57954, 0, 'noun (common) (futsuumeishi)');
-insert into sense_pos (sense_id, pos_order, pos) values (57955, 0, 'noun (common) (futsuumeishi)');
-insert into sense_pos (sense_id, pos_order, pos) values (57956, 0, 'noun (common) (futsuumeishi)');
-insert into sense_pos (sense_id, pos_order, pos) values (57957, 0, 'noun (common) (futsuumeishi)');
-insert into sense_pos (sense_id, pos_order, pos) values (72748, 0, 'noun (common) (futsuumeishi)');
-insert into sense_pos (sense_id, pos_order, pos) values (171413, 0, 'noun (common) (futsuumeishi)');
-insert into sense_pos (sense_id, pos_order, pos) values (212218, 0, 'noun (common) (futsuumeishi)');
+insert into sense_pos (sense_id, pos_order, pos) values (41, 0, 'adj-pn');
+insert into sense_pos (sense_id, pos_order, pos) values (42, 0, 'int');
+insert into sense_pos (sense_id, pos_order, pos) values (1998, 0, 'adj-i');
+insert into sense_pos (sense_id, pos_order, pos) values (1999, 0, 'adj-i');
+insert into sense_pos (sense_id, pos_order, pos) values (2000, 0, 'adj-i');
+insert into sense_pos (sense_id, pos_order, pos) values (2001, 0, 'adj-i');
+insert into sense_pos (sense_id, pos_order, pos) values (24029, 0, 'n');
+insert into sense_pos (sense_id, pos_order, pos) values (41638, 0, 'v5k');
+insert into sense_pos (sense_id, pos_order, pos) values (41638, 1, 'vt');
+insert into sense_pos (sense_id, pos_order, pos) values (41639, 0, 'v5k');
+insert into sense_pos (sense_id, pos_order, pos) values (41639, 1, 'vt');
+insert into sense_pos (sense_id, pos_order, pos) values (43609, 0, 'v1');
+insert into sense_pos (sense_id, pos_order, pos) values (43609, 1, 'vt');
+insert into sense_pos (sense_id, pos_order, pos) values (43610, 0, 'v1');
+insert into sense_pos (sense_id, pos_order, pos) values (43610, 1, 'vt');
+insert into sense_pos (sense_id, pos_order, pos) values (57551, 0, 'n');
+insert into sense_pos (sense_id, pos_order, pos) values (57952, 0, 'n');
+insert into sense_pos (sense_id, pos_order, pos) values (57953, 0, 'n');
+insert into sense_pos (sense_id, pos_order, pos) values (57954, 0, 'n');
+insert into sense_pos (sense_id, pos_order, pos) values (57955, 0, 'n');
+insert into sense_pos (sense_id, pos_order, pos) values (57956, 0, 'n');
+insert into sense_pos (sense_id, pos_order, pos) values (57957, 0, 'n');
+insert into sense_pos (sense_id, pos_order, pos) values (72748, 0, 'n');
+insert into sense_pos (sense_id, pos_order, pos) values (171413, 0, 'n');
+insert into sense_pos (sense_id, pos_order, pos) values (212218, 0, 'n');
 
 -- sense_misc: 9 rows
-insert into sense_misc (sense_id, misc_order, misc) values (41, 0, 'word usually written using kana alone');
-insert into sense_misc (sense_id, misc_order, misc) values (1998, 0, 'colloquial');
-insert into sense_misc (sense_id, misc_order, misc) values (1999, 0, 'slang');
-insert into sense_misc (sense_id, misc_order, misc) values (2000, 0, 'slang');
-insert into sense_misc (sense_id, misc_order, misc) values (2001, 0, 'slang');
-insert into sense_misc (sense_id, misc_order, misc) values (57955, 0, 'abbreviation');
-insert into sense_misc (sense_id, misc_order, misc) values (57956, 0, 'abbreviation');
-insert into sense_misc (sense_id, misc_order, misc) values (57957, 0, 'word usually written using kana alone');
-insert into sense_misc (sense_id, misc_order, misc) values (57957, 1, 'slang');
+insert into sense_misc (sense_id, misc_order, misc) values (41, 0, 'uk');
+insert into sense_misc (sense_id, misc_order, misc) values (1998, 0, 'col');
+insert into sense_misc (sense_id, misc_order, misc) values (1999, 0, 'sl');
+insert into sense_misc (sense_id, misc_order, misc) values (2000, 0, 'sl');
+insert into sense_misc (sense_id, misc_order, misc) values (2001, 0, 'sl');
+insert into sense_misc (sense_id, misc_order, misc) values (57955, 0, 'abbr');
+insert into sense_misc (sense_id, misc_order, misc) values (57956, 0, 'abbr');
+insert into sense_misc (sense_id, misc_order, misc) values (57957, 0, 'uk');
+insert into sense_misc (sense_id, misc_order, misc) values (57957, 1, 'sl');
 
 -- radical: 17 rows
 insert into radical (character, stroke_count) values ('一', 1);
