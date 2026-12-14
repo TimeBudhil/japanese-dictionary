@@ -1,0 +1,218 @@
+package baddee.japanese_dictionary_services.search.services;
+
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Locale;
+import java.util.Set;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.stereotype.Service;
+import org.springframework.web.ErrorResponseException;
+
+import baddee.japanese_dictionary_services.kanji.KanjiApi;
+import baddee.japanese_dictionary_services.kanji.KanjiCandidate;
+import baddee.japanese_dictionary_services.kanji.KanjiSummary;
+import baddee.japanese_dictionary_services.names.NameCandidate;
+import baddee.japanese_dictionary_services.names.NameDetail;
+import baddee.japanese_dictionary_services.names.NamesApi;
+import baddee.japanese_dictionary_services.parsing.Deinflection;
+import baddee.japanese_dictionary_services.parsing.ParsingApi;
+import baddee.japanese_dictionary_services.search.dto.InputReport;
+import baddee.japanese_dictionary_services.search.dto.SearchHit;
+import baddee.japanese_dictionary_services.search.models.Candidate;
+import baddee.japanese_dictionary_services.search.models.CandidateType;
+import baddee.japanese_dictionary_services.search.models.InputKind;
+import baddee.japanese_dictionary_services.search.models.Lang;
+import baddee.japanese_dictionary_services.search.models.MatchTier;
+import baddee.japanese_dictionary_services.search.models.SearchInput;
+import baddee.japanese_dictionary_services.vocabulary.VocabCandidate;
+import baddee.japanese_dictionary_services.vocabulary.VocabEntryDetail;
+import baddee.japanese_dictionary_services.vocabulary.VocabularyApi;
+
+/**
+ * Unified search (R7.1): reads the input, asks each chosen module for its first
+ * (page+1)×size candidates through its public API only, ranks them together with
+ * {@link RankingComparator} and returns the page slice (D125). Retired entries never arrive,
+ * because the modules' searches exclude them (D76).
+ */
+@Service
+public class SearchService {
+
+	/** Same window as vocabulary paging (R1.3, D125). */
+	static final int MAX_HITS = 10_000;
+
+	/** Entries looked at per deinflection candidate. */
+	private static final int DEINFLECT_LOOKUP = 20;
+
+	private final InputReader inputReader;
+	private final ParsingApi parsing;
+	private final VocabularyApi vocabulary;
+	private final KanjiApi kanji;
+	private final NamesApi names;
+
+	SearchService(InputReader inputReader, ParsingApi parsing, VocabularyApi vocabulary, KanjiApi kanji, NamesApi names) {
+		this.inputReader = inputReader;
+		this.parsing = parsing;
+		this.vocabulary = vocabulary;
+		this.kanji = kanji;
+		this.names = names;
+	}
+
+	public SearchResult search(String typed, Lang lang, Set<CandidateType> types, Pageable pageable) {
+		long wanted = (long) (pageable.getPageNumber() + 1) * pageable.getPageSize();
+		if (wanted > MAX_HITS) {
+			throw new ErrorResponseException(HttpStatus.BAD_REQUEST, ProblemDetail.forStatusAndDetail(
+					HttpStatus.BAD_REQUEST,
+					"Only the first " + MAX_HITS + " results can be paged through. Refine the query."), null);
+		}
+		int limit = (int) wanted;
+		SearchInput input = inputReader.read(typed, lang);
+
+		Found found = collect(input, input.query(), types, limit);
+		List<String> alternativesTried = new ArrayList<>();
+		if (found.candidates.isEmpty()) { // D120: alternatives only when the main spelling finds nothing
+			for (String alternative : input.alternatives()) {
+				alternativesTried.add(alternative);
+				found.addAll(collect(input, alternative, types, limit));
+			}
+		}
+
+		List<Candidate> candidates = found.candidates;
+		candidates.sort(new RankingComparator(input.kind(), input.query()));
+		int from = (int) Math.min(pageable.getOffset(), candidates.size());
+		List<Candidate> slice = candidates.subList(from, Math.min(from + pageable.getPageSize(), candidates.size()));
+		long total = Math.max(found.total, candidates.size());
+		Page<SearchHit> page = new PageImpl<>(load(slice, found.kanjiById), pageable, total);
+		return new SearchResult(page, new InputReport(input.typed(), input.inputType().name().toLowerCase(Locale.ROOT),
+				input.query(), alternativesTried, input.offerEnglish() ? input.typed() : null, found.tried));
+	}
+
+	/** Asks each chosen module about one spelling; vocabulary also gets its deinflected forms (D119). */
+	private Found collect(SearchInput input, String spelling, Set<CandidateType> types, int limit) {
+		Found found = new Found();
+		if (types.contains(CandidateType.VOCABULARY)) {
+			Page<VocabCandidate> direct = vocabulary.findCandidates(spelling, PageRequest.of(0, limit));
+			direct.forEach(c -> found.add(new Candidate(CandidateType.VOCABULARY, String.valueOf(c.entSeq()),
+					tier(c.tier().name()), c.common(), null)));
+			found.total += direct.getTotalElements();
+			if (input.kind() == InputKind.JAPANESE) {
+				deinflect(spelling, found);
+			}
+		}
+		if (types.contains(CandidateType.KANJI)) {
+			List<KanjiCandidate> hits = kanji.findCandidates(spelling, limit);
+			for (KanjiCandidate c : hits) {
+				KanjiSummary k = c.kanji();
+				found.kanjiById.put(k.character(), k);
+				found.add(new Candidate(CandidateType.KANJI, k.character(),
+						c.exact() ? MatchTier.EXACT : MatchTier.PREFIX, k.frequency() != null, k.frequency()));
+			}
+			found.total += hits.size() < limit ? hits.size()
+					: kanji.searchText(spelling, PageRequest.of(0, 1)).getTotalElements();
+		}
+		if (types.contains(CandidateType.NAMES)) {
+			Page<NameCandidate> hits = names.findCandidates(spelling, PageRequest.of(0, limit));
+			hits.forEach(c -> found.add(new Candidate(CandidateType.NAMES, String.valueOf(c.entSeq()),
+					tier(c.tier().name()), false, null)));
+			found.total += hits.getTotalElements();
+		}
+		return found;
+	}
+
+	/**
+	 * Keeps the deinflection candidates that exist in vocabulary as an exact match with a word class
+	 * the candidate assumes (D119). Every candidate tried goes in the report.
+	 */
+	private void deinflect(String spelling, Found found) {
+		for (Deinflection d : parsing.deinflect(spelling)) {
+			if (d.chain().isEmpty()) {
+				continue; // the input itself, already searched
+			}
+			String posTag = d.wordClass().posTag();
+			List<Long> ids = vocabulary.findCandidates(d.dictionaryForm(), PageRequest.of(0, DEINFLECT_LOOKUP))
+					.stream().filter(c -> c.tier() == baddee.japanese_dictionary_services.vocabulary.MatchTier.EXACT)
+					.map(VocabCandidate::entSeq).toList();
+			List<String> headwords = new ArrayList<>();
+			for (VocabEntryDetail entry : vocabulary.findAllByEntSeq(ids)) {
+				boolean matches = posTag != null && entry.senses().stream()
+						.anyMatch(sense -> sense.partsOfSpeech().contains(posTag));
+				if (matches) {
+					headwords.add(entry.kanji().isEmpty() ? entry.readings().get(0) : entry.kanji().get(0));
+					found.add(new Candidate(CandidateType.VOCABULARY, String.valueOf(entry.entSeq()),
+							MatchTier.DEINFLECTED, entry.common(), null));
+					found.total++;
+				}
+			}
+			found.tried.add(new InputReport.Tried(d.dictionaryForm(), d.chain(), posTag, headwords));
+		}
+	}
+
+	/** Candidates collected for one search; a candidate seen twice keeps its better tier. */
+	private static final class Found {
+		final List<Candidate> candidates = new ArrayList<>();
+		final Map<String, KanjiSummary> kanjiById = new HashMap<>();
+		final List<InputReport.Tried> tried = new ArrayList<>();
+		long total;
+
+		void add(Candidate c) {
+			for (int i = 0; i < candidates.size(); i++) {
+				Candidate old = candidates.get(i);
+				if (old.type() == c.type() && old.id().equals(c.id())) {
+					if (c.tier().compareTo(old.tier()) < 0) {
+						candidates.set(i, c);
+					}
+					return;
+				}
+			}
+			candidates.add(c);
+		}
+
+		void addAll(Found other) {
+			other.candidates.forEach(this::add);
+			kanjiById.putAll(other.kanjiById);
+			tried.addAll(other.tried);
+			total += other.total;
+		}
+	}
+
+	private List<SearchHit> load(List<Candidate> slice, Map<String, KanjiSummary> kanjiById) {
+		Map<CandidateType, List<Long>> ids = new EnumMap<>(CandidateType.class);
+		for (Candidate c : slice) {
+			if (c.type() != CandidateType.KANJI) {
+				ids.computeIfAbsent(c.type(), t -> new ArrayList<>()).add(Long.valueOf(c.id()));
+			}
+		}
+		Map<Long, VocabEntryDetail> words = new HashMap<>();
+		vocabulary.findAllByEntSeq(ids.getOrDefault(CandidateType.VOCABULARY, List.of()))
+				.forEach(w -> words.put(w.entSeq(), w));
+		Map<Long, NameDetail> nameById = new HashMap<>();
+		names.findAllByEntSeq(ids.getOrDefault(CandidateType.NAMES, List.of()))
+				.forEach(n -> nameById.put(n.entSeq(), n));
+
+		List<SearchHit> hits = new ArrayList<>();
+		for (Candidate c : slice) {
+			Object result = switch (c.type()) {
+				case VOCABULARY -> words.get(Long.valueOf(c.id()));
+				case KANJI -> kanjiById.get(c.id());
+				case NAMES -> nameById.get(Long.valueOf(c.id()));
+			};
+			if (result != null) { // an id in Elasticsearch but not in Postgres is skipped
+				hits.add(new SearchHit(c.type(), result));
+			}
+		}
+		return hits;
+	}
+
+	/** The modules' own tiers share the search tiers' names (EXACT, PREFIX, PARTIAL). */
+	private static MatchTier tier(String name) {
+		return MatchTier.valueOf(name);
+	}
+}

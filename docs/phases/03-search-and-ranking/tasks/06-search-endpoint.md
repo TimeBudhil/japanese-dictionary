@@ -6,11 +6,11 @@
 
 **Covers:** R7.1, R7.4, R7.2 [modules called only through their public APIs]
 
-**Status:** `⬜` ready
+**Status:** `✅` verified (branch `phase/03-search-and-ranking`)
 
-- [ ] R7.1's criterion holds: `types=kanji` returns only kanji, no `types` returns only vocabulary and kanji, and an unknown type returns 400
-- [ ] `types=vocabulary,kanji` returns one ranked list mixing both types
-- [ ] R7.4's criterion holds: searching a retired entry's headword does not return it
-- [ ] A query over 100 characters, `size` 0 or 101, a negative `page`, and a page past 10,000 hits each return 400
-- [ ] R7.2's criterion on modules holds: `verify()` in `ModularityTests` passes
-- [ ] `SearchModuleIT` exists and passes on seed data
+- [x] R7.1's criterion holds: `types=kanji` returns only kanji, no `types` returns only vocabulary and kanji, and an unknown type returns 400
+- [x] `types=vocabulary,kanji` returns one ranked list mixing both types
+- [x] R7.4's criterion holds: searching a retired entry's headword does not return it
+- [x] A query over 100 characters, `size` 0 or 101, a negative `page`, and a page past 10,000 hits each return 400
+- [x] R7.2's criterion on modules holds: `verify()` in `ModularityTests` passes
+- [x] `SearchModuleIT` exists and passes on seed data
