@@ -53,4 +53,11 @@ public class VocabularyService implements VocabularyApi {
 		List<Long> ids = candidates.getContent().stream().map(VocabCandidate::entSeq).toList();
 		return new PageImpl<>(reader.findAllByEntSeq(ids), pageable, candidates.getTotalElements());
 	}
+
+	@Override
+	public Page<VocabEntryDetail> searchEntriesContainingKanji(String kanji, Pageable pageable) {
+		Page<VocabCandidate> candidates = searchClient.findContainingKanji(kanji, pageable);
+		List<Long> ids = candidates.getContent().stream().map(VocabCandidate::entSeq).toList();
+		return new PageImpl<>(reader.findAllByEntSeq(ids), pageable, candidates.getTotalElements());
+	}
 }

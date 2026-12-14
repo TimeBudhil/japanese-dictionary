@@ -106,3 +106,4 @@ This phase builds the `search` module's `GET /api/v1/search`. It detects the inp
 - Docker-only IT runs collect here if this machine has no Docker, and the tasks stay 🔵 (D100).
 - Phase 04's task that adds sentences to unified search waits for this phase's merge (D101).
 - Task 01 Docker-only steps (D100): run `JmdictModuleIT` in the updater on branch `x10-tag-codes`; merge it, then re-import `jmdict` so rows hold codes; check a word's `sense_pos`/`sense_misc` rows in Postgres. Here run `VocabularyModuleIT`, and regenerate seed files with `python docker/generate-seed.py` after the re-import (`seed.sql` was converted to codes by hand to match). The ES `vocab` document has no POS/misc field; add one for `tags=` before R7.5.
+- Task 03 (R1.5), Docker-only: run `VocabularyModuleIT` and check the three `containsKanji` cases (猫 then 猫タワー, paging, and the retired 猫又 inserted as owner without an ES document is absent).
