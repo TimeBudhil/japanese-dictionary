@@ -32,7 +32,7 @@ _Module: `vocabulary`_
 | R1.4 | Japanese matches tokens and kana variants, and English has an exact tier | `q=cat` ranks entries whose gloss is exactly "cat" first | `⬜` blocked by X2 |
 | R1.5 | "Words using this kanji": active words whose writing contains a given kanji, common words first, paged | `containsKanji=猫` on seed data returns 猫 and 猫タワー, with 猫 (common) first | `🔵` |
 
-### R2: Kanji and radicals `🟡`
+### R2: Kanji and radicals `🔵`
 
 _Module: `kanji`_
 
@@ -42,7 +42,7 @@ _Module: `kanji`_
 | R2.2 | Radical search returns kanji containing **all** the selected radicals, ordered by strokes, then frequency (unranked last), then character. It is paged, with no bare rows or retired kanji (D84) | 化 + 木 returns 休 and 体, in that order | `✅` |
 | R2.3 | Radical search filters `strokes` (exact), `grade` and `joyo`, combined with AND (D89) | `strokes=11&joyo=true` returns only 11-stroke jōyō kanji | `✅` |
 | R2.4 | `GET /api/v1/radicals` returns all radicals grouped by stroke count, with kanji counts, not paged (D87) | The response has one group per stroke count. Each radical's count equals its kanji in the data | `✅` |
-| R2.5 | `GET /api/v1/kanji?q=` finds kanji by English meaning, by on or kun reading (kana, or romaji through `normalization`), or by the kanji characters in `q`. Tiers are exact > prefix, then frequency. It is paged, with no bare rows or retired kanji (D113) | `q=cat` and `q=ねこ` each return 猫 first. `q=日本語` returns 日, 本 and 語 | `🟡` |
+| R2.5 | `GET /api/v1/kanji?q=` finds kanji by English meaning, by on or kun reading (kana, or romaji through `normalization`), or by the kanji characters in `q`. Tiers are exact > prefix, then frequency. It is paged, with no bare rows or retired kanji (D113) | `q=cat` and `q=ねこ` each return 猫 first. `q=日本語` returns 日, 本 and 語 | `🔵` |
 
 ### R3: Names `✅`
 

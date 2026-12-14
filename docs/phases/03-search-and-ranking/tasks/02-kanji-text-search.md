@@ -6,7 +6,7 @@
 
 **Covers:** R2.5
 
-**Status:** `🟡` in progress (branch `phase/03-search-and-ranking-t02`)
+**Status:** `🔵` built, not verified (branch `phase/03-search-and-ranking`)
 
 - [ ] R2.5's criterion holds: `q=cat` and `q=ねこ` each return 猫 first
 - [ ] `q=neko` (romaji) returns 猫 first
