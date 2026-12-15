@@ -7,4 +7,6 @@ export const strings = {
   resultCount: (n: number) => `${n} result${n === 1 ? '' : 's'}`,
   error: 'Something went wrong. Please try again.',
   notFound: 'Page not found',
+  loading: 'Loading…',
+  listSeparator: '; ',
 }
