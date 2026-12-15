@@ -8,7 +8,9 @@
 
 **Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t32`)
 
-- [ ] The sentence page URL loads directly
-- [ ] Clicking 食べ in sentence 170682 opens 食べる
-- [ ] A segment with no entry shows as plain text
-- [ ] axe reports no WCAG AA violations on this page, and it works by keyboard
+- [x] The sentence page URL loads directly
+- [x] Clicking 食べ in sentence 170682 opens 食べる
+- [x] A segment with no entry shows as plain text
+- [x] axe reports no WCAG AA violations on this page, and it works by keyboard
+
+_Note:_ axe ran in jsdom, so contrast is not measured.
