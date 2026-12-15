@@ -61,9 +61,37 @@ public class VocabularyService implements VocabularyApi {
 
 	@Override
 	@org.springframework.transaction.annotation.Transactional(readOnly = true)
+	public Page<VocabCandidate> findByJlpt(int level, Pageable pageable) {
+		List<VocabCandidate> content = repository
+				.findActiveByJlpt(level, pageable.getOffset(), pageable.getPageSize()).stream()
+				.map(row -> new VocabCandidate(((Number) row[0]).longValue(),
+						baddee.japanese_dictionary_services.vocabulary.MatchTier.EXACT, Boolean.TRUE.equals(row[1])))
+				.toList();
+		return new PageImpl<>(content, pageable, repository.countActiveByJlpt(level));
+	}
+
+	@Override
+	@org.springframework.transaction.annotation.Transactional(readOnly = true)
 	public Optional<VocabCandidate> findCommonAt(long index) {
 		return repository.findActiveCommonEntSeqAt(index)
 				.map(id -> new VocabCandidate(id, baddee.japanese_dictionary_services.vocabulary.MatchTier.EXACT, true));
+	}
+
+	@Override
+	@org.springframework.transaction.annotation.Transactional(readOnly = true)
+	public Page<VocabCandidate> findByField(String code, Pageable pageable) {
+		return repository.findActiveByField(code, pageable).map(VocabularyService::toCandidate);
+	}
+
+	@Override
+	@org.springframework.transaction.annotation.Transactional(readOnly = true)
+	public Page<VocabCandidate> findByDialect(String code, Pageable pageable) {
+		return repository.findActiveByDial(code, pageable).map(VocabularyService::toCandidate);
+	}
+
+	private static VocabCandidate toCandidate(baddee.japanese_dictionary_services.vocabulary.repository.VocabularyRepository.EntryFlag row) {
+		return new VocabCandidate(row.getEntSeq(), baddee.japanese_dictionary_services.vocabulary.MatchTier.EXACT,
+				Boolean.TRUE.equals(row.getCommon()));
 	}
 
 	@Override

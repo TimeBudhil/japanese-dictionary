@@ -58,7 +58,7 @@ _Module: `names`_
 | R3.1 | `GET /api/v1/names/{entSeq}` returns a name with its writings, readings, types and translations in JMnedict order | Seed name 5543705 (田中) returns 200. An unknown id returns 404 | `✅` |
 | R3.2 | `GET /api/v1/names?q=` searches in tiers: exact (writing, reading or whole translation, any case) > prefix > a later translation word starts with q. Then by id, with no retired names (D90) | `q=田中` on seed data returns 200 with 5543705 first | `✅` |
 
-### R4: Example sentences `🟡`
+### R4: Example sentences `✅`
 
 _Module: `sentences`_
 
@@ -66,7 +66,7 @@ _Module: `sentences`_
 |----|-------------|----------------------|--------|
 | R4.1 | `GET /api/v1/sentences/{id}` returns a Japanese sentence with its English translation, without the raw `index_words`. Retired sentences are returned unchanged (D98) | Seed sentence 170682 returns 200. An unknown id returns 404 | `✅` |
 | R4.2 | `GET /api/v1/sentences?word=` returns sentences whose index words contain that headword, paged. Sentences marked as a good example of the word (`~`) come first, then shorter ones, then by id (D97) | `word=食べる` returns only sentences that list 食べる in `index_words`, with the seed sentence marked `~` first | `✅` |
-| R4.3 | `GET /api/v1/sentences?q=` searches the Japanese or English text in ES, paged, with no retired sentences. Until X2 it uses the default analyzers (D98) | `q=eat` returns sentences whose English contains "eat" | `⬜` (match quality needs R14.2, phase 17) |
+| R4.3 | `GET /api/v1/sentences?q=` searches the Japanese or English text in ES, paged, with no retired sentences, on the kuromoji and English-stemmed multi-fields (D158) | `q=eat` returns sentences whose English contains "eat" | `✅` |
 | R4.4 | `SentencesApi` exposes both searches to `search` and for "example sentences of this word" | `ApplicationModules.verify()` passes, and `search` uses only `SentencesApi` | `✅` |
 | R4.5 | Sentence detail returns its words as segments, each linked to a vocab `ent_seq` when one matches (uses `ParsingApi` R6.3 and `VocabularyApi`) | Every segment of seed sentence 170682 that is a dictionary word carries an `ent_seq` | `✅` |
 
@@ -106,7 +106,7 @@ _Module: `search`_
 | R7.6 | The response says how the input was read: input type, normalized form, and the deinflected forms tried | `q=tabenakatta` reports romaji → たべなかった → 食べる (negative + past), even when there are no results | `✅` |
 | R7.7 | `lang=auto\|ja\|en` (default `auto`) sets the input language. `ja` always converts romaji to kana, `en` never converts, and `auto` uses R6.1. When `auto` converts, the response offers the English search as an alternative (D116) | `q=sake` searches さけ and offers English. `q="sake"` and `q=sake&lang=en` search English. `lang=fr` returns 400 | `✅` |
 
-### R8: Premade lists `🟡`
+### R8: Premade lists `✅`
 
 _Module: `lists`_
 
@@ -114,16 +114,16 @@ _Module: `lists`_
 |----|-------------|----------------------|--------|
 | R8.1 | `GET /api/v1/lists` returns the catalogue, and `GET /api/v1/lists/{id}` a paged list. Read-only (D11) | An unknown list id returns 404 | `✅` |
 | R8.2 | Lists built from current data: common words, by POS, expressions, slang (misc tag), and kanji by grade, jōyō, old JLPT or frequency | Every entry in "jōyō grade 1" has `grade=1` | `✅` |
-| R8.3 | Subject and dialect lists | `field=medicine` lists only words tagged with that subject | `🟡` |
-| R8.4 | Words by JLPT level, from OpenJLPT (D111) | N5 list is non-empty and every entry has `jlpt=5` | `🟡` |
+| R8.3 | Subject and dialect lists | `field=medicine` lists only words tagged with that subject | `✅` |
+| R8.4 | Words by JLPT level, from OpenJLPT (D111) | N5 list is non-empty and every entry has `jlpt=5` | `✅` |
 
-### R9: Furigana `⬜`
+### R9: Furigana `🟡`
 
 _Modules: `vocabulary` (word readings) and `sentences` (sentence readings, using `parsing`)_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R9.1 | Vocabulary detail returns furigana segments, from the JmdictFurigana data (R14.7), that align each kanji run with its kana | 食べる → [食:た][べる]. 今日 → [今日:きょう] as one segment | `⬜` needs R14.7 |
+| R9.1 | Vocabulary detail returns furigana segments, from the JmdictFurigana data (R14.7), that align each kanji run with its kana | 食べる → [食:た][べる]. 今日 → [今日:きょう] as one segment | `🟡` |
 | R9.2 | Sentence detail returns furigana segments for its kanji words | Every kanji run in the sentence has a reading segment | `⬜` needs R4.5 and R9.1 |
 
 ### R10: Word of the day `✅`

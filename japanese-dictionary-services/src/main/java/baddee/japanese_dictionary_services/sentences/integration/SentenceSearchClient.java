@@ -73,8 +73,9 @@ public class SentenceSearchClient {
 	}
 
 	/**
-	 * One page of sentence ids matching the text (D98): {@code match_phrase} on the Japanese,
-	 * {@code match} on the English, best score first, then numeric id.
+	 * One page of sentence ids matching the text (D158): {@code match_phrase} on the kuromoji
+	 * {@code japanese.tokenized} field, {@code match} on the stemmed {@code english.tokenized}
+	 * field, best score first, then numeric id.
 	 */
 	public Page<Long> findIdsByText(String text, Pageable pageable) {
 		String q = text == null ? "" : text.strip();
@@ -86,8 +87,8 @@ public class SentenceSearchClient {
 		}
 		Pageable page = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize());
 		Query query = Query.of(x -> x.bool(b -> b
-				.should(s -> s.matchPhrase(m -> m.field(SentenceDocument.JAPANESE).query(q)))
-				.should(s -> s.match(m -> m.field(SentenceDocument.ENGLISH).query(q)))
+				.should(s -> s.matchPhrase(m -> m.field(SentenceDocument.JAPANESE_TOKENIZED).query(q)))
+				.should(s -> s.match(m -> m.field(SentenceDocument.ENGLISH_TOKENIZED).query(q)))
 				.minimumShouldMatch("1")));
 		NativeQuery request = NativeQuery.builder()
 				.withQuery(query)

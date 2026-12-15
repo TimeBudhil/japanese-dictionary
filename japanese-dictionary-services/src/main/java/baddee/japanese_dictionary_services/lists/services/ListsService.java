@@ -33,6 +33,11 @@ public class ListsService implements ListsApi {
 			ListDefinition.tagged("pos-adverb", "Adverbs", "adv"),
 			ListDefinition.tagged("expressions", "Expressions", "exp"),
 			ListDefinition.tagged("slang", "Slang", "sl"),
+			ListDefinition.jlpt(5),
+			ListDefinition.jlpt(4),
+			ListDefinition.jlpt(3),
+			ListDefinition.jlpt(2),
+			ListDefinition.jlpt(1),
 			ListDefinition.kanji("joyo-grade-1", "Jōyō kanji, grade 1", KanjiListSource.GRADE, 1),
 			ListDefinition.kanji("joyo-grade-2", "Jōyō kanji, grade 2", KanjiListSource.GRADE, 2),
 			ListDefinition.kanji("joyo-grade-3", "Jōyō kanji, grade 3", KanjiListSource.GRADE, 3),
@@ -46,6 +51,10 @@ public class ListsService implements ListsApi {
 			ListDefinition.kanji("old-jlpt-2", "Old JLPT level 2 kanji", KanjiListSource.OLD_JLPT, 2),
 			ListDefinition.kanji("old-jlpt-1", "Old JLPT level 1 kanji", KanjiListSource.OLD_JLPT, 1),
 			ListDefinition.kanji("kanji-frequency", "Kanji by frequency", KanjiListSource.FREQUENCY, 0));
+
+	private static final List<TagList> TAG_LISTS = List.of(
+			new TagList("field-medicine", "Medicine", false, "med"),
+			new TagList("dialect-kansai", "Kansai dialect", true, "ksb"));
 
 	private final VocabularyApi vocabulary;
 	private final KanjiApi kanji;
@@ -87,11 +96,18 @@ public class ListsService implements ListsApi {
 
 	@Override
 	public List<ListSummary> catalogue() {
-		return DEFINITIONS.stream().map(ListDefinition::summary).toList();
+		return java.util.stream.Stream.concat(DEFINITIONS.stream().map(ListDefinition::summary),
+				TAG_LISTS.stream().map(TagList::summary)).toList();
 	}
 
 	@Override
 	public Optional<Page<?>> findPage(String slug, Pageable pageable) {
+		Optional<TagList> tagList = TAG_LISTS.stream().filter(t -> t.slug().equals(slug)).findFirst();
+		if (tagList.isPresent()) {
+			TagList t = tagList.get();
+			return Optional.of(t.dialect() ? vocabulary.findByDialect(t.code(), pageable)
+					: vocabulary.findByField(t.code(), pageable));
+		}
 		return DEFINITIONS.stream()
 				.filter(d -> d.slug().equals(slug))
 				.findFirst()
@@ -101,6 +117,9 @@ public class ListsService implements ListsApi {
 	}
 
 	private Page<?> wordPage(ListDefinition definition, Pageable pageable) {
+		if (definition.jlptLevel() > 0) {
+			return vocabulary.findByJlpt(definition.jlptLevel(), pageable);
+		}
 		if (definition.tags().isEmpty()) {
 			return vocabulary.findCommonCandidates(pageable);
 		}
