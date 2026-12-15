@@ -65,7 +65,7 @@ describe('Japanese text is marked lang="ja" (N4.1)', () => {
 
   it('on the word page', async () => {
     const { container } = renderAt('/word/1358280')
-    await screen.findByRole('heading', { level: 2, name: /食.*べる/ })
+    await screen.findByRole('heading', { level: 2, name: '食べる' })
     await screen.findByText(sentence.english)
     expect(unmarkedJapanese(container)).toEqual([])
   })

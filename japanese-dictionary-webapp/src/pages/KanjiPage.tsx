@@ -78,7 +78,9 @@ function KanjiContent({ char }: { char: string }) {
       <ul aria-labelledby="kanji-words">
         {words.map((w) => (
           <li key={w.entSeq}>
-            <span lang="ja">{w.kanji[0] ?? w.readings[0]}</span>{' '}
+            <Link to={`/word/${w.entSeq}`} lang="ja">
+              {w.kanji[0] ?? w.readings[0]}
+            </Link>{' '}
             <span lang="ja">{w.readings[0]}</span>
           </li>
         ))}
