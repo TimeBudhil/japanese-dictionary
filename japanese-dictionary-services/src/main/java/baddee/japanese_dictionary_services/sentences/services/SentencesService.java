@@ -55,19 +55,16 @@ public class SentencesService implements SentencesApi {
 
 	/** Links a word to the best exact vocab match of its dictionary form, if any (D118), with its furigana. */
 	private SentenceSegment link(Word word) {
-		Long entSeq = vocabulary.findCandidates(word.dictionaryForm(), PageRequest.of(0, 1)).stream()
+		Optional<Long> entSeq = vocabulary.findCandidates(word.dictionaryForm(), PageRequest.of(0, 1)).stream()
 				.filter(c -> c.tier() == MatchTier.EXACT)
 				.map(VocabCandidate::entSeq)
-				.findFirst().orElse(null);
-		return new SentenceSegment(word.surface(), word.dictionaryForm(), word.reading(), entSeq,
-				furiganaOf(entSeq, word.dictionaryForm()));
+				.findFirst();
+		return new SentenceSegment(word.surface(), word.dictionaryForm(), word.reading(), entSeq.orElse(null),
+				entSeq.map(id -> furiganaOf(id, word.dictionaryForm())).orElse(List.of()));
 	}
 
 	/** Furigana of the first stored reading of the entry's kanji writing equal to the form; empty otherwise (D156). */
-	private List<FuriganaSegment> furiganaOf(Long entSeq, String dictionaryForm) {
-		if (entSeq == null) {
-			return List.of();
-		}
+	private List<FuriganaSegment> furiganaOf(long entSeq, String dictionaryForm) {
 		return vocabulary.findByEntSeq(entSeq)
 				.filter(entry -> entry.kanji().contains(dictionaryForm))
 				.flatMap(entry -> entry.readings().stream()
@@ -79,15 +76,16 @@ public class SentencesService implements SentencesApi {
 
 	@Override
 	public Page<SentenceDetail> findByHeadword(String headword, Pageable pageable) {
-		Page<Long> ids = searchClient.findIdsByHeadword(headword, pageable);
-		List<SentenceDetail> content = reader.findAllById(ids.getContent());
-		return new PageImpl<>(content, ids.getPageable(), ids.getTotalElements());
+		return withText(searchClient.findIdsByHeadword(headword, pageable));
 	}
 
 	@Override
 	public Page<SentenceDetail> searchText(String text, Pageable pageable) {
-		Page<Long> ids = searchClient.findIdsByText(text, pageable);
-		List<SentenceDetail> content = reader.findAllById(ids.getContent());
-		return new PageImpl<>(content, ids.getPageable(), ids.getTotalElements());
+		return withText(searchClient.findIdsByText(text, pageable));
+	}
+
+	/** The page of ids from search, with each sentence's text read from Postgres, keeping the page and total. */
+	private Page<SentenceDetail> withText(Page<Long> ids) {
+		return new PageImpl<>(reader.findAllById(ids.getContent()), ids.getPageable(), ids.getTotalElements());
 	}
 }
