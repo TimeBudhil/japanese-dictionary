@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import './KanjiPage.css'
 import { Link, useParams } from 'react-router-dom'
-import { getKanji, getWordsUsingKanji, type KanjiDetail, type VocabEntry } from '../api'
+import { getKanji, getWordsUsingKanji, type KanjiDetail, type VocabEntryDetail } from '../api'
 import { strings } from '../strings'
 
 const STROKE_SECONDS = 0.6
@@ -39,7 +39,7 @@ export function KanjiPage() {
 
 function KanjiContent({ char }: { char: string }) {
   const [kanji, setKanji] = useState<KanjiDetail | null>(null)
-  const [words, setWords] = useState<VocabEntry[]>([])
+  const [words, setWords] = useState<VocabEntryDetail[]>([])
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
