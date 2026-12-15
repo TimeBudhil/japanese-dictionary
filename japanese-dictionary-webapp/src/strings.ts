@@ -63,5 +63,8 @@ export const strings = {
   wordOfTheDay: 'Word of the day',
   wordOfTheDayError: 'Could not load the word of the day.',
   glossSeparator: ', ',
+  furigana: 'Furigana',
+  rubyOpen: '(',
+  rubyClose: ')',
   readingSeparator: ' · ',
 }

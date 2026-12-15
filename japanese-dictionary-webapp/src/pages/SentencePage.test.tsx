@@ -60,6 +60,8 @@ describe('sentence page', () => {
     await screen.findByRole('link', { name: '猫' })
     expect(await axe(container)).toHaveNoViolations()
     await user.tab()
+    expect(screen.getByRole('button', { name: 'Furigana' })).toHaveFocus()
+    await user.tab()
     expect(screen.getByRole('link', { name: '猫' })).toHaveFocus()
     await user.tab()
     expect(screen.getByRole('link', { name: '食べない' })).toHaveFocus()

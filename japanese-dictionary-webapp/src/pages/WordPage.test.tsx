@@ -75,6 +75,8 @@ describe('word page', () => {
     expect(screen.getByRole('heading', { level: 2, name: '日本語' })).toHaveAttribute('lang', 'ja')
 
     await user.tab()
+    expect(screen.getByRole('button', { name: 'Furigana' })).toHaveFocus()
+    await user.tab()
     expect(screen.getByRole('link', { name: '日' })).toHaveFocus()
     await user.tab()
     expect(screen.getByRole('link', { name: '本' })).toHaveFocus()
