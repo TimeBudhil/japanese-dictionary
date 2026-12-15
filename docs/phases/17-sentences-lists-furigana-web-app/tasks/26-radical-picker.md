@@ -6,7 +6,7 @@
 
 **Covers:** R21.1, R20.7 [radical picker button], N4.1 [radical picker]
 
-**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t26`)
+**Status:** `✅` verified (branch `phase/17-sentences-lists-furigana-web-app`)
 
 - [x] Picking 化 and 木 shows 休 and 体
 - [x] Clicking 休 puts it in the box without searching
