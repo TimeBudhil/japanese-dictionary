@@ -9,6 +9,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import baddee.japanese_dictionary_services.vocabulary.FuriganaSegment;
 import baddee.japanese_dictionary_services.vocabulary.VocabCandidate;
 import baddee.japanese_dictionary_services.vocabulary.UnknownTagException;
 import baddee.japanese_dictionary_services.vocabulary.VocabEntryDetail;
@@ -44,6 +45,11 @@ public class VocabularyService implements VocabularyApi {
 	@Override
 	public List<VocabEntryDetail> findAllByEntSeq(List<Long> entSeqs) {
 		return reader.findAllByEntSeq(entSeqs);
+	}
+
+	@Override
+	public Optional<List<FuriganaSegment>> findFurigana(String writing, String reading) {
+		return reader.findFurigana(writing, reading);
 	}
 
 	@Override

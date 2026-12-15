@@ -88,4 +88,12 @@ public interface VocabularyApi {
 	 * unlike paging it has no 10,000-hit limit.
 	 */
 	Optional<VocabCandidate> findCommonAt(long index);
+
+	/**
+	 * The stored furigana segments of one (writing, reading) pair, in order, or empty if the data
+	 * lists none (R9.1, D156). Meant for reuse: a sentence looks up each of its word segments here
+	 * (R9.2). A kana-only word has no stored pair, so it is empty here; only entry detail synthesizes
+	 * its segment.
+	 */
+	Optional<List<FuriganaSegment>> findFurigana(String writing, String reading);
 }

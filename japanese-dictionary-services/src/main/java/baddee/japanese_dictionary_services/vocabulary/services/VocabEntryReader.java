@@ -1,6 +1,9 @@
 package baddee.japanese_dictionary_services.vocabulary.services;
 
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -12,12 +15,15 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import baddee.japanese_dictionary_services.vocabulary.FuriganaForm;
+import baddee.japanese_dictionary_services.vocabulary.FuriganaSegment;
 import baddee.japanese_dictionary_services.vocabulary.VocabEntryDetail;
 import baddee.japanese_dictionary_services.vocabulary.VocabSense;
 import baddee.japanese_dictionary_services.vocabulary.models.Reading;
 import baddee.japanese_dictionary_services.vocabulary.models.Sense;
 import baddee.japanese_dictionary_services.vocabulary.models.VocabEntry;
 import baddee.japanese_dictionary_services.vocabulary.repository.VocabularyRepository;
+import baddee.japanese_dictionary_services.vocabulary.repository.VocabularyRepository.FuriganaRow;
 
 /**
  * Loads entries from Postgres and maps them to {@link VocabEntryDetail} inside one read-only
@@ -38,7 +44,7 @@ public class VocabEntryReader {
 
 	@Transactional(readOnly = true)
 	public Optional<VocabEntryDetail> findByEntSeq(long entSeq) {
-		return repository.findByEntSeq(entSeq).map(VocabEntryReader::toDetail);
+		return repository.findByEntSeq(entSeq).map(entry -> withFurigana(List.of(entry)).get(0));
 	}
 
 	/** Same order as {@code entSeqs}; unknown ids skipped, duplicates kept once. */
@@ -50,11 +56,57 @@ public class VocabEntryReader {
 		LinkedHashSet<Long> ordered = new LinkedHashSet<>(entSeqs);
 		Map<Long, VocabEntry> byId = repository.findByEntSeqIn(ordered).stream()
 				.collect(Collectors.toMap(VocabEntry::getEntSeq, Function.identity()));
-		return ordered.stream()
-				.map(byId::get)
-				.filter(entry -> entry != null)
-				.map(VocabEntryReader::toDetail)
-				.toList();
+		return withFurigana(ordered.stream().map(byId::get).filter(entry -> entry != null).toList());
+	}
+
+	/** Segments of one stored (writing, reading) pair, or empty when the data lists none. */
+	@Transactional(readOnly = true)
+	public Optional<List<FuriganaSegment>> findFurigana(String writing, String reading) {
+		return Optional.ofNullable(furiganaByPair(List.of(writing)).get(new Pair(writing, reading)));
+	}
+
+	private record Pair(String writing, String reading) {
+	}
+
+	private Map<Pair, List<FuriganaSegment>> furiganaByPair(Collection<String> writings) {
+		Map<Pair, List<FuriganaSegment>> byPair = new LinkedHashMap<>();
+		if (writings.isEmpty()) {
+			return byPair;
+		}
+		for (FuriganaRow row : repository.findFuriganaRows(writings)) {
+			byPair.computeIfAbsent(new Pair(row.getWriting(), row.getReading()), k -> new ArrayList<>())
+					.add(new FuriganaSegment(row.getText(), row.getSegmentReading()));
+		}
+		return byPair;
+	}
+
+	/** One furigana query for all the entries; kanji entries get their stored pairs, kana-only ones a plain segment. */
+	private List<VocabEntryDetail> withFurigana(List<VocabEntry> entries) {
+		Set<String> writings = new LinkedHashSet<>();
+		for (VocabEntry entry : entries) {
+			entry.getReadings().stream().filter(Reading::isKanji).forEach(r -> writings.add(r.getText()));
+		}
+		Map<Pair, List<FuriganaSegment>> stored = furiganaByPair(writings);
+		return entries.stream().map(entry -> {
+			VocabEntryDetail detail = toDetail(entry);
+			List<FuriganaForm> forms = new ArrayList<>();
+			if (detail.kanji().isEmpty()) {
+				for (String reading : detail.readings()) {
+					forms.add(new FuriganaForm(reading, reading, List.of(new FuriganaSegment(reading, null))));
+				}
+			} else {
+				for (String writing : detail.kanji()) {
+					for (String reading : detail.readings()) {
+						List<FuriganaSegment> segments = stored.get(new Pair(writing, reading));
+						if (segments != null) {
+							forms.add(new FuriganaForm(writing, reading, segments));
+						}
+					}
+				}
+			}
+			return new VocabEntryDetail(detail.entSeq(), detail.common(), detail.kanji(), detail.readings(),
+					detail.senses(), forms);
+		}).toList();
 	}
 
 	@Transactional(readOnly = true)
