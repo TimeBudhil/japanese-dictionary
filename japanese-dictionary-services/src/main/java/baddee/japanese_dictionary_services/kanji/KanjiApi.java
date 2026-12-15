@@ -48,6 +48,21 @@ public interface KanjiApi {
 	List<KanjiCandidate> findCandidates(String query, int limit);
 
 	/**
+	 * Active kanji with this KanjiDic2 grade, most frequent first (unranked last), then by
+	 * character. Any {@code Sort} on {@code pageable} is ignored.
+	 */
+	Page<KanjiSummary> findByGrade(int grade, Pageable pageable);
+
+	/** Active jōyō kanji, ordered as {@link #findByGrade}. */
+	Page<KanjiSummary> findJoyo(Pageable pageable);
+
+	/** Active kanji at this level of the old (pre-2010) 1-4 JLPT scale, ordered as {@link #findByGrade}. */
+	Page<KanjiSummary> findByOldJlpt(int level, Pageable pageable);
+
+	/** Active kanji that have a frequency rank, most frequent first, then by character. */
+	Page<KanjiSummary> findRanked(Pageable pageable);
+
+	/**
 	 * All radicals grouped by stroke count (fewest first), each with the number of kanji that
 	 * {@link #findByRadicals} would return for it alone.
 	 */

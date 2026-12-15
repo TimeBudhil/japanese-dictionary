@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { search, type SearchHit, type SearchResponse } from '../api'
+import { parseSearchInput, type Lang, type SearchParams, type SearchType } from '../searchQuery'
 import { strings } from '../strings'
 import { DrawingPad } from './DrawingPad'
+import { SearchFilters } from './SearchFilters'
+import { RadicalPicker } from './RadicalPicker'
 
 const LOADING_DELAY_MS = 1000
 
@@ -37,13 +40,15 @@ export function SearchPage() {
   const [state, setState] = useState<State>({ kind: 'idle' })
   const latest = useRef(0)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const submitted = useRef('')
   const [padOpen, setPadOpen] = useState(false)
   const padButton = useRef<HTMLButtonElement>(null)
+  const [types, setTypes] = useState<SearchType[]>([])
+  const [lang, setLang] = useState<Lang>('auto')
+  const submitted = useRef<SearchParams>({ q: '', types: [], tags: [], lang: 'auto' })
 
   useEffect(() => () => clearTimeout(timer.current), [])
 
-  async function run(q: string, page: number) {
+  async function run(params: SearchParams, page: number) {
     const id = ++latest.current
     clearTimeout(timer.current)
     setState({ kind: 'loading', slow: false })
@@ -51,7 +56,7 @@ export function SearchPage() {
       if (id === latest.current) setState({ kind: 'loading', slow: true })
     }, LOADING_DELAY_MS)
     try {
-      const response = await search(q, page)
+      const response = await search(params, page)
       if (id === latest.current) setState({ kind: 'done', response })
     } catch {
       if (id === latest.current) setState({ kind: 'error' })
@@ -62,9 +67,16 @@ export function SearchPage() {
 
   function onSubmit(e: FormEvent) {
     e.preventDefault()
-    if (!query.trim()) return
-    submitted.current = query
-    void run(query, 0)
+    const params = parseSearchInput(query, types, lang)
+    if (!params.q && params.tags.length === 0) return
+    submitted.current = params
+    void run(params, 0)
+  }
+
+  function searchAsEnglish() {
+    setLang('en')
+    submitted.current = { ...submitted.current, lang: 'en' }
+    void run(submitted.current, 0)
   }
 
   return (
@@ -76,6 +88,8 @@ export function SearchPage() {
         <button ref={padButton} type="button" aria-expanded={padOpen} onClick={() => setPadOpen((o) => !o)}>
           {strings.drawButton}
         </button>
+        <SearchFilters types={types} onTypes={setTypes} lang={lang} onLang={setLang} />
+        <RadicalPicker onPick={(c) => setQuery((q) => q + c)} />
       </form>
       {padOpen && (
         <DrawingPad
@@ -88,13 +102,26 @@ export function SearchPage() {
       )}
       <div role="status">{state.kind === 'loading' && state.slow ? strings.searching : ''}</div>
       {state.kind === 'error' && <p role="alert">{strings.error}</p>}
-      {state.kind === 'done' && <Results response={state.response} onPage={(p) => void run(submitted.current, p)} />}
+      {state.kind === 'done' && <Results response={state.response} onSearchAsEnglish={searchAsEnglish} onPage={(p) => void run(submitted.current, p)} />}
     </>
   )
 }
 
-function Results({ response, onPage }: { response: SearchResponse; onPage: (page: number) => void }) {
+function Results({
+  response,
+  onPage,
+  onSearchAsEnglish,
+}: {
+  response: SearchResponse
+  onPage: (page: number) => void
+  onSearchAsEnglish: () => void
+}) {
   const { content, page, input } = response
+  const asEnglish = input.englishAlternative ? (
+    <button type="button" onClick={onSearchAsEnglish}>
+      {strings.searchAsEnglish}
+    </button>
+  ) : null
   if (content.length === 0) {
     const tried = input.deinflected[0]
     return (
@@ -102,11 +129,13 @@ function Results({ response, onPage }: { response: SearchResponse; onPage: (page
         <p>{strings.noResults}</p>
         {tried && input.normalized && <p>{strings.searchedAs(tried.form, tried.chain, input.normalized)}</p>}
         <p>{strings.noResultsHint}</p>
+        {asEnglish}
       </section>
     )
   }
   return (
     <section>
+      {asEnglish}
       {groups.map(({ type, heading }) => {
         const hits = content.filter((h) => h.type === type)
         if (hits.length === 0) return null

@@ -1,4 +1,5 @@
 import { API_BASE } from './config'
+import type { SearchParams } from './searchQuery'
 
 export interface VocabEntry {
   entSeq: number
@@ -55,9 +56,13 @@ export interface SearchResponse {
   input: InputReport
 }
 
-export async function search(q: string, page = 0): Promise<SearchResponse> {
+export async function search(params: Partial<SearchParams> & { q: string }, page = 0): Promise<SearchResponse> {
+  const { q, types = [], tags = [], lang = 'auto' } = params
   const url = new URL('/api/v1/search', API_BASE)
-  url.searchParams.set('q', q)
+  if (q) url.searchParams.set('q', q)
+  types.forEach((t) => url.searchParams.append('types', t))
+  tags.forEach((t) => url.searchParams.append('tags', t))
+  if (lang !== 'auto') url.searchParams.set('lang', lang)
   if (page > 0) url.searchParams.set('page', String(page))
   const res = await fetch(url)
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
@@ -141,4 +146,45 @@ export async function getWordsUsingKanji(char: string): Promise<VocabEntryDetail
   const res = await fetch(url)
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return ((await res.json()) as { content: VocabEntryDetail[] }).content
+}
+
+export interface SentenceSummary {
+  id: number
+  japanese: string
+  english: string | null
+}
+
+/** Active sentences that list the headword, good examples first (R4.2, D97); first page only. */
+export async function getSentencesForWord(word: string): Promise<SentenceSummary[]> {
+  const url = new URL('/api/v1/sentences', API_BASE)
+  url.searchParams.set('word', word)
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return ((await res.json()) as { content: SentenceSummary[] }).content
+}
+
+export interface Radical {
+  character: string
+  kanjiCount: number
+}
+
+export interface RadicalGroup {
+  strokeCount: number
+  radicals: Radical[]
+}
+
+/** All radicals grouped by stroke count (R2.4). */
+export async function getRadicals(): Promise<RadicalGroup[]> {
+  const res = await fetch(new URL('/api/v1/radicals', API_BASE))
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return (await res.json()) as RadicalGroup[]
+}
+
+/** Kanji containing every given radical (R2.2). */
+export async function searchByRadicals(radicals: string[]): Promise<KanjiSummary[]> {
+  const url = new URL('/api/v1/kanji', API_BASE)
+  for (const r of radicals) url.searchParams.append('radicals', r)
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return ((await res.json()) as { content: KanjiSummary[] }).content
 }

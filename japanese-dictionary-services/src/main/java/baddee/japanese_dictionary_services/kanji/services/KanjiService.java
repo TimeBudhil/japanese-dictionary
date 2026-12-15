@@ -128,6 +128,33 @@ public class KanjiService implements KanjiApi {
 	}
 
 	@Override
+	public Page<KanjiSummary> findByGrade(int grade, Pageable pageable) {
+		return listPage(grade, null, false, false, pageable);
+	}
+
+	@Override
+	public Page<KanjiSummary> findJoyo(Pageable pageable) {
+		return listPage(null, null, true, false, pageable);
+	}
+
+	@Override
+	public Page<KanjiSummary> findByOldJlpt(int level, Pageable pageable) {
+		return listPage(null, level, false, false, pageable);
+	}
+
+	@Override
+	public Page<KanjiSummary> findRanked(Pageable pageable) {
+		return listPage(null, null, false, true, pageable);
+	}
+
+	private Page<KanjiSummary> listPage(Integer grade, Integer jlpt, boolean joyoOnly, boolean rankedOnly,
+			Pageable pageable) {
+		// Page number and size only: the query's own order is the contract.
+		Pageable page = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize());
+		return repository.findActiveForList(grade, jlpt, joyoOnly, rankedOnly, page).map(KanjiService::toSummary);
+	}
+
+	@Override
 	public List<RadicalGroup> findRadicalGroups() {
 		// The query is ordered by stroke count, so groups come out fewest strokes first.
 		Map<Integer, List<RadicalGroup.Radical>> byStrokes = new LinkedHashMap<>();

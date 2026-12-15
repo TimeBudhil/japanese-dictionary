@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import baddee.japanese_dictionary_services.lists.ListSummary;
 import baddee.japanese_dictionary_services.lists.ListsApi;
+import baddee.japanese_dictionary_services.vocabulary.VocabCandidate;
 
 /** Read-only list endpoints (R8.1, D11). Only {@code GET} is mapped, so a write is a 405. */
 @RestController
@@ -31,6 +32,12 @@ public class ListsController {
 	@GetMapping
 	public List<ListSummary> catalogue() {
 		return lists.catalogue();
+	}
+
+	/** The word of the day (R10.1). A literal path, so it wins over {@code /{slug}}. 404 if no word is common. */
+	@GetMapping("/word-of-the-day")
+	public VocabCandidate wordOfTheDay() {
+		return lists.wordOfTheDay().orElseThrow(() -> new ListNotFoundException("word-of-the-day"));
 	}
 
 	/** One list as a page (D28). 404 if the slug is unknown. */
