@@ -29,17 +29,18 @@ import baddee.japanese_dictionary_services.vocabulary.VocabPageTooDeepException;
  *
  * <p>One {@code bool} query with three named {@code should} clauses:
  * <ul>
- * <li>{@code exact}: {@code term} on {@code kanji} or {@code readings}, constant score 1000.</li>
+ * <li>{@code exact}: {@code term} on {@code kanji} or {@code readings}, a reading in either kana
+ * script ({@code readings.kana}) or a gloss that is exactly the query ({@code glosses.keyword}),
+ * constant score 1000.</li>
  * <li>{@code prefix}: {@code prefix} on {@code kanji} or {@code readings}, constant score 100.</li>
- * <li>{@code partial}: {@code match} on {@code glosses} (all words), normal BM25 score.</li>
+ * <li>{@code partial}: {@code match} on {@code glosses} (all words), or on the kuromoji
+ * {@code kanji.tokenized} and {@code readings.tokenized}; normal BM25 score.</li>
  * </ul>
  * The tier comes from the hit's matched query names (best one wins), so it is always right.
  * The <b>order</b> is by score, then {@code common}, then {@code id} (unique, for stable paging): the large constant scores keep exact
  * before prefix before gloss hits in practice, but a very high gloss score could in theory pass
  * a prefix hit. The {@code search} module re-ranks by tier anyway (D17).
  *
- * <p>Japanese fields are {@code keyword} today, so matching is exact characters only. Better
- * Japanese matching waits for kuromoji/ICU fields in the updater (X2, D14).
  */
 @Component
 public class VocabSearchClient {
@@ -188,7 +189,12 @@ public class VocabSearchClient {
 						.boost(EXACT_BOOST)
 						.filter(f -> f.bool(o -> o
 								.should(t -> t.term(term -> term.field(VocabDocument.KANJI).value(text)))
-								.should(t -> t.term(term -> term.field(VocabDocument.READINGS).value(text)))))))
+								.should(t -> t.term(term -> term.field(VocabDocument.READINGS).value(text)))
+								// the same reading in the other kana script (analyzer-folded)
+								.should(t -> t.match(m -> m.field(VocabDocument.READINGS_KANA).query(text)))
+								// a gloss that is exactly the query, in any letter case (R1.4)
+								.should(t -> t.term(term -> term.field(VocabDocument.GLOSSES_KEYWORD)
+										.value(text).caseInsensitive(true)))))))
 				.should(s -> s.constantScore(c -> c
 						.queryName(PREFIX)
 						.boost(PREFIX_BOOST)
@@ -198,6 +204,17 @@ public class VocabSearchClient {
 				.should(s -> s.match(m -> m
 						.queryName(PARTIAL)
 						.field(VocabDocument.GLOSSES)
+						.query(text)
+						.operator(Operator.And)))
+				// Japanese tokens: a conjugated or variant form matches by its kuromoji base form (R1.4)
+				.should(s -> s.match(m -> m
+						.queryName(PARTIAL)
+						.field(VocabDocument.KANJI_TOKENIZED)
+						.query(text)
+						.operator(Operator.And)))
+				.should(s -> s.match(m -> m
+						.queryName(PARTIAL)
+						.field(VocabDocument.READINGS_TOKENIZED)
 						.query(text)
 						.operator(Operator.And)))
 				.minimumShouldMatch("1")));

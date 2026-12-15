@@ -26,6 +26,13 @@ public class VocabDocument {
 	static final String READINGS = "readings";
 	static final String GLOSSES = "glosses";
 	static final String COMMON = "common";
+	/** Multi-fields written by the updater's analyzers (R14.2, D158). */
+	static final String KANJI_TOKENIZED = "kanji.tokenized";
+	static final String READINGS_TOKENIZED = "readings.tokenized";
+	/** The whole reading with katakana folded to hiragana. */
+	static final String READINGS_KANA = "readings.kana";
+	/** The exact gloss: one gloss, unanalyzed. */
+	static final String GLOSSES_KEYWORD = "glosses.keyword";
 	/** JMdict part-of-speech and misc codes of all senses (updater X13). */
 	static final String POS = "pos";
 	static final String MISC = "misc";

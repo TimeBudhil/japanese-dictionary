@@ -25,7 +25,7 @@ _Last updated: 2026-12-15_
 
 ## In-Scope
 
-### R1: Vocabulary lookup and search `🟡`
+### R1: Vocabulary lookup and search `✅`
 
 _Module: `vocabulary`_
 
@@ -34,7 +34,7 @@ _Module: `vocabulary`_
 | R1.1 | `GET /api/v1/vocabulary/{entSeq}` returns the entry with readings and senses (glosses, POS, misc) in JMdict order. Retired entries are returned unchanged (D76) | Seed entry 1358280 returns 食べる with senses in `*_order`. An unknown id returns a 404 ProblemDetail | `✅` |
 | R1.2 | `GET /api/v1/vocabulary?q=` searches ES in tiers: exact > prefix > partial, paged, with no retired entries (D36) | `q=日本` on seed data returns 日本 before longer matches. A retired entry never appears | `✅` |
 | R1.3 | A page past 10,000 hits is rejected | `page=600&size=20` returns 400 | `✅` |
-| R1.4 | Japanese matches tokens and kana variants, and English has an exact tier | `q=cat` ranks entries whose gloss is exactly "cat" first | `🟡` |
+| R1.4 | Japanese matches tokens and kana variants, and English has an exact tier | `q=cat` ranks entries whose gloss is exactly "cat" first | `✅` |
 | R1.5 | "Words using this kanji": active words whose writing contains a given kanji, common words first, paged | `containsKanji=猫` on seed data returns 猫 and 猫タワー, with 猫 (common) first | `✅` |
 
 ### R2: Kanji and radicals `✅`
@@ -106,7 +106,7 @@ _Module: `search`_
 | R7.6 | The response says how the input was read: input type, normalized form, and the deinflected forms tried | `q=tabenakatta` reports romaji → たべなかった → 食べる (negative + past), even when there are no results | `✅` |
 | R7.7 | `lang=auto\|ja\|en` (default `auto`) sets the input language. `ja` always converts romaji to kana, `en` never converts, and `auto` uses R6.1. When `auto` converts, the response offers the English search as an alternative (D116) | `q=sake` searches さけ and offers English. `q="sake"` and `q=sake&lang=en` search English. `lang=fr` returns 400 | `✅` |
 
-### R8: Premade lists `🟡`
+### R8: Premade lists `✅`
 
 _Module: `lists`_
 
@@ -114,7 +114,7 @@ _Module: `lists`_
 |----|-------------|----------------------|--------|
 | R8.1 | `GET /api/v1/lists` returns the catalogue, and `GET /api/v1/lists/{id}` a paged list. Read-only (D11) | An unknown list id returns 404 | `✅` |
 | R8.2 | Lists built from current data: common words, by POS, expressions, slang (misc tag), and kanji by grade, jōyō, old JLPT or frequency | Every entry in "jōyō grade 1" has `grade=1` | `✅` |
-| R8.3 | Subject and dialect lists | `field=medicine` lists only words tagged with that subject | `🟡` |
+| R8.3 | Subject and dialect lists | `field=medicine` lists only words tagged with that subject | `✅` |
 | R8.4 | Words by JLPT level, from OpenJLPT (D111) | N5 list is non-empty and every entry has `jlpt=5` | `✅` |
 
 ### R9: Furigana `🟡`

@@ -136,12 +136,13 @@ class SearchModuleIT extends IntegrationTest {
 
 	@Test
 	void inputReportIsReturnedWithAnEmptyPageWhenNothingIsFound() throws Exception {
-		mockMvc.perform(get(BASE).param("q", "tabenakattaa"))
+		// not tabenakattaa: kuromoji tokens now find 食べる from the conjugated form (R1.4)
+		mockMvc.perform(get(BASE).param("q", "mumumumu"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.content", empty()))
 				.andExpect(jsonPath("$.page.totalElements").value(0))
 				.andExpect(jsonPath("$.input.inputType").value("romaji"))
-				.andExpect(jsonPath("$.input.normalized").value("たべなかったあ"));
+				.andExpect(jsonPath("$.input.normalized").value("むむむむ"));
 	}
 
 	@Test
@@ -209,7 +210,7 @@ class SearchModuleIT extends IntegrationTest {
 
 	@Test
 	void deinflectionCandidateNotInVocabularyAddsNothing() throws Exception {
-		mockMvc.perform(get(BASE).param("q", "tabenakattaa").param("types", "vocabulary"))
+		mockMvc.perform(get(BASE).param("q", "mumumumu").param("types", "vocabulary"))
 				.andExpect(jsonPath("$.content", empty()));
 	}
 

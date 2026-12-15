@@ -58,6 +58,37 @@ public interface VocabularyRepository extends Repository<VocabEntry, Long> {
 			nativeQuery = true)
 	List<FuriganaRow> findFuriganaRows(@org.springframework.data.repository.query.Param("writings") Collection<String> writings);
 
+	/** An entry id and whether it is common: the columns a tag-list row needs. */
+	interface EntryFlag {
+		Long getEntSeq();
+
+		Boolean getCommon();
+	}
+
+	/** Active entries with a sense tagged with this JMdict {@code <field>} code, common first, then by id (R8.3). */
+	@Query(value = "select e.ent_seq as entSeq, e.common as common from vocab_entry e where e.retired_at is null "
+			+ "and exists (select 1 from sense s join sense_field f on f.sense_id = s.id "
+			+ "where s.ent_seq = e.ent_seq and f.field = :code) order by e.common desc, e.ent_seq",
+			countQuery = "select count(*) from vocab_entry e where e.retired_at is null "
+					+ "and exists (select 1 from sense s join sense_field f on f.sense_id = s.id "
+					+ "where s.ent_seq = e.ent_seq and f.field = :code)",
+			nativeQuery = true)
+	org.springframework.data.domain.Page<EntryFlag> findActiveByField(
+			@org.springframework.data.repository.query.Param("code") String code,
+			org.springframework.data.domain.Pageable pageable);
+
+	/** Like {@link #findActiveByField} for a {@code <dial>} code. */
+	@Query(value = "select e.ent_seq as entSeq, e.common as common from vocab_entry e where e.retired_at is null "
+			+ "and exists (select 1 from sense s join sense_dial d on d.sense_id = s.id "
+			+ "where s.ent_seq = e.ent_seq and d.dial = :code) order by e.common desc, e.ent_seq",
+			countQuery = "select count(*) from vocab_entry e where e.retired_at is null "
+					+ "and exists (select 1 from sense s join sense_dial d on d.sense_id = s.id "
+					+ "where s.ent_seq = e.ent_seq and d.dial = :code)",
+			nativeQuery = true)
+	org.springframework.data.domain.Page<EntryFlag> findActiveByDial(
+			@org.springframework.data.repository.query.Param("code") String code,
+			org.springframework.data.domain.Pageable pageable);
+
 	/** Active entries at this JLPT level (1 = N1 ... 5 = N5). */
 	@Query(value = "select count(*) from vocab_entry where jlpt = :level and retired_at is null", nativeQuery = true)
 	long countActiveByJlpt(@org.springframework.data.repository.query.Param("level") int level);

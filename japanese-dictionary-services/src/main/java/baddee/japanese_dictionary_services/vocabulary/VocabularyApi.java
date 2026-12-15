@@ -103,4 +103,10 @@ public interface VocabularyApi {
 	 * its segment.
 	 */
 	Optional<List<FuriganaSegment>> findFurigana(String writing, String reading);
+
+	/** Active words with a sense tagged with this JMdict {@code <field>} (subject) code such as {@code med}, common first, then by id (R8.3). Tier {@code EXACT}. An unused code gives an empty page. */
+	Page<VocabCandidate> findByField(String code, Pageable pageable);
+
+	/** Like {@link #findByField} for a {@code <dial>} (dialect) code such as {@code ksb} (R8.3). */
+	Page<VocabCandidate> findByDialect(String code, Pageable pageable);
 }
