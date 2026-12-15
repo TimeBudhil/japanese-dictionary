@@ -32,4 +32,7 @@ export const strings = {
   nameTranslations: 'Translations',
   loading: 'Loading…',
   listSeparator: '; ',
+  exampleSentences: 'Example sentences',
+  noExampleSentences: 'No example sentences for this word.',
+  exampleSentencesError: 'Could not load example sentences.',
 }

@@ -81,4 +81,58 @@ describe('word page', () => {
     await user.tab()
     expect(screen.getByRole('link', { name: '語' })).toHaveFocus()
   })
+
+  describe('example sentences', () => {
+    const taberu = { ...nihongo, entSeq: 1358280, kanji: ['食べる'], readings: ['たべる'] }
+    const page = (content: unknown[]) => ({
+      content,
+      page: { size: 20, number: 0, totalElements: content.length, totalPages: content.length ? 1 : 0 },
+    })
+
+    it('lists the sentences that contain the word, each linking to its sentence page', async () => {
+      const requested: URL[] = []
+      server.use(
+        http.get(`${API_BASE}/api/v1/vocabulary/1358280`, () => HttpResponse.json(taberu)),
+        http.get(`${API_BASE}/api/v1/sentences`, ({ request }) => {
+          requested.push(new URL(request.url))
+          return HttpResponse.json(
+            page([{ id: 170682, japanese: '最近の猫はネズミを食べない。', english: "Modern cats don't eat rats." }]),
+          )
+        }),
+      )
+      renderAt('/word/1358280')
+      const link = await screen.findByRole('link', { name: '最近の猫はネズミを食べない。' })
+      expect(link).toHaveAttribute('href', '/sentence/170682')
+      expect(link).toHaveAttribute('lang', 'ja')
+      expect(screen.getByText("Modern cats don't eat rats.")).toBeInTheDocument()
+      expect(requested[0].searchParams.get('word')).toBe('食べる')
+    })
+
+    it('shows an empty state for a word with no sentences', async () => {
+      server.use(http.get(`${API_BASE}/api/v1/sentences`, () => HttpResponse.json(page([]))))
+      renderAt('/word/1464530')
+      expect(await screen.findByText('No example sentences for this word.')).toBeInTheDocument()
+    })
+
+    it('falls back to the reading when the writing has no sentences', async () => {
+      server.use(
+        http.get(`${API_BASE}/api/v1/vocabulary/1358280`, () => HttpResponse.json(taberu)),
+        http.get(`${API_BASE}/api/v1/sentences`, ({ request }) =>
+          HttpResponse.json(
+            new URL(request.url).searchParams.get('word') === 'たべる'
+              ? page([{ id: 5, japanese: 'たべる文。', english: null }])
+              : page([]),
+          ),
+        ),
+      )
+      renderAt('/word/1358280')
+      expect(await screen.findByRole('link', { name: 'たべる文。' })).toHaveAttribute('href', '/sentence/5')
+    })
+
+    it('shows an error message when the sentences fail to load', async () => {
+      server.use(http.get(`${API_BASE}/api/v1/sentences`, () => new HttpResponse(null, { status: 500 })))
+      renderAt('/word/1464530')
+      expect(await screen.findByText('Could not load example sentences.')).toBeInTheDocument()
+    })
+  })
 })
