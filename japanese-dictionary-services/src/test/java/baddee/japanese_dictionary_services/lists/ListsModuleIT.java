@@ -165,6 +165,31 @@ class ListsModuleIT extends IntegrationTest {
 	}
 
 	@Test
+	void catalogueListsTheSubjectAndDialectLists() throws Exception {
+		mockMvc.perform(get(BASE))
+				.andExpect(jsonPath("$[*].slug", hasItems("field-medicine", "dialect-kansai")))
+				.andExpect(jsonPath("$[?(@.slug=='field-medicine')].kind").value("WORDS"));
+	}
+
+	@Test
+	void medicineListHoldsOnlyWordsTaggedWithTheMedicineSubject() throws Exception {
+		mockMvc.perform(get(BASE + "/field-medicine"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[*].entSeq", contains(1016840)))
+				.andExpect(jsonPath("$.content[0].tier").isString())
+				.andExpect(jsonPath("$.content[0].common").value(true))
+				.andExpect(jsonPath("$.page.totalElements").value(1));
+	}
+
+	@Test
+	void kansaiListHoldsOnlyWordsTaggedWithTheKansaiDialect() throws Exception {
+		mockMvc.perform(get(BASE + "/dialect-kansai"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[*].entSeq", contains(1158880)))
+				.andExpect(jsonPath("$.page.totalElements").value(1));
+	}
+
+	@Test
 	void jlptN5ListIsNonEmptyAndHoldsOnlyLevel5Words() throws Exception {
 		mockMvc.perform(get(BASE + "/jlpt-n5"))
 				.andExpect(status().isOk())
