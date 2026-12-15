@@ -6,7 +6,7 @@
 
 **Covers:** R8.4
 
-**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t14`)
+**Status:** `✅` verified (branch `phase/17-sentences-lists-furigana-web-app`)
 
 - [x] The N5 list is non-empty and every entry has level 5 (R8.4's criterion holds)
 - [x] Lists for N4 to N1 exist
