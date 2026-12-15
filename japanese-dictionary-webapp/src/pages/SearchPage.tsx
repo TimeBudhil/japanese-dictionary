@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { search, type SearchHit, type SearchResponse } from '../api'
 import { parseSearchInput, type Lang, type SearchParams, type SearchType } from '../searchQuery'
 import { strings } from '../strings'
+import { DrawingPad } from './DrawingPad'
 import { SearchFilters } from './SearchFilters'
 import { RadicalPicker } from './RadicalPicker'
 
@@ -39,6 +40,8 @@ export function SearchPage() {
   const [state, setState] = useState<State>({ kind: 'idle' })
   const latest = useRef(0)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const [padOpen, setPadOpen] = useState(false)
+  const padButton = useRef<HTMLButtonElement>(null)
   const [types, setTypes] = useState<SearchType[]>([])
   const [lang, setLang] = useState<Lang>('auto')
   const submitted = useRef<SearchParams>({ q: '', types: [], tags: [], lang: 'auto' })
@@ -82,9 +85,21 @@ export function SearchPage() {
         <label htmlFor="q">{strings.searchLabel}</label>
         <input id="q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
         <button type="submit">{strings.searchButton}</button>
+        <button ref={padButton} type="button" aria-expanded={padOpen} onClick={() => setPadOpen((o) => !o)}>
+          {strings.drawButton}
+        </button>
         <SearchFilters types={types} onTypes={setTypes} lang={lang} onLang={setLang} />
         <RadicalPicker onPick={(c) => setQuery((q) => q + c)} />
       </form>
+      {padOpen && (
+        <DrawingPad
+          onPick={(kanji) => setQuery((q) => q + kanji)}
+          onClose={() => {
+            setPadOpen(false)
+            padButton.current?.focus()
+          }}
+        />
+      )}
       <div role="status">{state.kind === 'loading' && state.slow ? strings.searching : ''}</div>
       {state.kind === 'error' && <p role="alert">{strings.error}</p>}
       {state.kind === 'done' && <Results response={state.response} onSearchAsEnglish={searchAsEnglish} onPage={(p) => void run(submitted.current, p)} />}
