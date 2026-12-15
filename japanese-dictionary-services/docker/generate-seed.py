@@ -42,6 +42,7 @@ VOCAB = {
     1012840: "やばい: slang misc tag",
     1158880: "違う: dial tag (ksb, Kansai-ben), JLPT level, furigana",
     1016840: "アトピー: field tag (med, medicine), common, katakana only",
+    1579110: "今日: jukujikun, one furigana segment きょう (R9.1)",
     2561870: "a gloss longer than 255 characters (text column)",
 }
 

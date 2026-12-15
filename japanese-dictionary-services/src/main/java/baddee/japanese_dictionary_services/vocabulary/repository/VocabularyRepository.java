@@ -41,6 +41,23 @@ public interface VocabularyRepository extends Repository<VocabEntry, Long> {
 			+ "order by ent_seq offset :index limit 1", nativeQuery = true)
 	Optional<Long> findActiveCommonEntSeqAt(@org.springframework.data.repository.query.Param("index") long index);
 
+	/** A segment row of {@code furigana_segment}. */
+	interface FuriganaRow {
+		String getWriting();
+
+		String getReading();
+
+		String getText();
+
+		String getSegmentReading();
+	}
+
+	/** Segments of every stored (writing, reading) pair of these writings, in segment order. */
+	@Query(value = "select writing as writing, reading as reading, text as text, segment_reading as segmentReading "
+			+ "from furigana_segment where writing in (:writings) order by writing, reading, position",
+			nativeQuery = true)
+	List<FuriganaRow> findFuriganaRows(@org.springframework.data.repository.query.Param("writings") Collection<String> writings);
+
 	/** An entry id and whether it is common: the columns a tag-list row needs. */
 	interface EntryFlag {
 		Long getEntSeq();

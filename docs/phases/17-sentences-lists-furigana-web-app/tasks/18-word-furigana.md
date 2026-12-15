@@ -8,7 +8,7 @@
 
 **Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t18`)
 
-- [ ] 食べる returns 食:た and べる
-- [ ] 今日 returns one segment read きょう
-- [ ] A kana-only word returns segments with no reading, not an error
-- [ ] The furigana integration test passes on seed data
+- [x] 食べる returns 食:た and べる
+- [x] 今日 returns one segment read きょう
+- [x] A kana-only word returns segments with no reading, not an error
+- [x] The furigana integration test passes on seed data
