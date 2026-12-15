@@ -20,7 +20,7 @@ const uiLiteralRules = [
 ]
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules'] },
+  { ignores: ['dist', 'node_modules', 'src/vendor'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

@@ -12,3 +12,8 @@ afterEach(() => {
   server.resetHandlers()
 })
 afterAll(() => server.close())
+
+// jsdom has no canvas: give the drawing pad a no-op 2D context.
+HTMLCanvasElement.prototype.getContext = function () {
+  return new Proxy({}, { get: () => () => undefined, set: () => true }) as unknown as CanvasRenderingContext2D
+} as unknown as HTMLCanvasElement['getContext']

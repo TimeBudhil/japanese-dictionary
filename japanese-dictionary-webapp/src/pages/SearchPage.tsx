@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { search, type SearchHit, type SearchResponse } from '../api'
 import { strings } from '../strings'
+import { DrawingPad } from './DrawingPad'
 
 const LOADING_DELAY_MS = 1000
 
@@ -37,6 +38,8 @@ export function SearchPage() {
   const latest = useRef(0)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const submitted = useRef('')
+  const [padOpen, setPadOpen] = useState(false)
+  const padButton = useRef<HTMLButtonElement>(null)
 
   useEffect(() => () => clearTimeout(timer.current), [])
 
@@ -70,7 +73,19 @@ export function SearchPage() {
         <label htmlFor="q">{strings.searchLabel}</label>
         <input id="q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
         <button type="submit">{strings.searchButton}</button>
+        <button ref={padButton} type="button" aria-expanded={padOpen} onClick={() => setPadOpen((o) => !o)}>
+          {strings.drawButton}
+        </button>
       </form>
+      {padOpen && (
+        <DrawingPad
+          onPick={(kanji) => setQuery((q) => q + kanji)}
+          onClose={() => {
+            setPadOpen(false)
+            padButton.current?.focus()
+          }}
+        />
+      )}
       <div role="status">{state.kind === 'loading' && state.slow ? strings.searching : ''}</div>
       {state.kind === 'error' && <p role="alert">{strings.error}</p>}
       {state.kind === 'done' && <Results response={state.response} onPage={(p) => void run(submitted.current, p)} />}
