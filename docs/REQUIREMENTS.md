@@ -294,7 +294,7 @@ _Front-end_
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R24.1 | Furigana above kanji on word and sentence pages (R9), with an on/off toggle | Toggling hides and shows the readings | `⬜` |
-| R24.2 | Word of the day on the home page (R10) | The home page shows the day's word | `🟡` |
+| R24.2 | Word of the day on the home page (R10) | The home page shows the day's word | `✅` |
 
 ### R25: About page `⬜`
 
