@@ -33,7 +33,9 @@ The API base is `VITE_API_BASE`, default `http://localhost:8080`. To change it, 
 | `npm run dev` | Dev server on :5173 |
 | `npm run build` | Type-check and build to `dist/` |
 | `npm run lint` | ESLint; fails on a UI string literal outside `src/strings.ts` (N4.5) |
+| `npm run preview` | Serve the built `dist/` on :4173 |
 | `npm test` | Vitest component tests (React Testing Library, MSW mock API, axe) |
+| `npm run test:e2e` | Playwright quality checks in `e2e/` (N4.2, N4.3): builds, previews, mocks the API. First run: `npx playwright install chromium` |
 
 ## Layout
 

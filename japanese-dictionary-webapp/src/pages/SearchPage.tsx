@@ -14,17 +14,17 @@ const groups: { type: SearchHit['type']; heading: string }[] = [
   { type: 'names', heading: strings.groupNames },
 ]
 
-function hitText(hit: SearchHit): { headword: string; detail: string } {
+function hitText(hit: SearchHit): { headword: string; reading: string; gloss: string } {
   switch (hit.type) {
     case 'vocabulary': {
       const r = hit.result
-      return { headword: r.kanji[0] ?? r.readings[0], detail: `${r.kanji.length ? r.readings[0] + ' · ' : ''}${r.senses[0]?.glosses.join(', ') ?? ''}` }
+      return { headword: r.kanji[0] ?? r.readings[0], reading: r.kanji.length ? r.readings[0] : '', gloss: r.senses[0]?.glosses.join(strings.glossSeparator) ?? '' }
     }
     case 'kanji':
-      return { headword: hit.result.character, detail: hit.result.meanings.join(', ') }
+      return { headword: hit.result.character, reading: '', gloss: hit.result.meanings.join(strings.glossSeparator) }
     case 'names': {
       const r = hit.result
-      return { headword: r.kanji[0] ?? r.readings[0], detail: r.kanji.length ? r.readings[0] : '' }
+      return { headword: r.kanji[0] ?? r.readings[0], reading: r.kanji.length ? r.readings[0] : '', gloss: '' }
     }
   }
 }
@@ -144,11 +144,13 @@ function Results({
             <h2>{heading}</h2>
             <ul>
               {hits.map((hit) => {
-                const { headword, detail } = hitText(hit)
+                const { headword, reading, gloss } = hitText(hit)
                 const key = hit.type === 'kanji' ? hit.result.character : hit.result.entSeq
                 return (
                   <li key={key}>
-                    <span lang="ja">{headword}</span> <span>{detail}</span>
+                    <span lang="ja">{headword}</span> {reading && <span lang="ja">{reading}</span>}
+                    {reading && gloss && strings.readingSeparator}
+                    {gloss && <span>{gloss}</span>}
                   </li>
                 )
               })}
