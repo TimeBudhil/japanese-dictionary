@@ -1,6 +1,6 @@
 # Phase 17: Sentences, lists, furigana, JLPT and basic web app
 
-_Written 2026-12-15 · closes R4.1–R4.5, R8.1–R8.4, R9.1–R9.2, R10.1, R1.4, R14.2–R14.4, R14.7, R14.9, R20.1–R20.7, R21.1–R21.3, R24.1–R24.2, R26.1–R26.4, R27.1–R27.8, R28.1–R28.4, R29.1–R29.3 · checks N4.1, N4.2, N4.3, N4.5, N5.3, N5.4, N5.5 · decisions D3, D9, D10, D11, D14, D23, D25, D28, D59, D76, D77, D93, D94, D96, D97, D98, D99, D100, D106, D108, D111, D112, D114, D115, D116, D117, D118, D124, D125, D126, D131, D133, D138, D155, D156, D157, D158, D159, D160, D161, D162, D163 · blocked by: none · status `⬜`_
+_Written 2026-12-15 · closes R4.1–R4.5, R8.1–R8.4, R9.1–R9.2, R10.1, R1.4, R14.2–R14.4, R14.7, R14.9, R20.1–R20.7, R21.1–R21.3, R24.1–R24.2, R26.1–R26.4, R27.1–R27.8, R28.1–R28.4, R29.1–R29.3 · checks N4.1, N4.2, N4.3, N4.5, N5.3, N5.4, N5.5 · decisions D3, D9, D10, D11, D14, D23, D25, D28, D59, D76, D77, D93, D94, D96, D97, D98, D99, D100, D106, D108, D111, D112, D114, D115, D116, D117, D118, D124, D125, D126, D131, D133, D138, D155, D156, D157, D158, D159, D160, D161, D162, D163 · blocked by: none · status `🟡`_
 
 ## Problem Statement
 

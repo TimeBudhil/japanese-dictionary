@@ -17,7 +17,7 @@ _Last updated: 2026-12-15_
 | 11 | Front-end: lists, import, export | R17.1–R17.6, R18.1–R18.2, R19.1–R19.3, R23.2–R23.3 | N4.4 | 17 | `⬜` |
 | 13 | Deployment | R15.2–R15.6, R13.2, R12.6 | N1.6, N1.7, N2.2, N2.3, N2.4, N2.6, N5.2 | 06 | `⬜` |
 | 14 | Production tuning | R12.7, R13.3 | N2.1, N5.1, N5.6 | 13 | `⬜` |
-| 17 | Sentences, lists, furigana, JLPT and basic web app | R4.1–R4.5, R8.1–R8.4, R9.1–R9.2, R10.1, R1.4, R14.2–R14.4, R14.7, R14.9, R20.1–R20.7, R21.1–R21.3, R24.1–R24.2, R26.1–R26.4, R27.1–R27.8, R28.1–R28.4, R29.1–R29.3 | N4.1, N4.2, N4.3, N4.5, N5.3, N5.4, N5.5 | none | `⬜` |
+| 17 | Sentences, lists, furigana, JLPT and basic web app | R4.1–R4.5, R8.1–R8.4, R9.1–R9.2, R10.1, R1.4, R14.2–R14.4, R14.7, R14.9, R20.1–R20.7, R21.1–R21.3, R24.1–R24.2, R26.1–R26.4, R27.1–R27.8, R28.1–R28.4, R29.1–R29.3 | N4.1, N4.2, N4.3, N4.5, N5.3, N5.4, N5.5 | none | `🟡` |
 
 **Parallel:** 00–03 are done, so 17 starts now. Once 17 is done, 10 and 11 can run in parallel. 06 waits for 11 and 17, then 13 and 14 run in order.
 
