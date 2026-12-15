@@ -1,0 +1,552 @@
+# japanese-dictionary-services: Requirements
+
+_Last updated: 2026-12-14_
+
+## Summary
+
+**Problem:** Learners need a Japanese dictionary in the style of jisho.org, built on open data (JMdict, JMnedict, KanjiDic2, KanjiVG, RADKFILE, Tatoeba). It should search words, kanji, names and example sentences from any kind of input: English, romaji, kana, kanji or inflected forms. Learners also need to keep their own lists and move them in and out of Anki. These are the requirements for the **whole application**: all four applications, not just this repo (D92).
+**Users:** Japanese learners, through a web front-end, with no account. Fewer than 100 daily users in the first year (peak around 5 requests per second).
+**Success looks like:** A learner types `tabenakatta`, `食べられなかった` or `eat` and gets 食べる ranked first, together with its kanji, related names and example sentences. They save it to a list on their device and export the list to Anki with the fields they chose. Upstream dictionary releases appear within 48 h without anyone doing it by hand.
+**Constraints:**
+- One developer.
+- AWS hosting is planned. The exact shape (Fargate and Elastic Cloud, or something smaller) is decided once every application runs in a container (O4). The tentative budget is $100–200 a month.
+- Only openly licensed sources with a public download (U12).
+- The development machine used on 2026-11-23 has no Docker. Code can be written and unit-tested with mocks there, but not run against Postgres or ES (see the 🔵 tag).
+- Stack: Java 25, Spring Boot 4.1.2, Spring Modulith, springdoc (see `pom.xml`). The ES client is 9.x, so the server must be ES 9 (D57). The updater runs Java 26 / Boot 4.1.1 in package `badee`, on purpose.
+
+**Status tags:** `⬜` new · `🟡` partial · `🔵` built, not verified · `✅` verified.
+
+**References:** a row's module is the Spring Modulith module that owns it (package `baddee.japanese_dictionary_services.<module>`; `root` = the root package); for the updater, the spoke or `hub`. `X1`–`X100` in a row name updater tasks (in the updater's `docs/PLAN.md`) and `U<n>` the updater's decisions; this file's Out-of-Scope items start at `X101`.
+
+**Problem:** Keeps a Postgres copy of the open Japanese dictionary sources up to date, plus a search copy in Elasticsearch. It is the only writer of that data; the dictionary service (`../japanese-dictionary-services`) reads it through the read-only login `dictionary_reader`, and the two never call each other.
+**Users:** The dictionary service (reader) and the operator who runs or schedules feed updates.
+**Success looks like:** None stated.
+**Constraints:** Java 26, Spring Boot 4.1.1, Flyway, Spring Data JPA + Elasticsearch (9.x client), Spring Security as an OAuth2 resource server (Cognito in `prod`, a stub dev token locally), Testcontainers. Package `badee` (the dictionary service uses `baddee`, on purpose).
+
+## In-Scope
+
+### R1: Vocabulary lookup and search `🟡`
+
+_Module: `vocabulary`_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R1.1 | `GET /api/v1/vocabulary/{entSeq}` returns the entry with readings and senses (glosses, POS, misc) in JMdict order. Retired entries are returned unchanged (D76) | Seed entry 1358280 returns 食べる with senses in `*_order`. An unknown id returns a 404 ProblemDetail | `✅` |
+| R1.2 | `GET /api/v1/vocabulary?q=` searches ES in tiers: exact > prefix > partial, paged, with no retired entries (D36) | `q=日本` on seed data returns 日本 before longer matches. A retired entry never appears | `✅` |
+| R1.3 | A page past 10,000 hits is rejected | `page=600&size=20` returns 400 | `✅` |
+| R1.4 | Japanese matches tokens and kana variants, and English has an exact tier | `q=cat` ranks entries whose gloss is exactly "cat" first | `⬜` blocked by X2 |
+| R1.5 | "Words using this kanji": active words whose writing contains a given kanji, common words first, paged | `containsKanji=猫` on seed data returns 猫 and 猫タワー, with 猫 (common) first | `✅` |
+
+### R2: Kanji and radicals `✅`
+
+_Module: `kanji`_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R2.1 | `GET /api/v1/kanji/{character}` returns `KanjiDetail` with stroke paths. Bare rows and retired kanji are returned unchanged (D85, D86) | 猫 returns readings, meanings and stroke paths. ⺉ returns a bare row. An unknown character returns 404 | `✅` |
+| R2.2 | Radical search returns kanji containing **all** the selected radicals, ordered by strokes, then frequency (unranked last), then character. It is paged, with no bare rows or retired kanji (D84) | 化 + 木 returns 休 and 体, in that order | `✅` |
+| R2.3 | Radical search filters `strokes` (exact), `grade` and `joyo`, combined with AND (D89) | `strokes=11&joyo=true` returns only 11-stroke jōyō kanji | `✅` |
+| R2.4 | `GET /api/v1/radicals` returns all radicals grouped by stroke count, with kanji counts, not paged (D87) | The response has one group per stroke count. Each radical's count equals its kanji in the data | `✅` |
+| R2.5 | `GET /api/v1/kanji?q=` finds kanji by English meaning, by on or kun reading (kana, or romaji through `normalization`), or by the kanji characters in `q`. Tiers are exact > prefix, then frequency. It is paged, with no bare rows or retired kanji (D113) | `q=cat` and `q=ねこ` each return 猫 first. `q=日本語` returns 日, 本 and 語 | `✅` |
+
+### R3: Names `✅`
+
+_Module: `names`_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R3.1 | `GET /api/v1/names/{entSeq}` returns a name with its writings, readings, types and translations in JMnedict order | Seed name 5543705 (田中) returns 200. An unknown id returns 404 | `✅` |
+| R3.2 | `GET /api/v1/names?q=` searches in tiers: exact (writing, reading or whole translation, any case) > prefix > a later translation word starts with q. Then by id, with no retired names (D90) | `q=田中` on seed data returns 200 with 5543705 first | `✅` |
+
+### R4: Example sentences `⬜`
+
+_Module: `sentences`_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R4.1 | `GET /api/v1/sentences/{id}` returns a Japanese sentence with its English translation, without the raw `index_words`. Retired sentences are returned unchanged (D98) | Seed sentence 170682 returns 200. An unknown id returns 404 | `⬜` |
+| R4.2 | `GET /api/v1/sentences?word=` returns sentences whose index words contain that headword, paged. Sentences marked as a good example of the word (`~`) come first, then shorter ones, then by id (D97) | `word=食べる` returns only sentences that list 食べる in `index_words`, with the seed sentence marked `~` first | `⬜` |
+| R4.3 | `GET /api/v1/sentences?q=` searches the Japanese or English text in ES, paged, with no retired sentences. Until X2 it uses the default analyzers (D98) | `q=eat` returns sentences whose English contains "eat" | `⬜` (match quality needs X2) |
+| R4.4 | `SentencesApi` exposes both searches to `search` and for "example sentences of this word" | `ApplicationModules.verify()` passes, and `search` uses only `SentencesApi` | `⬜` |
+| R4.5 | Sentence detail returns its words as segments, each linked to a vocab `ent_seq` when one matches (uses `ParsingApi` R6.3 and `VocabularyApi`) | Every segment of seed sentence 170682 that is a dictionary word carries an `ent_seq` | `⬜` needs R6 |
+
+### R5: Input normalization `✅`
+
+_Module: `normalization` · own table-driven code (D104)_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R5.1 | Converts romaji to kana in Hepburn and wāpuro spellings: ん before a vowel or y, っ from doubled consonants, long vowels. Spellings with two kana forms return a main form plus alternatives (D120) | `konnichiha`→こんにちは, `kan'i`→かんい, `gakkou`→がっこう, `tōkyō`→とうきょう, `zu`→ず with alternative づ | `✅` |
+| R5.2 | Converts era years to Gregorian years and back, for the Meiji to Reiwa eras, including 元年. A year past its era's end is rejected (D109) | 令和7年 ↔ 2025, 平成元年 → 1989. 平成40年 is rejected | `✅` |
+| R5.3 | Converts kanji numerals to digits and back, up to 兆, including mixed forms and 〇-style digits. No decimals (D109) | 二千二十五 ↔ 2025, 三億 → 300000000, 2万5千 → 25000, 二〇二五 → 2025 | `✅` |
+| R5.4 | `NormalizationApi` is the only entry point other modules use | `verify()` passes. Unit tests cover each table | `✅` |
+
+### R6: Input parsing `✅`
+
+_Module: `parsing` · Kuromoji + own deinflector (D105)_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R6.1 | Detects the input type: English, romaji or Japanese. ASCII that is valid romaji is romaji unless it's in double quotes; other ASCII is English. There is no name detection: the learner picks the type (D112, D116) | `eat`→English, `taberu`→romaji, `sake`→romaji, `"sake"`→English, `食べる`→Japanese | `✅` |
+| R6.2 | Deinflects a word to its dictionary form and names the chain of inflections, for the forms in D110, up to 5 steps | 食べられなかった → 食べる (potential + negative + past). 行かせられたくない → 行く (causative-passive + たい + negative) | `✅` |
+| R6.3 | Splits a sentence into words | 私は学生です → 私 / は / 学生 / です | `✅` |
+| R6.4 | `ParsingApi` is the only entry point other modules use | `verify()` passes | `✅` |
+
+### R7: Unified search `✅`
+
+_Module: `search`_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R7.1 | `GET /api/v1/search?q=&types=vocabulary,kanji,names,sentences&page=&size=` returns ranked results across types. With no `types`, it searches vocabulary and kanji (D112) | `types=kanji` returns only kanji. No `types` returns only vocabulary and kanji. An unknown type returns 400 | `✅` |
+| R7.2 | The flow is: detect input → normalize → deinflect → call each module's API. It never reads another module's tables (D10) | `tabenakatta` finds 食べる. `verify()` passes | `✅` |
+| R7.3 | One deterministic ranking: tier (exact > deinflected > prefix > partial), then common/frequency, then type, adjusted by input type (D17) | Plain unit tests of the comparator. The same query always gives the same order | `✅` |
+| R7.4 | Never returns retired entries (D76) | Searching a retired entry's headword doesn't return it | `✅` |
+| R7.5 | Tag filter as a `tags=` parameter (POS or misc codes, combined with AND), with or without `q` | `tags=sl` (slang) returns only words tagged slang. An unknown tag returns 400 | `✅` |
+| R7.6 | The response says how the input was read: input type, normalized form, and the deinflected forms tried | `q=tabenakatta` reports romaji → たべなかった → 食べる (negative + past), even when there are no results | `✅` |
+| R7.7 | `lang=auto\|ja\|en` (default `auto`) sets the input language. `ja` always converts romaji to kana, `en` never converts, and `auto` uses R6.1. When `auto` converts, the response offers the English search as an alternative (D116) | `q=sake` searches さけ and offers English. `q="sake"` and `q=sake&lang=en` search English. `lang=fr` returns 400 | `✅` |
+
+### R8: Premade lists `⬜`
+
+_Module: `lists`_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R8.1 | `GET /api/v1/lists` returns the catalogue, and `GET /api/v1/lists/{id}` a paged list. Read-only (D11) | An unknown list id returns 404 | `⬜` |
+| R8.2 | Lists built from current data: common words, by POS, expressions, slang (misc tag), and kanji by grade, jōyō, old JLPT or frequency | Every entry in "jōyō grade 1" has `grade=1` | `⬜` |
+| R8.3 | Subject and dialect lists | `field=medicine` lists only words tagged with that subject | `⬜` blocked by X3 |
+| R8.4 | Words by JLPT level, from OpenJLPT (D111) | N5 list is non-empty and every entry has `jlpt=5` | `⬜` blocked by X6 |
+
+### R9: Furigana `⬜`
+
+_Modules: `vocabulary` (word readings) and `sentences` (sentence readings, using `parsing`)_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R9.1 | Vocabulary detail returns furigana segments, from the JmdictFurigana data (R14.7), that align each kanji run with its kana | 食べる → [食:た][べる]. 今日 → [今日:きょう] as one segment | `⬜` needs R14.7 |
+| R9.2 | Sentence detail returns furigana segments for its kanji words | Every kanji run in the sentence has a reading segment | `⬜` needs R4.5 and R9.1 |
+
+### R10: Word of the day `⬜`
+
+_Module: `lists`_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R10.1 | `GET /api/v1/lists/word-of-the-day` returns one common, non-retired word, the same for every caller on a UTC date | Two calls on the same day return the same entry. The next day returns a different one | `⬜` |
+
+### R11: API platform `✅`
+
+_Module: `root` package + every module_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R11.1 | Every error is an RFC 9457 ProblemDetail (D29) | A 400, 404, 405 and 500 each return `application/problem+json` | `✅` |
+| R11.2 | `page` ≥ 0 (default 0), `size` 1–100 (default 20). Anything out of range returns 400 (D28) | `size=101` returns 400 | `✅` |
+| R11.3 | Query text is at most 100 characters (D79) | A 101-character `q` returns 400 | `✅` |
+| R11.4 | Every response carries an `X-Request-Id`, and every log line includes it (D30, D80) | The header is present, and the same id appears in that request's logs | `✅` |
+| R11.5 | Reads are public. Writes return 405, and `/api` paths no module claims are denied (D8, D83) | `POST /api/v1/vocabulary` returns 405. `GET /api/v1/nope` is denied | `✅` |
+| R11.6 | CORS allows only the origins in `app.cors.allowed-origins` | A request from an unlisted origin gets no CORS headers | `✅` |
+| R11.7 | OpenAPI docs and Swagger UI are served | `/swagger-ui.html` lists every endpoint | `✅` |
+| R11.8 | Only actuator `health` and `info` are exposed | `/actuator/env` returns 404 | `✅` |
+| R11.9 | Connects with the read-only role and validates the schema at startup (D3, D23) | A schema mismatch fails startup. An `INSERT` through the role is refused | `✅` |
+
+### R12: Scheduled import `🟡`
+
+_Updater: `hub` + spokes `jmdict`, `jmnedict`, `kanji`, `tatoeba`_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R12.1 | A nightly cron (03:00 UTC) runs every feed | The logs show one run per feed per day | `✅` |
+| R12.2 | Unchanged files are skipped by content hash | A second run on the same file writes nothing | `✅` |
+| R12.3 | Upserts are idempotent under stable keys | Running the same file twice gives identical rows | `✅` |
+| R12.4 | Entries gone upstream are retired, not deleted, behind a retire guard (U11) | A file below the guard retires nothing and logs a WARN | `✅` |
+| R12.5 | Search copies are written to ES `vocab` and `example-sentence`. Names and kanji stay in Postgres only | Index counts equal active Postgres rows | `✅` |
+| R12.6 | A feed never runs twice at once: a trigger for a feed that is already running is skipped and logged | A manual run started during the cron run of the same feed logs "already running" and writes nothing | `⬜` |
+| R12.7 | Each feed's `retire-guard` is tuned from the logged retirement counts of real releases (first run: ~0.0005% per feed, against the 2% allowed) | After 3 real releases, every feed's guard is set from its logged counts | `⬜` |
+
+### R13: Admin API `🟡`
+
+_Updater: `hub`_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R13.1 | `POST /admin/updates` runs all feeds, and `/admin/updates/{id}` runs one | Returns 2xx, and the run appears in the logs | `✅` |
+| R13.2 | The admin API accepts only Cognito **access** tokens from the `updater-admin` group: create the user pool, an admin app client and the group, and set `COGNITO_ISSUER_URI` and `COGNITO_CLIENT_IDS` (`prod` profile) | 200 for a member, 403 for a non-member, 401 with no token. ID tokens are rejected | `🟡` decoder built and tested (`CognitoJwtDecoderConfig`), but the pool isn't created and it isn't live |
+| R13.3 | The dev token and stub decoder are removed once no environment uses them | `StubJwtDecoderConfig` and the `updater.admin.dev-token` / `stub-auth` properties are gone | `⬜` |
+
+### R14: Data the dictionary service needs `🟡`
+
+_Updater: spokes as listed_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R14.1 | X5: `pg_trgm`, two functions and two trigram indexes on `name_entry` (spec in the updater's PLAN), for R3.2 | A name search takes at most 40 ms on the full load | `✅` |
+| R14.2 | X2 (`jmdict`, `tatoeba`): kuromoji + ICU multi-fields, plus a keyword subfield on `glosses`, for R1.4 and R4.3 | The ES mapping has the fields, and an exact gloss query matches | `⬜` |
+| R14.3 | X3 (`jmdict`): store `<field>` and `<dial>` tags with order columns, for R8.3 | Rows exist after a re-import, in JMdict order | `⬜` |
+| R14.4 | X6 (new spoke `jlpt`): word-level JLPT from OpenJLPT (CC BY-SA 4.0), pinned to a release and joined on its `jmdict_id`, for R8.4 (D111) | Vocab rows carry a JLPT level. A `jmdict_id` with no vocab row is logged and skipped | `⬜` |
+| R14.5 | X8: keep upstream order for X3's new tables | Order columns exist | `✅` kanji and names checked; X3's tables get order columns as part of R14.3 |
+| R14.6 | X10 (`jmdict`): store POS and misc as JMdict codes, for R7.5 | Rows hold `n`, `v1`, not expanded text | `✅` |
+| R14.7 | New spoke `furigana`: import JmdictFurigana (CC BY-SA, monthly release). Its entries have no `ent_seq`, so they are matched to vocab by writing + reading, for R9 (D106) | Every common vocab writing that contains kanji has segments | `⬜` |
+| R14.8 | X12 (`tatoeba`): `headwords` and `exampleFor` keyword arrays on the `example-sentence` document, parsed from `index_words`, for R4.2 (D97) | Seed sentence 170682 has `headwords` 最近, 猫, は, 鼠, を, 食べる | `✅` |
+| R14.9 | X13 (`jmdict`): index POS and misc codes on the `vocab` Elasticsearch document, for R7.5 (D124) | After re-import, a `vocab` document carries its senses' POS and misc codes | `✅` |
+
+### R15: Deployment `🟡`
+
+_All backend repos · hosting deferred until everything is containerized (O4)_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R15.1 | Each backend builds a container image, and CI runs `./mvnw verify` before building it | A merge to `main` produces a tagged image only if verify passes | `🟡` (the updater has a `Dockerfile`; the dictionary service doesn't) |
+| R15.2 | The updater runs as **exactly one** instance (the cron runs in-process) | The deployment's instance count is fixed at 1 | `⬜` |
+| R15.3 | Secrets (`DB_*`, `ES_*`, `COGNITO_*`) come from the platform's secret store, never from images or repos | No secret appears in an image or a repo | `⬜` |
+| R15.4 | Postgres has `dictionary_reader` with read-only grants, created by infra from `docker/postgres/dictionary_reader.sql` with a real password. ES has one write key (updater) and one read-only key (service) | N1.6 passes. The updater's key can write | `⬜` |
+| R15.5 | The updater's memory is sized from a measured JMdict run (the JVM takes 75% of the container) | A full load completes with no out-of-memory error at the chosen size | `⬜` |
+| R15.6 | The updater's network allows outbound HTTPS to EDRDG, GitHub (KanjiVG) and Tatoeba, and inbound only from admin callers. `updater.kanjivg.url` is pinned, since GitHub can rate-limit (once seen as a 403) | An admin call from outside the allowed sources is refused. A full load succeeds | `⬜` |
+
+### R16: Accounts and list sync `⬜`
+
+_Retired 2026-11-23: moved to S22 (D94)._
+
+### R17: Lists on the device `⬜`
+
+_Front-end · moved from the user service (D94)_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R17.1 | Create, rename and delete lists, stored in IndexedDB | A renamed list keeps its entries after a page reload | `⬜` |
+| R17.2 | Add and remove vocabulary, kanji, example sentences and names, stored by dictionary id (`ent_seq`, character, or sentence id). One list can mix types | A list shows each added entry once, in the order added | `⬜` |
+| R17.3 | Lists never leave the device, except as the learner's own export or backup file | No network request carries list contents. Lookups send only dictionary ids | `⬜` |
+| R17.4 | Entries that later retire still resolve (D76) | A retired entry in a list still opens its detail | `⬜` |
+| R17.5 | At most 100 lists of 5,000 entries each | Adding the 5,001st entry shows a message, and the list is unchanged | `⬜` |
+| R17.6 | Protection against data loss: request persistent storage, offer a one-click backup of all lists to a JSON file and a restore from it, and remind the learner when there has been no backup for 30 days | Back up, clear site data, restore: the lists are identical. The reminder appears after 30 days | `⬜` |
+
+### R18: Export `⬜`
+
+_Front-end · moved from the user service_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R18.1 | Export a list as an Anki deck (`.apkg`), built in the browser. For each entry type, the learner picks which fields go on the front and the back. The choice is remembered on the device | A mixed list imports into Anki desktop with one note per entry, carrying exactly the chosen fields | `⬜` |
+| R18.2 | Export a list as CSV or TSV (UTF-8, header row), with the same field picker | It opens in a spreadsheet with Japanese text intact and one column per chosen field | `⬜` |
+
+Fields offered per type:
+- **Vocabulary:** word, furigana, readings, meanings, POS, common, JLPT (once X6 lands).
+- **Kanji:** character, on and kun readings, meanings, strokes, grade, jōyō, stroke-order image.
+- **Sentences:** Japanese, furigana, English.
+- **Names:** writing, reading, type, translation.
+
+### R19: Import `⬜`
+
+_Front-end · moved from the user service_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R19.1 | Import CSV, TSV or an Anki deck into a new list, in the browser, matching rows to dictionary entries through the dictionary API | A file of 100 known words gives a list of 100 entries | `⬜` |
+| R19.2 | Rows that match no entry, or more than one, are reported, not silently dropped | The import report lists each unmatched or ambiguous row with its line number | `⬜` |
+| R19.3 | Files over 5 MB or 5,000 rows, or of the wrong format, are rejected before any lookups | A 6 MB file shows a reason and makes no API calls | `⬜` |
+
+### R20: Search and entry pages `⬜`
+
+_Front-end_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R20.1 | The search box calls `/api/v1/search` when the learner presses Enter or the search button, not while typing. Results are grouped by type and paged | Typing makes no request. Enter on `taberu` shows 食べる first | `⬜` |
+| R20.2 | Detail pages for words, kanji, names and sentences | Each has a shareable URL that loads directly | `⬜` |
+| R20.3 | Word pages show example sentences (R4) | 食べる's page lists sentences that contain it | `⬜` |
+| R20.4 | Errors and slow responses each show a clear state | A forced 500 shows an error message, not a blank page. A response delayed over 1 s shows a loading indicator | `⬜` |
+| R20.5 | `#words`, `#kanji`, `#names` and `#sentences` in the search box set `types=`. Any other `#tag` is sent as `tags=` (R7.5) (D112) | `食べる #sentences` sends `q=食べる&types=sentences`. `#slang やば` sends `q=やば&tags=slang` | `⬜` |
+| R20.6 | An empty result explains how the input was read (R7.6) and suggests other types or spellings | `tabenakatta` with no results shows "searched 食べる (negative + past) from たべなかった" | `⬜` |
+| R20.7 | The search box has a type selector (Vocabulary, Kanji/Radicals, Names, Sentences; none picked shows vocabulary + kanji), an Auto \| Japanese \| English toggle sent as `lang` (R7.7), and buttons for the drawing pad (R21.3) and the radical picker (R21.1) (D112, D115, D116) | Picking Names sends `types=names`. Picking English sends `lang=en`. A converted romaji search offers a one-click "search as English" | `⬜` |
+
+### R21: Kanji tools `⬜`
+
+_Front-end_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R21.1 | A radical picker, opened from a button beside the search box and grouped by stroke count (R2.4), runs a radical search (R2.2). Clicking a result inserts it into the search box (D115) | Picking 化 and 木 shows 休 and 体. Clicking 休 puts it in the search box, with no search until Enter | `⬜` |
+| R21.2 | Kanji pages show the stroke order from the KanjiVG paths | The strokes draw in order | `⬜` |
+| R21.3 | A drawing pad, opened from a button beside the search box, recognizes a drawn kanji in the browser with KanjiCanvas and lists candidates. Clicking one inserts it into the search box. No request is sent while drawing (was S3) (D114, D115) | Drawing 猫 lists 猫 among the first 10 candidates. Drawing makes no network request | `⬜` |
+
+### R22: Search history on the device `⬜`
+
+_Front-end_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R22.1 | The newest searches are kept in browser storage, can be cleared, and can be turned off | No network request contains the history. "Clear" empties it | `⬜` |
+
+### R23: Lists UI `⬜`
+
+_Front-end_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R23.1 | _Retired 2026-11-23: sign-in screens moved to Stretch (S22)._ | — | `⬜` |
+| R23.2 | Manage lists, and add an entry from any detail page (R17) | "Add to list" on a word, kanji, name or sentence page saves it | `⬜` |
+| R23.3 | Import and export from a list page (R18, R19), showing unmatched rows | The import report lists unmatched rows | `⬜` |
+
+### R24: Learning extras `⬜`
+
+_Front-end_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R24.1 | Furigana above kanji on word and sentence pages (R9), with an on/off toggle | Toggling hides and shows the readings | `⬜` |
+| R24.2 | Word of the day on the home page (R10) | The home page shows the day's word | `⬜` |
+
+### R25: About page `⬜`
+
+_Front-end_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R25.1 | An about page credits every data source with its licence, plus contact information | It lists EDRDG (JMdict, JMnedict, KanjiDic2, RADKFILE), KanjiVG, Tatoeba, JmdictFurigana, OpenJLPT and KanjiCanvas, with licence links | `⬜` |
+
+### R26: Cross-links between pages `⬜`
+
+_Front-end_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R26.1 | A word page lists each kanji in its writing, linked to the kanji page | 日本語 links 日, 本 and 語 | `⬜` |
+| R26.2 | A kanji page lists common words that use it (R1.5) | 猫's page lists 猫 | `⬜` needs R1.5 |
+| R26.3 | A name page links each kanji in its writings | 田中 links 田 and 中 | `⬜` |
+| R26.4 | A sentence page links each of its words to the word page (R4.5) | Clicking 食べ in seed sentence 170682 opens 食べる | `⬜` needs R4.5 |
+
+### R27: Retire entries removed upstream `🔵`
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R27.1 | An entry whose key disappears from a changed file is retired: its ES document is deleted and its Postgres row gets `retired_at`; the row and its children stay. | _None stated._ | `🔵` |
+| R27.2 | If a retired entry's key comes back, the row is un-retired and re-indexed. | _None stated._ | `🔵` |
+| R27.3 | Retirement happens only at the end of a fully successful changed-file run; a failed run or a hash-skip retires nothing. | _None stated._ | `🔵` |
+| R27.4 | Guard `updater.<feedId>.retire-guard` (default `0.98`) is the smallest share of active entries a run may leave active; a file below it retires nothing and logs a WARN, while its upserts still apply. | A file leaving fewer than 98% of entries active retires nothing and logs a WARN. | `🔵` |
+| R27.5 | Every changed-file run logs the would-retire count. | _None stated._ | `🔵` |
+| R27.6 | ES deletes go before the Postgres update, so a failed update is redone next run. | _None stated._ | `🔵` |
+| R27.7 | Kanji: a sub-source that drops a character deletes only its own data; the row is retired once no sub-source has it. | _None stated._ | `🔵` |
+| R27.8 | A spoke retires only its own source's rows (Tatoeba: `source = 'tanaka-corpus'`). | _None stated._ | `🔵` |
+
+### R28: Run feeds `🔵`
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R28.1 | A run is started by the cron (`0 0 3 * * *`, UTC in the container), by the admin API, or on startup (`docker` profile only). | _None stated._ | `🔵` |
+| R28.2 | Admin-API and startup runs share one background thread, so they queue; the cron uses the scheduler thread. | _None stated._ | `🔵` |
+| R28.3 | Per feed: download, hash, and skip if the hash is unchanged; otherwise parse, upsert every entry under its stable key, and index the searched ones. | _None stated._ | `🔵` |
+| R28.4 | Re-running is safe: the same file gives the same rows. | The same file run twice gives the same rows. | `🔵` |
+
+### R29: Data the dictionary service needs `🟡`
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R29.1 | kuromoji + ICU multi-fields on `vocab` and `example-sentence` (keyword exact, tokenized, edge-ngram prefix), plus a keyword subfield on `glosses` so English gets an exact match; needs an ES image with the plugins. | _None stated._ | `⬜` |
+| R29.2 | Parse and store JMdict `<field>` (subject) and `<dial>` (dialect) tags on `Sense`, like misc, with order columns; re-import. | _None stated._ | `⬜` |
+| R29.3 | Index each vocab sense's POS and misc codes on the `vocab` ES document, for the service's `tags=` filter; re-import. Built in the service's phase 03 task 05. | _None stated._ | `✅` |
+
+## Stretch
+
+- **S1: Radical picker grey-out** (`kanji`): `GET /api/v1/radicals?selected=…` marks radicals that can't combine with the selection. _Why stretch:_ the picker works without it.
+- **S2: Normalization and parsing endpoints, and a converter page** (`normalization`, `parsing`, front-end): public HTTP endpoints for the APIs in R5 and R6, and a front-end page that converts era years, kanji numerals and romaji with them. _Why stretch:_ `search` only needs the Java APIs and already applies the conversions.
+- **S3:** _Retired 2026-12-05: moved to In-Scope as R21.3 (D114)._
+- **S4: OCR from image** (new module `ocr`): photo → text → `search`. _Why stretch:_ it needs an OCR engine or a paid service.
+- **S5: Slang dataset** (`lists`, plus a new updater spoke). _Why stretch:_ there is no openly licensed source yet (U12).
+- **S6: Kanji mastery map** (front-end, or the user service): a grid of the kanji a user knows, possibly from Anki data. _Why stretch:_ it depends on user data.
+- **S7: Pitch accent, frequency, grammar points, audio** (`vocabulary`). _Why stretch:_ there is no sourced data yet (`written_reports/Archived/`).
+- **S8: Bulk upserts** (updater `jmdict`): `SEQUENCE` ids and batch statements cut the ~10 min JMdict run. _Why stretch:_ a nightly run has time.
+- **S9: Link `example_sentence.index_words` to vocab ids** (updater `tatoeba`). _Why stretch:_ R4.2 works on headwords.
+- **S10: Cleanup of long-retired, unreferenced radicals** (updater `kanji`). _Why stretch:_ harmless rows.
+- **S11: Admin UI for feeds** (updater). _Why stretch:_ the secured `/admin` API and curl are enough.
+- **S12: More than one updater instance** (ShedLock or an external schedule). _Why stretch:_ one is enough.
+- **S13: Achievements** (user service): badges and streaks. _Why stretch:_ it doesn't help a learner look up words.
+- **S14: Payments or subscriptions** (user service). _Why stretch:_ the app is free for now.
+- **S15: Community features** (user service; shared lists, comments). _Why stretch:_ moderation is a lot of work for one developer.
+- **S16: Synced settings** across devices (comes with S22). _Why stretch:_ settings on the device are enough.
+- **S17: Mobile app** (React Native or Flutter), keeping lists in SQLite on the device. It's the home for offline mode (S18). _Why stretch:_ the web SPA works on phones first.
+- **S18: Offline mode** in the mobile app: a downloadable SQLite copy of the dictionary. _Why stretch:_ too large for a browser, and the data export needs design.
+- **S19: Onboarding tour and preferences page** (front-end). _Why stretch:_ not needed to search.
+- **S20: OCR and mastery-map UIs** (front-end) for S4 and S6. Handwriting input moved to R21.3.
+- **S21: Immersion resource recommendations** by level (front-end). _Why stretch:_ there is no source yet.
+- **S22: Accounts and list sync** (user service, was R16): learners sign in with Cognito (email + password) and their device lists sync to the user service. Spring Boot + Postgres, in its own database and login, never touching dictionary tables. When it's built, these come with it: every endpoint requires a valid access token; a user can delete their account and all its data; a user sees only their own lists; data is encrypted in transit and at rest (was N3.1); daily backups are kept 7 days (was N3.2); it has integration tests (was N3.4). Sign-in screens come with it (was R23.1). _Why stretch:_ local lists cover one device.
+- **S23: Did-you-mean spelling suggestions** (`search`): fuzzy suggestions when nothing matches. _Why stretch:_ R7.6 already explains an empty result.
+- **S24: Japanese UI language** (front-end). The UI strings are kept in one file so it can be added later. _Why stretch:_ the dictionary data is English glosses.
+- **S25: Local ES security** (`xpack.security.enabled=true`) so the dictionary service gets a read-only ES user locally too. _Why stretch:_ production keys already enforce it (R15.4).
+- **S26: A config server** to replace the duplicated `local` / `docker` property files. _Why stretch:_ two files are manageable.
+- **S27: Update container diagram V03**: Postgres (not MySQL), the local stacks, and the separate observability ES. _Why stretch:_ the docs already say this in words.
+- **S28: Updater housekeeping**: remove `hibernate.dialect` (detected automatically) and upgrade to Boot 4.1.2. _Why stretch:_ nothing is broken.
+- **S29: Word-level JLPT source**: add a word-level JLPT source, once the service decides which list (its O3). _Why stretch:_ blocked on the service's choice of list; nobody waits on it.
+
+## Out-of-Scope
+
+- **X101: User data in the dictionary service**: lists live on the device (D94), and accounts belong to the user service (D1, D33).
+- **X102: Writing dictionary data**: the updater is the only writer. This service never creates database objects (D91).
+- **X103: Calling the updater**: the two share only the databases.
+- **X104: Sources that aren't openly licensed** (e.g. Jreibun): U12.
+- **X105: AWS OpenSearch**: the 9.x client rejects it (U15, D57).
+- **X106: Serving reads from the updater**: the updater writes only. The dictionary service reads.
+- **X107: Server-side search history**: history stays on the device (R22).
+- **X108: Our own password storage**: Cognito owns credentials.
+- **X109: Server-side rendering**: a static SPA on S3 + CloudFront is the chosen host.
+- **X110: Search as you type**: search runs on Enter (R20.1).
+
+_None._
+
+## Non-functional
+
+### N1: Dictionary service `🟡`
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| N1.1 | Search endpoints (`/vocabulary`, `/names`, `/sentences`, `/kanji` radical search, `/search`) respond fast enough for search pages | p95 < 500 ms on the full load, measured over 1,000 mixed real queries | `⬜` |
+| N1.2 | Detail endpoints are at least as fast | p95 < 500 ms on the full load | `⬜` |
+| N1.3 | Each module stays inside its boundary (D9, D37) | `ApplicationModules.verify()` passes in `./mvnw test` | `✅` |
+| N1.4 | Every endpoint has a controller test with the real security configs (D93) | `./mvnw test` is green, with no Docker needed | `✅` |
+| N1.5 | Every module has an integration test against seed data (Testcontainers) (D93, D99). `vocabulary` is covered by `VocabularyModuleIT`, `names` by `NamesModuleIT` and `kanji` by `KanjiModuleIT`. All three pass | `./mvnw verify` is green on CI | `✅` |
+| N1.6 | In production it reads with a read-only ES key as well as the read-only DB role (D23) | An index or delete call with the production key returns 403 | `⬜` |
+| N1.7 | API tasks are stateless, so more of them can run behind a load balancer | Two tasks serve the same results, with no sticky sessions | `⬜` |
+| N1.8 | End-to-end tests run against the containerized stack: this service's image (R15.1) with Postgres and ES on seed data (D101) | The stack starts from images and an e2e suite over HTTP is green on CI | `⬜` |
+
+### N2: Updater `🟡`
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| N2.1 | Upstream releases are live within 48 h | Release date to first successful run is ≤ 48 h | `⬜` |
+| N2.2 | A failed or partial run never breaks reads or retires entries | Kill a run midway: the API keeps serving, and the retired count is unchanged | `⬜` |
+| N2.3 | A full load finishes in under 30 min (now ~16 min) | Timed on the production-sized instance | `⬜` |
+| N2.4 | A failed run alerts the developer | A forced failure produces an alert within 1 h | `⬜` |
+| N2.5 | Integration tests cover persist and index round-trips for each spoke (`*ModuleIT`) | `./mvnw verify` is green on CI | `✅` |
+| N2.6 | Observability data goes to its own ES, never the search cluster (U16) | No observability index exists on the search cluster | `⬜` |
+
+### N3: User service `⬜`
+
+_Retired 2026-11-23: N3.1, N3.2 and N3.4 moved into S22; N3.3 moved to the front-end as N4.4._
+
+### N4: Front-end `⬜`
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| N4.1 | WCAG 2.1 AA | Search, results and lists work keyboard-only. Contrast is ≥ 4.5:1. Japanese text has `lang="ja"`. No axe violations at AA | `⬜` |
+| N4.2 | Works on the latest two versions of Chrome, Firefox, Safari and Edge, from 360 px wide | A manual check at 360 px shows no horizontal scroll | `⬜` |
+| N4.3 | Fast first load | The search page is interactive in < 3 s on a throttled 4G profile | `⬜` |
+| N4.4 | Exporting is quick (was N3.3) | A 1,000-entry list exports in < 10 s in the browser | `⬜` |
+| N4.5 | The UI is English only, with every string in one place | No UI string literal outside the strings file (lint rule) | `⬜` |
+
+### N5: Whole application `⬜`
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| N5.1 | 99% monthly availability for the front-end and the dictionary service | Uptime check: ≤ 7.3 h downtime per month | `⬜` |
+| N5.2 | Abusive traffic is rate-limited at the edge (D8), sized for fewer than 100 daily users | Requests over the limit get 429 | `⬜` |
+| N5.3 | Data licences are honoured: only open sources (U12), with attribution (R25.1) | Every source in the about page is listed with its licence | `⬜` |
+| N5.4 | Every repo follows the docs system (D103, U10) | Each repo has CLAUDE.md, README and docs within budget | `⬜` |
+| N5.5 | Unverified code is visible as unverified | Features built without Docker carry `🔵` until checked on seed or full data | `⬜` |
+| N5.6 | Hosting stays within the budget | The monthly AWS + ES bill is ≤ $200 (tentative, O4) | `⬜` |
+
+_Skipped areas:_ usability: covered by the front-end requirements and N4.1, data retention: the server keeps no user data in the first release (D94).
+
+_None._
+
+## Decisions
+
+- **D0:** Postgres is the source of truth (diagram V03 says MySQL; outdated). ES holds search copies
+- **D1:** Dictionary data only. User accounts and lists go to a future user service
+- **D2:** Own read-only copies of the updater's entities and ES documents, no shared library
+- **D3:** The updater owns the schema (Flyway). This service runs `ddl-auto=validate`
+- **D4:** Java version differs per repo (25 here). Intentional
+- **D6:** Package name differs per repo (`baddee` here). Intentional
+- **D7:** Package by feature. Every module uses the same sub-package names
+- **D8:** Public reads, no auth. Rate limiting later, at the edge
+- **D9:** Spring Modulith; `verify()` runs in the tests
+- **D10:** `search` orchestrates; modules expose an API and never read each other's tables
+- **D11:** `lists` serves premade read-only lists only
+- **D14:** Japanese match quality comes from analyzers in the updater (X2)
+- **D17:** `search` ranks with its own tier rules; ES scores aren't comparable across indexes
+- **D18:** Names stay in Postgres only
+- **D20:** REST under `/api/v1`, OpenAPI, page/size paging
+- **D23:** Read-only database role (and read-only ES key in production)
+- **D25:** No shared module. App-level pieces in the root package; each module owns its security chain and CORS
+- **D27:** Connection settings are env vars with local defaults; the `prod` profile has none
+- **D28:** `page` ≥ 0 (default 0), `size` 1–100 (default 20); out of range → 400
+- **D29:** Each module owns its exceptions; all errors render as RFC 9457 ProblemDetail
+- **D30:** One request id per request, set at the root; each module logs in its own `aop/`
+- **D33:** No Cognito here: this API has no users
+- **D34:** Upstream order is data and the updater keeps it; `search` only ranks results
+- **D35:** Collections load lazily in batches, never join-fetched
+- **D36:** Vocab search is one ES query with named exact / prefix / partial clauses
+- **D37:** Each module's public API is one interface + its records in the module's base package
+- **D57:** Elasticsearch 9.x: Boot 4.1's client rejects 8.x servers
+- **D59:** Seed data is generated from a full load, never hand-written
+- **D71:** Do a full load once, then snapshot and restore it
+- **D74:** Two stack modes: seed, or empty for a full load
+- **D76:** Detail endpoints return retired entries unchanged; search never returns them
+- **D77:** Test fixtures copy real entries from the data
+- **D78:** _Retired 2026-11-26: replaced by D103._
+- **D79:** Query text stays limited to 100 characters (was O5)
+- **D80:** Logging aspects rely on the log pattern for the request id, no code (was O6)
+- **D81:** `spring-boot-starter-aspectj` is declared in the pom, not inherited through JPA (was O7)
+- **D82:** No `dto/` layer: API records are the JSON contract until the shapes must differ (was O8)
+- **D83:** Module chains allow every method; writes get 405 (was O9)
+- **D84:** Radical search: kanji containing all selected radicals; order strokes, frequency (unranked last), character; paged; no bare rows or retired kanji (was O11)
+- **D85:** Kanji detail returns bare rows and retired kanji unchanged, no flags, like D76 (was O12)
+- **D86:** Two kanji records: `KanjiDetail` (all, with stroke paths) and `KanjiSummary` for lists (was O13)
+- **D87:** `GET /api/v1/radicals`: all radicals grouped by stroke count, with kanji counts, not paged (was O14)
+- **D88:** RADKFILE stand-in radicals (犯 for 犭) are returned as stored; display mapping is the front-end's or a later updater task
+- **D89:** Radical search filters: `strokes` (exact), `grade`, `joyo`, combined with AND
+- **D90:** Name search tiers: exact (writing, reading or whole translation, any case) > prefix > a later translation word starts with q; then by id; no retired names (was O15)
+- **D91:** Name search queries call the updater's X5 functions; the updater adds them first, this service never creates database objects
+- **D92:** This repo holds the app-wide docs: `docs/REQUIREMENTS.md` and the diagrams (`written_reports/Architectures/`), for all four applications. Per-repo decisions stay in each repo; the updater links here
+- **D93:** Tests: controller tests + Modulith, and an integration test per module against seed data (Testcontainers), run by CI (replaces D22; requirement N1.5)
+- **D94:** User lists, search history and Anki/CSV/TSV import and export live in the front-end, on the device. The user service (accounts, sync) is Stretch
+- **D95:** _Retired 2026-11-26: replaced by D103._
+- **D96:** Updater code may change when an R row here needs it: tracked by its `X<n>`, committed in the updater first, D3 and D91 still hold. Its mirror is the updater's U18
+- **D97:** `sentences?word=` matches the headword only, through X12's ES arrays; order: `exampleFor` first, then shorter sentence, then id. Callers try a word's writings, then readings
+- **D98:** Sentence detail returns retired sentences unchanged and leaves out raw `index_words`. Text search uses ES default analyzers until X2: `match_phrase` on Japanese, `match` on English, then by id
+- **D99:** Integration tests are `*IT`, run by Failsafe in `./mvnw verify` only; single Postgres and ES containers load the same `docker/` seed files; a minimal GitHub Actions workflow runs `./mvnw verify`
+- **D100:** Work without Docker goes on to 🔵; its Docker-only steps collect in the phase doc (`docs/phases/NN-slug/phase.md`), done in one sitting on a Docker machine
+- **D101:** The build order: phase 02 (normalization and parsing) first, then phases 03 (search), 04 (sentences) and 05 (lists) in parallel. The one ordering inside them: 04's task that adds sentences to unified search waits until 03's search module is merged
+- **D102:** _Retired 2026-11-26: replaced by D103._
+- **D103:** Docs follow the standard `docs/` set: REQUIREMENTS, GLOSSARY, PLAN with `phases/`, HISTORY and JUMPPOINT; REQUIREMENTS rows and phase task files are the task list (replaces D78, D95, D102)
+- **D104:** Normalization is our own table-driven code, with unit tests per table (was O2)
+- **D105:** Parsing splits sentences with Lucene Kuromoji (IPADIC) and deinflects with our own rule table that names the chain (was O1)
+- **D106:** Furigana comes from JmdictFurigana (CC BY-SA, monthly releases); the `furigana` spoke matches its entries to vocab by writing + reading (was O17)
+- **D107:** _Retired 2026-12-05: replaced by D116._
+- **D108:** Front-end is Next.js + React + TypeScript as a static export on S3 + CloudFront; CloudFront rewrites `/word/*`, `/kanji/*`, `/name/*` and `/sentence/*` to client-rendered shells (X109 holds) (was O18)
+- **D109:** Era years cover Meiji to Reiwa, including 元年, and reject years past an era's end; kanji numerals go up to 兆, with mixed and 〇-style forms and no decimals
+- **D110:** Deinflection covers godan, ichidan, する and 来る verbs and i- and na-adjectives: negative, past, te, potential, passive, causative, causative-passive, volitional, imperative, ば and たら conditionals, たい, ている/てる and ます; chains of up to 5; lexical keigo is out
+- **D111:** Word-level JLPT comes from OpenJLPT (CC BY-SA 4.0, Waller-derived), pinned to a release and joined on its `jmdict_id` (was O3)
+- **D112:** No name detection: the learner picks the type (Vocabulary, Kanji/Radicals, Names, Sentences); none picked means vocabulary + kanji; `#words`, `#kanji`, `#names` and `#sentences` pick the type, and other `#tags` filter
+- **D113:** Kanji text search matches English meaning, on and kun readings, and the kanji characters in the query
+- **D114:** Handwriting recognition runs in the browser with KanjiCanvas (MIT); no backend module
+- **D115:** The drawing pad and the radical picker open from buttons beside the search box and insert the chosen kanji into it; search still runs on Enter
+- **D116:** Input language is `lang=auto|ja|en`, default `auto`, romaji first like jisho: in `auto`, ASCII that is valid romaji is romaji unless it's in double quotes; the response offers the English search as an alternative; the search box has an Auto | Japanese | English toggle (replaces D107)
+- **D117:** Kuromoji is Lucene's `lucene-analysis-kuromoji` (IPADIC), pinned to the Lucene major the ES 9 server uses
+- **D118:** A word from sentence splitting merges auxiliaries and て/た endings into the verb or adjective before it, and carries its surface, dictionary form and reading
+- **D119:** Deinflection returns every candidate dictionary form with its chain and the word class it assumes, shortest chain first; `search` keeps those that exist in vocabulary with a matching POS
+- **D120:** Romaji with two kana spellings (zu, ji, long vowels) converts to a main spelling plus alternatives; `search` tries the alternatives only when the main spelling finds nothing
+- **D121:** Phase 02's checks are plain JUnit table tests through `NormalizationApi` and `ParsingApi`, plus `ModularityTests`; no Spring context, no Docker
+- **D122:** Romaji converts to hiragana only, whatever the case of the input
+- **D123:** A Gregorian year in an era change converts to both era readings (1989 → 昭和64年 and 平成元年)
+- **D124:** POS and misc tags are stored as JMdict codes (`n`, `v1`, `sl`) in Postgres and ES, the vocabulary API returns the codes, and `tags=` matches codes; labels are the front-end's (X10, R14.6)
+- **D125:** Unified search ranks all types together: fetch the first (page+1)×size candidates from each type, rank them, return the page slice; past 10,000 hits returns 400 like R1.3
+- **D126:** With `tags=`, search covers vocabulary only: other types are left out, and an explicit non-vocabulary `types` with `tags=` returns 400
+- **D127:** The compose stack lives in this repo; ES server 9.4.8, the same as the dictionary service.
+- **D128:** Gloss, POS and misc lists keep JMdict order through order columns (V4).
+- **D129:** The read-only login is `dictionary_reader`, in every environment.
+- **D130:** Docs system: `CLAUDE.md` rules, one purpose per file, size budgets, `HISTORY.md` archive; a cross-repo decision lives in the repo it changes; small choices are reported in chat only.
+- **D131:** Entries removed upstream are retired, not deleted: the row stays with `retired_at`, the ES document is deleted; readers decide how to show retired rows (the dictionary service returns them by id and never in search, its D76).
+- **D132:** Only openly licensed sources with a public download; Jreibun is not ingested.
+- **D133:** Flyway owns the schema; Hibernate only validates; never edit an applied migration, add a new one.
+- **D134:** No default profile: `local`, `docker` or `prod` must be chosen, so a missing setting fails fast.
+- **D135:** Production search is Elastic Cloud (ES 9.x); AWS OpenSearch doesn't work with the 9.x client.
+- **D136:** Observability gets its own Elasticsearch, never the search cluster.
+- **D137:** Tasks other than specs live as rows in the services repo's `docs/REQUIREMENTS.md` (mirrors its D95).
+- **D138:** The dictionary service's sessions may change this repo when one of its requirement rows needs it: committed here first, D133 still holds (mirrors its D96).
+
+## Open Questions
+
+- **O4:** Deployment: hosting shape (Fargate + Elastic Cloud, or one box with Compose), hosted ES (must speak 9.x), CI/CD, tracing, and the final budget (tentative $100–200/month) (advice: decide with the updater): after every application runs in a container. It affects R15, N5.1, N5.6 and U15.
+- **O16:** Observability design (N2.4, N2.6; U16 is decided): OpenTelemetry vs Elastic APM, log shipping, JSON logs, dashboards: needs its own design session, with the updater.
+- **O19:** Rate limit numbers for N5.2: decide at deploy time (O4).
+
+_None open._
