@@ -32,3 +32,17 @@ export async function getWord(id: string): Promise<VocabEntryDetail> {
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return (await res.json()) as VocabEntryDetail
 }
+
+export interface NameDetail {
+  entSeq: number
+  kanji: string[]
+  readings: string[]
+  nameTypes: string[]
+  translations: string[]
+}
+
+export async function getName(id: string): Promise<NameDetail> {
+  const res = await fetch(new URL(`/api/v1/names/${encodeURIComponent(id)}`, API_BASE))
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return (await res.json()) as NameDetail
+}

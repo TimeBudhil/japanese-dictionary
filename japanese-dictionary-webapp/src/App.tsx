@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router-dom'
+import { NamePage } from './pages/NamePage'
 import { SearchPage } from './pages/SearchPage'
 import { WordPage } from './pages/WordPage'
 import { strings } from './strings'
@@ -10,6 +11,7 @@ export function App() {
       <Routes>
         <Route path="/" element={<SearchPage />} />
         <Route path="/word/:id" element={<WordPage />} />
+        <Route path="/name/:id" element={<NamePage />} />
         <Route path="*" element={<p>{strings.notFound}</p>} />
       </Routes>
     </main>
