@@ -1,5 +1,6 @@
 package baddee.japanese_dictionary_services.vocabulary;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasItem;
@@ -13,7 +14,15 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.Statement;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
 
 import baddee.japanese_dictionary_services.support.IntegrationTest;
@@ -22,6 +31,60 @@ import baddee.japanese_dictionary_services.support.IntegrationTest;
 class VocabularyModuleIT extends IntegrationTest {
 
 	private static final String BASE = "/api/v1/vocabulary";
+
+	@Autowired
+	private VocabularyApi vocabulary;
+
+	private List<VocabCandidate> candidates(String query) {
+		return vocabulary.findCandidates(query, PageRequest.of(0, 20)).getContent();
+	}
+
+	/** A conjugated Japanese query finds its entry by token (R1.4). */
+	@Test
+	void conjugatedQueryFindsTheEntryByToken() {
+		assertThat(candidates("食べた")).extracting(VocabCandidate::entSeq).contains(1358280L);
+	}
+
+	/** A katakana query finds the hiragana reading, by the kana-folding analyzer (R1.4, D14). */
+	@Test
+	void kanaVariantQueryFindsTheEntry() {
+		assertThat(candidates("タベル")).extracting(VocabCandidate::entSeq).contains(1358280L);
+		assertThat(candidates("ニホンゴ")).extracting(VocabCandidate::entSeq).contains(1464530L);
+	}
+
+	/**
+	 * q=cat ranks an entry whose gloss is exactly "cat" first, in the exact tier (R1.4). The seed
+	 * has no such gloss (猫's is "cat (esp. ...)"), so one search document is added and removed.
+	 */
+	@Test
+	void exactGlossRanksFirstInTheExactTier() throws Exception {
+		String doc = "{\"id\":\"9000016\",\"kanji\":[],\"readings\":[\"きゃっと\"],\"glosses\":[\"cat\"],"
+				+ "\"common\":false,\"pos\":[\"n\"],\"misc\":[]}";
+		esRequest("PUT", "/vocab/_doc/9000016?refresh=true", doc);
+		try {
+			List<VocabCandidate> found = candidates("cat");
+			assertThat(found.get(0).entSeq()).isEqualTo(9000016L);
+			assertThat(found.get(0).tier()).isEqualTo(MatchTier.EXACT);
+			assertThat(found).extracting(VocabCandidate::entSeq).contains(1467640L);
+			assertThat(found.stream().filter(c -> c.entSeq() == 1467640L).findFirst().orElseThrow().tier())
+					.isEqualTo(MatchTier.PARTIAL);
+		}
+		finally {
+			esRequest("DELETE", "/vocab/_doc/9000016?refresh=true", null);
+		}
+	}
+
+	private static void esRequest(String method, String path, String json) throws Exception {
+		HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(elasticsearchUrl() + path))
+				.header("Content-Type", "application/json");
+		HttpResponse<String> r = HttpClient.newHttpClient().send(
+				b.method(method, json == null ? HttpRequest.BodyPublishers.noBody()
+						: HttpRequest.BodyPublishers.ofString(json)).build(),
+				HttpResponse.BodyHandlers.ofString());
+		if (r.statusCode() / 100 != 2) {
+			throw new IllegalStateException(r.statusCode() + " " + r.body());
+		}
+	}
 
 	@Test
 	void entryReturnsReadingsAndSensesInJmdictOrder() throws Exception {
