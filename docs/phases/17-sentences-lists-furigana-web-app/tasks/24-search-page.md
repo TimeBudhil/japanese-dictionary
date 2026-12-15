@@ -6,7 +6,7 @@
 
 **Covers:** R20.1, R20.4, R20.6, N4.1 [search page]
 
-**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t24`)
+**Status:** `✅` verified (branch `phase/17-sentences-lists-furigana-web-app`)
 
 - [x] Typing makes no request
 - [x] Enter on taberu shows 食べる first
