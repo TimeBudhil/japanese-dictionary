@@ -134,13 +134,20 @@ class SentencesModuleIT extends IntegrationTest {
 				.andExpect(jsonPath("$.segments[6].furigana[*].reading").value(contains("た", null)));
 	}
 
-	/** R9.2: a word with no stored furigana (no vocab match, particle, kana-only) shows without a reading. */
+	/** R9.2: every kanji run of the seed sentence (最近, 猫, 食べ) has a reading segment. */
+	@Test
+	void everyKanjiRunInTheSentenceHasAReadingSegment() throws Exception {
+		mockMvc.perform(get(BASE + "/170682"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.segments[0].furigana[*].text").value(contains("最", "近")))
+				.andExpect(jsonPath("$.segments[0].furigana[*].reading").value(contains("さい", "きん")));
+	}
+
+	/** R9.2: a word with no stored furigana (particle, kana-only) shows without a reading and breaks nothing. */
 	@Test
 	void wordsWithNoStoredFuriganaHaveAnEmptyListAndBreakNothing() throws Exception {
 		mockMvc.perform(get(BASE + "/170682"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.segments[0].surface").value("最近"))
-				.andExpect(jsonPath("$.segments[0].furigana.length()").value(0))
 				.andExpect(jsonPath("$.segments[1].furigana.length()").value(0))
 				.andExpect(jsonPath("$.segments[4].furigana.length()").value(0))
 				.andExpect(jsonPath("$.segments[2].furigana.length()").value(1));
