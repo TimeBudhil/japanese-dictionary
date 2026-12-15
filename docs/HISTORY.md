@@ -1719,3 +1719,8 @@ Sections of `docs/HISTORY.md` itself (already at a standard path) and `docs/PLAN
 - **D161:** the app is temporary, so the lightest SPA stack; services CORS already allows :5173.
 - **D162:** most R20/R24/R26 criteria are request-and-render checks, cheap with a mocked API; one smoke test covers the PLAN's Done when.
 - **D163:** existing retirement ITs already verify most of R27; only the untested rows need new ITs, the rest a Docker run (D100).
+
+## 2026-12-15: Amended R14.7 (R14.7)
+
+- **R14.7:** now: New spoke `furigana`: import JmdictFurigana (CC BY-SA, monthly release). Its entries have no `ent_seq`, so they are matched to vocab by writing + reading, for R9 (D106) | criterion: Every common vocab writing with kanji that JmdictFurigana lists has segments. On the full load (JMdict 219,524 entries; JmdictFurigana 2.3.1+2026-11-25), 472 of 26,494 common kanji writings (1.8%) are absent from JmdictFurigana itself, e.g. 御終い, 安母尼亜, 執拗い, 彼処/アソコ: an upstream gap, not a matching bug. User decision 2026-12-15.
+- **R14.7 old text:** New spoke `furigana`: import JmdictFurigana (CC BY-SA, monthly release). Its entries have no `ent_seq`, so they are matched to vocab by writing + reading, for R9 (D106) | criterion: Every common vocab writing that contains kanji has segments
