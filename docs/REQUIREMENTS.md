@@ -253,7 +253,7 @@ _Front-end_
 |----|-------------|----------------------|--------|
 | R20.1 | The search box calls `/api/v1/search` when the learner presses Enter or the search button, not while typing. Results are grouped by type and paged | Typing makes no request. Enter on `taberu` shows 食べる first | `✅` |
 | R20.2 | Detail pages for words, kanji, names and sentences | Each has a shareable URL that loads directly | `✅` |
-| R20.3 | Word pages show example sentences (R4) | 食べる's page lists sentences that contain it | `🟡` |
+| R20.3 | Word pages show example sentences (R4) | 食べる's page lists sentences that contain it | `✅` |
 | R20.4 | Errors and slow responses each show a clear state | A forced 500 shows an error message, not a blank page. A response delayed over 1 s shows a loading indicator | `✅` |
 | R20.5 | `#words`, `#kanji`, `#names` and `#sentences` in the search box set `types=`. Any other `#tag` is sent as `tags=` (R7.5) (D112) | `食べる #sentences` sends `q=食べる&types=sentences`. `#slang やば` sends `q=やば&tags=slang` | `🟡` |
 | R20.6 | An empty result explains how the input was read (R7.6) and suggests other types or spellings | `tabenakatta` with no results shows "searched 食べる (negative + past) from たべなかった" | `✅` |
