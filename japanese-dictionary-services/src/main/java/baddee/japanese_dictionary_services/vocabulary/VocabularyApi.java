@@ -79,6 +79,13 @@ public interface VocabularyApi {
 	 */
 	Page<VocabCandidate> findCommonCandidates(Pageable pageable);
 
+	/**
+	 * The active words at JLPT {@code level} (1 = N1 ... 5 = N5, from OpenJLPT), by id, paged (R8.4).
+	 * The level is not in Elasticsearch, so it is read from Postgres and has no 10,000-hit limit.
+	 * Every candidate has tier {@code EXACT}. An unused level gives an empty page.
+	 */
+	Page<VocabCandidate> findByJlpt(int level, Pageable pageable);
+
 	/** How many active (not retired) words JMdict marks as common. Read from Postgres. */
 	long countCommon();
 

@@ -136,7 +136,7 @@ class SentencesModuleIT extends IntegrationTest {
 				.andExpect(jsonPath("$.segments.length()").value(0));
 	}
 
-	// --- R4.3: text search on the default analyzers (D98) ---
+	// --- R4.3: text search on the tokenized analyzers (D158) ---
 
 	@Test
 	void textSearchOnEnglishReturnsSentencesContainingTheWord() throws Exception {
@@ -184,5 +184,31 @@ class SentencesModuleIT extends IntegrationTest {
 		mockMvc.perform(get(BASE).param("q", "eat").param("size", "1").param("page", "0"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.content.length()").value(1));
+	}
+
+	/** A conjugated form finds sentences through its dictionary form (kuromoji base form). */
+	@Test
+	void japaneseConjugatedFormMatchesSentencesWithOtherInflections() throws Exception {
+		// 食べた is not in any seed sentence; 食べない (170682), 食べよう (207310), 食べる (193344) are.
+		mockMvc.perform(get(BASE).param("q", "食べた"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[*].id",
+						org.hamcrest.Matchers.hasItems(170682, 207310, 193344)));
+	}
+
+	/** A token inside a longer sentence matches without the whole phrase. */
+	@Test
+	void japaneseTokenMatchesInsideALongerSentence() throws Exception {
+		mockMvc.perform(get(BASE).param("q", "缶"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[*].id", contains(207310)));
+	}
+
+	/** English is stemmed: eating finds "eat". */
+	@Test
+	void englishVariantMatchesTheStem() throws Exception {
+		mockMvc.perform(get(BASE).param("q", "eating"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[*].id", org.hamcrest.Matchers.hasItem(170682)));
 	}
 }

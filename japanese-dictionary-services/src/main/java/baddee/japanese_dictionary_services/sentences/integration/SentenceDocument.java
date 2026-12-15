@@ -17,6 +17,9 @@ public class SentenceDocument {
 	static final String EXAMPLE_FOR = "exampleFor";
 	static final String JAPANESE = "japanese";
 	static final String ENGLISH = "english";
+	/** Analyzed multi-fields: kuromoji + ICU Japanese, stemmed English (D158). */
+	static final String JAPANESE_TOKENIZED = "japanese.tokenized";
+	static final String ENGLISH_TOKENIZED = "english.tokenized";
 	/** Keyword sub-field of the dynamically mapped {@code id}; used to sort by id. */
 	static final String ID_KEYWORD = "id.keyword";
 
