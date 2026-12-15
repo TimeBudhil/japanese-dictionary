@@ -6,7 +6,7 @@
 
 **Covers:** R27.1, R27.2, R27.4, R27.7, R27.8, R28.4, N5.5
 
-**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t22`)
+**Status:** `✅` verified (branch `phase/17-sentences-lists-furigana-web-app`)
 
 - [x] The existing retirement tests for R27.1, R27.2, R27.7 and R27.8 are re-run and pass
 - [x] The same file run twice gives the same rows (R28.4's criterion holds)
