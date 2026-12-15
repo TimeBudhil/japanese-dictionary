@@ -6,7 +6,7 @@
 
 **Covers:** R14.4
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t04`)
 
 - [ ] A new migration adds the JLPT column
 - [ ] The spoke is pinned to an OpenJLPT release
