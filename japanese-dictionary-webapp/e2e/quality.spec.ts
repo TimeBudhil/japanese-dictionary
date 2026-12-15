@@ -1,0 +1,106 @@
+import { expect, test, type Page } from '@playwright/test'
+import { taberuBody } from '../src/test/fixtures'
+
+// N4.2 (no horizontal scroll at 360 px) and N4.3 (search page interactive in < 3 s on throttled 4G).
+// The API is mocked with route interception, so no services stack is needed.
+const API = 'http://localhost:8080'
+
+const taberu = {
+  entSeq: 1358280,
+  common: true,
+  kanji: ['食べる'],
+  readings: ['たべる'],
+  senses: [{ glosses: ['to eat', 'to have a meal', 'to live on (e.g. a salary)'], partsOfSpeech: ['v1', 'vt'], miscTags: [] }],
+}
+const neko = {
+  character: '猫', codepoint: '732b', onyomi: ['ビョウ'], kunyomi: ['ねこ'], nanori: [], meanings: ['cat'],
+  strokeCount: 11, grade: 8, joyo: true, oldJlpt: null, frequency: null, classicalRadical: 94, radicals: ['犬'],
+  strokePaths: ['M10,20 C20,30 30,40 40,50', 'M50,20 C60,30 70,40 80,50'],
+}
+const tanaka = { entSeq: 5000000, kanji: ['田中'], readings: ['たなか'], nameTypes: ['family or surname'], translations: ['Tanaka'] }
+const sentence = {
+  id: 170682,
+  japanese: '最近の猫はネズミを食べない。',
+  english: "Modern cats don't eat rats.",
+  segments: [
+    { surface: '最近', dictionaryForm: '最近', reading: 'サイキン', entSeq: null },
+    { surface: 'の', dictionaryForm: 'の', reading: 'ノ', entSeq: null },
+    { surface: '猫', dictionaryForm: '猫', reading: 'ネコ', entSeq: 1467640 },
+    { surface: 'は', dictionaryForm: 'は', reading: 'ハ', entSeq: null },
+    { surface: 'ネズミ', dictionaryForm: 'ネズミ', reading: 'ネズミ', entSeq: null },
+    { surface: 'を', dictionaryForm: 'を', reading: 'ヲ', entSeq: null },
+    { surface: '食べない', dictionaryForm: '食べる', reading: 'タベナイ', entSeq: 1358280 },
+  ],
+}
+const paged = (content: unknown[]) => ({ content, page: { size: 20, number: 0, totalElements: content.length, totalPages: 1 } })
+const json = (body: unknown) => ({ contentType: 'application/json', body: JSON.stringify(body) })
+
+async function mockApi(page: Page) {
+  await page.route(`${API}/**`, (route) => {
+    const { pathname } = new URL(route.request().url())
+    const path = decodeURIComponent(pathname)
+    if (path === '/api/v1/search') return route.fulfill(json(taberuBody))
+    if (path === '/api/v1/lists/word-of-the-day') return route.fulfill(json({ entSeq: 1358280, tier: 'EXACT', common: true }))
+    if (path === '/api/v1/vocabulary') return route.fulfill(json(paged([taberu])))
+    if (path.startsWith('/api/v1/vocabulary/')) return route.fulfill(json(taberu))
+    if (path === '/api/v1/sentences') return route.fulfill(json(paged([sentence])))
+    if (path.startsWith('/api/v1/sentences/')) return route.fulfill(json(sentence))
+    if (path.startsWith('/api/v1/kanji/')) return route.fulfill(json(neko))
+    if (path.startsWith('/api/v1/names/')) return route.fulfill(json(tanaka))
+    return route.fulfill({ status: 404, ...json({ status: 404 }) })
+  })
+}
+
+const pages: { name: string; path: string; ready: RegExp | string }[] = [
+  { name: 'home', path: '/', ready: 'to eat' },
+  { name: 'word', path: '/word/1358280', ready: "Modern cats don't eat rats." },
+  { name: 'kanji', path: `/kanji/${encodeURIComponent('猫')}`, ready: 'cat' },
+  { name: 'name', path: '/name/5000000', ready: 'Tanaka' },
+  { name: 'sentence', path: '/sentence/170682', ready: "Modern cats don't eat rats." },
+]
+
+test.describe('N4.2: no horizontal scroll at 360 px', () => {
+  test.use({ viewport: { width: 360, height: 740 } })
+
+  for (const p of pages) {
+    test(`${p.name} page`, async ({ page }) => {
+      await mockApi(page)
+      await page.goto(p.path)
+      await expect(page.getByText(p.ready).first()).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+    })
+  }
+
+  test('search page, with results', async ({ page }) => {
+    await mockApi(page)
+    await page.goto('/')
+    await page.getByRole('searchbox').fill('taberu')
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('heading', { name: 'Vocabulary' })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  })
+})
+
+// DevTools "Slow 4G" (the stricter profile): 1.6 Mbit/s down, 750 kbit/s up, 150 ms RTT, plus 4x CPU slowdown.
+test('N4.3: search page is interactive in under 3 s on throttled slow 4G', async ({ page }) => {
+  await mockApi(page)
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Network.enable')
+  await cdp.send('Network.emulateNetworkConditions', {
+    offline: false,
+    latency: 150,
+    downloadThroughput: (1.6 * 1024 * 1024) / 8,
+    uploadThroughput: (750 * 1024) / 8,
+  })
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+
+  const start = Date.now()
+  await page.goto('/')
+  const box = page.getByRole('searchbox')
+  await expect(box).toBeEnabled()
+  await box.pressSequentially('taberu')
+  await expect(box).toHaveValue('taberu')
+  const elapsed = Date.now() - start
+  console.log(`N4.3 time to search input enabled and accepting typing: ${elapsed} ms`)
+  expect(elapsed).toBeLessThan(3000)
+})
