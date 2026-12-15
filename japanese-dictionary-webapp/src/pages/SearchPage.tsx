@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { search, type SearchHit, type SearchResponse } from '../api'
 import { parseSearchInput, type Lang, type SearchParams, type SearchType } from '../searchQuery'
 import { strings } from '../strings'
@@ -14,17 +15,17 @@ const groups: { type: SearchHit['type']; heading: string }[] = [
   { type: 'names', heading: strings.groupNames },
 ]
 
-function hitText(hit: SearchHit): { headword: string; reading: string; gloss: string } {
+function hitText(hit: SearchHit): { headword: string; reading: string; gloss: string; to: string } {
   switch (hit.type) {
     case 'vocabulary': {
       const r = hit.result
-      return { headword: r.kanji[0] ?? r.readings[0], reading: r.kanji.length ? r.readings[0] : '', gloss: r.senses[0]?.glosses.join(strings.glossSeparator) ?? '' }
+      return { headword: r.kanji[0] ?? r.readings[0], reading: r.kanji.length ? r.readings[0] : '', gloss: r.senses[0]?.glosses.join(strings.glossSeparator) ?? '', to: `/word/${r.entSeq}` }
     }
     case 'kanji':
-      return { headword: hit.result.character, reading: '', gloss: hit.result.meanings.join(strings.glossSeparator) }
+      return { headword: hit.result.character, reading: '', gloss: hit.result.meanings.join(strings.glossSeparator), to: `/kanji/${encodeURIComponent(hit.result.character)}` }
     case 'names': {
       const r = hit.result
-      return { headword: r.kanji[0] ?? r.readings[0], reading: r.kanji.length ? r.readings[0] : '', gloss: '' }
+      return { headword: r.kanji[0] ?? r.readings[0], reading: r.kanji.length ? r.readings[0] : '', gloss: '', to: `/name/${r.entSeq}` }
     }
   }
 }
@@ -144,11 +145,14 @@ function Results({
             <h2>{heading}</h2>
             <ul>
               {hits.map((hit) => {
-                const { headword, reading, gloss } = hitText(hit)
+                const { headword, reading, gloss, to } = hitText(hit)
                 const key = hit.type === 'kanji' ? hit.result.character : hit.result.entSeq
                 return (
                   <li key={key}>
-                    <span lang="ja">{headword}</span> {reading && <span lang="ja">{reading}</span>}
+                    <Link to={to} lang="ja">
+                      {headword}
+                    </Link>{' '}
+                    {reading && <span lang="ja">{reading}</span>}
                     {reading && gloss && strings.readingSeparator}
                     {gloss && <span>{gloss}</span>}
                   </li>

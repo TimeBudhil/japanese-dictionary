@@ -8,7 +8,7 @@
 
 **Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t36`)
 
-- [ ] Search taberu and open 食べる
-- [ ] The 食べる page lists example sentences
-- [ ] Toggling furigana hides and shows the readings
-- [ ] The home page shows the word of the day
+- [x] Search taberu and open 食べる
+- [x] The 食べる page lists example sentences
+- [x] Toggling furigana hides and shows the readings
+- [x] The home page shows the word of the day
