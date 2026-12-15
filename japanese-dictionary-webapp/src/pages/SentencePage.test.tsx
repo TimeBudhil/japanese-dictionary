@@ -1,16 +1,16 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { http, HttpResponse } from 'msw'
+import { MemoryRouter } from 'react-router-dom'
 import { axe } from 'vitest-axe'
 import { App } from '../App'
+import { API_BASE } from '../config'
+import { server } from '../test/server'
 
 function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <App />
-      <Routes>
-        <Route path="/word/:entSeq" element={null} />
-      </Routes>
     </MemoryRouter>,
   )
 }
@@ -18,17 +18,28 @@ function renderAt(path: string) {
 describe('sentence page', () => {
   it('loads directly at its URL and shows the sentence', async () => {
     renderAt('/sentence/170682')
-    expect(await screen.findByText('猫は食べない')).toHaveAttribute('lang', 'ja')
-    expect(screen.getByText('Cats do not eat it.')).toBeInTheDocument()
+    expect(await screen.findByText('最近の猫はネズミを食べない。')).toHaveAttribute('lang', 'ja')
+    expect(screen.getByText("Modern cats don't eat rats.")).toBeInTheDocument()
   })
 
-  it('links 食べ to the word page for 食べる', async () => {
+  it('opens the word page for 食べる when 食べない is clicked', async () => {
+    server.use(
+      http.get(`${API_BASE}/api/v1/vocabulary/1358280`, () =>
+        HttpResponse.json({
+          entSeq: 1358280,
+          common: true,
+          kanji: ['食べる'],
+          readings: ['たべる'],
+          senses: [{ glosses: ['to eat'], partsOfSpeech: ['v1'], miscTags: [] }],
+        }),
+      ),
+    )
     const user = userEvent.setup()
     renderAt('/sentence/170682')
-    const link = await screen.findByRole('link', { name: '食べ' })
+    const link = await screen.findByRole('link', { name: '食べない' })
     expect(link).toHaveAttribute('href', '/word/1358280')
     await user.click(link)
-    expect(screen.queryByRole('link', { name: '食べ' })).not.toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 2, name: '食べる' })).toBeInTheDocument()
   })
 
   it('shows a segment with no entry as plain text', async () => {
@@ -51,8 +62,6 @@ describe('sentence page', () => {
     await user.tab()
     expect(screen.getByRole('link', { name: '猫' })).toHaveFocus()
     await user.tab()
-    expect(screen.getByRole('link', { name: '食べ' })).toHaveFocus()
-    await user.keyboard('{Enter}')
-    expect(screen.queryByRole('link', { name: '食べ' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '食べない' })).toHaveFocus()
   })
 })

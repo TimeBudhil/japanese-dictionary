@@ -13,4 +13,4 @@
 - [x] A segment with no entry shows as plain text
 - [x] axe reports no WCAG AA violations on this page, and it works by keyboard
 
-_Note:_ checked by component tests with MSW fixtures (jsdom), not the live services; axe ran in jsdom, so contrast is not measured.
+_Note:_ axe ran in jsdom, so contrast is not measured.

@@ -34,6 +34,26 @@ export async function getSentence(id: string): Promise<Sentence | null> {
   return (await res.json()) as Sentence
 }
 
+export interface VocabSense {
+  glosses: string[]
+  partsOfSpeech: string[]
+  miscTags: string[]
+}
+
+export interface VocabEntryDetail {
+  entSeq: number
+  common: boolean
+  kanji: string[]
+  readings: string[]
+  senses: VocabSense[]
+}
+
+export async function getWord(id: string): Promise<VocabEntryDetail> {
+  const url = new URL(`/api/v1/vocabulary/${encodeURIComponent(id)}`, API_BASE)
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return (await res.json()) as VocabEntryDetail}
+
 export interface NameDetail {
   entSeq: number
   kanji: string[]
@@ -46,5 +66,4 @@ export async function getName(id: string): Promise<NameDetail> {
   const res = await fetch(new URL(`/api/v1/names/${encodeURIComponent(id)}`, API_BASE))
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return (await res.json()) as NameDetail
-
 }

@@ -15,4 +15,5 @@ export const strings = {
   nameTypes: 'Name types',
   nameTranslations: 'Translations',
   loading: 'Loading…',
+  listSeparator: '; ',
 }
