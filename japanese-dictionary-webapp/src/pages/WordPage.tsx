@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { getWord, type VocabEntryDetail } from '../api'
+import { getSentencesForWord, getWord, type SentenceSummary, type VocabEntryDetail } from '../api'
 import { strings } from '../strings'
 
 const KANJI = /[㐀-䶿一-鿿豈-﫿々]/u
@@ -18,6 +18,53 @@ function Writing({ text }: { text: string }) {
         ),
       )}
     </>
+  )
+}
+
+type Sentences = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; items: SentenceSummary[] }
+
+/** Tries each writing, then each reading, and returns the first non-empty page (D97). */
+async function firstSentences(word: VocabEntryDetail): Promise<SentenceSummary[]> {
+  for (const headword of [...word.kanji, ...word.readings]) {
+    const items = await getSentencesForWord(headword)
+    if (items.length > 0) return items
+  }
+  return []
+}
+
+function ExampleSentences({ word }: { word: VocabEntryDetail }) {
+  const [state, setState] = useState<Sentences>({ kind: 'loading' })
+
+  useEffect(() => {
+    let live = true
+    firstSentences(word).then(
+      (items) => live && setState({ kind: 'ready', items }),
+      () => live && setState({ kind: 'error' }),
+    )
+    return () => {
+      live = false
+    }
+  }, [word])
+
+  return (
+    <section>
+      <h3>{strings.exampleSentences}</h3>
+      {state.kind === 'loading' && <p role="status">{strings.loading}</p>}
+      {state.kind === 'error' && <p role="alert">{strings.exampleSentencesError}</p>}
+      {state.kind === 'ready' && state.items.length === 0 && <p>{strings.noExampleSentences}</p>}
+      {state.kind === 'ready' && state.items.length > 0 && (
+        <ul>
+          {state.items.map((s) => (
+            <li key={s.id}>
+              <Link to={`/sentence/${s.id}`} lang="ja">
+                {s.japanese}
+              </Link>
+              {s.english && <p>{s.english}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   )
 }
 
@@ -60,6 +107,7 @@ export function WordPage() {
           <li key={i}>{s.glosses.join(strings.listSeparator)}</li>
         ))}
       </ol>
+      <ExampleSentences word={word} />
     </article>
   )
 }

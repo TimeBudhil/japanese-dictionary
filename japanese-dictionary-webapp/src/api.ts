@@ -143,6 +143,21 @@ export async function getWordsUsingKanji(char: string): Promise<VocabEntryDetail
   return ((await res.json()) as { content: VocabEntryDetail[] }).content
 }
 
+export interface SentenceSummary {
+  id: number
+  japanese: string
+  english: string | null
+}
+
+/** Active sentences that list the headword, good examples first (R4.2, D97); first page only. */
+export async function getSentencesForWord(word: string): Promise<SentenceSummary[]> {
+  const url = new URL('/api/v1/sentences', API_BASE)
+  url.searchParams.set('word', word)
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return ((await res.json()) as { content: SentenceSummary[] }).content
+}
+
 export interface Radical {
   character: string
   kanjiCount: number
