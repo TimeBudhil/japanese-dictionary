@@ -38,4 +38,11 @@ public class SentencesService implements SentencesApi {
 		List<SentenceDetail> content = reader.findAllById(ids.getContent());
 		return new PageImpl<>(content, ids.getPageable(), ids.getTotalElements());
 	}
+
+	@Override
+	public Page<SentenceDetail> searchText(String text, Pageable pageable) {
+		Page<Long> ids = searchClient.findIdsByText(text, pageable);
+		List<SentenceDetail> content = reader.findAllById(ids.getContent());
+		return new PageImpl<>(content, ids.getPageable(), ids.getTotalElements());
+	}
 }
