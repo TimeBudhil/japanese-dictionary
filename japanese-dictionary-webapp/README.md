@@ -37,6 +37,14 @@ The API base is `VITE_API_BASE`, default `http://localhost:8080`. To change it, 
 | `npm test` | Vitest component tests (React Testing Library, MSW mock API, axe) |
 | `npm run test:e2e` | Playwright quality checks in `e2e/` (N4.2, N4.3): builds, previews, mocks the API. First run: `npx playwright install chromium` |
 
+## Smoke test
+
+`npm run test:smoke` runs the phase acceptance test (D162) in `smoke/` against the **real** services, with
+no mocks: word of the day on the home page, search `taberu`, open 食べる, example sentences, furigana toggle.
+Prerequisite: the services on :8080 (`../japanese-dictionary-services`, `./mvnw spring-boot:run`) over a stack
+with a full load, or seeded data that contains 食べる and its sentences. It starts the dev server on :5173
+itself (the services' CORS allows it) and asserts only that a word of the day is shown, not which.
+
 ## Layout
 
 - `src/strings.ts`: every UI string.

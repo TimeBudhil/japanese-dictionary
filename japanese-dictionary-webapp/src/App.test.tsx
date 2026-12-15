@@ -46,6 +46,17 @@ describe('search page', () => {
     expect(within(items[0]).getByText('食べる')).toHaveAttribute('lang', 'ja')
   })
 
+  it('links each result to its detail page', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    await user.type(screen.getByRole('searchbox'), 'taberu{Enter}')
+    await screen.findByRole('heading', { name: 'Vocabulary' })
+    const items = screen.getAllByRole('listitem')
+    expect(within(items[0]).getByRole('link', { name: '食べる' })).toHaveAttribute('href', '/word/1358280')
+    const kanjiItem = screen.getAllByRole('listitem').find((li) => li.textContent?.startsWith('食 '))
+    expect(within(kanjiItem!).getByRole('link', { name: '食' })).toHaveAttribute('href', `/kanji/${encodeURIComponent('食')}`)
+  })
+
   it('shows an error message on a 500, not a blank page', async () => {
     server.use(http.get(`${API_BASE}/api/v1/search`, () => new HttpResponse(null, { status: 500 })))
     const user = userEvent.setup()
