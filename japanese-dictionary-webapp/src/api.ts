@@ -157,3 +157,29 @@ export async function getSentencesForWord(word: string): Promise<SentenceSummary
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return ((await res.json()) as { content: SentenceSummary[] }).content
 }
+
+export interface Radical {
+  character: string
+  kanjiCount: number
+}
+
+export interface RadicalGroup {
+  strokeCount: number
+  radicals: Radical[]
+}
+
+/** All radicals grouped by stroke count (R2.4). */
+export async function getRadicals(): Promise<RadicalGroup[]> {
+  const res = await fetch(new URL('/api/v1/radicals', API_BASE))
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return (await res.json()) as RadicalGroup[]
+}
+
+/** Kanji containing every given radical (R2.2). */
+export async function searchByRadicals(radicals: string[]): Promise<KanjiSummary[]> {
+  const url = new URL('/api/v1/kanji', API_BASE)
+  for (const r of radicals) url.searchParams.append('radicals', r)
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return ((await res.json()) as { content: KanjiSummary[] }).content
+}

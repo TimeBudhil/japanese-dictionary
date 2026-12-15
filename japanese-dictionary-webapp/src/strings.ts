@@ -35,4 +35,9 @@ export const strings = {
   exampleSentences: 'Example sentences',
   noExampleSentences: 'No example sentences for this word.',
   exampleSentencesError: 'Could not load example sentences.',
+  radicalPickerButton: 'Radical picker',
+  radicalPickerHeading: 'Pick radicals',
+  radicalGroupLabel: (n: number) => `${n} stroke${n === 1 ? '' : 's'}`,
+  radicalResultsLabel: 'Matching kanji',
+  radicalNoMatches: 'No kanji contain all the picked radicals.',
 }
