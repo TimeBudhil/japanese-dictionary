@@ -32,4 +32,9 @@ export const strings = {
   nameTranslations: 'Translations',
   loading: 'Loading…',
   listSeparator: '; ',
+  radicalPickerButton: 'Radical picker',
+  radicalPickerHeading: 'Pick radicals',
+  radicalGroupLabel: (n: number) => `${n} stroke${n === 1 ? '' : 's'}`,
+  radicalResultsLabel: 'Matching kanji',
+  radicalNoMatches: 'No kanji contain all the picked radicals.',
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { search, type SearchHit, type SearchResponse } from '../api'
 import { strings } from '../strings'
+import { RadicalPicker } from './RadicalPicker'
 
 const LOADING_DELAY_MS = 1000
 
@@ -70,6 +71,7 @@ export function SearchPage() {
         <label htmlFor="q">{strings.searchLabel}</label>
         <input id="q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
         <button type="submit">{strings.searchButton}</button>
+        <RadicalPicker onPick={(c) => setQuery((q) => q + c)} />
       </form>
       <div role="status">{state.kind === 'loading' && state.slow ? strings.searching : ''}</div>
       {state.kind === 'error' && <p role="alert">{strings.error}</p>}
