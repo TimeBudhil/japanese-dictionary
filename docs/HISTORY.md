@@ -1724,3 +1724,9 @@ Sections of `docs/HISTORY.md` itself (already at a standard path) and `docs/PLAN
 
 - **R14.7:** now: New spoke `furigana`: import JmdictFurigana (CC BY-SA, monthly release). Its entries have no `ent_seq`, so they are matched to vocab by writing + reading, for R9 (D106) | criterion: Every common vocab writing with kanji that JmdictFurigana lists has segments. On the full load (JMdict 219,524 entries; JmdictFurigana 2.3.1+2026-11-25), 472 of 26,494 common kanji writings (1.8%) are absent from JmdictFurigana itself, e.g. 御終い, 安母尼亜, 執拗い, 彼処/アソコ: an upstream gap, not a matching bug. User decision 2026-12-15.
 - **R14.7 old text:** New spoke `furigana`: import JmdictFurigana (CC BY-SA, monthly release). Its entries have no `ent_seq`, so they are matched to vocab by writing + reading, for R9 (D106) | criterion: Every common vocab writing that contains kanji has segments
+
+## 2026-12-15: Amended R4.3 (R4.3)
+
+- **R4.3:** now: `GET /api/v1/sentences?q=` searches the Japanese or English text in ES, paged, with no retired sentences, on the kuromoji and English-stemmed multi-fields (D158)
+- **R4.3 old text:** `GET /api/v1/sentences?q=` searches the Japanese or English text in ES, paged, with no retired sentences. Until X2 it uses the default analyzers (D98)
+- **Why:** D158 ends D98's "default analyzers until X2" clause now that R14.2 has landed; the search queries `japanese.tokenized` and `english.tokenized`.
