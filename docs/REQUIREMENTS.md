@@ -1,6 +1,6 @@
 # japanese-dictionary-services: Requirements
 
-_Last updated: 2026-12-14_
+_Last updated: 2026-12-15_
 
 ## Summary
 
@@ -34,7 +34,7 @@ _Module: `vocabulary`_
 | R1.1 | `GET /api/v1/vocabulary/{entSeq}` returns the entry with readings and senses (glosses, POS, misc) in JMdict order. Retired entries are returned unchanged (D76) | Seed entry 1358280 returns 食べる with senses in `*_order`. An unknown id returns a 404 ProblemDetail | `✅` |
 | R1.2 | `GET /api/v1/vocabulary?q=` searches ES in tiers: exact > prefix > partial, paged, with no retired entries (D36) | `q=日本` on seed data returns 日本 before longer matches. A retired entry never appears | `✅` |
 | R1.3 | A page past 10,000 hits is rejected | `page=600&size=20` returns 400 | `✅` |
-| R1.4 | Japanese matches tokens and kana variants, and English has an exact tier | `q=cat` ranks entries whose gloss is exactly "cat" first | `⬜` blocked by X2 |
+| R1.4 | Japanese matches tokens and kana variants, and English has an exact tier | `q=cat` ranks entries whose gloss is exactly "cat" first | `⬜` needs R14.2 (phase 17) |
 | R1.5 | "Words using this kanji": active words whose writing contains a given kanji, common words first, paged | `containsKanji=猫` on seed data returns 猫 and 猫タワー, with 猫 (common) first | `✅` |
 
 ### R2: Kanji and radicals `✅`
@@ -66,9 +66,9 @@ _Module: `sentences`_
 |----|-------------|----------------------|--------|
 | R4.1 | `GET /api/v1/sentences/{id}` returns a Japanese sentence with its English translation, without the raw `index_words`. Retired sentences are returned unchanged (D98) | Seed sentence 170682 returns 200. An unknown id returns 404 | `⬜` |
 | R4.2 | `GET /api/v1/sentences?word=` returns sentences whose index words contain that headword, paged. Sentences marked as a good example of the word (`~`) come first, then shorter ones, then by id (D97) | `word=食べる` returns only sentences that list 食べる in `index_words`, with the seed sentence marked `~` first | `⬜` |
-| R4.3 | `GET /api/v1/sentences?q=` searches the Japanese or English text in ES, paged, with no retired sentences. Until X2 it uses the default analyzers (D98) | `q=eat` returns sentences whose English contains "eat" | `⬜` (match quality needs X2) |
+| R4.3 | `GET /api/v1/sentences?q=` searches the Japanese or English text in ES, paged, with no retired sentences. Until X2 it uses the default analyzers (D98) | `q=eat` returns sentences whose English contains "eat" | `⬜` (match quality needs R14.2, phase 17) |
 | R4.4 | `SentencesApi` exposes both searches to `search` and for "example sentences of this word" | `ApplicationModules.verify()` passes, and `search` uses only `SentencesApi` | `⬜` |
-| R4.5 | Sentence detail returns its words as segments, each linked to a vocab `ent_seq` when one matches (uses `ParsingApi` R6.3 and `VocabularyApi`) | Every segment of seed sentence 170682 that is a dictionary word carries an `ent_seq` | `⬜` needs R6 |
+| R4.5 | Sentence detail returns its words as segments, each linked to a vocab `ent_seq` when one matches (uses `ParsingApi` R6.3 and `VocabularyApi`) | Every segment of seed sentence 170682 that is a dictionary word carries an `ent_seq` | `⬜` |
 
 ### R5: Input normalization `✅`
 
@@ -114,8 +114,8 @@ _Module: `lists`_
 |----|-------------|----------------------|--------|
 | R8.1 | `GET /api/v1/lists` returns the catalogue, and `GET /api/v1/lists/{id}` a paged list. Read-only (D11) | An unknown list id returns 404 | `⬜` |
 | R8.2 | Lists built from current data: common words, by POS, expressions, slang (misc tag), and kanji by grade, jōyō, old JLPT or frequency | Every entry in "jōyō grade 1" has `grade=1` | `⬜` |
-| R8.3 | Subject and dialect lists | `field=medicine` lists only words tagged with that subject | `⬜` blocked by X3 |
-| R8.4 | Words by JLPT level, from OpenJLPT (D111) | N5 list is non-empty and every entry has `jlpt=5` | `⬜` blocked by X6 |
+| R8.3 | Subject and dialect lists | `field=medicine` lists only words tagged with that subject | `⬜` needs R14.3 (phase 17) |
+| R8.4 | Words by JLPT level, from OpenJLPT (D111) | N5 list is non-empty and every entry has `jlpt=5` | `⬜` needs R14.4 (phase 17) |
 
 ### R9: Furigana `⬜`
 
@@ -311,7 +311,7 @@ _Front-end_
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R26.1 | A word page lists each kanji in its writing, linked to the kanji page | 日本語 links 日, 本 and 語 | `⬜` |
-| R26.2 | A kanji page lists common words that use it (R1.5) | 猫's page lists 猫 | `⬜` needs R1.5 |
+| R26.2 | A kanji page lists common words that use it (R1.5) | 猫's page lists 猫 | `⬜` |
 | R26.3 | A name page links each kanji in its writings | 田中 links 田 and 中 | `⬜` |
 | R26.4 | A sentence page links each of its words to the word page (R4.5) | Clicking 食べ in seed sentence 170682 opens 食べる | `⬜` needs R4.5 |
 
@@ -387,7 +387,7 @@ _Front-end_
 - **X106: Serving reads from the updater**: the updater writes only. The dictionary service reads.
 - **X107: Server-side search history**: history stays on the device (R22).
 - **X108: Our own password storage**: Cognito owns credentials.
-- **X109: Server-side rendering**: a static SPA on S3 + CloudFront is the chosen host.
+- **X109: Server-side rendering**: Hosting the web app: deferred. Phase 17 runs the temporary web app locally only; deployment stays with phase 13, and no host (S3 + CloudFront or other) is settled.
 - **X110: Search as you type**: search runs on Enter (R20.1).
 
 _None._
@@ -511,7 +511,7 @@ _None._
 - **D105:** Parsing splits sentences with Lucene Kuromoji (IPADIC) and deinflects with our own rule table that names the chain (was O1)
 - **D106:** Furigana comes from JmdictFurigana (CC BY-SA, monthly releases); the `furigana` spoke matches its entries to vocab by writing + reading (was O17)
 - **D107:** _Retired 2026-12-05: replaced by D116._
-- **D108:** Front-end is Next.js + React + TypeScript as a static export on S3 + CloudFront; CloudFront rewrites `/word/*`, `/kanji/*`, `/name/*` and `/sentence/*` to client-rendered shells (X109 holds) (was O18)
+- **D108:** Front-end is a temporary React + TypeScript web app in its own folder, `japanese-dictionary-webapp/`, in this monorepo next to the services and the updater, with its own CLAUDE.md and README (N5.4); it uses the services API; a stopgap front-end to use all the features (was O18)
 - **D109:** Era years cover Meiji to Reiwa, including 元年, and reject years past an era's end; kanji numerals go up to 兆, with mixed and 〇-style forms and no decimals
 - **D110:** Deinflection covers godan, ichidan, する and 来る verbs and i- and na-adjectives: negative, past, te, potential, passive, causative, causative-passive, volitional, imperative, ば and たら conditionals, たい, ている/てる and ます; chains of up to 5; lexical keigo is out
 - **D111:** Word-level JLPT comes from OpenJLPT (CC BY-SA 4.0, Waller-derived), pinned to a release and joined on its `jmdict_id` (was O3)
@@ -542,6 +542,15 @@ _None._
 - **D136:** Observability gets its own Elasticsearch, never the search cluster.
 - **D137:** Tasks other than specs live as rows in the services repo's `docs/REQUIREMENTS.md` (mirrors its D95).
 - **D138:** The dictionary service's sessions may change this repo when one of its requirement rows needs it: committed here first, D133 still holds (mirrors its D96).
+- **D155:** Word of the day is picked by the hash of the UTC date mod the count of common, non-retired words, over a stable order: no stored state, so it fits the read-only login (R10.1)
+- **D156:** Furigana is stored in a table keyed by (writing, reading) with ordered segment rows and served as `[{text, reading|null}]`; sentence furigana (R9.2) is computed from the R4.5 segments by lookup, not stored; JmdictFurigana is pinned to a release, like D111 (extends D106)
+- **D157:** Word-level JLPT is a `jlpt` column on vocab (one new Flyway migration) filled by the `jlpt` spoke, with the OpenJLPT release pinned (extends D111)
+- **D158:** ES analyzers (R14.2): a custom Elasticsearch image, a Dockerfile adding `analysis-kuromoji` and `analysis-icu` to 9.4.8, shared by the compose stack and Testcontainers; D98's "default analyzers until X2" clause ends when R14.2 lands (extends D14, D117)
+- **D159:** Sentences join unified search only with `types=sentences` or `#sentences`; the default stays vocabulary + kanji (D112); inside the type they rank by match tier (D125 applies)
+- **D160:** Premade lists use slug ids (`jlpt-n5`, `joyo-grade-1`, ...); word lists return the existing `VocabCandidate` shape and kanji lists the `KanjiSummary` shape, both paged (D28) (extends D11)
+- **D161:** The web app is built with Vite + React Router; its API base is `VITE_API_BASE` (default `http://localhost:8080`; the services' CORS default already allows :5173); routes are client-side, such as `/word/:id`; KanjiVG strokes render as SVG and KanjiCanvas is vendored (MIT) (extends D108, D114)
+- **D162:** Web app tests: component tests with Vitest + React Testing Library + MSW, axe for N4.1, plus one Playwright smoke test against the compose stack (search `taberu`, open 食べる, see sentences and furigana); N4.2 and N4.3 are manual checks
+- **D163:** Phase 17 verifies R27 and R28 by adding integration tests for the rows with no test (R27.3, R27.5, R27.6, R28.1 to R28.3); every other R27/R28 row is verified by a Docker run (D100)
 
 ## Open Questions
 

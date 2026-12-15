@@ -1,0 +1,12 @@
+# 10: Sentence word segments
+
+**What to build:** Sentence detail returns its words as segments, each linked to a vocab entry when one matches.
+
+**Blocked by:** 07
+
+**Covers:** R4.5
+
+**Status:** `⬜` ready
+
+- [ ] Every dictionary-word segment of sentence 170682 carries an entry id
+- [ ] A particle or punctuation segment has no link and causes no error

@@ -1,0 +1,12 @@
+# 19: Sentence furigana
+
+**What to build:** Sentence detail carries furigana for each kanji word, computed by lookup from the word segments and not stored.
+
+**Blocked by:** 10, 18
+
+**Covers:** R9.2
+
+**Status:** `⬜` ready
+
+- [ ] Every kanji run in sentence 170682 has a reading segment
+- [ ] A word with no stored furigana shows without a reading and breaks nothing

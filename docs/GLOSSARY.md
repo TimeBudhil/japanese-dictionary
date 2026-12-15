@@ -1,6 +1,6 @@
 # japanese-dictionary-services: Glossary
 
-_Last updated: 2026-12-06_
+_Last updated: 2026-12-15_
 
 ## Terms
 
@@ -14,7 +14,7 @@ _Last updated: 2026-12-06_
 | drawing pad | Front-end tool: draw a kanji, KanjiCanvas lists candidates in the browser (R21.3) | handwriting search |
 | ent_seq | JMdict / JMnedict entry id; primary key of vocab and names | |
 | feed / spoke | Updater terms: one tracked upstream file / the module importing one source | |
-| Front-end | Future web UI (Next.js + React static export on S3 + CloudFront, D108); keeps user lists, history and import/export on the device | |
+| Front-end | The temporary React + TypeScript web app in `japanese-dictionary-webapp/` (D108); keeps user lists, history and import/export on the device | |
 | full load / snapshot | All feeds imported (~16 min) / its saved volumes (restore ~30 s) | |
 | headwords / exampleFor | X12's keyword arrays on `example-sentence`: each index word's headword / those marked `~` (Tatoeba's checked good example) | |
 | index words | `example_sentence.index_words`: a space-separated list of headwords, a loose link to vocab with no foreign key | |
@@ -37,7 +37,7 @@ _Last updated: 2026-12-06_
 | seed / empty mode | How the dev stack starts: small seed data, or empty for a full load | |
 | sense / gloss | One meaning of an entry / one English translation in it | |
 | `sentences` (module) | Example sentences (Postgres + ES) | |
-| shell page | One static Next.js page per detail type that CloudFront serves for every `/word/*` etc. URL; it loads the entry client-side (D108) | |
+| ~~shell page~~ | _Retired 2026-12-15: the CloudFront rewrite is gone with D108 and X109._ | |
 | type #tag / filter #tag | `#words`, `#kanji`, `#names`, `#sentences` pick the search type; any other `#tag` filters by POS or misc code (D112) | |
 | Updater | `japanese-dictionary-updater-component`: scheduled import of upstream dictionary files; the only writer of Postgres + ES | |
 | User service | Future, Stretch: learner accounts (Cognito) and syncing lists across devices (D94) | |
@@ -48,3 +48,6 @@ _Last updated: 2026-12-06_
 | Retire guard | The smallest share of active entries one run may leave active | |
 | Spoke | The module that fetches, parses and stores one source; may own several feeds | plugin, connector |
 | Sub-source | One of the three kanji feeds; each owns its own fields of a kanji row | |
+| furigana segment | One piece of a word's reading: `{text, reading}`, where `reading` is null for kana; served in order, e.g. 食べる → 食:た, べる | ruby, reading chunk |
+| word of the day | The one common, non-retired word chosen by the UTC date, the same for every caller (R10.1) | daily word |
+| premade list slug | The id of a premade list in the catalogue, e.g. `jlpt-n5`, `joyo-grade-1` (R8.1) | list id |

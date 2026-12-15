@@ -1,0 +1,14 @@
+# 23: Web app scaffold
+
+**What to build:** A new japanese-dictionary-webapp folder in the monorepo with Vite, React, TypeScript and a router, an API base setting, a single strings file and test tooling, running locally only (D108, D161).
+
+**Blocked by:** None (can start immediately)
+
+**Covers:** N5.4, N4.5
+
+**Status:** `⬜` ready
+
+- [ ] The folder has its own CLAUDE.md and README, and its docs are within budget (N5.4's criterion holds)
+- [ ] The dev server runs against the services through the API base setting
+- [ ] A string literal outside the strings file fails lint (N4.5's criterion holds)
+- [ ] Component tests with the mock API and the axe checker run one sample test

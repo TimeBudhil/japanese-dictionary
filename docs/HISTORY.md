@@ -1682,3 +1682,40 @@ Sections of `docs/HISTORY.md` itself (already at a standard path) and `docs/PLAN
 - On the user's decision they were mapped back to the services' original IDs in every file except the merge-map entry above.
 - Reverse table: R30.2→R4.2, R31.1→R12.1, R31.6→R12.6, R31.7→R12.7, R32.2→R13.2, R32.3→R13.3, R33.6→R14.6, R33.8→R14.8, R34.1→R15.1, R34.2→R15.2, R34.3→R15.3, R34.4→R15.4, R34.5→R15.5, R34.6→R15.6, S30→S8, S31→S10, S32→S12, S33→S25, S34→S26, S35→S27, S36→S28, D139→D14, D140→D57, D141→D61, D142→D65, D143→D69, D144→D70, D145→D73, D146→D74, D147→D75, D148→D76, D149→D77, D150→D90, D151→D91, D152→D95, D153→D96, D154→D97, O20→O3, O21→O10, phase 16→phase 03.
 - The merge-map entry above is left unchanged, so those 48 of its lines don't hold.
+
+## 2026-12-15: Amended D108 (D108)
+
+- **D108:** now: Front-end is a temporary React + TypeScript web app in a separate repo, `japanese-dictionary-webapp`, that uses the services API; a stopgap front-end to use all the features (was O18). The user chose it on 2026-12-15 while re-planning phase 17, which now carries the basic front-end (R20, R21, R24, R26); it is a stopgap front-end to use all the features. Rejected: Next.js static export on S3 + CloudFront.
+- **D108 old text:** Front-end is Next.js + React + TypeScript as a static export on S3 + CloudFront; CloudFront rewrites `/word/*`, `/kanji/*`, `/name/*` and `/sentence/*` to client-rendered shells (X109 holds) (was O18)
+
+## 2026-12-15: Amended X109, D108 (X109, D108)
+
+- **X109:** now: Hosting the web app: deferred. Phase 17 runs the temporary web app locally only; deployment stays with phase 13, and no host (S3 + CloudFront or other) is settled. D108 now makes the front-end a temporary React + TypeScript app, so X109's S3 + CloudFront host no longer holds (user, 2026-12-15). The user chose a sibling folder in the monorepo over a separate repo. Rejected: Separate repo for the web app; keeping S3 + CloudFront as the chosen host.
+- **X109 old text:** a static SPA on S3 + CloudFront is the chosen host.
+- **D108:** now: Front-end is a temporary React + TypeScript web app in its own folder, `japanese-dictionary-webapp/`, in this monorepo next to the services and the updater, with its own CLAUDE.md and README (N5.4); it uses the services API; a stopgap front-end to use all the features (was O18). D108 now makes the front-end a temporary React + TypeScript app, so X109's S3 + CloudFront host no longer holds (user, 2026-12-15). The user chose a sibling folder in the monorepo over a separate repo. Rejected: Separate repo for the web app; keeping S3 + CloudFront as the chosen host.
+- **D108 old text:** Front-end is a temporary React + TypeScript web app in a separate repo, `japanese-dictionary-webapp`, that uses the services API; a stopgap front-end to use all the features (was O18)
+
+## 2026-12-15: Decisions for phase 17 (D155-D163)
+
+- **D155:** Settled by the user while writing the phase 17 doc. Rejected: Stored table of picks (needs a write); seeded random.
+- **D156:** Settled by the user while writing the phase 17 doc. Rejected: A JSON column; storing sentence furigana.
+- **D157:** Settled by the user while writing the phase 17 doc. Rejected: A separate JLPT table.
+- **D158:** Settled by the user while writing the phase 17 doc. Rejected: Install plugins at container start; different images for compose and tests.
+- **D159:** Settled by the user while writing the phase 17 doc. Rejected: Include sentences in the default search.
+- **D160:** Settled by the user while writing the phase 17 doc. Rejected: Numeric list ids; new list-entry records.
+- **D161:** Settled by the user while writing the phase 17 doc. Rejected: Next.js; a Vite dev proxy.
+- **D162:** Settled by the user while writing the phase 17 doc. Rejected: Playwright for everything; component tests only.
+- **D163:** Settled by the user while writing the phase 17 doc. Rejected: A new test layer; verifying everything by hand.
+
+## 2026-12-15: Why for D155-D163 (D155-D163)
+
+- The entry above gave no reasons; these are the user's, from the phase 17 questions.
+- **D155:** stateless and fits the read-only DB login (D23); a picks table would need a writer and a job.
+- **D156:** a keyed table is queryable and matches D106's (writing, reading) key; sentence furigana follows from the R4.5 segments, so storing it would duplicate data.
+- **D157:** R14.4 asks that vocab rows carry a level; one column is the smallest change.
+- **D158:** one image keeps compose and Testcontainers alike; installing plugins at start slows every boot and IT.
+- **D159:** keeps the default results (D112) free of sentence noise; sentences are a deliberate search.
+- **D160:** readable, stable ids, and reusing existing shapes adds no new records.
+- **D161:** the app is temporary, so the lightest SPA stack; services CORS already allows :5173.
+- **D162:** most R20/R24/R26 criteria are request-and-render checks, cheap with a mocked API; one smoke test covers the PLAN's Done when.
+- **D163:** existing retirement ITs already verify most of R27; only the untested rows need new ITs, the rest a Docker run (D100).

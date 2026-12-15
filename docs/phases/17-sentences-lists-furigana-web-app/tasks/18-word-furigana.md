@@ -1,0 +1,14 @@
+# 18: Word furigana
+
+**What to build:** Word detail returns furigana segments aligning each kanji run with its kana, with a nullable reading.
+
+**Blocked by:** 05, 06
+
+**Covers:** R9.1
+
+**Status:** `⬜` ready
+
+- [ ] 食べる returns 食:た and べる
+- [ ] 今日 returns one segment read きょう
+- [ ] A kana-only word returns segments with no reading, not an error
+- [ ] The furigana integration test passes on seed data

@@ -1,8 +1,8 @@
-# japanese-dictionary-services: Plan
+# japanese-dictionary: Plan
 
 Ordered phases of R-ids from [REQUIREMENTS.md](REQUIREMENTS.md). No task text here; tasks live in `phases/NN-slug/tasks/`.
 
-_Last updated: 2026-12-14_
+_Last updated: 2026-12-15_
 
 ## Phases
 
@@ -12,36 +12,14 @@ _Last updated: 2026-12-14_
 | 01 | Name search and integration tests | R3.2, R14.1, R14.8 | N1.5 | none | `✅` |
 | 02 | Normalization and parsing | R5.1–R5.4, R6.1–R6.4 | none | none | `✅` |
 | 03 | Search and ranking | R7.1–R7.7, R1.5, R2.5, R14.6 | none | 02 | `✅` |
-| 04 | Sentences | R4.1–R4.5 | none | 02 | `⬜` |
-| 05 | Lists and word of the day | R8.1–R8.3, R14.3, R10.1 | none | 02 | `⬜` |
-| 06 | Containerized stack | R15.1 | N1.8, N1.1, N1.2 | 01, 05, 07, 08, 09, 11, 12 | `⬜` |
-| 07 | Japanese analyzers | R14.2, R1.4 | none | 01 | `⬜` |
-| 08 | Furigana | R14.7, R9.1–R9.2 | none | 04 | `⬜` |
-| 09 | JLPT lists | R14.4, R8.4 | none | 05 | `⬜` |
-| 10 | Front-end: search and pages | R20.1–R20.7, R21.1–R21.3, R22.1, R25.1, R26.1–R26.4 | N4.1, N4.2, N4.3, N4.5, N5.3, N5.4, N5.5 | 03, 04 | `⬜` |
-| 11 | Front-end: lists, import, export | R17.1–R17.6, R18.1–R18.2, R19.1–R19.3, R23.2–R23.3 | N4.4 | 10 | `⬜` |
-| 12 | Front-end: learning extras | R24.1–R24.2 | none | 05, 08, 10 | `⬜` |
+| 06 | Containerized stack | R15.1 | N1.8, N1.1, N1.2 | 01, 11, 17 | `⬜` |
+| 10 | Front-end: history and about | R22.1, R25.1 | none | 17 | `⬜` |
+| 11 | Front-end: lists, import, export | R17.1–R17.6, R18.1–R18.2, R19.1–R19.3, R23.2–R23.3 | N4.4 | 17 | `⬜` |
 | 13 | Deployment | R15.2–R15.6, R13.2, R12.6 | N1.6, N1.7, N2.2, N2.3, N2.4, N2.6, N5.2 | 06 | `⬜` |
 | 14 | Production tuning | R12.7, R13.3 | N2.1, N5.1, N5.6 | 13 | `⬜` |
-| 15 | Dictionary service data needs | R29.1, R29.2, R29.3 | none | none | `🟡` |
+| 17 | Sentences, lists, furigana, JLPT and basic web app | R4.1–R4.5, R8.1–R8.4, R9.1–R9.2, R10.1, R1.4, R14.2–R14.4, R14.7, R14.9, R20.1–R20.7, R21.1–R21.3, R24.1–R24.2, R26.1–R26.4, R27.1–R27.8, R28.1–R28.4, R29.1–R29.3 | N4.1, N4.2, N4.3, N4.5, N5.3, N5.4, N5.5 | none | `⬜` |
 
-**Parallel:** 01 and 07 are Docker-only and run beside 02–05 on a Docker machine. After 02, phases 03, 04 and 05 run side by side; only 04's task that adds sentences to search waits for 03 to be merged (D101). Once 03 and 04 are done, 10 can start; once 04 is done, 08; once 05 is done, 09. 11 and 12 follow 10 and can run side by side. 06 waits for every build phase, then 13 and 14 run in order.
-
-**Parallel:** Not stated.
-
-## 04: Sentences
-
-- **Closes:** R4.1–R4.5 (`sentences`: detail, word search, text search, `SentencesApi`, segments), added to search.
-- **Why here:** Runs beside 03 and 05 after 02 (D101). R4.5 needs `ParsingApi` (02). Its last task adds sentences to unified search, so that task waits for 03 to be merged. R4.2 needs X12, which the updater has verified.
-- **Done when:** `SentencesModuleIT` is green, with seed sentence 170682 returned for `word=食べる` in D97's order.
-- **Phase doc:** not written yet
-
-## 05: Lists and word of the day
-
-- **Closes:** R8.1–R8.3 (`lists`: catalogue, lists from current data, subject and dialect lists), R14.3 (X3: `<field>` and `<dial>` tags, updater `jmdict`), R10.1 (word of the day).
-- **Why here:** Runs beside 03 and 04 after 02 (D101). R8.3 needs X3, built here first in the updater (D96).
-- **Done when:** `ListsModuleIT` is green for the catalogue, a subject list, a dialect list and word of the day.
-- **Phase doc:** not written yet
+**Parallel:** 00–03 are done, so 17 starts now. Once 17 is done, 10 and 11 can run in parallel. 06 waits for 11 and 17, then 13 and 14 run in order.
 
 ## 06: Containerized stack
 
@@ -50,46 +28,18 @@ _Last updated: 2026-12-14_
 - **Done when:** the dictionary service, updater and front-end each run from their image, and the e2e suite passes against the composed stack on seed data.
 - **Phase doc:** not written yet
 
-## 07: Japanese analyzers
+## 10: Front-end: history and about
 
-- **Closes:** R14.2 (X2: kuromoji + ICU multi-fields and a `glosses` keyword subfield, updater `jmdict`, `tatoeba`), R1.4 (Japanese token and kana-variant matching, exact English tier).
-- **Why here:** Docker-only work, like 01: it needs an ES image with the plugins and a re-index. It lifts R1.4's block and R4.3's match quality, but nothing waits on it.
-- **Done when:** `VocabularyModuleIT` on the re-indexed seed data finds a kana-variant spelling and ranks an exact English gloss first.
-- **Phase doc:** not written yet
-
-## 08: Furigana
-
-- **Closes:** R14.7 (new updater spoke `furigana`: JmdictFurigana), R9.1–R9.2 (furigana segments on vocabulary and sentence detail).
-- **Why here:** The source is JmdictFurigana (D106). R9.2 needs sentence detail (04).
-- **Done when:** vocabulary detail for 1358280 (食べる) returns aligned furigana segments in an IT on seed data.
-- **Phase doc:** not written yet
-
-## 09: JLPT lists
-
-- **Closes:** R14.4 (X6: new updater spoke for word-level JLPT), R8.4 (words by JLPT level).
-- **Why here:** The source is OpenJLPT (D111). It extends 05's lists module.
-- **Done when:** `GET /api/v1/lists/{id}` for a JLPT level returns its words in an IT on seed data.
-- **Phase doc:** not written yet
-
-## 10: Front-end: search and pages
-
-- **Closes:** R20.1–R20.7 (search box, detail pages, example sentences, error states, `#tag`, empty result, type selector and language toggle), R21.1–R21.3 (radical picker, stroke order, drawing pad), R22.1 (search history), R25.1 (about page), R26.1–R26.4 (cross-links).
-- **Why here:** Next.js on S3 + CloudFront (D108); waits on the new front-end repo. Needs unified search (03) and sentences (04). Lists (11) and extras (12) build on its pages.
-- **Done when:** a learner can search `taberu`, open 食べる, follow a kanji link and see example sentences, against the local service.
+- **Closes:** R22.1 (search history on the device), R25.1 (about page).
+- **Why here:** Adds to 17's web app pages; its other R-ids moved to 17.
+- **Done when:** a learner's past searches show on the device and the about page is reachable from the home page.
 - **Phase doc:** not written yet
 
 ## 11: Front-end: lists, import, export
 
 - **Closes:** R17.1–R17.6 (device lists in IndexedDB), R18.1–R18.2 (Anki, CSV, TSV export), R19.1–R19.3 (import), R23.2–R23.3 (lists UI).
-- **Why here:** Adds to 10's detail pages; needs only the dictionary API that 10 already uses (D94).
+- **Why here:** Adds to 17's detail pages; needs only the dictionary API that 17's web app already uses (D94).
 - **Done when:** a list is built from detail pages, exported as `.apkg` and CSV, and imported back with unmatched rows reported.
-- **Phase doc:** not written yet
-
-## 12: Front-end: learning extras
-
-- **Closes:** R24.1 (furigana toggle), R24.2 (word of the day on the home page).
-- **Why here:** Needs furigana (08), word of the day (05) and 10's pages.
-- **Done when:** word and sentence pages show furigana that toggles off, and the home page shows the day's word.
 - **Phase doc:** not written yet
 
 ## 13: Deployment
@@ -106,12 +56,12 @@ _Last updated: 2026-12-14_
 - **Done when:** a month in production meets N2.1, N5.1 and N5.6, with retire guards set from logged counts.
 - **Phase doc:** not written yet
 
-## 15: Dictionary service data needs
+## 17: Sentences, lists, furigana, JLPT and basic web app
 
-- **Closes:** R29.1 (ES multi-fields), R29.2 (JMdict field and dial tags), R29.3 (POS and misc codes on `vocab`, done)
-- **Why here:** Committed specs the dictionary service depends on; its REQUIREMENTS marks each blocked row.
-- **Done when:** R29.1, R29.2 and R29.3 are `✅`.
-- **Phase doc:** not written yet
+- **Closes:** R4.1–R4.5 (sentences), R8.1–R8.4 (lists, JLPT), R9.1–R9.2 (furigana), R10.1 (word of the day), R1.4 and R14.2 (analyzers), R14.3 (field and dial tags), R14.4 (JLPT spoke), R14.7 (furigana spoke), R14.9 (done, duplicate of R29.3), R20.1–R20.7, R21.1–R21.3, R26.1–R26.4 (search, detail, kanji tools, cross-links), R24.1–R24.2 (furigana toggle, word of the day), R27.1–R27.8 and R28.1–R28.4 (built, to verify), R29.1–R29.3 (data needs).
+- **Why here:** The user chose one phase. Old phases 04, 05, 07, 08, 09, 12 and the unstarted 15 (no folder or tasks) are folded in, which merges the R29.1/R14.2 and R29.2/R14.3 duplicates. The front-end is a temporary React + TypeScript app in a new japanese-dictionary-webapp folder in this monorepo (D108). R27 and R28 lost their phase in the merge. In-phase order: R4.5 before R9.2, R14.7 before R9.1, R14.2 before R1.4, R14.4 before R8.4, R14.3 before R8.3, R4.4 before R20.3, R10.1 before R24.2.
+- **Done when:** `SentencesModuleIT`, `ListsModuleIT` and the furigana IT pass on seed data, R27 and R28 pass their acceptance checks, and in japanese-dictionary-webapp a learner can search `taberu` and open 食べる with example sentences, the furigana toggle and word of the day.
+- **Phase doc:** [phases/17-sentences-lists-furigana-web-app/phase.md](phases/17-sentences-lists-furigana-web-app/phase.md)
 
 ## Not planned
 

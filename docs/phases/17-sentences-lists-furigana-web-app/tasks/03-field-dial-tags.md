@@ -1,0 +1,14 @@
+# 03: JMdict field and dial tags
+
+**What to build:** The updater parses and stores JMdict field (subject) and dial (dialect) tags on senses, with order columns, through a new migration.
+
+**Blocked by:** None (can start immediately)
+
+**Covers:** R14.3, R29.2
+
+**Status:** `⬜` ready
+
+- [ ] A new migration adds the tables; no existing migration is edited
+- [ ] Both tags are stored on a sense, like misc
+- [ ] Rows exist after a re-import, in JMdict order (R14.3's criterion holds)
+- [ ] The updater module integration test passes
