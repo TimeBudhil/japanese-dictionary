@@ -1719,3 +1719,21 @@ Sections of `docs/HISTORY.md` itself (already at a standard path) and `docs/PLAN
 - **D161:** the app is temporary, so the lightest SPA stack; services CORS already allows :5173.
 - **D162:** most R20/R24/R26 criteria are request-and-render checks, cheap with a mocked API; one smoke test covers the PLAN's Done when.
 - **D163:** existing retirement ITs already verify most of R27; only the untested rows need new ITs, the rest a Docker run (D100).
+
+## 2026-12-15: Amended R14.7 (R14.7)
+
+- **R14.7:** now: New spoke `furigana`: import JmdictFurigana (CC BY-SA, monthly release). Its entries have no `ent_seq`, so they are matched to vocab by writing + reading, for R9 (D106) | criterion: Every common vocab writing with kanji that JmdictFurigana lists has segments. On the full load (JMdict 219,524 entries; JmdictFurigana 2.3.1+2026-11-25), 472 of 26,494 common kanji writings (1.8%) are absent from JmdictFurigana itself, e.g. 御終い, 安母尼亜, 執拗い, 彼処/アソコ: an upstream gap, not a matching bug. User decision 2026-12-15.
+- **R14.7 old text:** New spoke `furigana`: import JmdictFurigana (CC BY-SA, monthly release). Its entries have no `ent_seq`, so they are matched to vocab by writing + reading, for R9 (D106) | criterion: Every common vocab writing that contains kanji has segments
+
+## 2026-12-15: Amended R4.3 (R4.3)
+
+- **R4.3:** now: `GET /api/v1/sentences?q=` searches the Japanese or English text in ES, paged, with no retired sentences, on the kuromoji and English-stemmed multi-fields (D158)
+- **R4.3 old text:** `GET /api/v1/sentences?q=` searches the Japanese or English text in ES, paged, with no retired sentences. Until X2 it uses the default analyzers (D98)
+- **Why:** D158 ends D98's "default analyzers until X2" clause now that R14.2 has landed; the search queries `japanese.tokenized` and `english.tokenized`.
+
+## 2026-12-15: Phase 17 Sentences, lists, furigana, JLPT and basic web app archived (R4.1–R4.5, R8.1–R8.4, R9.1–R9.2, R10.1, R1.4, R14.2–R14.4, R14.7, R14.9, R20.1–R20.7, R21.1–R21.3, R24.1–R24.2, R26.1–R26.4, R27.1–R27.8, R28.1–R28.4, R29.1–R29.3)
+
+- **R-ids closed:** R4.1–R4.5, R8.1–R8.4, R9.1–R9.2, R10.1, R1.4, R14.2–R14.4, R14.7, R14.9, R20.1–R20.7, R21.1–R21.3, R24.1–R24.2, R26.1–R26.4, R27.1–R27.8, R28.1–R28.4, R29.1–R29.3
+- **Decisions:** D3, D9, D10, D11, D14, D23, D25, D28, D59, D76, D77, D93, D94, D96, D97, D98, D99, D100, D106, D108, D111, D112, D114, D115, D116, D117, D118, D124, D125, D126, D131, D133, D138, D155, D156, D157, D158, D159, D160, D161, D162, D163
+- **Notable choices:** Kana-variant matching lives in the analyzer: an ICU Katakana-Hiragana kana_fold filter in ja_tokenized plus a readings.kana keyword subfield (user, 2026-12-15; needs a D-id); The English exact tier matches a normalized glosses.exact keyword that drops a trailing parenthetical and a leading 'to ', so cat ranks 猫 and eat ranks 食べる first (user, 2026-12-15; needs a D-id); Furigana readings are shown by default on word and sentence pages; the toggle hides them; rt/rp are aria-hidden so accessible names stay plain (user, 2026-12-15; needs a D-id); The Playwright smoke test (npm run test:smoke) runs unmocked against the services over a full-load stack and checks only that a word of the day shows (user, 2026-12-15; needs a D-id); Subject, dialect and JLPT lists read from Postgres through VocabularyApi, because the ES vocab doc carries no field, dial or jlpt codes; The seed gained 今日 (1579110) and 最近 (1293780) for the R9.1 and R9.2 checks; it now has 15 words, 12 of them common; jmdict runs first in POST /admin/updates (@Order), and the furigana spoke removes pairs dropped upstream through RetirementGuard; OpenJLPT is pinned to commit 0d1d341, since no release has jmdict_id (needs a D-id); the drawing pad is pointer-only and the radical picker is the keyboard path (N4.1; needs a D-id)
+- **Branch:** phase/17-sentences-lists-furigana-web-app

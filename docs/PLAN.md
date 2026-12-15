@@ -17,7 +17,7 @@ _Last updated: 2026-12-15_
 | 11 | Front-end: lists, import, export | R17.1–R17.6, R18.1–R18.2, R19.1–R19.3, R23.2–R23.3 | N4.4 | 17 | `⬜` |
 | 13 | Deployment | R15.2–R15.6, R13.2, R12.6 | N1.6, N1.7, N2.2, N2.3, N2.4, N2.6, N5.2 | 06 | `⬜` |
 | 14 | Production tuning | R12.7, R13.3 | N2.1, N5.1, N5.6 | 13 | `⬜` |
-| 17 | Sentences, lists, furigana, JLPT and basic web app | R4.1–R4.5, R8.1–R8.4, R9.1–R9.2, R10.1, R1.4, R14.2–R14.4, R14.7, R14.9, R20.1–R20.7, R21.1–R21.3, R24.1–R24.2, R26.1–R26.4, R27.1–R27.8, R28.1–R28.4, R29.1–R29.3 | N4.1, N4.2, N4.3, N4.5, N5.3, N5.4, N5.5 | none | `⬜` |
+| 17 | Sentences, lists, furigana, JLPT and basic web app | R4.1–R4.5, R8.1–R8.4, R9.1–R9.2, R10.1, R1.4, R14.2–R14.4, R14.7, R14.9, R20.1–R20.7, R21.1–R21.3, R24.1–R24.2, R26.1–R26.4, R27.1–R27.8, R28.1–R28.4, R29.1–R29.3 | N4.1, N4.2, N4.3, N4.5, N5.3, N5.4, N5.5 | none | `✅` |
 
 **Parallel:** 00–03 are done, so 17 starts now. Once 17 is done, 10 and 11 can run in parallel. 06 waits for 11 and 17, then 13 and 14 run in order.
 
@@ -55,13 +55,6 @@ _Last updated: 2026-12-15_
 - **Why here:** Needs real upstream releases and a month of production (13) for its checks.
 - **Done when:** a month in production meets N2.1, N5.1 and N5.6, with retire guards set from logged counts.
 - **Phase doc:** not written yet
-
-## 17: Sentences, lists, furigana, JLPT and basic web app
-
-- **Closes:** R4.1–R4.5 (sentences), R8.1–R8.4 (lists, JLPT), R9.1–R9.2 (furigana), R10.1 (word of the day), R1.4 and R14.2 (analyzers), R14.3 (field and dial tags), R14.4 (JLPT spoke), R14.7 (furigana spoke), R14.9 (done, duplicate of R29.3), R20.1–R20.7, R21.1–R21.3, R26.1–R26.4 (search, detail, kanji tools, cross-links), R24.1–R24.2 (furigana toggle, word of the day), R27.1–R27.8 and R28.1–R28.4 (built, to verify), R29.1–R29.3 (data needs).
-- **Why here:** The user chose one phase. Old phases 04, 05, 07, 08, 09, 12 and the unstarted 15 (no folder or tasks) are folded in, which merges the R29.1/R14.2 and R29.2/R14.3 duplicates. The front-end is a temporary React + TypeScript app in a new japanese-dictionary-webapp folder in this monorepo (D108). R27 and R28 lost their phase in the merge. In-phase order: R4.5 before R9.2, R14.7 before R9.1, R14.2 before R1.4, R14.4 before R8.4, R14.3 before R8.3, R4.4 before R20.3, R10.1 before R24.2.
-- **Done when:** `SentencesModuleIT`, `ListsModuleIT` and the furigana IT pass on seed data, R27 and R28 pass their acceptance checks, and in japanese-dictionary-webapp a learner can search `taberu` and open 食べる with example sentences, the furigana toggle and word of the day.
-- **Phase doc:** [phases/17-sentences-lists-furigana-web-app/phase.md](phases/17-sentences-lists-furigana-web-app/phase.md)
 
 ## Not planned
 

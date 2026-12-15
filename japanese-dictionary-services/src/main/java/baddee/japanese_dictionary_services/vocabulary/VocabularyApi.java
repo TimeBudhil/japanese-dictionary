@@ -70,4 +70,43 @@ public interface VocabularyApi {
 
 	/** {@link #findCandidates(String, List, Pageable)} with each candidate loaded as a full entry. */
 	Page<VocabEntryDetail> searchEntries(String query, List<String> tags, Pageable pageable);
+
+	/**
+	 * The active words JMdict marks as common, by id, paged (R8.2). Every candidate has tier
+	 * {@code EXACT} (a filter, not a ranked search).
+	 *
+	 * @throws VocabPageTooDeepException (400) if the page ends past the first 10,000 hits
+	 */
+	Page<VocabCandidate> findCommonCandidates(Pageable pageable);
+
+	/**
+	 * The active words at JLPT {@code level} (1 = N1 ... 5 = N5, from OpenJLPT), by id, paged (R8.4).
+	 * The level is not in Elasticsearch, so it is read from Postgres and has no 10,000-hit limit.
+	 * Every candidate has tier {@code EXACT}. An unused level gives an empty page.
+	 */
+	Page<VocabCandidate> findByJlpt(int level, Pageable pageable);
+
+	/** How many active (not retired) words JMdict marks as common. Read from Postgres. */
+	long countCommon();
+
+	/**
+	 * The active common word at zero-based {@code index} in id order (the order of
+	 * {@link #findCommonCandidates}), or empty if the index is out of range. Read from Postgres, so
+	 * unlike paging it has no 10,000-hit limit.
+	 */
+	Optional<VocabCandidate> findCommonAt(long index);
+
+	/**
+	 * The stored furigana segments of one (writing, reading) pair, in order, or empty if the data
+	 * lists none (R9.1, D156). Meant for reuse: a sentence looks up each of its word segments here
+	 * (R9.2). A kana-only word has no stored pair, so it is empty here; only entry detail synthesizes
+	 * its segment.
+	 */
+	Optional<List<FuriganaSegment>> findFurigana(String writing, String reading);
+
+	/** Active words with a sense tagged with this JMdict {@code <field>} (subject) code such as {@code med}, common first, then by id (R8.3). Tier {@code EXACT}. An unused code gives an empty page. */
+	Page<VocabCandidate> findByField(String code, Pageable pageable);
+
+	/** Like {@link #findByField} for a {@code <dial>} (dialect) code such as {@code ksb} (R8.3). */
+	Page<VocabCandidate> findByDialect(String code, Pageable pageable);
 }

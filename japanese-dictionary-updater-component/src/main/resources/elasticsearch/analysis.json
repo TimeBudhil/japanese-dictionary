@@ -1,0 +1,66 @@
+{
+  "index": {
+    "max_ngram_diff": 20
+  },
+  "analysis": {
+    "filter": {
+      "kana_fold": {
+        "type": "icu_transform",
+        "id": "Katakana-Hiragana"
+      }
+    },
+    "tokenizer": {
+      "edge_prefix_tokenizer": {
+        "type": "edge_ngram",
+        "min_gram": 1,
+        "max_gram": 20,
+        "token_chars": ["letter", "digit"]
+      }
+    },
+    "char_filter": {
+      "gloss_strip_parenthetical": {
+        "type": "pattern_replace",
+        "pattern": "\\s*\\([^)]*\\)\\s*$",
+        "replacement": ""
+      },
+      "gloss_strip_leading_to": {
+        "type": "pattern_replace",
+        "pattern": "^\\s*to\\s+",
+        "replacement": ""
+      }
+    },
+    "normalizer": {
+      "gloss_exact": {
+        "type": "custom",
+        "char_filter": ["gloss_strip_parenthetical", "gloss_strip_leading_to"],
+        "filter": ["lowercase"]
+      }
+    },
+    "analyzer": {
+      "ja_tokenized": {
+        "type": "custom",
+        "char_filter": ["icu_normalizer", "kuromoji_iteration_mark"],
+        "tokenizer": "kuromoji_tokenizer",
+        "filter": ["kuromoji_baseform", "kuromoji_part_of_speech", "cjk_width", "kana_fold", "lowercase"]
+      },
+      "kana_keyword": {
+        "type": "custom",
+        "char_filter": ["icu_normalizer"],
+        "tokenizer": "keyword",
+        "filter": ["kana_fold", "lowercase"]
+      },
+      "prefix_index": {
+        "type": "custom",
+        "char_filter": ["icu_normalizer"],
+        "tokenizer": "edge_prefix_tokenizer",
+        "filter": ["lowercase"]
+      },
+      "prefix_search": {
+        "type": "custom",
+        "char_filter": ["icu_normalizer"],
+        "tokenizer": "standard",
+        "filter": ["lowercase"]
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+.stroke {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation-name: draw-stroke;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes draw-stroke {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stroke {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}

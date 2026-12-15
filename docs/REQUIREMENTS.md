@@ -25,7 +25,7 @@ _Last updated: 2026-12-15_
 
 ## In-Scope
 
-### R1: Vocabulary lookup and search `🟡`
+### R1: Vocabulary lookup and search `✅`
 
 _Module: `vocabulary`_
 
@@ -34,7 +34,7 @@ _Module: `vocabulary`_
 | R1.1 | `GET /api/v1/vocabulary/{entSeq}` returns the entry with readings and senses (glosses, POS, misc) in JMdict order. Retired entries are returned unchanged (D76) | Seed entry 1358280 returns 食べる with senses in `*_order`. An unknown id returns a 404 ProblemDetail | `✅` |
 | R1.2 | `GET /api/v1/vocabulary?q=` searches ES in tiers: exact > prefix > partial, paged, with no retired entries (D36) | `q=日本` on seed data returns 日本 before longer matches. A retired entry never appears | `✅` |
 | R1.3 | A page past 10,000 hits is rejected | `page=600&size=20` returns 400 | `✅` |
-| R1.4 | Japanese matches tokens and kana variants, and English has an exact tier | `q=cat` ranks entries whose gloss is exactly "cat" first | `⬜` needs R14.2 (phase 17) |
+| R1.4 | Japanese matches tokens and kana variants, and English has an exact tier | `q=cat` ranks entries whose gloss is exactly "cat" first | `✅` |
 | R1.5 | "Words using this kanji": active words whose writing contains a given kanji, common words first, paged | `containsKanji=猫` on seed data returns 猫 and 猫タワー, with 猫 (common) first | `✅` |
 
 ### R2: Kanji and radicals `✅`
@@ -58,17 +58,17 @@ _Module: `names`_
 | R3.1 | `GET /api/v1/names/{entSeq}` returns a name with its writings, readings, types and translations in JMnedict order | Seed name 5543705 (田中) returns 200. An unknown id returns 404 | `✅` |
 | R3.2 | `GET /api/v1/names?q=` searches in tiers: exact (writing, reading or whole translation, any case) > prefix > a later translation word starts with q. Then by id, with no retired names (D90) | `q=田中` on seed data returns 200 with 5543705 first | `✅` |
 
-### R4: Example sentences `⬜`
+### R4: Example sentences `✅`
 
 _Module: `sentences`_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R4.1 | `GET /api/v1/sentences/{id}` returns a Japanese sentence with its English translation, without the raw `index_words`. Retired sentences are returned unchanged (D98) | Seed sentence 170682 returns 200. An unknown id returns 404 | `⬜` |
-| R4.2 | `GET /api/v1/sentences?word=` returns sentences whose index words contain that headword, paged. Sentences marked as a good example of the word (`~`) come first, then shorter ones, then by id (D97) | `word=食べる` returns only sentences that list 食べる in `index_words`, with the seed sentence marked `~` first | `⬜` |
-| R4.3 | `GET /api/v1/sentences?q=` searches the Japanese or English text in ES, paged, with no retired sentences. Until X2 it uses the default analyzers (D98) | `q=eat` returns sentences whose English contains "eat" | `⬜` (match quality needs R14.2, phase 17) |
-| R4.4 | `SentencesApi` exposes both searches to `search` and for "example sentences of this word" | `ApplicationModules.verify()` passes, and `search` uses only `SentencesApi` | `⬜` |
-| R4.5 | Sentence detail returns its words as segments, each linked to a vocab `ent_seq` when one matches (uses `ParsingApi` R6.3 and `VocabularyApi`) | Every segment of seed sentence 170682 that is a dictionary word carries an `ent_seq` | `⬜` |
+| R4.1 | `GET /api/v1/sentences/{id}` returns a Japanese sentence with its English translation, without the raw `index_words`. Retired sentences are returned unchanged (D98) | Seed sentence 170682 returns 200. An unknown id returns 404 | `✅` |
+| R4.2 | `GET /api/v1/sentences?word=` returns sentences whose index words contain that headword, paged. Sentences marked as a good example of the word (`~`) come first, then shorter ones, then by id (D97) | `word=食べる` returns only sentences that list 食べる in `index_words`, with the seed sentence marked `~` first | `✅` |
+| R4.3 | `GET /api/v1/sentences?q=` searches the Japanese or English text in ES, paged, with no retired sentences, on the kuromoji and English-stemmed multi-fields (D158) | `q=eat` returns sentences whose English contains "eat" | `✅` |
+| R4.4 | `SentencesApi` exposes both searches to `search` and for "example sentences of this word" | `ApplicationModules.verify()` passes, and `search` uses only `SentencesApi` | `✅` |
+| R4.5 | Sentence detail returns its words as segments, each linked to a vocab `ent_seq` when one matches (uses `ParsingApi` R6.3 and `VocabularyApi`) | Every segment of seed sentence 170682 that is a dictionary word carries an `ent_seq` | `✅` |
 
 ### R5: Input normalization `✅`
 
@@ -106,33 +106,33 @@ _Module: `search`_
 | R7.6 | The response says how the input was read: input type, normalized form, and the deinflected forms tried | `q=tabenakatta` reports romaji → たべなかった → 食べる (negative + past), even when there are no results | `✅` |
 | R7.7 | `lang=auto\|ja\|en` (default `auto`) sets the input language. `ja` always converts romaji to kana, `en` never converts, and `auto` uses R6.1. When `auto` converts, the response offers the English search as an alternative (D116) | `q=sake` searches さけ and offers English. `q="sake"` and `q=sake&lang=en` search English. `lang=fr` returns 400 | `✅` |
 
-### R8: Premade lists `⬜`
+### R8: Premade lists `✅`
 
 _Module: `lists`_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R8.1 | `GET /api/v1/lists` returns the catalogue, and `GET /api/v1/lists/{id}` a paged list. Read-only (D11) | An unknown list id returns 404 | `⬜` |
-| R8.2 | Lists built from current data: common words, by POS, expressions, slang (misc tag), and kanji by grade, jōyō, old JLPT or frequency | Every entry in "jōyō grade 1" has `grade=1` | `⬜` |
-| R8.3 | Subject and dialect lists | `field=medicine` lists only words tagged with that subject | `⬜` needs R14.3 (phase 17) |
-| R8.4 | Words by JLPT level, from OpenJLPT (D111) | N5 list is non-empty and every entry has `jlpt=5` | `⬜` needs R14.4 (phase 17) |
+| R8.1 | `GET /api/v1/lists` returns the catalogue, and `GET /api/v1/lists/{id}` a paged list. Read-only (D11) | An unknown list id returns 404 | `✅` |
+| R8.2 | Lists built from current data: common words, by POS, expressions, slang (misc tag), and kanji by grade, jōyō, old JLPT or frequency | Every entry in "jōyō grade 1" has `grade=1` | `✅` |
+| R8.3 | Subject and dialect lists | `field=medicine` lists only words tagged with that subject | `✅` |
+| R8.4 | Words by JLPT level, from OpenJLPT (D111) | N5 list is non-empty and every entry has `jlpt=5` | `✅` |
 
-### R9: Furigana `⬜`
+### R9: Furigana `✅`
 
 _Modules: `vocabulary` (word readings) and `sentences` (sentence readings, using `parsing`)_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R9.1 | Vocabulary detail returns furigana segments, from the JmdictFurigana data (R14.7), that align each kanji run with its kana | 食べる → [食:た][べる]. 今日 → [今日:きょう] as one segment | `⬜` needs R14.7 |
-| R9.2 | Sentence detail returns furigana segments for its kanji words | Every kanji run in the sentence has a reading segment | `⬜` needs R4.5 and R9.1 |
+| R9.1 | Vocabulary detail returns furigana segments, from the JmdictFurigana data (R14.7), that align each kanji run with its kana | 食べる → [食:た][べる]. 今日 → [今日:きょう] as one segment | `✅` |
+| R9.2 | Sentence detail returns furigana segments for its kanji words | Every kanji run in the sentence has a reading segment | `✅` |
 
-### R10: Word of the day `⬜`
+### R10: Word of the day `✅`
 
 _Module: `lists`_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R10.1 | `GET /api/v1/lists/word-of-the-day` returns one common, non-retired word, the same for every caller on a UTC date | Two calls on the same day return the same entry. The next day returns a different one | `⬜` |
+| R10.1 | `GET /api/v1/lists/word-of-the-day` returns one common, non-retired word, the same for every caller on a UTC date | Two calls on the same day return the same entry. The next day returns a different one | `✅` |
 
 ### R11: API platform `✅`
 
@@ -174,19 +174,19 @@ _Updater: `hub`_
 | R13.2 | The admin API accepts only Cognito **access** tokens from the `updater-admin` group: create the user pool, an admin app client and the group, and set `COGNITO_ISSUER_URI` and `COGNITO_CLIENT_IDS` (`prod` profile) | 200 for a member, 403 for a non-member, 401 with no token. ID tokens are rejected | `🟡` decoder built and tested (`CognitoJwtDecoderConfig`), but the pool isn't created and it isn't live |
 | R13.3 | The dev token and stub decoder are removed once no environment uses them | `StubJwtDecoderConfig` and the `updater.admin.dev-token` / `stub-auth` properties are gone | `⬜` |
 
-### R14: Data the dictionary service needs `🟡`
+### R14: Data the dictionary service needs `✅`
 
 _Updater: spokes as listed_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R14.1 | X5: `pg_trgm`, two functions and two trigram indexes on `name_entry` (spec in the updater's PLAN), for R3.2 | A name search takes at most 40 ms on the full load | `✅` |
-| R14.2 | X2 (`jmdict`, `tatoeba`): kuromoji + ICU multi-fields, plus a keyword subfield on `glosses`, for R1.4 and R4.3 | The ES mapping has the fields, and an exact gloss query matches | `⬜` |
-| R14.3 | X3 (`jmdict`): store `<field>` and `<dial>` tags with order columns, for R8.3 | Rows exist after a re-import, in JMdict order | `⬜` |
-| R14.4 | X6 (new spoke `jlpt`): word-level JLPT from OpenJLPT (CC BY-SA 4.0), pinned to a release and joined on its `jmdict_id`, for R8.4 (D111) | Vocab rows carry a JLPT level. A `jmdict_id` with no vocab row is logged and skipped | `⬜` |
+| R14.2 | X2 (`jmdict`, `tatoeba`): kuromoji + ICU multi-fields, plus a keyword subfield on `glosses`, for R1.4 and R4.3 | The ES mapping has the fields, and an exact gloss query matches | `✅` |
+| R14.3 | X3 (`jmdict`): store `<field>` and `<dial>` tags with order columns, for R8.3 | Rows exist after a re-import, in JMdict order | `✅` |
+| R14.4 | X6 (new spoke `jlpt`): word-level JLPT from OpenJLPT (CC BY-SA 4.0), pinned to a release and joined on its `jmdict_id`, for R8.4 (D111) | Vocab rows carry a JLPT level. A `jmdict_id` with no vocab row is logged and skipped | `✅` |
 | R14.5 | X8: keep upstream order for X3's new tables | Order columns exist | `✅` kanji and names checked; X3's tables get order columns as part of R14.3 |
 | R14.6 | X10 (`jmdict`): store POS and misc as JMdict codes, for R7.5 | Rows hold `n`, `v1`, not expanded text | `✅` |
-| R14.7 | New spoke `furigana`: import JmdictFurigana (CC BY-SA, monthly release). Its entries have no `ent_seq`, so they are matched to vocab by writing + reading, for R9 (D106) | Every common vocab writing that contains kanji has segments | `⬜` |
+| R14.7 | New spoke `furigana`: import JmdictFurigana (CC BY-SA, monthly release). Its entries have no `ent_seq`, so they are matched to vocab by writing + reading, for R9 (D106) | Every common vocab writing with kanji that JmdictFurigana lists has segments | `✅` |
 | R14.8 | X12 (`tatoeba`): `headwords` and `exampleFor` keyword arrays on the `example-sentence` document, parsed from `index_words`, for R4.2 (D97) | Seed sentence 170682 has `headwords` 最近, 猫, は, 鼠, を, 食べる | `✅` |
 | R14.9 | X13 (`jmdict`): index POS and misc codes on the `vocab` Elasticsearch document, for R7.5 (D124) | After re-import, a `vocab` document carries its senses' POS and misc codes | `✅` |
 
@@ -245,29 +245,29 @@ _Front-end · moved from the user service_
 | R19.2 | Rows that match no entry, or more than one, are reported, not silently dropped | The import report lists each unmatched or ambiguous row with its line number | `⬜` |
 | R19.3 | Files over 5 MB or 5,000 rows, or of the wrong format, are rejected before any lookups | A 6 MB file shows a reason and makes no API calls | `⬜` |
 
-### R20: Search and entry pages `⬜`
+### R20: Search and entry pages `✅`
 
 _Front-end_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R20.1 | The search box calls `/api/v1/search` when the learner presses Enter or the search button, not while typing. Results are grouped by type and paged | Typing makes no request. Enter on `taberu` shows 食べる first | `⬜` |
-| R20.2 | Detail pages for words, kanji, names and sentences | Each has a shareable URL that loads directly | `⬜` |
-| R20.3 | Word pages show example sentences (R4) | 食べる's page lists sentences that contain it | `⬜` |
-| R20.4 | Errors and slow responses each show a clear state | A forced 500 shows an error message, not a blank page. A response delayed over 1 s shows a loading indicator | `⬜` |
-| R20.5 | `#words`, `#kanji`, `#names` and `#sentences` in the search box set `types=`. Any other `#tag` is sent as `tags=` (R7.5) (D112) | `食べる #sentences` sends `q=食べる&types=sentences`. `#slang やば` sends `q=やば&tags=slang` | `⬜` |
-| R20.6 | An empty result explains how the input was read (R7.6) and suggests other types or spellings | `tabenakatta` with no results shows "searched 食べる (negative + past) from たべなかった" | `⬜` |
-| R20.7 | The search box has a type selector (Vocabulary, Kanji/Radicals, Names, Sentences; none picked shows vocabulary + kanji), an Auto \| Japanese \| English toggle sent as `lang` (R7.7), and buttons for the drawing pad (R21.3) and the radical picker (R21.1) (D112, D115, D116) | Picking Names sends `types=names`. Picking English sends `lang=en`. A converted romaji search offers a one-click "search as English" | `⬜` |
+| R20.1 | The search box calls `/api/v1/search` when the learner presses Enter or the search button, not while typing. Results are grouped by type and paged | Typing makes no request. Enter on `taberu` shows 食べる first | `✅` |
+| R20.2 | Detail pages for words, kanji, names and sentences | Each has a shareable URL that loads directly | `✅` |
+| R20.3 | Word pages show example sentences (R4) | 食べる's page lists sentences that contain it | `✅` |
+| R20.4 | Errors and slow responses each show a clear state | A forced 500 shows an error message, not a blank page. A response delayed over 1 s shows a loading indicator | `✅` |
+| R20.5 | `#words`, `#kanji`, `#names` and `#sentences` in the search box set `types=`. Any other `#tag` is sent as `tags=` (R7.5) (D112) | `食べる #sentences` sends `q=食べる&types=sentences`. `#slang やば` sends `q=やば&tags=slang` | `✅` |
+| R20.6 | An empty result explains how the input was read (R7.6) and suggests other types or spellings | `tabenakatta` with no results shows "searched 食べる (negative + past) from たべなかった" | `✅` |
+| R20.7 | The search box has a type selector (Vocabulary, Kanji/Radicals, Names, Sentences; none picked shows vocabulary + kanji), an Auto \| Japanese \| English toggle sent as `lang` (R7.7), and buttons for the drawing pad (R21.3) and the radical picker (R21.1) (D112, D115, D116) | Picking Names sends `types=names`. Picking English sends `lang=en`. A converted romaji search offers a one-click "search as English" | `✅` |
 
-### R21: Kanji tools `⬜`
+### R21: Kanji tools `✅`
 
 _Front-end_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R21.1 | A radical picker, opened from a button beside the search box and grouped by stroke count (R2.4), runs a radical search (R2.2). Clicking a result inserts it into the search box (D115) | Picking 化 and 木 shows 休 and 体. Clicking 休 puts it in the search box, with no search until Enter | `⬜` |
-| R21.2 | Kanji pages show the stroke order from the KanjiVG paths | The strokes draw in order | `⬜` |
-| R21.3 | A drawing pad, opened from a button beside the search box, recognizes a drawn kanji in the browser with KanjiCanvas and lists candidates. Clicking one inserts it into the search box. No request is sent while drawing (was S3) (D114, D115) | Drawing 猫 lists 猫 among the first 10 candidates. Drawing makes no network request | `⬜` |
+| R21.1 | A radical picker, opened from a button beside the search box and grouped by stroke count (R2.4), runs a radical search (R2.2). Clicking a result inserts it into the search box (D115) | Picking 化 and 木 shows 休 and 体. Clicking 休 puts it in the search box, with no search until Enter | `✅` |
+| R21.2 | Kanji pages show the stroke order from the KanjiVG paths | The strokes draw in order | `✅` |
+| R21.3 | A drawing pad, opened from a button beside the search box, recognizes a drawn kanji in the browser with KanjiCanvas and lists candidates. Clicking one inserts it into the search box. No request is sent while drawing (was S3) (D114, D115) | Drawing 猫 lists 猫 among the first 10 candidates. Drawing makes no network request | `✅` |
 
 ### R22: Search history on the device `⬜`
 
@@ -287,14 +287,14 @@ _Front-end_
 | R23.2 | Manage lists, and add an entry from any detail page (R17) | "Add to list" on a word, kanji, name or sentence page saves it | `⬜` |
 | R23.3 | Import and export from a list page (R18, R19), showing unmatched rows | The import report lists unmatched rows | `⬜` |
 
-### R24: Learning extras `⬜`
+### R24: Learning extras `✅`
 
 _Front-end_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R24.1 | Furigana above kanji on word and sentence pages (R9), with an on/off toggle | Toggling hides and shows the readings | `⬜` |
-| R24.2 | Word of the day on the home page (R10) | The home page shows the day's word | `⬜` |
+| R24.1 | Furigana above kanji on word and sentence pages (R9), with an on/off toggle | Toggling hides and shows the readings | `✅` |
+| R24.2 | Word of the day on the home page (R10) | The home page shows the day's word | `✅` |
 
 ### R25: About page `⬜`
 
@@ -304,45 +304,45 @@ _Front-end_
 |----|-------------|----------------------|--------|
 | R25.1 | An about page credits every data source with its licence, plus contact information | It lists EDRDG (JMdict, JMnedict, KanjiDic2, RADKFILE), KanjiVG, Tatoeba, JmdictFurigana, OpenJLPT and KanjiCanvas, with licence links | `⬜` |
 
-### R26: Cross-links between pages `⬜`
+### R26: Cross-links between pages `✅`
 
 _Front-end_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R26.1 | A word page lists each kanji in its writing, linked to the kanji page | 日本語 links 日, 本 and 語 | `⬜` |
-| R26.2 | A kanji page lists common words that use it (R1.5) | 猫's page lists 猫 | `⬜` |
-| R26.3 | A name page links each kanji in its writings | 田中 links 田 and 中 | `⬜` |
-| R26.4 | A sentence page links each of its words to the word page (R4.5) | Clicking 食べ in seed sentence 170682 opens 食べる | `⬜` needs R4.5 |
+| R26.1 | A word page lists each kanji in its writing, linked to the kanji page | 日本語 links 日, 本 and 語 | `✅` |
+| R26.2 | A kanji page lists common words that use it (R1.5) | 猫's page lists 猫 | `✅` |
+| R26.3 | A name page links each kanji in its writings | 田中 links 田 and 中 | `✅` |
+| R26.4 | A sentence page links each of its words to the word page (R4.5) | Clicking 食べ in seed sentence 170682 opens 食べる | `✅` |
 
-### R27: Retire entries removed upstream `🔵`
-
-| ID | Requirement | Acceptance criterion | Status |
-|----|-------------|----------------------|--------|
-| R27.1 | An entry whose key disappears from a changed file is retired: its ES document is deleted and its Postgres row gets `retired_at`; the row and its children stay. | _None stated._ | `🔵` |
-| R27.2 | If a retired entry's key comes back, the row is un-retired and re-indexed. | _None stated._ | `🔵` |
-| R27.3 | Retirement happens only at the end of a fully successful changed-file run; a failed run or a hash-skip retires nothing. | _None stated._ | `🔵` |
-| R27.4 | Guard `updater.<feedId>.retire-guard` (default `0.98`) is the smallest share of active entries a run may leave active; a file below it retires nothing and logs a WARN, while its upserts still apply. | A file leaving fewer than 98% of entries active retires nothing and logs a WARN. | `🔵` |
-| R27.5 | Every changed-file run logs the would-retire count. | _None stated._ | `🔵` |
-| R27.6 | ES deletes go before the Postgres update, so a failed update is redone next run. | _None stated._ | `🔵` |
-| R27.7 | Kanji: a sub-source that drops a character deletes only its own data; the row is retired once no sub-source has it. | _None stated._ | `🔵` |
-| R27.8 | A spoke retires only its own source's rows (Tatoeba: `source = 'tanaka-corpus'`). | _None stated._ | `🔵` |
-
-### R28: Run feeds `🔵`
+### R27: Retire entries removed upstream `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R28.1 | A run is started by the cron (`0 0 3 * * *`, UTC in the container), by the admin API, or on startup (`docker` profile only). | _None stated._ | `🔵` |
-| R28.2 | Admin-API and startup runs share one background thread, so they queue; the cron uses the scheduler thread. | _None stated._ | `🔵` |
-| R28.3 | Per feed: download, hash, and skip if the hash is unchanged; otherwise parse, upsert every entry under its stable key, and index the searched ones. | _None stated._ | `🔵` |
-| R28.4 | Re-running is safe: the same file gives the same rows. | The same file run twice gives the same rows. | `🔵` |
+| R27.1 | An entry whose key disappears from a changed file is retired: its ES document is deleted and its Postgres row gets `retired_at`; the row and its children stay. | _None stated._ | `✅` |
+| R27.2 | If a retired entry's key comes back, the row is un-retired and re-indexed. | _None stated._ | `✅` |
+| R27.3 | Retirement happens only at the end of a fully successful changed-file run; a failed run or a hash-skip retires nothing. | _None stated._ | `✅` |
+| R27.4 | Guard `updater.<feedId>.retire-guard` (default `0.98`) is the smallest share of active entries a run may leave active; a file below it retires nothing and logs a WARN, while its upserts still apply. | A file leaving fewer than 98% of entries active retires nothing and logs a WARN. | `✅` |
+| R27.5 | Every changed-file run logs the would-retire count. | _None stated._ | `✅` |
+| R27.6 | ES deletes go before the Postgres update, so a failed update is redone next run. | _None stated._ | `✅` |
+| R27.7 | Kanji: a sub-source that drops a character deletes only its own data; the row is retired once no sub-source has it. | _None stated._ | `✅` |
+| R27.8 | A spoke retires only its own source's rows (Tatoeba: `source = 'tanaka-corpus'`). | _None stated._ | `✅` |
 
-### R29: Data the dictionary service needs `🟡`
+### R28: Run feeds `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R29.1 | kuromoji + ICU multi-fields on `vocab` and `example-sentence` (keyword exact, tokenized, edge-ngram prefix), plus a keyword subfield on `glosses` so English gets an exact match; needs an ES image with the plugins. | _None stated._ | `⬜` |
-| R29.2 | Parse and store JMdict `<field>` (subject) and `<dial>` (dialect) tags on `Sense`, like misc, with order columns; re-import. | _None stated._ | `⬜` |
+| R28.1 | A run is started by the cron (`0 0 3 * * *`, UTC in the container), by the admin API, or on startup (`docker` profile only). | _None stated._ | `✅` |
+| R28.2 | Admin-API and startup runs share one background thread, so they queue; the cron uses the scheduler thread. | _None stated._ | `✅` |
+| R28.3 | Per feed: download, hash, and skip if the hash is unchanged; otherwise parse, upsert every entry under its stable key, and index the searched ones. | _None stated._ | `✅` |
+| R28.4 | Re-running is safe: the same file gives the same rows. | The same file run twice gives the same rows. | `✅` |
+
+### R29: Data the dictionary service needs `✅`
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R29.1 | kuromoji + ICU multi-fields on `vocab` and `example-sentence` (keyword exact, tokenized, edge-ngram prefix), plus a keyword subfield on `glosses` so English gets an exact match; needs an ES image with the plugins. | _None stated._ | `✅` |
+| R29.2 | Parse and store JMdict `<field>` (subject) and `<dial>` (dialect) tags on `Sense`, like misc, with order columns; re-import. | _None stated._ | `✅` |
 | R29.3 | Index each vocab sense's POS and misc codes on the `vocab` ES document, for the service's `tags=` filter; re-import. Built in the service's phase 03 task 05. | _None stated._ | `✅` |
 
 ## Stretch
@@ -422,25 +422,25 @@ _None._
 
 _Retired 2026-11-23: N3.1, N3.2 and N3.4 moved into S22; N3.3 moved to the front-end as N4.4._
 
-### N4: Front-end `⬜`
+### N4: Front-end `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| N4.1 | WCAG 2.1 AA | Search, results and lists work keyboard-only. Contrast is ≥ 4.5:1. Japanese text has `lang="ja"`. No axe violations at AA | `⬜` |
-| N4.2 | Works on the latest two versions of Chrome, Firefox, Safari and Edge, from 360 px wide | A manual check at 360 px shows no horizontal scroll | `⬜` |
-| N4.3 | Fast first load | The search page is interactive in < 3 s on a throttled 4G profile | `⬜` |
+| N4.1 | WCAG 2.1 AA | Search, results and lists work keyboard-only. Contrast is ≥ 4.5:1. Japanese text has `lang="ja"`. No axe violations at AA | `✅` |
+| N4.2 | Works on the latest two versions of Chrome, Firefox, Safari and Edge, from 360 px wide | A manual check at 360 px shows no horizontal scroll | `✅` |
+| N4.3 | Fast first load | The search page is interactive in < 3 s on a throttled 4G profile | `✅` |
 | N4.4 | Exporting is quick (was N3.3) | A 1,000-entry list exports in < 10 s in the browser | `⬜` |
-| N4.5 | The UI is English only, with every string in one place | No UI string literal outside the strings file (lint rule) | `⬜` |
+| N4.5 | The UI is English only, with every string in one place | No UI string literal outside the strings file (lint rule) | `✅` |
 
-### N5: Whole application `⬜`
+### N5: Whole application `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | N5.1 | 99% monthly availability for the front-end and the dictionary service | Uptime check: ≤ 7.3 h downtime per month | `⬜` |
 | N5.2 | Abusive traffic is rate-limited at the edge (D8), sized for fewer than 100 daily users | Requests over the limit get 429 | `⬜` |
-| N5.3 | Data licences are honoured: only open sources (U12), with attribution (R25.1) | Every source in the about page is listed with its licence | `⬜` |
-| N5.4 | Every repo follows the docs system (D103, U10) | Each repo has CLAUDE.md, README and docs within budget | `⬜` |
-| N5.5 | Unverified code is visible as unverified | Features built without Docker carry `🔵` until checked on seed or full data | `⬜` |
+| N5.3 | Data licences are honoured: only open sources (U12), with attribution (R25.1) | Every source in the about page is listed with its licence | `✅` |
+| N5.4 | Every repo follows the docs system (D103, U10) | Each repo has CLAUDE.md, README and docs within budget | `✅` |
+| N5.5 | Unverified code is visible as unverified | Features built without Docker carry `🔵` until checked on seed or full data | `✅` |
 | N5.6 | Hosting stays within the budget | The monthly AWS + ES bill is ≤ $200 (tentative, O4) | `⬜` |
 
 _Skipped areas:_ usability: covered by the front-end requirements and N4.1, data retention: the server keeps no user data in the first release (D94).

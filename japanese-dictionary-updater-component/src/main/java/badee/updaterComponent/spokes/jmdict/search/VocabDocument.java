@@ -5,24 +5,37 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.elasticsearch.annotations.Document;
 import org.springframework.data.elasticsearch.annotations.Field;
 import org.springframework.data.elasticsearch.annotations.FieldType;
+import org.springframework.data.elasticsearch.annotations.InnerField;
+import org.springframework.data.elasticsearch.annotations.MultiField;
+import org.springframework.data.elasticsearch.annotations.Setting;
 
 /**
  * Write-only Elasticsearch mirror of a JMdict entry, denormalized for the
  * separate search application to query. This app never reads from it.
  */
 @Document(indexName = "vocab")
+@Setting(settingPath = "elasticsearch/analysis.json")
 public class VocabDocument {
 
 	@Id
 	private String id;
 
-	@Field(type = FieldType.Keyword)
+	@MultiField(mainField = @Field(type = FieldType.Keyword), otherFields = {
+			@InnerField(suffix = "tokenized", type = FieldType.Text, analyzer = "ja_tokenized"),
+			@InnerField(suffix = "prefix", type = FieldType.Text, analyzer = "prefix_index", searchAnalyzer = "prefix_search")})
 	private List<String> kanji;
 
-	@Field(type = FieldType.Keyword)
+	@MultiField(mainField = @Field(type = FieldType.Keyword), otherFields = {
+			@InnerField(suffix = "tokenized", type = FieldType.Text, analyzer = "ja_tokenized"),
+			@InnerField(suffix = "prefix", type = FieldType.Text, analyzer = "prefix_index", searchAnalyzer = "prefix_search"),
+			// Whole reading with katakana folded to hiragana: the exact kana-variant match (D14).
+			@InnerField(suffix = "kana", type = FieldType.Text, analyzer = "kana_keyword")})
 	private List<String> readings;
 
-	@Field(type = FieldType.Text)
+	@MultiField(mainField = @Field(type = FieldType.Text), otherFields = {
+			@InnerField(suffix = "keyword", type = FieldType.Keyword, ignoreAbove = 256),
+			// The gloss without a leading "to " or a trailing parenthetical, lowercased: the exact-gloss tier (R1.4).
+			@InnerField(suffix = "exact", type = FieldType.Keyword, normalizer = "gloss_exact")})
 	private List<String> glosses;
 
 	@Field(type = FieldType.Boolean)

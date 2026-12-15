@@ -85,7 +85,7 @@ public class SearchController {
 				parsed.add(CandidateType.valueOf(type.strip().toUpperCase(Locale.ROOT)));
 			}
 			catch (IllegalArgumentException e) {
-				throw new InvalidSearchRequestException("Unknown type '" + type + "'. Use vocabulary, kanji or names.");
+				throw new InvalidSearchRequestException("Unknown type '" + type + "'. Use vocabulary, kanji, names or sentences.");
 			}
 		}
 		return parsed;
