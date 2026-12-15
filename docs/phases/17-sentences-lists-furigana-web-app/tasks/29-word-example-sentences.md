@@ -6,7 +6,7 @@
 
 **Covers:** R20.3
 
-**Status:** `⬜` ready
+**Status:** `✅` verified (branch `phase/17-sentences-lists-furigana-web-app`)
 
-- [ ] The 食べる page lists sentences that contain it
-- [ ] A word with no sentences shows an empty state
+- [x] The 食べる page lists sentences that contain it
+- [x] A word with no sentences shows an empty state

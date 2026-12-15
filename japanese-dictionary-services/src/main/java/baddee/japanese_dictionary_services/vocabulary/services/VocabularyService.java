@@ -23,13 +23,16 @@ import baddee.japanese_dictionary_services.vocabulary.integration.VocabSearchCli
 public class VocabularyService implements VocabularyApi {
 
 	private final VocabEntryReader reader;
+	private final baddee.japanese_dictionary_services.vocabulary.repository.VocabularyRepository repository;
 	private final VocabSearchClient searchClient;
 
 	/** Known tag codes; refreshed from Postgres when a tag is not in it, so a new code is picked up. */
 	private volatile Set<String> knownTags = Set.of();
 
-	public VocabularyService(VocabEntryReader reader, VocabSearchClient searchClient) {
+	public VocabularyService(VocabEntryReader reader, VocabSearchClient searchClient,
+			baddee.japanese_dictionary_services.vocabulary.repository.VocabularyRepository repository) {
 		this.reader = reader;
+		this.repository = repository;
 		this.searchClient = searchClient;
 	}
 
@@ -48,6 +51,19 @@ public class VocabularyService implements VocabularyApi {
 		Page<VocabCandidate> candidates = searchClient.findContainingKanji(kanji, pageable);
 		List<Long> ids = candidates.getContent().stream().map(VocabCandidate::entSeq).toList();
 		return new PageImpl<>(reader.findAllByEntSeq(ids), pageable, candidates.getTotalElements());
+	}
+
+	@Override
+	@org.springframework.transaction.annotation.Transactional(readOnly = true)
+	public long countCommon() {
+		return repository.countActiveCommon();
+	}
+
+	@Override
+	@org.springframework.transaction.annotation.Transactional(readOnly = true)
+	public Optional<VocabCandidate> findCommonAt(long index) {
+		return repository.findActiveCommonEntSeqAt(index)
+				.map(id -> new VocabCandidate(id, baddee.japanese_dictionary_services.vocabulary.MatchTier.EXACT, true));
 	}
 
 	@Override

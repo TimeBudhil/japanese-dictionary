@@ -31,6 +31,8 @@ import baddee.japanese_dictionary_services.search.models.InputKind;
 import baddee.japanese_dictionary_services.search.models.Lang;
 import baddee.japanese_dictionary_services.search.models.MatchTier;
 import baddee.japanese_dictionary_services.search.models.SearchInput;
+import baddee.japanese_dictionary_services.sentences.SentenceDetail;
+import baddee.japanese_dictionary_services.sentences.SentencesApi;
 import baddee.japanese_dictionary_services.vocabulary.VocabCandidate;
 import baddee.japanese_dictionary_services.vocabulary.VocabEntryDetail;
 import baddee.japanese_dictionary_services.vocabulary.VocabularyApi;
@@ -55,13 +57,16 @@ public class SearchService {
 	private final VocabularyApi vocabulary;
 	private final KanjiApi kanji;
 	private final NamesApi names;
+	private final SentencesApi sentences;
 
-	SearchService(InputReader inputReader, ParsingApi parsing, VocabularyApi vocabulary, KanjiApi kanji, NamesApi names) {
+	SearchService(InputReader inputReader, ParsingApi parsing, VocabularyApi vocabulary, KanjiApi kanji, NamesApi names,
+			SentencesApi sentences) {
 		this.inputReader = inputReader;
 		this.parsing = parsing;
 		this.vocabulary = vocabulary;
 		this.kanji = kanji;
 		this.names = names;
+		this.sentences = sentences;
 	}
 
 	/**
@@ -99,7 +104,7 @@ public class SearchService {
 		List<Candidate> candidates = listed.getContent().stream().map(SearchService::vocabCandidate).toList();
 		int from = (int) Math.min(pageable.getOffset(), candidates.size());
 		List<Candidate> slice = candidates.subList(from, Math.min(from + pageable.getPageSize(), candidates.size()));
-		Page<SearchHit> page = new PageImpl<>(load(slice, Map.of()), pageable, listed.getTotalElements());
+		Page<SearchHit> page = new PageImpl<>(load(slice, Map.of(), Map.of()), pageable, listed.getTotalElements());
 		return new SearchResult(page, InputReport.none());
 	}
 
@@ -109,7 +114,7 @@ public class SearchService {
 		int from = (int) Math.min(pageable.getOffset(), candidates.size());
 		List<Candidate> slice = candidates.subList(from, Math.min(from + pageable.getPageSize(), candidates.size()));
 		long total = Math.max(found.total, candidates.size());
-		Page<SearchHit> page = new PageImpl<>(load(slice, found.kanjiById), pageable, total);
+		Page<SearchHit> page = new PageImpl<>(load(slice, found.kanjiById, found.sentenceById), pageable, total);
 		return new SearchResult(page, report);
 	}
 
@@ -138,6 +143,14 @@ public class SearchService {
 		if (types.contains(CandidateType.NAMES)) {
 			Page<NameCandidate> hits = names.findCandidates(spelling, PageRequest.of(0, limit));
 			hits.forEach(c -> found.add(nameCandidate(c)));
+			found.total += hits.getTotalElements();
+		}
+		if (types.contains(CandidateType.SENTENCES)) { // only when asked for (D159)
+			Page<SentenceDetail> hits = sentences.searchText(spelling, PageRequest.of(0, limit));
+			for (SentenceDetail s : hits) {
+				found.sentenceById.put(s.id(), s);
+				found.add(new Candidate(CandidateType.SENTENCES, String.valueOf(s.id()), sentenceTier(s, spelling), false, null));
+			}
 			found.total += hits.getTotalElements();
 		}
 		return found;
@@ -176,6 +189,7 @@ public class SearchService {
 	private static final class Found {
 		final List<Candidate> candidates = new ArrayList<>();
 		final Map<String, KanjiSummary> kanjiById = new HashMap<>();
+		final Map<Long, SentenceDetail> sentenceById = new HashMap<>();
 		final List<InputReport.Tried> tried = new ArrayList<>();
 		long total;
 
@@ -202,14 +216,16 @@ public class SearchService {
 				}
 			}
 			kanjiById.putAll(other.kanjiById);
+			sentenceById.putAll(other.sentenceById);
 			tried.addAll(other.tried);
 		}
 	}
 
-	private List<SearchHit> load(List<Candidate> slice, Map<String, KanjiSummary> kanjiById) {
+	private List<SearchHit> load(List<Candidate> slice, Map<String, KanjiSummary> kanjiById,
+			Map<Long, SentenceDetail> sentenceById) {
 		Map<CandidateType, List<Long>> ids = new EnumMap<>(CandidateType.class);
 		for (Candidate c : slice) {
-			if (c.type() != CandidateType.KANJI) {
+			if (c.type() == CandidateType.VOCABULARY || c.type() == CandidateType.NAMES) {
 				ids.computeIfAbsent(c.type(), t -> new ArrayList<>()).add(Long.valueOf(c.id()));
 			}
 		}
@@ -226,6 +242,7 @@ public class SearchService {
 				case VOCABULARY -> words.get(Long.valueOf(c.id()));
 				case KANJI -> kanjiById.get(c.id());
 				case NAMES -> nameById.get(Long.valueOf(c.id()));
+				case SENTENCES -> sentenceById.get(Long.valueOf(c.id()));
 			};
 			if (result != null) { // an id in Elasticsearch but not in Postgres is skipped
 				hits.add(new SearchHit(c.type(), result));
@@ -249,6 +266,28 @@ public class SearchService {
 			case PREFIX -> MatchTier.PREFIX;
 			case PARTIAL -> MatchTier.PARTIAL;
 		};
+	}
+
+	/**
+	 * Tier of a sentence for the query: the whole text equals it (EXACT), starts with it (PREFIX) or
+	 * only contains it (PARTIAL), on the Japanese or the English text, ignoring case (D159).
+	 */
+	private static MatchTier sentenceTier(SentenceDetail s, String query) {
+		String q = query.strip().toLowerCase(Locale.ROOT);
+		MatchTier best = MatchTier.PARTIAL;
+		for (String text : new String[] { s.japanese(), s.english() }) {
+			if (text == null) {
+				continue;
+			}
+			String t = text.strip().toLowerCase(Locale.ROOT);
+			if (t.equals(q)) {
+				return MatchTier.EXACT;
+			}
+			if (t.startsWith(q)) {
+				best = MatchTier.PREFIX;
+			}
+		}
+		return best;
 	}
 
 	/** Explicit, so a renamed or added tier in {@code names} fails to compile here. */

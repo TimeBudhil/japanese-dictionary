@@ -23,6 +23,8 @@ import baddee.japanese_dictionary_services.search.models.CandidateType;
 import baddee.japanese_dictionary_services.search.models.InputKind;
 import baddee.japanese_dictionary_services.search.models.Lang;
 import baddee.japanese_dictionary_services.search.models.SearchInput;
+import baddee.japanese_dictionary_services.sentences.SentenceDetail;
+import baddee.japanese_dictionary_services.sentences.SentencesApi;
 import baddee.japanese_dictionary_services.vocabulary.MatchTier;
 import baddee.japanese_dictionary_services.vocabulary.VocabCandidate;
 import baddee.japanese_dictionary_services.vocabulary.VocabEntryDetail;
@@ -35,8 +37,9 @@ class SearchServiceTests {
 	private final InputReader inputReader = mock(InputReader.class);
 	private final ParsingApi parsing = mock(ParsingApi.class);
 	private final VocabularyApi vocabulary = mock(VocabularyApi.class);
+	private final SentencesApi sentences = mock(SentencesApi.class);
 	private final SearchService service = new SearchService(inputReader, parsing, vocabulary, mock(KanjiApi.class),
-			mock(NamesApi.class));
+			mock(NamesApi.class), sentences);
 
 	@Test
 	void anEntryReachedByTwoDeinflectionCandidatesIsCountedOnce() {
@@ -58,5 +61,22 @@ class SearchServiceTests {
 
 		assertThat(result.page().getContent()).hasSize(1);
 		assertThat(result.page().getTotalElements()).isEqualTo(1);
+	}
+
+	@Test
+	void sentencesAreRankedByMatchTierNotByTheirOrderFromTheSentencesApi() {
+		when(inputReader.read("eat", Lang.AUTO)).thenReturn(new SearchInput("eat", InputType.ENGLISH, "eat",
+				InputKind.ENGLISH, List.of(), false));
+		SentenceDetail partial = new SentenceDetail(1, "もっと食べる。", "You should eat more fruit.");
+		SentenceDetail prefix = new SentenceDetail(2, "食べる。", "Eat more.");
+		SentenceDetail exact = new SentenceDetail(3, "食べる。", "eat");
+		when(sentences.searchText(eq("eat"), any()))
+				.thenReturn(new PageImpl<>(List.of(partial, prefix, exact)));
+
+		var result = service.search("eat", Lang.AUTO, EnumSet.of(CandidateType.SENTENCES), List.of(),
+				PageRequest.of(0, 10));
+
+		assertThat(result.page().getContent()).extracting(h -> ((SentenceDetail) h.result()).id())
+				.containsExactly(3L, 2L, 1L);
 	}
 }

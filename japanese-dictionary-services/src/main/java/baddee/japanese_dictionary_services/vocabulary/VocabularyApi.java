@@ -78,4 +78,14 @@ public interface VocabularyApi {
 	 * @throws VocabPageTooDeepException (400) if the page ends past the first 10,000 hits
 	 */
 	Page<VocabCandidate> findCommonCandidates(Pageable pageable);
+
+	/** How many active (not retired) words JMdict marks as common. Read from Postgres. */
+	long countCommon();
+
+	/**
+	 * The active common word at zero-based {@code index} in id order (the order of
+	 * {@link #findCommonCandidates}), or empty if the index is out of range. Read from Postgres, so
+	 * unlike paging it has no 10,000-hit limit.
+	 */
+	Optional<VocabCandidate> findCommonAt(long index);
 }

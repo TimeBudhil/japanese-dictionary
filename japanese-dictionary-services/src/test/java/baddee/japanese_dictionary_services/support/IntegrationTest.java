@@ -80,6 +80,11 @@ public abstract class IntegrationTest {
 		loadElasticsearchSeed();
 	}
 
+	/** Base URL of the shared Elasticsearch container, for tests that change the index the way the updater does. */
+	protected static String elasticsearchUrl() {
+		return "http://" + elasticsearch.getHttpHostAddress();
+	}
+
 	@DynamicPropertySource
 	static void containers(DynamicPropertyRegistry registry) {
 		registry.add("spring.datasource.url", postgres::getJdbcUrl);

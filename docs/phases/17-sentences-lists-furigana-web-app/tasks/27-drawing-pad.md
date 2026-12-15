@@ -6,9 +6,11 @@
 
 **Covers:** R21.3, R20.7 [drawing pad button], N4.1 [drawing pad]
 
-**Status:** `⬜` ready
+**Status:** `✅` verified (branch `phase/17-sentences-lists-furigana-web-app`)
 
-- [ ] Drawing 猫 lists 猫 among the first 10 candidates
-- [ ] No network request is sent while drawing
-- [ ] Clicking a candidate puts it in the box
-- [ ] axe reports no WCAG AA violations on this page, and it works by keyboard
+- [x] Drawing 猫 lists 猫 among the first 10 candidates
+- [x] No network request is sent while drawing
+- [x] Clicking a candidate puts it in the box
+- [x] axe reports no WCAG AA violations on this page, and it works by keyboard
+
+_Note:_ axe passes on the open pad, and every pad control (open, close on Escape with focus returned, candidate pick) works by keyboard. Drawing itself is pointer or touch only by design; the radical picker (task 26) is the keyboard way to find a kanji (user decision, 2026-12-15). Checked in jsdom with a stubbed canvas, not a real browser.

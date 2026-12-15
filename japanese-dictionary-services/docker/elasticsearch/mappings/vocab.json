@@ -3,19 +3,121 @@
     "index": {
       "number_of_shards": 1,
       "number_of_replicas": 0,
-      "refresh_interval": "1s"
+      "refresh_interval": "1s",
+      "max_ngram_diff": 20
+    },
+    "analysis": {
+      "tokenizer": {
+        "edge_prefix_tokenizer": {
+          "type": "edge_ngram",
+          "min_gram": 1,
+          "max_gram": 20,
+          "token_chars": [
+            "letter",
+            "digit"
+          ]
+        }
+      },
+      "analyzer": {
+        "ja_tokenized": {
+          "type": "custom",
+          "char_filter": [
+            "icu_normalizer",
+            "kuromoji_iteration_mark"
+          ],
+          "tokenizer": "kuromoji_tokenizer",
+          "filter": [
+            "kuromoji_baseform",
+            "kuromoji_part_of_speech",
+            "cjk_width",
+            "lowercase"
+          ]
+        },
+        "prefix_index": {
+          "type": "custom",
+          "char_filter": [
+            "icu_normalizer"
+          ],
+          "tokenizer": "edge_prefix_tokenizer",
+          "filter": [
+            "lowercase"
+          ]
+        },
+        "prefix_search": {
+          "type": "custom",
+          "char_filter": [
+            "icu_normalizer"
+          ],
+          "tokenizer": "standard",
+          "filter": [
+            "lowercase"
+          ]
+        }
+      }
     }
   },
   "mappings": {
     "properties": {
-      "_class": { "type": "keyword", "index": false, "doc_values": false },
-      "id": { "type": "text", "fields": { "keyword": { "type": "keyword", "ignore_above": 256 } } },
-      "kanji": { "type": "keyword" },
-      "readings": { "type": "keyword" },
-      "glosses": { "type": "text" },
-      "pos": { "type": "keyword" },
-      "misc": { "type": "keyword" },
-      "common": { "type": "boolean" }
+      "_class": {
+        "type": "keyword",
+        "index": false,
+        "doc_values": false
+      },
+      "id": {
+        "type": "text",
+        "fields": {
+          "keyword": {
+            "type": "keyword",
+            "ignore_above": 256
+          }
+        }
+      },
+      "kanji": {
+        "type": "keyword",
+        "fields": {
+          "tokenized": {
+            "type": "text",
+            "analyzer": "ja_tokenized"
+          },
+          "prefix": {
+            "type": "text",
+            "analyzer": "prefix_index",
+            "search_analyzer": "prefix_search"
+          }
+        }
+      },
+      "readings": {
+        "type": "keyword",
+        "fields": {
+          "tokenized": {
+            "type": "text",
+            "analyzer": "ja_tokenized"
+          },
+          "prefix": {
+            "type": "text",
+            "analyzer": "prefix_index",
+            "search_analyzer": "prefix_search"
+          }
+        }
+      },
+      "glosses": {
+        "type": "text",
+        "fields": {
+          "keyword": {
+            "type": "keyword",
+            "ignore_above": 256
+          }
+        }
+      },
+      "pos": {
+        "type": "keyword"
+      },
+      "misc": {
+        "type": "keyword"
+      },
+      "common": {
+        "type": "boolean"
+      }
     }
   }
 }

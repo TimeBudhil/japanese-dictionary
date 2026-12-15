@@ -1,13 +1,203 @@
 import { API_BASE } from './config'
+import type { SearchParams } from './searchQuery'
 
-export interface SearchResponse {
-  totalElements: number
+export interface VocabEntry {
+  entSeq: number
+  common: boolean
+  kanji: string[]
+  readings: string[]
+  senses: { glosses: string[]; partsOfSpeech: string[]; miscTags: string[] }[]
 }
 
-export async function search(q: string): Promise<SearchResponse> {
+export interface KanjiSummary {
+  character: string
+  onyomi: string[]
+  kunyomi: string[]
+  meanings: string[]
+  strokeCount: number | null
+  grade: number | null
+  joyo: boolean
+  frequency: number | null
+}
+
+export interface NameEntry {
+  entSeq: number
+  kanji: string[]
+  readings: string[]
+  nameTypes: string[]
+  translations: string[]
+}
+
+export type SearchHit =
+  | { type: 'vocabulary'; result: VocabEntry }
+  | { type: 'kanji'; result: KanjiSummary }
+  | { type: 'names'; result: NameEntry }
+
+export interface DeinflectionTried {
+  form: string
+  chain: string[]
+  wordClass: string
+  matches: string[]
+}
+
+/** How the input was read (R7.6). The text fields are null for a tags-only request. */
+export interface InputReport {
+  typed: string | null
+  inputType: string | null
+  normalized: string | null
+  alternativesTried: string[]
+  englishAlternative: string | null
+  deinflected: DeinflectionTried[]
+}
+
+export interface SearchResponse {
+  content: SearchHit[]
+  page: { size: number; number: number; totalElements: number; totalPages: number }
+  input: InputReport
+}
+
+export async function search(params: Partial<SearchParams> & { q: string }, page = 0): Promise<SearchResponse> {
+  const { q, types = [], tags = [], lang = 'auto' } = params
   const url = new URL('/api/v1/search', API_BASE)
-  url.searchParams.set('q', q)
+  if (q) url.searchParams.set('q', q)
+  types.forEach((t) => url.searchParams.append('types', t))
+  tags.forEach((t) => url.searchParams.append('tags', t))
+  if (lang !== 'auto') url.searchParams.set('lang', lang)
+  if (page > 0) url.searchParams.set('page', String(page))
   const res = await fetch(url)
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return (await res.json()) as SearchResponse
+}
+
+export interface SentenceSegment {
+  surface: string
+  dictionaryForm: string
+  reading: string
+  entSeq: number | null
+}
+
+export interface Sentence {
+  id: number
+  japanese: string
+  english: string | null
+  segments: SentenceSegment[]
+}
+
+/** Returns null when the sentence does not exist (404). */
+export async function getSentence(id: string): Promise<Sentence | null> {
+  const res = await fetch(new URL(`/api/v1/sentences/${encodeURIComponent(id)}`, API_BASE))
+  if (res.status === 404) return null
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return (await res.json()) as Sentence
+}
+
+export interface VocabSense {
+  glosses: string[]
+  partsOfSpeech: string[]
+  miscTags: string[]
+}
+
+export interface VocabEntryDetail {
+  entSeq: number
+  common: boolean
+  kanji: string[]
+  readings: string[]
+  senses: VocabSense[]
+}
+
+export async function getWord(id: string): Promise<VocabEntryDetail> {
+  const url = new URL(`/api/v1/vocabulary/${encodeURIComponent(id)}`, API_BASE)
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return (await res.json()) as VocabEntryDetail}
+
+export interface NameDetail {
+  entSeq: number
+  kanji: string[]
+  readings: string[]
+  nameTypes: string[]
+  translations: string[]
+}
+
+export async function getName(id: string): Promise<NameDetail> {
+  const res = await fetch(new URL(`/api/v1/names/${encodeURIComponent(id)}`, API_BASE))
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return (await res.json()) as NameDetail
+}
+
+export interface KanjiDetail {
+  character: string
+  meanings: string[]
+  onyomi: string[]
+  kunyomi: string[]
+  strokePaths: string[]
+}
+
+export async function getKanji(char: string): Promise<KanjiDetail> {
+  const res = await fetch(new URL(`/api/v1/kanji/${encodeURIComponent(char)}`, API_BASE))
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return (await res.json()) as KanjiDetail
+}
+
+/** Active words whose writing contains the kanji, common first (R1.5). */
+export async function getWordsUsingKanji(char: string): Promise<VocabEntryDetail[]> {
+  const url = new URL('/api/v1/vocabulary', API_BASE)
+  url.searchParams.set('containsKanji', char)
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return ((await res.json()) as { content: VocabEntryDetail[] }).content
+}
+
+export interface SentenceSummary {
+  id: number
+  japanese: string
+  english: string | null
+}
+
+/** Active sentences that list the headword, good examples first (R4.2, D97); first page only. */
+export async function getSentencesForWord(word: string): Promise<SentenceSummary[]> {
+  const url = new URL('/api/v1/sentences', API_BASE)
+  url.searchParams.set('word', word)
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return ((await res.json()) as { content: SentenceSummary[] }).content
+}
+
+export interface Radical {
+  character: string
+  kanjiCount: number
+}
+
+export interface RadicalGroup {
+  strokeCount: number
+  radicals: Radical[]
+}
+
+/** All radicals grouped by stroke count (R2.4). */
+export async function getRadicals(): Promise<RadicalGroup[]> {
+  const res = await fetch(new URL('/api/v1/radicals', API_BASE))
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return (await res.json()) as RadicalGroup[]
+}
+
+/** Kanji containing every given radical (R2.2). */
+export async function searchByRadicals(radicals: string[]): Promise<KanjiSummary[]> {
+  const url = new URL('/api/v1/kanji', API_BASE)
+  for (const r of radicals) url.searchParams.append('radicals', r)
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return ((await res.json()) as { content: KanjiSummary[] }).content
+}
+
+/** The word of the day: a vocabulary candidate (entry id, match tier, common flag) (R10.1). */
+export interface VocabCandidate {
+  entSeq: number
+  tier: string
+  common: boolean
+}
+
+export async function getWordOfTheDay(): Promise<VocabCandidate> {
+  const res = await fetch(new URL('/api/v1/lists/word-of-the-day', API_BASE))
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return (await res.json()) as VocabCandidate
 }
