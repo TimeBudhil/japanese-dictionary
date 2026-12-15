@@ -107,6 +107,32 @@ public interface KanjiRepository extends Repository<Kanji, String> {
 			Pageable pageable);
 
 	/**
+	 * Active kanji for a premade list: each non-null criterion must hold ({@code joyoOnly} and
+	 * {@code rankedOnly} only when true). Most frequent first (unranked last), then character.
+	 */
+	@Query(value = """
+			select k from Kanji k
+			where k.retiredAt is null and k.codepoint is not null
+			  and (:grade is null or k.grade = :grade)
+			  and (:jlpt is null or k.jlpt = :jlpt)
+			  and (:joyoOnly = false or k.joyo = true)
+			  and (:rankedOnly = false or k.frequency is not null)
+			order by k.frequency asc nulls last, k.character asc""",
+			countQuery = """
+			select count(k) from Kanji k
+			where k.retiredAt is null and k.codepoint is not null
+			  and (:grade is null or k.grade = :grade)
+			  and (:jlpt is null or k.jlpt = :jlpt)
+			  and (:joyoOnly = false or k.joyo = true)
+			  and (:rankedOnly = false or k.frequency is not null)""")
+	Page<Kanji> findActiveForList(
+			@Param("grade") Integer grade,
+			@Param("jlpt") Integer jlpt,
+			@Param("joyoOnly") boolean joyoOnly,
+			@Param("rankedOnly") boolean rankedOnly,
+			Pageable pageable);
+
+	/**
 	 * Every radical with its count of active kanji, ordered by stroke count.
 	 * One query; radicals no active kanji contains have count 0.
 	 */
