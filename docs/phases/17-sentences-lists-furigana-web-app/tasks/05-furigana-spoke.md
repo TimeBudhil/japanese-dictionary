@@ -6,7 +6,7 @@
 
 **Covers:** R14.7
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t05`)
 
 - [ ] A new migration adds the furigana table with ordered segment rows
 - [ ] The spoke is pinned to a JmdictFurigana release
