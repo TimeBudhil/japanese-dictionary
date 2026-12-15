@@ -6,7 +6,7 @@
 
 **Covers:** R4.1, R4.2
 
-**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t07`)
+**Status:** `✅` verified (branch `phase/17-sentences-lists-furigana-web-app`)
 
 - [x] Sentence 170682 returns 200, without the raw index words
 - [x] An unknown id returns 404, and a retired sentence is returned unchanged
