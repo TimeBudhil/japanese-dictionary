@@ -15,6 +15,11 @@ all the dictionary's features. It runs locally only (D108, D161). The API is
 | [`../docs/HISTORY.md`](../docs/HISTORY.md) | Append-only archive. Grep by id |
 | [`CLAUDE.md`](CLAUDE.md) | Rules, including "Keeping the docs current" |
 
+## Coming back after a while
+
+1. Read [`../docs/JUMPPOINT.md`](../docs/JUMPPOINT.md).
+2. `git status` and `git pull` in `japanese-dictionary`, then `npm install` here.
+
 ## Run it
 
 Needs Node 22 or newer.
@@ -53,8 +58,3 @@ itself (the services' CORS allows it) and asserts only that a word of the day is
 - `src/pages/`: one file per page; `src/App.tsx` holds the routes.
 - `src/test/`: test setup and the MSW mock API.
 - Routes: `/word/:id` (word page; each kanji links to `/kanji/:char`).
-
-## Coming back after a while
-
-1. Read [`../docs/JUMPPOINT.md`](../docs/JUMPPOINT.md).
-2. `git status` and `git pull` in `japanese-dictionary`, then `npm install` here.

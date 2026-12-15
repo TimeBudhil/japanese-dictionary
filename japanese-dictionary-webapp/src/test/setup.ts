@@ -17,3 +17,9 @@ afterAll(() => server.close())
 HTMLCanvasElement.prototype.getContext = function () {
   return new Proxy({}, { get: () => () => undefined, set: () => true }) as unknown as CanvasRenderingContext2D
 } as unknown as HTMLCanvasElement['getContext']
+
+// jsdom reports <ruby> as display: ruby, which the accessible-name computation treats as a block and
+// separates with a space ("食 べない"). Browsers treat it as inline, so name it that way in tests.
+const rubyStyle = document.createElement('style')
+rubyStyle.textContent = 'ruby { display: inline; }'
+document.head.appendChild(rubyStyle)

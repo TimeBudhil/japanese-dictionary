@@ -13,7 +13,8 @@ export function FuriganaToggle({ shown, onToggle }: { shown: boolean; onToggle: 
 
 /**
  * Renders segments as `<ruby>` when `shown`; a segment with no reading stays plain text.
- * `renderText` draws the base text of a segment (for example with kanji links).
+ * The readings are `aria-hidden`, so a link or heading keeps the plain written form as its accessible
+ * name (食べる, not 食(た)べる). `renderText` draws the base text of a segment (for example with kanji links).
  */
 export function RubyText({
   segments,
@@ -30,9 +31,11 @@ export function RubyText({
         shown && seg.reading ? (
           <ruby key={i}>
             {renderText(seg.text)}
-            <rp>{strings.rubyOpen}</rp>
-            <rt lang="ja">{seg.reading}</rt>
-            <rp>{strings.rubyClose}</rp>
+            <rp aria-hidden="true">{strings.rubyOpen}</rp>
+            <rt lang="ja" aria-hidden="true">
+              {seg.reading}
+            </rt>
+            <rp aria-hidden="true">{strings.rubyClose}</rp>
           </ruby>
         ) : (
           <span key={i}>{renderText(seg.text)}</span>

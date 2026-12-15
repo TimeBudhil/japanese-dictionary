@@ -53,21 +53,41 @@ class VocabularyModuleIT extends IntegrationTest {
 	}
 
 	/**
-	 * q=cat ranks an entry whose gloss is exactly "cat" first, in the exact tier (R1.4). The seed
-	 * has no such gloss (猫's is "cat (esp. ...)"), so one search document is added and removed.
+	 * The exact-gloss tier ignores a leading "to " and a trailing parenthetical (R1.4, user decision
+	 * 2026-12-15): q=cat ranks 猫 ("cat (esp. the domestic cat, Felis catus)") first.
 	 */
 	@Test
-	void exactGlossRanksFirstInTheExactTier() throws Exception {
+	void catRanksTheCatEntryFirstInTheExactTier() {
+		List<VocabCandidate> found = candidates("cat");
+		assertThat(found.get(0).entSeq()).isEqualTo(1467640L);
+		assertThat(found.get(0).tier()).isEqualTo(MatchTier.EXACT);
+	}
+
+	/** q=eat ranks 食べる ("to eat") first, in the exact tier (R1.4). */
+	@Test
+	void eatRanksTheEatEntryFirstInTheExactTier() {
+		List<VocabCandidate> found = candidates("eat");
+		assertThat(found.get(0).entSeq()).isEqualTo(1358280L);
+		assertThat(found.get(0).tier()).isEqualTo(MatchTier.EXACT);
+	}
+
+	/** The query is normalized the same way: "to eat" and "Cat (animal)" find the same entries. */
+	@Test
+	void theQueryIsNormalizedLikeTheGloss() {
+		assertThat(candidates("to eat").get(0).entSeq()).isEqualTo(1358280L);
+		assertThat(candidates("CAT").get(0).entSeq()).isEqualTo(1467640L);
+	}
+
+	/** q=cat still ranks an entry whose gloss is exactly "cat" in the exact tier (R1.4). */
+	@Test
+	void exactGlossRanksInTheExactTier() throws Exception {
 		String doc = "{\"id\":\"9000016\",\"kanji\":[],\"readings\":[\"きゃっと\"],\"glosses\":[\"cat\"],"
 				+ "\"common\":false,\"pos\":[\"n\"],\"misc\":[]}";
 		esRequest("PUT", "/vocab/_doc/9000016?refresh=true", doc);
 		try {
 			List<VocabCandidate> found = candidates("cat");
-			assertThat(found.get(0).entSeq()).isEqualTo(9000016L);
-			assertThat(found.get(0).tier()).isEqualTo(MatchTier.EXACT);
-			assertThat(found).extracting(VocabCandidate::entSeq).contains(1467640L);
-			assertThat(found.stream().filter(c -> c.entSeq() == 1467640L).findFirst().orElseThrow().tier())
-					.isEqualTo(MatchTier.PARTIAL);
+			assertThat(found.stream().filter(c -> c.entSeq() == 9000016L).findFirst().orElseThrow().tier())
+					.isEqualTo(MatchTier.EXACT);
 		}
 		finally {
 			esRequest("DELETE", "/vocab/_doc/9000016?refresh=true", null);

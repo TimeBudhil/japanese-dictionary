@@ -31,8 +31,8 @@ public class VocabDocument {
 	static final String READINGS_TOKENIZED = "readings.tokenized";
 	/** The whole reading with katakana folded to hiragana. */
 	static final String READINGS_KANA = "readings.kana";
-	/** The exact gloss: one gloss, unanalyzed. */
-	static final String GLOSSES_KEYWORD = "glosses.keyword";
+	/** The exact gloss: one gloss without a leading "to " or trailing parenthetical, lowercased (R1.4). */
+	static final String GLOSSES_EXACT = "glosses.exact";
 	/** JMdict part-of-speech and misc codes of all senses (updater X13). */
 	static final String POS = "pos";
 	static final String MISC = "misc";

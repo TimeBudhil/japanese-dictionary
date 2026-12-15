@@ -83,6 +83,13 @@ describe('kanji page', () => {
     expect(wordRequests[0].searchParams.get('containsKanji')).toBe('猫')
   })
 
+  it('links each common word to its word page (R26.2)', async () => {
+    renderAt('/kanji/%E7%8C%AB')
+    const list = await screen.findByRole('list', { name: /common words/i })
+    const link = within(list).getByRole('link', { name: '猫' })
+    expect(link).toHaveAttribute('href', expect.stringMatching(/^\/word\/\d+$/))
+  })
+
   it('shows a message when the kanji is unknown', async () => {
     server.use(
       http.get(`${API_BASE}/api/v1/kanji/:c`, () => HttpResponse.json({ status: 404 }, { status: 404 })),

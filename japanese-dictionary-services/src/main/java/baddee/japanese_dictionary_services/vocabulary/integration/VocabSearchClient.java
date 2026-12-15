@@ -30,7 +30,7 @@ import baddee.japanese_dictionary_services.vocabulary.VocabPageTooDeepException;
  * <p>One {@code bool} query with three named {@code should} clauses:
  * <ul>
  * <li>{@code exact}: {@code term} on {@code kanji} or {@code readings}, a reading in either kana
- * script ({@code readings.kana}) or a gloss that is exactly the query ({@code glosses.keyword}),
+ * script ({@code readings.kana}) or a gloss that is exactly the query ({@code glosses.exact}),
  * constant score 1000.</li>
  * <li>{@code prefix}: {@code prefix} on {@code kanji} or {@code readings}, constant score 100.</li>
  * <li>{@code partial}: {@code match} on {@code glosses} (all words), or on the kuromoji
@@ -192,9 +192,9 @@ public class VocabSearchClient {
 								.should(t -> t.term(term -> term.field(VocabDocument.READINGS).value(text)))
 								// the same reading in the other kana script (analyzer-folded)
 								.should(t -> t.match(m -> m.field(VocabDocument.READINGS_KANA).query(text)))
-								// a gloss that is exactly the query, in any letter case (R1.4)
-								.should(t -> t.term(term -> term.field(VocabDocument.GLOSSES_KEYWORD)
-										.value(text).caseInsensitive(true)))))))
+								// a gloss that is the query once both lose a leading "to ", a trailing
+								// parenthetical and letter case; the normalizer also runs on the query (R1.4)
+								.should(t -> t.term(term -> term.field(VocabDocument.GLOSSES_EXACT).value(text)))))))
 				.should(s -> s.constantScore(c -> c
 						.queryName(PREFIX)
 						.boost(PREFIX_BOOST)
