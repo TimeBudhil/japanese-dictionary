@@ -8,8 +8,8 @@
 
 **Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t02`)
 
-- [ ] The vocab document has keyword, tokenized and edge-ngram multi-fields
-- [ ] The example-sentence document has the same multi-fields
-- [ ] The glosses field has a keyword subfield, and an exact gloss query matches
-- [ ] The re-import completes
-- [ ] Verify only: after the re-import a vocab document still carries its senses' POS and misc codes (R14.9's criterion holds)
+- [x] The vocab document has keyword, tokenized and edge-ngram multi-fields
+- [x] The example-sentence document has the same multi-fields
+- [x] The glosses field has a keyword subfield, and an exact gloss query matches
+- [x] The re-import completes
+- [x] Verify only: after the re-import a vocab document still carries its senses' POS and misc codes (R14.9's criterion holds)
