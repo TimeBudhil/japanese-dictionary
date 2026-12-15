@@ -10,4 +10,9 @@ export const strings = {
   sentenceNotFound: 'Sentence not found',
   sentenceLoading: 'Loading sentence…',
   sentenceWords: 'Words',
+  nameWritings: 'Writings',
+  nameReadings: 'Readings',
+  nameTypes: 'Name types',
+  nameTranslations: 'Translations',
+  loading: 'Loading…',
 }
