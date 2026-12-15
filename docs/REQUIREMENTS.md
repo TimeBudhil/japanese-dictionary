@@ -422,7 +422,7 @@ _None._
 
 _Retired 2026-11-23: N3.1, N3.2 and N3.4 moved into S22; N3.3 moved to the front-end as N4.4._
 
-### N4: Front-end `⬜`
+### N4: Front-end `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -430,16 +430,16 @@ _Retired 2026-11-23: N3.1, N3.2 and N3.4 moved into S22; N3.3 moved to the front
 | N4.2 | Works on the latest two versions of Chrome, Firefox, Safari and Edge, from 360 px wide | A manual check at 360 px shows no horizontal scroll | `⬜` |
 | N4.3 | Fast first load | The search page is interactive in < 3 s on a throttled 4G profile | `⬜` |
 | N4.4 | Exporting is quick (was N3.3) | A 1,000-entry list exports in < 10 s in the browser | `⬜` |
-| N4.5 | The UI is English only, with every string in one place | No UI string literal outside the strings file (lint rule) | `⬜` |
+| N4.5 | The UI is English only, with every string in one place | No UI string literal outside the strings file (lint rule) | `🟡` |
 
-### N5: Whole application `⬜`
+### N5: Whole application `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | N5.1 | 99% monthly availability for the front-end and the dictionary service | Uptime check: ≤ 7.3 h downtime per month | `⬜` |
 | N5.2 | Abusive traffic is rate-limited at the edge (D8), sized for fewer than 100 daily users | Requests over the limit get 429 | `⬜` |
 | N5.3 | Data licences are honoured: only open sources (U12), with attribution (R25.1) | Every source in the about page is listed with its licence | `⬜` |
-| N5.4 | Every repo follows the docs system (D103, U10) | Each repo has CLAUDE.md, README and docs within budget | `⬜` |
+| N5.4 | Every repo follows the docs system (D103, U10) | Each repo has CLAUDE.md, README and docs within budget | `🟡` |
 | N5.5 | Unverified code is visible as unverified | Features built without Docker carry `🔵` until checked on seed or full data | `⬜` |
 | N5.6 | Hosting stays within the budget | The monthly AWS + ES bill is ≤ $200 (tentative, O4) | `⬜` |
 
