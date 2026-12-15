@@ -1,6 +1,10 @@
 package baddee.japanese_dictionary_services.lists;
 
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.greaterThan;
@@ -86,5 +90,77 @@ class ListsModuleIT extends IntegrationTest {
 	@Test
 	void sizeOver100IsA400() throws Exception {
 		mockMvc.perform(get(BASE + "/slang").param("size", "101")).andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void catalogueListsTheKanjiListsWithKindKanji() throws Exception {
+		mockMvc.perform(get(BASE))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[*].slug", hasItems("joyo-grade-1", "joyo-grade-8", "joyo", "old-jlpt-4",
+						"old-jlpt-1", "kanji-frequency")))
+				.andExpect(jsonPath("$[?(@.slug=='joyo-grade-1')].kind").value("KANJI"));
+	}
+
+	@Test
+	void jouyouGrade1ListHoldsOnlyGrade1Kanji() throws Exception {
+		mockMvc.perform(get(BASE + "/joyo-grade-1"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[*].character", containsInAnyOrder("日", "本", "学", "校", "休")))
+				.andExpect(jsonPath("$.content[*].grade", everyItem(is(1))));
+	}
+
+	@Test
+	void kanjiEntriesCarryTheKanjiSummaryFields() throws Exception {
+		mockMvc.perform(get(BASE + "/joyo-grade-1").param("size", "1"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[0].character").value("日"))
+				.andExpect(jsonPath("$.content[0].onyomi").isArray())
+				.andExpect(jsonPath("$.content[0].kunyomi").isArray())
+				.andExpect(jsonPath("$.content[0].meanings").isArray())
+				.andExpect(jsonPath("$.content[0].strokeCount").value(4))
+				.andExpect(jsonPath("$.content[0].grade").value(1))
+				.andExpect(jsonPath("$.content[0].joyo").value(true))
+				.andExpect(jsonPath("$.content[0].frequency").value(1))
+				.andExpect(jsonPath("$.content[0].strokePaths").doesNotExist());
+	}
+
+	@Test
+	void jouyouListHoldsOnlyJouyouKanjiAndSecondaryGradeListHoldsGrade8() throws Exception {
+		mockMvc.perform(get(BASE + "/joyo"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[*].joyo", everyItem(is(true))))
+				.andExpect(jsonPath("$.content[*].character", not(hasItem("㐆"))));
+		mockMvc.perform(get(BASE + "/joyo-grade-8"))
+				.andExpect(jsonPath("$.content[*].character", contains("猫")));
+	}
+
+	@Test
+	void oldJlptListHoldsOnlyThatLevel() throws Exception {
+		mockMvc.perform(get(BASE + "/old-jlpt-3"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[*].character", contains("体")));
+		mockMvc.perform(get(BASE + "/old-jlpt-4"))
+				.andExpect(jsonPath("$.page.totalElements").value(8));
+	}
+
+	@Test
+	void frequencyListIsOrderedMostFrequentFirstAndSkipsUnranked() throws Exception {
+		mockMvc.perform(get(BASE + "/kanji-frequency"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[0].character").value("日"))
+				.andExpect(jsonPath("$.content[1].character").value("本"))
+				.andExpect(jsonPath("$.content[*].frequency", everyItem(notNullValue())))
+				.andExpect(jsonPath("$.content[*].character", not(hasItem("㐆"))));
+	}
+
+	@Test
+	void kanjiListPagesWithPageAndSize() throws Exception {
+		mockMvc.perform(get(BASE + "/joyo-grade-1").param("size", "2").param("page", "1"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content", hasSize(2)))
+				.andExpect(jsonPath("$.page.totalElements").value(5))
+				.andExpect(jsonPath("$.page.number").value(1));
+		mockMvc.perform(get(BASE + "/joyo-grade-1").param("size", "101")).andExpect(status().isBadRequest());
+		mockMvc.perform(get(BASE + "/joyo-grade-1").param("page", "-1")).andExpect(status().isBadRequest());
 	}
 }
