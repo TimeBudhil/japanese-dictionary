@@ -328,13 +328,13 @@ _Front-end_
 | R27.7 | Kanji: a sub-source that drops a character deletes only its own data; the row is retired once no sub-source has it. | _None stated._ | `🔵` |
 | R27.8 | A spoke retires only its own source's rows (Tatoeba: `source = 'tanaka-corpus'`). | _None stated._ | `🔵` |
 
-### R28: Run feeds `🔵`
+### R28: Run feeds `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R28.1 | A run is started by the cron (`0 0 3 * * *`, UTC in the container), by the admin API, or on startup (`docker` profile only). | _None stated._ | `🔵` |
-| R28.2 | Admin-API and startup runs share one background thread, so they queue; the cron uses the scheduler thread. | _None stated._ | `🔵` |
-| R28.3 | Per feed: download, hash, and skip if the hash is unchanged; otherwise parse, upsert every entry under its stable key, and index the searched ones. | _None stated._ | `🔵` |
+| R28.1 | A run is started by the cron (`0 0 3 * * *`, UTC in the container), by the admin API, or on startup (`docker` profile only). | _None stated._ | `🟡` |
+| R28.2 | Admin-API and startup runs share one background thread, so they queue; the cron uses the scheduler thread. | _None stated._ | `🟡` |
+| R28.3 | Per feed: download, hash, and skip if the hash is unchanged; otherwise parse, upsert every entry under its stable key, and index the searched ones. | _None stated._ | `🟡` |
 | R28.4 | Re-running is safe: the same file gives the same rows. | The same file run twice gives the same rows. | `🔵` |
 
 ### R29: Data the dictionary service needs `🟡`
