@@ -8,6 +8,6 @@
 
 **Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t28`)
 
-- [ ] The word page URL loads directly
-- [ ] 日本語 links 日, 本 and 語
-- [ ] axe reports no WCAG AA violations on this page, and it works by keyboard
+- [x] The word page URL loads directly
+- [x] 日本語 links 日, 本 and 語
+- [x] axe reports no WCAG AA violations on this page, and it works by keyboard
