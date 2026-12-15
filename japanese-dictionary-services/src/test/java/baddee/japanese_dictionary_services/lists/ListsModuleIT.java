@@ -208,7 +208,10 @@ class ListsModuleIT extends IntegrationTest {
 		mockMvc.perform(get(BASE + "/jlpt-n3"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.content[*].entSeq", contains(1582710)));
-		for (String slug : new String[] { "jlpt-n4", "jlpt-n2", "jlpt-n1" }) {
+		mockMvc.perform(get(BASE + "/jlpt-n4"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[*].entSeq", contains(1293780)));
+		for (String slug : new String[] { "jlpt-n2", "jlpt-n1" }) {
 			mockMvc.perform(get(BASE + "/" + slug))
 					.andExpect(status().isOk())
 					.andExpect(jsonPath("$.content", hasSize(0)));

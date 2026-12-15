@@ -24,5 +24,7 @@
 {"_class": "badee.updaterComponent.spokes.jmdict.search.VocabDocument", "id": "1016840", "kanji": [], "readings": ["アトピー"], "glosses": ["atopy", "atopic dermatitis", "eczema"], "common": true, "pos": ["n", "adj-no"], "misc": ["abbr"]}
 {"index": {"_id": "1579110"}}
 {"_class": "badee.updaterComponent.spokes.jmdict.search.VocabDocument", "id": "1579110", "kanji": ["今日"], "readings": ["きょう", "こんにち", "こんち", "こんじつ"], "glosses": ["today", "this day", "these days", "recently", "nowadays"], "common": true, "pos": ["n", "adv"], "misc": []}
+{"index": {"_id": "1293780"}}
+{"_class": "badee.updaterComponent.spokes.jmdict.search.VocabDocument", "id": "1293780", "kanji": ["最近"], "readings": ["さいきん"], "glosses": ["recently", "lately", "these days", "nowadays", "right now", "nearest", "closest"], "common": true, "pos": ["n", "adj-no", "adv"], "misc": []}
 {"index": {"_id": "2561870"}}
 {"_class": "badee.updaterComponent.spokes.jmdict.search.VocabDocument", "id": "2561870", "kanji": ["天一神", "中神"], "readings": ["てんいちじん", "なかがみ"], "glosses": ["Ten'ichijin", "Nakagami", "god of fortune in Onmyōdō who descends to the northeast on the 46th day of the sexagenary cycle and completes a clockwise circuit, spending five days on each cardinal point and six days on each ordinal point, returning to heaven from the north on the 30th day of the next sexagenary cycle; travelling in the direction of Ten'ichijin is considered unlucky"], "common": false, "pos": ["n"], "misc": []}

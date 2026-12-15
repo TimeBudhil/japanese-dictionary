@@ -43,7 +43,7 @@ class WordOfTheDayIT extends IntegrationTest {
 		clock.set("2026-12-15T23:59:59Z");
 		mockMvc.perform(get(URL)).andExpect(jsonPath("$.entSeq").value(1579110));
 		clock.set("2026-12-16T00:00:00Z");
-		mockMvc.perform(get(URL)).andExpect(jsonPath("$.entSeq").value(1582710));
+		mockMvc.perform(get(URL)).andExpect(jsonPath("$.entSeq").value(1293780));
 	}
 
 	@Test
@@ -84,8 +84,8 @@ class WordOfTheDayIT extends IntegrationTest {
 					org.junit.jupiter.api.Assertions.assertNotEquals(retired, id, "retired word returned on " + day);
 					seen.add(id);
 				}
-				// Eleven active common words are left; 400 dates reach all of them.
-				org.junit.jupiter.api.Assertions.assertEquals(11, seen.size());
+				// Twelve active common words are left; 400 dates reach all of them.
+				org.junit.jupiter.api.Assertions.assertEquals(12, seen.size());
 			}
 			finally {
 				db.createStatement().executeUpdate("update vocab_entry set retired_at = null where ent_seq = " + retired);
