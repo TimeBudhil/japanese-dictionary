@@ -15,7 +15,7 @@ type State = { kind: 'loading' } | { kind: 'missing' } | { kind: 'error' } | { k
 export function SentencePage() {
   const { id = '' } = useParams()
   const [state, setState] = useState<State>({ kind: 'loading' })
-  const [furigana, setFurigana] = useState(false)
+  const [furigana, setFurigana] = useState(true)
 
   useEffect(() => {
     let live = true

@@ -80,7 +80,7 @@ type State = { id: string; word?: VocabEntryDetail; failed?: boolean }
 export function WordPage() {
   const { id = '' } = useParams()
   const [state, setState] = useState<State>({ id })
-  const [furigana, setFurigana] = useState(false)
+  const [furigana, setFurigana] = useState(true)
 
   useEffect(() => {
     let current = true
