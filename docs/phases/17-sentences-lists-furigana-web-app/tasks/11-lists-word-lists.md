@@ -6,10 +6,10 @@
 
 **Covers:** R8.1, R8.2 [word lists]
 
-**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t11`)
+**Status:** `✅` verified (branch `phase/17-sentences-lists-furigana-web-app`)
 
-- [ ] The catalogue lists every list slug
-- [ ] An unknown slug returns 404
-- [ ] A write request returns method-not-allowed
-- [ ] A word-list entry carries the same fields as a word search hit
-- [ ] ListsModuleIT passes
+- [x] The catalogue lists every list slug
+- [x] An unknown slug returns 404
+- [x] A write request returns method-not-allowed
+- [x] A word-list entry carries the same fields as a word search hit
+- [x] ListsModuleIT passes

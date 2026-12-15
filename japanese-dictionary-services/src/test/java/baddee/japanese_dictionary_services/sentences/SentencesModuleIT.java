@@ -128,11 +128,61 @@ class SentencesModuleIT extends IntegrationTest {
 		try (Connection c = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(),
 				postgres.getPassword()); Statement st = c.createStatement()) {
 			st.execute("insert into example_sentence (id, source, japanese, english, index_words)"
-					+ " values (9999002, 'tanaka-corpus', '。。。', null, '')"
+					+ " values (9999010, 'tanaka-corpus', '。。。', null, '')"
 					+ " on conflict do nothing");
 		}
-		mockMvc.perform(get(BASE + "/9999002"))
+		mockMvc.perform(get(BASE + "/9999010"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.segments.length()").value(0));
+	}
+
+	// --- R4.3: text search on the default analyzers (D98) ---
+
+	@Test
+	void textSearchOnEnglishReturnsSentencesContainingTheWord() throws Exception {
+		mockMvc.perform(get(BASE).param("q", "eat"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.page.totalElements").value(org.hamcrest.Matchers.greaterThan(0)))
+				.andExpect(jsonPath("$.content[*].id", org.hamcrest.Matchers.hasItem(170682)))
+				.andExpect(jsonPath("$.content[*].english",
+						org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.containsStringIgnoringCase("eat"))))
+				.andExpect(jsonPath("$.content[0]", not(hasKey("indexWords"))));
+	}
+
+	@Test
+	void textSearchOnJapaneseMatchesThePhrase() throws Exception {
+		mockMvc.perform(get(BASE).param("q", "ネズミ"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[*].id", contains(170682)));
+	}
+
+	@Test
+	void retiredSentenceIsNotReturnedByTextSearch() throws Exception {
+		try (Connection c = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(),
+				postgres.getPassword()); Statement st = c.createStatement()) {
+			st.execute("insert into example_sentence (id, source, japanese, english, index_words, retired_at)"
+					+ " values (9999002, 'tanaka-corpus', '消えた文。', 'A zzretiredzz sentence.', '消える{消えた}', now())"
+					+ " on conflict do nothing");
+		}
+		mockMvc.perform(get(BASE).param("q", "zzretiredzz"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content.length()").value(0));
+	}
+
+	@Test
+	void textSearchWithNoMatchReturnsAnEmptyPage() throws Exception {
+		mockMvc.perform(get(BASE).param("q", "qqxxnomatchxxqq"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content.length()").value(0))
+				.andExpect(jsonPath("$.page.totalElements").value(0));
+	}
+
+	@Test
+	void textSearchIsPagedAndRejectsSizeOver100() throws Exception {
+		mockMvc.perform(get(BASE).param("q", "eat").param("size", "101"))
+				.andExpect(status().isBadRequest());
+		mockMvc.perform(get(BASE).param("q", "eat").param("size", "1").param("page", "0"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content.length()").value(1));
 	}
 }

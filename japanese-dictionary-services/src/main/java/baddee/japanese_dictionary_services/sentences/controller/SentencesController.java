@@ -41,11 +41,20 @@ public class SentencesController {
 	}
 
 	/** Sentences listing the headword {@code word}, good examples first, then shorter, then by id (D97). */
-	@GetMapping
+	@GetMapping(params = "word")
 	public Page<SentenceDetail> byWord(
 			@RequestParam @NotBlank @Size(max = MAX_WORD_LENGTH) String word,
 			@RequestParam(defaultValue = "0") @Min(0) int page,
 			@RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
 		return sentences.findByHeadword(word, PageRequest.of(page, size));
+	}
+
+	/** Active sentences whose Japanese or English text matches {@code q}, paged (R4.3, D98). */
+	@GetMapping(params = "q")
+	public Page<SentenceDetail> searchText(
+			@RequestParam @NotBlank @Size(max = MAX_WORD_LENGTH) String q,
+			@RequestParam(defaultValue = "0") @Min(0) int page,
+			@RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
+		return sentences.searchText(q, PageRequest.of(page, size));
 	}
 }

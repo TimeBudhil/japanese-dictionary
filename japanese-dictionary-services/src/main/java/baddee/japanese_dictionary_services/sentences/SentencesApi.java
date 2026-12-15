@@ -28,4 +28,14 @@ public interface SentencesApi {
 	 * dictionary form when one matches (R4.5, D118). Retired sentences are included (D98).
 	 */
 	Optional<SentenceWithSegments> findWithSegmentsById(long id);
+
+	/**
+	 * Active sentences whose Japanese or English text matches {@code text}, paged, on the default
+	 * analyzers (D98): phrase match on Japanese, word match on English, best score first, then by
+	 * id. Retired sentences have no search document, so they never appear (D131). A blank text
+	 * returns an empty page.
+	 *
+	 * @throws SentencePageTooDeepException (400) if the page ends past the first 10,000 hits
+	 */
+	Page<SentenceDetail> searchText(String text, Pageable pageable);
 }

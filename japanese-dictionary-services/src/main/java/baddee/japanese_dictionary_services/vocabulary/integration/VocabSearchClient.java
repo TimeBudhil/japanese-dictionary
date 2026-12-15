@@ -135,6 +135,30 @@ public class VocabSearchClient {
 		return new PageImpl<>(candidates, page, hits.getTotalHits());
 	}
 
+	/**
+	 * Active common words, by id (R8.2). Tier is always {@code EXACT}: a filter, not a ranked search.
+	 *
+	 * @throws VocabPageTooDeepException if the page ends past the first 10,000 hits
+	 */
+	public Page<VocabCandidate> findCommon(Pageable pageable) {
+		if (pageable.getOffset() + pageable.getPageSize() > MAX_RESULT_WINDOW) {
+			throw new VocabPageTooDeepException(MAX_RESULT_WINDOW);
+		}
+		Pageable page = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize());
+		NativeQuery request = NativeQuery.builder()
+				.withQuery(Query.of(q -> q.term(t -> t.field(VocabDocument.COMMON).value(true))))
+				.withSort(SortOptions.of(s -> s.field(f -> f.field(VocabDocument.ID_KEYWORD)
+						.order(SortOrder.Asc).unmappedType(FieldType.Keyword))))
+				.withPageable(page)
+				.withTrackTotalHits(true)
+				.build();
+		SearchHits<VocabDocument> hits = operations.search(request, VocabDocument.class);
+		List<VocabCandidate> candidates = hits.getSearchHits().stream()
+				.map(hit -> new VocabCandidate(Long.parseLong(hit.getId()), MatchTier.EXACT, true))
+				.toList();
+		return new PageImpl<>(candidates, page, hits.getTotalHits());
+	}
+
 	/** A wildcard on the kanji writings; {@code \\}, {@code *} and {@code ?} in the input are escaped. */
 	static Query containsKanjiQuery(String kanji) {
 		String escaped = kanji.replace("\\", "\\\\").replace("*", "\\*").replace("?", "\\?");

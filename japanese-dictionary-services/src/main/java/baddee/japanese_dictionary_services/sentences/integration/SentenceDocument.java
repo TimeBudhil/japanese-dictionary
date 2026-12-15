@@ -16,6 +16,7 @@ public class SentenceDocument {
 	static final String HEADWORDS = "headwords";
 	static final String EXAMPLE_FOR = "exampleFor";
 	static final String JAPANESE = "japanese";
+	static final String ENGLISH = "english";
 	/** Keyword sub-field of the dynamically mapped {@code id}; used to sort by id. */
 	static final String ID_KEYWORD = "id.keyword";
 
