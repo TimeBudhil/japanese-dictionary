@@ -28,7 +28,9 @@ services:
       retries: 10
 
   elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:9.4.8
+    # Custom image with the kuromoji and ICU plugins, shared with the updater and the tests (D158).
+    build: ../docker/elasticsearch
+    image: japanese-dictionary-elasticsearch:9.4.8
     container_name: dictionary-elasticsearch
     environment:
       - discovery.type=single-node

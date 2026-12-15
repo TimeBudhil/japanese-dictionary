@@ -69,6 +69,40 @@ public class SentenceSearchClient {
 				.withTrackTotalHits(true)
 				.build();
 
+		return run(request, page);
+	}
+
+	/**
+	 * One page of sentence ids matching the text (D98): {@code match_phrase} on the Japanese,
+	 * {@code match} on the English, best score first, then numeric id.
+	 */
+	public Page<Long> findIdsByText(String text, Pageable pageable) {
+		String q = text == null ? "" : text.strip();
+		if (q.isEmpty()) {
+			return Page.empty(pageable);
+		}
+		if (pageable.getOffset() + pageable.getPageSize() > MAX_RESULT_WINDOW) {
+			throw new SentencePageTooDeepException(MAX_RESULT_WINDOW);
+		}
+		Pageable page = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize());
+		Query query = Query.of(x -> x.bool(b -> b
+				.should(s -> s.matchPhrase(m -> m.field(SentenceDocument.JAPANESE).query(q)))
+				.should(s -> s.match(m -> m.field(SentenceDocument.ENGLISH).query(q)))
+				.minimumShouldMatch("1")));
+		NativeQuery request = NativeQuery.builder()
+				.withQuery(query)
+				.withSort(
+						SortOptions.of(s -> s.score(sc -> sc.order(SortOrder.Desc))),
+						SortOptions.of(s -> s.script(sc -> sc.type(ScriptSortType.Number)
+								.order(SortOrder.Asc)
+								.script(sr -> sr.source(src -> src.scriptString("Long.parseLong(doc['" + SentenceDocument.ID_KEYWORD + "'].value)"))))))
+				.withPageable(page)
+				.withTrackTotalHits(true)
+				.build();
+		return run(request, page);
+	}
+
+	private Page<Long> run(NativeQuery request, Pageable page) {
 		SearchHits<SentenceDocument> hits = operations.search(request, SentenceDocument.class);
 		List<Long> ids = hits.getSearchHits().stream().map(h -> Long.parseLong(h.getId())).toList();
 		return new PageImpl<>(ids, page, hits.getTotalHits());
