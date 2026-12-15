@@ -88,4 +88,10 @@ public interface VocabularyApi {
 	 * unlike paging it has no 10,000-hit limit.
 	 */
 	Optional<VocabCandidate> findCommonAt(long index);
+
+	/** Active words with a sense tagged with this JMdict {@code <field>} (subject) code such as {@code med}, common first, then by id (R8.3). Tier {@code EXACT}. An unused code gives an empty page. */
+	Page<VocabCandidate> findByField(String code, Pageable pageable);
+
+	/** Like {@link #findByField} for a {@code <dial>} (dialect) code such as {@code ksb} (R8.3). */
+	Page<VocabCandidate> findByDialect(String code, Pageable pageable);
 }

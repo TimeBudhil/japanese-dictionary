@@ -8,5 +8,5 @@
 
 **Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t13`)
 
-- [ ] Listing by the medicine subject returns only words tagged with it
-- [ ] A dialect list (for example Kansai) returns only words tagged with it
+- [x] Listing by the medicine subject returns only words tagged with it
+- [x] A dialect list (for example Kansai) returns only words tagged with it

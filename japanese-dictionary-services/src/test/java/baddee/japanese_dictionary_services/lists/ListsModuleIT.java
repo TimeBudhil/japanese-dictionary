@@ -163,4 +163,29 @@ class ListsModuleIT extends IntegrationTest {
 		mockMvc.perform(get(BASE + "/joyo-grade-1").param("size", "101")).andExpect(status().isBadRequest());
 		mockMvc.perform(get(BASE + "/joyo-grade-1").param("page", "-1")).andExpect(status().isBadRequest());
 	}
+
+	@Test
+	void catalogueListsTheSubjectAndDialectLists() throws Exception {
+		mockMvc.perform(get(BASE))
+				.andExpect(jsonPath("$[*].slug", hasItems("field-medicine", "dialect-kansai")))
+				.andExpect(jsonPath("$[?(@.slug=='field-medicine')].kind").value("WORDS"));
+	}
+
+	@Test
+	void medicineListHoldsOnlyWordsTaggedWithTheMedicineSubject() throws Exception {
+		mockMvc.perform(get(BASE + "/field-medicine"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[*].entSeq", contains(1016840)))
+				.andExpect(jsonPath("$.content[0].tier").isString())
+				.andExpect(jsonPath("$.content[0].common").value(true))
+				.andExpect(jsonPath("$.page.totalElements").value(1));
+	}
+
+	@Test
+	void kansaiListHoldsOnlyWordsTaggedWithTheKansaiDialect() throws Exception {
+		mockMvc.perform(get(BASE + "/dialect-kansai"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[*].entSeq", contains(1158880)))
+				.andExpect(jsonPath("$.page.totalElements").value(1));
+	}
 }

@@ -47,6 +47,10 @@ public class ListsService implements ListsApi {
 			ListDefinition.kanji("old-jlpt-1", "Old JLPT level 1 kanji", KanjiListSource.OLD_JLPT, 1),
 			ListDefinition.kanji("kanji-frequency", "Kanji by frequency", KanjiListSource.FREQUENCY, 0));
 
+	private static final List<TagList> TAG_LISTS = List.of(
+			new TagList("field-medicine", "Medicine", false, "med"),
+			new TagList("dialect-kansai", "Kansai dialect", true, "ksb"));
+
 	private final VocabularyApi vocabulary;
 	private final KanjiApi kanji;
 	private final Clock clock;
@@ -87,11 +91,18 @@ public class ListsService implements ListsApi {
 
 	@Override
 	public List<ListSummary> catalogue() {
-		return DEFINITIONS.stream().map(ListDefinition::summary).toList();
+		return java.util.stream.Stream.concat(DEFINITIONS.stream().map(ListDefinition::summary),
+				TAG_LISTS.stream().map(TagList::summary)).toList();
 	}
 
 	@Override
 	public Optional<Page<?>> findPage(String slug, Pageable pageable) {
+		Optional<TagList> tagList = TAG_LISTS.stream().filter(t -> t.slug().equals(slug)).findFirst();
+		if (tagList.isPresent()) {
+			TagList t = tagList.get();
+			return Optional.of(t.dialect() ? vocabulary.findByDialect(t.code(), pageable)
+					: vocabulary.findByField(t.code(), pageable));
+		}
 		return DEFINITIONS.stream()
 				.filter(d -> d.slug().equals(slug))
 				.findFirst()
