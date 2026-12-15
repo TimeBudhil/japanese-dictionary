@@ -1,5 +1,10 @@
 package baddee.japanese_dictionary_services.lists.services;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -12,6 +17,7 @@ import baddee.japanese_dictionary_services.lists.ListKind;
 import baddee.japanese_dictionary_services.lists.ListSummary;
 import baddee.japanese_dictionary_services.lists.ListsApi;
 import baddee.japanese_dictionary_services.vocabulary.UnknownTagException;
+import baddee.japanese_dictionary_services.vocabulary.VocabCandidate;
 import baddee.japanese_dictionary_services.vocabulary.VocabularyApi;
 
 /** Implements {@link ListsApi}. Word lists are built through {@link VocabularyApi}, kanji lists through {@link KanjiApi} (D10). */
@@ -43,10 +49,40 @@ public class ListsService implements ListsApi {
 
 	private final VocabularyApi vocabulary;
 	private final KanjiApi kanji;
+	private final Clock clock;
 
-	public ListsService(VocabularyApi vocabulary, KanjiApi kanji) {
+	public ListsService(VocabularyApi vocabulary, KanjiApi kanji, Clock clock) {
 		this.vocabulary = vocabulary;
 		this.kanji = kanji;
+		this.clock = clock;
+	}
+
+	/**
+	 * Index = first 8 bytes of SHA-256 of the UTC date (ISO text), as an unsigned number, mod the
+	 * count of common words, over the common list's stable order (by id) (D155). Nothing is stored.
+	 */
+	@Override
+	public Optional<VocabCandidate> wordOfTheDay() {
+		long count = vocabulary.countCommon();
+		if (count == 0) {
+			return Optional.empty();
+		}
+		long index = Long.remainderUnsigned(dateHash(LocalDate.now(clock.withZone(java.time.ZoneOffset.UTC))), count);
+		return vocabulary.findCommonAt(index);
+	}
+
+	private static long dateHash(LocalDate date) {
+		try {
+			byte[] digest = MessageDigest.getInstance("SHA-256").digest(date.toString().getBytes(StandardCharsets.UTF_8));
+			long value = 0;
+			for (int i = 0; i < 8; i++) {
+				value = (value << 8) | (digest[i] & 0xff);
+			}
+			return value;
+		}
+		catch (NoSuchAlgorithmException e) {
+			throw new IllegalStateException(e);
+		}
 	}
 
 	@Override

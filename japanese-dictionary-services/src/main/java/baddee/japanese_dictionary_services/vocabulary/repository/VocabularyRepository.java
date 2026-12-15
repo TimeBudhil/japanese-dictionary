@@ -31,4 +31,13 @@ public interface VocabularyRepository extends Repository<VocabEntry, Long> {
 	/** Every part-of-speech and misc code in the data, for validating a {@code tags} filter. */
 	@Query(value = "select pos from sense_pos union select misc from sense_misc", nativeQuery = true)
 	List<String> findAllTagCodes();
+
+	/** Active common entries (not retired). */
+	@Query(value = "select count(*) from vocab_entry where common = true and retired_at is null", nativeQuery = true)
+	long countActiveCommon();
+
+	/** The id of the active common entry at this zero-based position in id order. */
+	@Query(value = "select ent_seq from vocab_entry where common = true and retired_at is null "
+			+ "order by ent_seq offset :index limit 1", nativeQuery = true)
+	Optional<Long> findActiveCommonEntSeqAt(@org.springframework.data.repository.query.Param("index") long index);
 }
