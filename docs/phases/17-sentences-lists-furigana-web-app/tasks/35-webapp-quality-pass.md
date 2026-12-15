@@ -6,7 +6,7 @@
 
 **Covers:** N4.1 [Japanese text language mark], N4.2, N4.3, N5.3
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t35`)
 
 - [ ] Japanese text on every page is marked lang ja
 - [ ] A manual check at 360 px shows no horizontal scroll on the search, word, kanji, name, sentence and home pages
