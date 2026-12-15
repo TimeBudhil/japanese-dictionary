@@ -6,7 +6,7 @@
 
 **Covers:** R27.3, R27.5, R27.6, R27.4 [stated check]
 
-**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t20`)
+**Status:** `✅` verified (branch `phase/17-sentences-lists-furigana-web-app`)
 
 - [x] A failed run retires nothing
 - [x] A hash-skip retires nothing
