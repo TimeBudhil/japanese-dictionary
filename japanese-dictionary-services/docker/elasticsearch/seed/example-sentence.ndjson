@@ -1,0 +1,6 @@
+{"index": {"_id": "170682"}}
+{"_class": "badee.updaterComponent.spokes.tatoeba.search.ExampleSentenceDocument", "id": "170682", "japanese": "最近の猫はネズミを食べない。", "english": "Modern cats don't eat rats.", "indexWords": "最近{最近の} 猫(ねこ)[01] は 鼠[01]{ネズミ} を 食べる{食べない}", "headwords": ["最近", "猫", "は", "鼠", "を", "食べる"], "exampleFor": []}
+{"index": {"_id": "207310"}}
+{"_class": "badee.updaterComponent.spokes.tatoeba.search.ExampleSentenceDocument", "id": "207310", "japanese": "その猫は魚を食べようと魚の入った缶をひっくり返した。", "english": "The cat upset the can of fish in order to eat the contents.", "indexWords": "其の[01]{その} 猫(ねこ)[01] は 魚 を 食べる{食べよう} と 魚 の 入る(はいる){入った} 缶(かん) を ひっくり返す{ひっくり返した}", "headwords": ["其の", "猫", "は", "魚", "を", "食べる", "と", "の", "入る", "缶", "ひっくり返す"], "exampleFor": []}
+{"index": {"_id": "193344"}}
+{"_class": "badee.updaterComponent.spokes.tatoeba.search.ExampleSentenceDocument", "id": "193344", "japanese": "もっと果物を食べるべきです。", "english": "You should eat more fruit.", "indexWords": "もっと 果物 を 食べる[01]~ 可き{べき} です", "headwords": ["もっと", "果物", "を", "食べる", "可き", "です"], "exampleFor": ["食べる"]}

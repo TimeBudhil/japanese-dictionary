@@ -1,0 +1,19 @@
+{
+  "settings": {
+    "index": {
+      "number_of_shards": 1,
+      "number_of_replicas": 0,
+      "refresh_interval": "1s"
+    }
+  },
+  "mappings": {
+    "properties": {
+      "_class": { "type": "keyword", "index": false, "doc_values": false },
+      "japanese": { "type": "text" },
+      "english": { "type": "text" },
+      "indexWords": { "type": "keyword" },
+      "headwords": { "type": "keyword" },
+      "exampleFor": { "type": "keyword" }
+    }
+  }
+}

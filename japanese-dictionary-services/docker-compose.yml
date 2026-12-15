@@ -1,0 +1,64 @@
+# Local dev stack for the dictionary service (D16, D19).
+# Ports 5433/9201 so it can run beside the updater's stack (5432/9200).
+# Credentials are local-only dev values. Production uses real secrets via env vars.
+#
+# Seed mode (default): schema + seed data. Empty mode for a full load (D74):
+#   docker compose down -v && DICTIONARY_SEED=false docker compose up -d
+# then run the updater against it (README.md, "Run it").
+services:
+  postgres:
+    image: postgres:16
+    container_name: dictionary-postgres
+    environment:
+      POSTGRES_DB: dictionary
+      POSTGRES_USER: dictionary_owner
+      POSTGRES_PASSWORD: dictionary_owner
+      DB_READER_PASSWORD: dictionary_reader
+      DICTIONARY_SEED: ${DICTIONARY_SEED:-true}
+    ports:
+      - "5433:5432"
+    volumes:
+      - dictionary-postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+      - ./docker/postgres/seed:/seed:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dictionary_owner -d dictionary"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.4.8
+    container_name: dictionary-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "9201:9200"
+    volumes:
+      - dictionary-elasticsearch-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s' || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+
+  # One-shot: creates the indexes (if missing) and bulk-loads any seed files.
+  elasticsearch-init:
+    image: curlimages/curl:8.10.1
+    container_name: dictionary-elasticsearch-init
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    environment:
+      ES_URL: http://elasticsearch:9200
+      DICTIONARY_SEED: ${DICTIONARY_SEED:-true}
+    volumes:
+      - ./docker/elasticsearch:/es-init:ro
+    entrypoint: ["sh", "/es-init/init.sh"]
+    restart: "no"
+
+volumes:
+  dictionary-postgres-data:
+  dictionary-elasticsearch-data:
