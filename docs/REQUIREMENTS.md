@@ -251,13 +251,13 @@ _Front-end_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R20.1 | The search box calls `/api/v1/search` when the learner presses Enter or the search button, not while typing. Results are grouped by type and paged | Typing makes no request. Enter on `taberu` shows 食べる first | `🟡` |
+| R20.1 | The search box calls `/api/v1/search` when the learner presses Enter or the search button, not while typing. Results are grouped by type and paged | Typing makes no request. Enter on `taberu` shows 食べる first | `✅` |
 | R20.2 | Detail pages for words, kanji, names and sentences | Each has a shareable URL that loads directly | `🟡` |
 | R20.3 | Word pages show example sentences (R4) | 食べる's page lists sentences that contain it | `⬜` |
-| R20.4 | Errors and slow responses each show a clear state | A forced 500 shows an error message, not a blank page. A response delayed over 1 s shows a loading indicator | `🟡` |
-| R20.5 | `#words`, `#kanji`, `#names` and `#sentences` in the search box set `types=`. Any other `#tag` is sent as `tags=` (R7.5) (D112) | `食べる #sentences` sends `q=食べる&types=sentences`. `#slang やば` sends `q=やば&tags=slang` | `⬜` |
-| R20.6 | An empty result explains how the input was read (R7.6) and suggests other types or spellings | `tabenakatta` with no results shows "searched 食べる (negative + past) from たべなかった" | `🟡` |
-| R20.7 | The search box has a type selector (Vocabulary, Kanji/Radicals, Names, Sentences; none picked shows vocabulary + kanji), an Auto \| Japanese \| English toggle sent as `lang` (R7.7), and buttons for the drawing pad (R21.3) and the radical picker (R21.1) (D112, D115, D116) | Picking Names sends `types=names`. Picking English sends `lang=en`. A converted romaji search offers a one-click "search as English" | `⬜` |
+| R20.4 | Errors and slow responses each show a clear state | A forced 500 shows an error message, not a blank page. A response delayed over 1 s shows a loading indicator | `✅` |
+| R20.5 | `#words`, `#kanji`, `#names` and `#sentences` in the search box set `types=`. Any other `#tag` is sent as `tags=` (R7.5) (D112) | `食べる #sentences` sends `q=食べる&types=sentences`. `#slang やば` sends `q=やば&tags=slang` | `🟡` |
+| R20.6 | An empty result explains how the input was read (R7.6) and suggests other types or spellings | `tabenakatta` with no results shows "searched 食べる (negative + past) from たべなかった" | `✅` |
+| R20.7 | The search box has a type selector (Vocabulary, Kanji/Radicals, Names, Sentences; none picked shows vocabulary + kanji), an Auto \| Japanese \| English toggle sent as `lang` (R7.7), and buttons for the drawing pad (R21.3) and the radical picker (R21.1) (D112, D115, D116) | Picking Names sends `types=names`. Picking English sends `lang=en`. A converted romaji search offers a one-click "search as English" | `🟡` |
 
 ### R21: Kanji tools `🟡`
 
@@ -265,9 +265,9 @@ _Front-end_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R21.1 | A radical picker, opened from a button beside the search box and grouped by stroke count (R2.4), runs a radical search (R2.2). Clicking a result inserts it into the search box (D115) | Picking 化 and 木 shows 休 and 体. Clicking 休 puts it in the search box, with no search until Enter | `⬜` |
+| R21.1 | A radical picker, opened from a button beside the search box and grouped by stroke count (R2.4), runs a radical search (R2.2). Clicking a result inserts it into the search box (D115) | Picking 化 and 木 shows 休 and 体. Clicking 休 puts it in the search box, with no search until Enter | `🟡` |
 | R21.2 | Kanji pages show the stroke order from the KanjiVG paths | The strokes draw in order | `✅` |
-| R21.3 | A drawing pad, opened from a button beside the search box, recognizes a drawn kanji in the browser with KanjiCanvas and lists candidates. Clicking one inserts it into the search box. No request is sent while drawing (was S3) (D114, D115) | Drawing 猫 lists 猫 among the first 10 candidates. Drawing makes no network request | `⬜` |
+| R21.3 | A drawing pad, opened from a button beside the search box, recognizes a drawn kanji in the browser with KanjiCanvas and lists candidates. Clicking one inserts it into the search box. No request is sent while drawing (was S3) (D114, D115) | Drawing 猫 lists 猫 among the first 10 candidates. Drawing makes no network request | `🟡` |
 
 ### R22: Search history on the device `⬜`
 
