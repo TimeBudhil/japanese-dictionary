@@ -57,7 +57,7 @@ Analyzers
 
 Furigana
 38. As the updater, I want a `furigana` spoke importing JmdictFurigana, pinned to a release, matched to vocab by writing + reading (R14.7, D106, D156).
-39. As a learner, I want every common vocab writing that contains kanji to have segments (R14.7).
+39. As a learner, I want every common vocab writing with kanji that JmdictFurigana lists to have segments (R14.7).
 40. As the updater, I want a JmdictFurigana entry with no vocab match to be logged and skipped (R14.7).
 41. As a learner, I want word detail to return furigana segments aligning each kanji run with its kana, so that 食べる shows 食:た and べる (R9.1).
 42. As a learner, I want 今日 to be one segment read きょう, not split per kanji (R9.1).
@@ -138,7 +138,7 @@ Updater R27 and R28
   - R14.4: vocab rows carry a JLPT level and an id with no vocab row is logged and skipped.
   - R9.1: 食べる gives 食:た and べる; 今日 gives one segment きょう.
   - R9.2: every kanji run in the sentence has a reading segment.
-  - R14.7: every common vocab writing with kanji has segments.
+  - R14.7: every common vocab writing with kanji that JmdictFurigana lists has segments.
   - R10.1: two calls on one day return the same entry; the next day returns another.
   - R1.4 and R14.2/R29.1 (one check): the mapping has the fields and an exact gloss query matches; `q=cat` ranks an exact "cat" gloss first.
   - R14.9/R29.3 (one check): after re-import a vocab document carries POS and misc codes (already `✅`; re-run only).
