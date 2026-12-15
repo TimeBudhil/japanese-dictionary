@@ -6,7 +6,7 @@
 
 **Covers:** R24.2, N4.1 [home page]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t34`)
 
 - [ ] The home page shows the day's word
 - [ ] A failed fetch shows an error state

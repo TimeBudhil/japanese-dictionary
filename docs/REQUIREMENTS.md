@@ -287,14 +287,14 @@ _Front-end_
 | R23.2 | Manage lists, and add an entry from any detail page (R17) | "Add to list" on a word, kanji, name or sentence page saves it | `⬜` |
 | R23.3 | Import and export from a list page (R18, R19), showing unmatched rows | The import report lists unmatched rows | `⬜` |
 
-### R24: Learning extras `⬜`
+### R24: Learning extras `🟡`
 
 _Front-end_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R24.1 | Furigana above kanji on word and sentence pages (R9), with an on/off toggle | Toggling hides and shows the readings | `⬜` |
-| R24.2 | Word of the day on the home page (R10) | The home page shows the day's word | `⬜` |
+| R24.2 | Word of the day on the home page (R10) | The home page shows the day's word | `🟡` |
 
 ### R25: About page `⬜`
 
