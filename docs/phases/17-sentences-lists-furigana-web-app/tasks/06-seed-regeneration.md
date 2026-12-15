@@ -6,7 +6,7 @@
 
 **Covers:** None (enabler; D59)
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t06`)
 
 - [ ] The seed holds furigana, JLPT levels and field and dial tags
 - [ ] The seed holds sentence 170682
