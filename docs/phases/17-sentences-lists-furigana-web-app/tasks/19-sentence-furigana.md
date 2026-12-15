@@ -6,7 +6,7 @@
 
 **Covers:** R9.2
 
-**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t19`)
+**Status:** `✅` verified (branch `phase/17-sentences-lists-furigana-web-app`)
 
 - [x] Every kanji run in sentence 170682 has a reading segment
 - [x] A word with no stored furigana shows without a reading and breaks nothing
