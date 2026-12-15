@@ -6,7 +6,7 @@
 
 **Covers:** N5.4, N4.5
 
-**Status:** `🔵` built, not verified (branch `phase/17-sentences-lists-furigana-web-app`)
+**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t23`)
 
 - [x] The folder has its own CLAUDE.md and README, and its docs are within budget (N5.4's criterion holds)
 - [ ] The dev server runs against the services through the API base setting
