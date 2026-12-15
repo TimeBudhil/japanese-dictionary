@@ -70,4 +70,12 @@ public interface VocabularyApi {
 
 	/** {@link #findCandidates(String, List, Pageable)} with each candidate loaded as a full entry. */
 	Page<VocabEntryDetail> searchEntries(String query, List<String> tags, Pageable pageable);
+
+	/**
+	 * The active words JMdict marks as common, by id, paged (R8.2). Every candidate has tier
+	 * {@code EXACT} (a filter, not a ranked search).
+	 *
+	 * @throws VocabPageTooDeepException (400) if the page ends past the first 10,000 hits
+	 */
+	Page<VocabCandidate> findCommonCandidates(Pageable pageable);
 }
