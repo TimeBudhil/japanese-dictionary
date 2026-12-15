@@ -315,16 +315,16 @@ _Front-end_
 | R26.3 | A name page links each kanji in its writings | 田中 links 田 and 中 | `⬜` |
 | R26.4 | A sentence page links each of its words to the word page (R4.5) | Clicking 食べ in seed sentence 170682 opens 食べる | `⬜` needs R4.5 |
 
-### R27: Retire entries removed upstream `🔵`
+### R27: Retire entries removed upstream `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R27.1 | An entry whose key disappears from a changed file is retired: its ES document is deleted and its Postgres row gets `retired_at`; the row and its children stay. | _None stated._ | `🔵` |
 | R27.2 | If a retired entry's key comes back, the row is un-retired and re-indexed. | _None stated._ | `🔵` |
-| R27.3 | Retirement happens only at the end of a fully successful changed-file run; a failed run or a hash-skip retires nothing. | _None stated._ | `🔵` |
-| R27.4 | Guard `updater.<feedId>.retire-guard` (default `0.98`) is the smallest share of active entries a run may leave active; a file below it retires nothing and logs a WARN, while its upserts still apply. | A file leaving fewer than 98% of entries active retires nothing and logs a WARN. | `🔵` |
-| R27.5 | Every changed-file run logs the would-retire count. | _None stated._ | `🔵` |
-| R27.6 | ES deletes go before the Postgres update, so a failed update is redone next run. | _None stated._ | `🔵` |
+| R27.3 | Retirement happens only at the end of a fully successful changed-file run; a failed run or a hash-skip retires nothing. | _None stated._ | `🟡` |
+| R27.4 | Guard `updater.<feedId>.retire-guard` (default `0.98`) is the smallest share of active entries a run may leave active; a file below it retires nothing and logs a WARN, while its upserts still apply. | A file leaving fewer than 98% of entries active retires nothing and logs a WARN. | `⬜` |
+| R27.5 | Every changed-file run logs the would-retire count. | _None stated._ | `🟡` |
+| R27.6 | ES deletes go before the Postgres update, so a failed update is redone next run. | _None stated._ | `🟡` |
 | R27.7 | Kanji: a sub-source that drops a character deletes only its own data; the row is retired once no sub-source has it. | _None stated._ | `🔵` |
 | R27.8 | A spoke retires only its own source's rows (Tatoeba: `source = 'tanaka-corpus'`). | _None stated._ | `🔵` |
 
