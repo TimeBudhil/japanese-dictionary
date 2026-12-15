@@ -6,7 +6,7 @@
 
 **Covers:** R9.1
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t18`)
 
 - [ ] 食べる returns 食:た and べる
 - [ ] 今日 returns one segment read きょう
