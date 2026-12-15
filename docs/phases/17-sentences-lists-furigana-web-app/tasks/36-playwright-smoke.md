@@ -6,7 +6,7 @@
 
 **Covers:** None (phase acceptance check; D162)
 
-**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t36`)
+**Status:** `✅` verified (branch `phase/17-sentences-lists-furigana-web-app`)
 
 - [x] Search taberu and open 食べる
 - [x] The 食べる page lists example sentences
