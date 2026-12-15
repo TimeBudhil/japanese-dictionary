@@ -3,6 +3,7 @@ import { search, type SearchHit, type SearchResponse } from '../api'
 import { parseSearchInput, type Lang, type SearchParams, type SearchType } from '../searchQuery'
 import { strings } from '../strings'
 import { SearchFilters } from './SearchFilters'
+import { RadicalPicker } from './RadicalPicker'
 
 const LOADING_DELAY_MS = 1000
 
@@ -82,6 +83,7 @@ export function SearchPage() {
         <input id="q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
         <button type="submit">{strings.searchButton}</button>
         <SearchFilters types={types} onTypes={setTypes} lang={lang} onLang={setLang} />
+        <RadicalPicker onPick={(c) => setQuery((q) => q + c)} />
       </form>
       <div role="status">{state.kind === 'loading' && state.slow ? strings.searching : ''}</div>
       {state.kind === 'error' && <p role="alert">{strings.error}</p>}
