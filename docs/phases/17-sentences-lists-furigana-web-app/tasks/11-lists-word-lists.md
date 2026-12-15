@@ -6,7 +6,7 @@
 
 **Covers:** R8.1, R8.2 [word lists]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t11`)
 
 - [ ] The catalogue lists every list slug
 - [ ] An unknown slug returns 404

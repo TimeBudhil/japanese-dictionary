@@ -6,10 +6,10 @@
 
 **Covers:** R4.1, R4.2
 
-**Status:** `⬜` ready
+**Status:** `✅` verified (branch `phase/17-sentences-lists-furigana-web-app`)
 
-- [ ] Sentence 170682 returns 200, without the raw index words
-- [ ] An unknown id returns 404, and a retired sentence is returned unchanged
-- [ ] Searching by the headword 食べる returns only sentences listing it, the seed good-example sentence first, then shorter ones, then by id
-- [ ] A headword with no sentences returns an empty page
-- [ ] SentencesModuleIT passes
+- [x] Sentence 170682 returns 200, without the raw index words
+- [x] An unknown id returns 404, and a retired sentence is returned unchanged
+- [x] Searching by the headword 食べる returns only sentences listing it, the seed good-example sentence first, then shorter ones, then by id
+- [x] A headword with no sentences returns an empty page
+- [x] SentencesModuleIT passes

@@ -1,0 +1,25 @@
+package baddee.japanese_dictionary_services.sentences;
+
+import java.util.Optional;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
+/**
+ * The sentences module's public API (D9, D10). Other modules (mainly {@code search}) use only this
+ * interface and the types next to it, never the module's sub-packages.
+ */
+public interface SentencesApi {
+
+	/** One sentence by id, retired ones included (D98), or empty if there is no such sentence. */
+	Optional<SentenceDetail> findById(long id);
+
+	/**
+	 * Active sentences whose index words list {@code headword}, paged: sentences marked as a good
+	 * example of the word first, then shorter ones, then by id (D97). A blank headword returns an
+	 * empty page. Any {@code Sort} on {@code pageable} is ignored.
+	 *
+	 * @throws SentencePageTooDeepException (400) if the page ends past the first 10,000 hits
+	 */
+	Page<SentenceDetail> findByHeadword(String headword, Pageable pageable);
+}

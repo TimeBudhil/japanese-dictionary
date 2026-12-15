@@ -6,9 +6,9 @@
 
 **Covers:** R14.3, R29.2
 
-**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t03`)
+**Status:** `✅` verified (branch `phase/17-sentences-lists-furigana-web-app`)
 
-- [ ] A new migration adds the tables; no existing migration is edited
-- [ ] Both tags are stored on a sense, like misc
-- [ ] Rows exist after a re-import, in JMdict order (R14.3's criterion holds)
-- [ ] The updater module integration test passes
+- [x] A new migration adds the tables; no existing migration is edited
+- [x] Both tags are stored on a sense, like misc
+- [x] Rows exist after a re-import, in JMdict order (R14.3's criterion holds)
+- [x] The updater module integration test passes
