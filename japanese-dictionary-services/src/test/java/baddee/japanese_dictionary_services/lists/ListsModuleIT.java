@@ -82,7 +82,7 @@ class ListsModuleIT extends IntegrationTest {
 
 	@Test
 	void listWithNoCodeInTheDataIsAnEmptyPage() throws Exception {
-		mockMvc.perform(get(BASE + "/expressions"))
+		mockMvc.perform(get(BASE + "/pos-adverb"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.content", hasSize(0)));
 	}

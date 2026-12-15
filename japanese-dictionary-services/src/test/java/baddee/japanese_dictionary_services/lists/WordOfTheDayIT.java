@@ -18,10 +18,10 @@ import org.springframework.context.annotation.Primary;
 import baddee.japanese_dictionary_services.support.IntegrationTest;
 
 /**
- * Checks R10.1 over HTTP against the seed data (D155). The seed has nine common words, so the
+ * Checks R10.1 over HTTP against the seed data (D155). The seed has eleven common words, so the
  * test dates are chosen to differ under the pick rule: SHA-256 of the ISO date, first 8 bytes
- * as an unsigned number, mod 9, over the common words by id. 2026-12-15 gives index 4
- * (1343950) and 2026-12-16 gives index 2 (1012840), worked out outside the code.
+ * as an unsigned number, mod 11, over the common words by id. 2026-12-15 gives index 10
+ * (1582710) and 2026-12-16 gives index 7 (1358280), worked out outside the code.
  */
 class WordOfTheDayIT extends IntegrationTest {
 
@@ -33,17 +33,17 @@ class WordOfTheDayIT extends IntegrationTest {
 	@Test
 	void twoCallsOnTheSameDateReturnTheSameEntry() throws Exception {
 		clock.set("2026-12-15T00:00:00Z");
-		mockMvc.perform(get(URL)).andExpect(status().isOk()).andExpect(jsonPath("$.entSeq").value(1343950));
+		mockMvc.perform(get(URL)).andExpect(status().isOk()).andExpect(jsonPath("$.entSeq").value(1582710));
 		clock.set("2026-12-15T23:59:59Z");
-		mockMvc.perform(get(URL)).andExpect(status().isOk()).andExpect(jsonPath("$.entSeq").value(1343950));
+		mockMvc.perform(get(URL)).andExpect(status().isOk()).andExpect(jsonPath("$.entSeq").value(1582710));
 	}
 
 	@Test
 	void theNextUtcDateReturnsADifferentEntry() throws Exception {
 		clock.set("2026-12-15T23:59:59Z");
-		mockMvc.perform(get(URL)).andExpect(jsonPath("$.entSeq").value(1343950));
+		mockMvc.perform(get(URL)).andExpect(jsonPath("$.entSeq").value(1582710));
 		clock.set("2026-12-16T00:00:00Z");
-		mockMvc.perform(get(URL)).andExpect(jsonPath("$.entSeq").value(1012840));
+		mockMvc.perform(get(URL)).andExpect(jsonPath("$.entSeq").value(1358280));
 	}
 
 	@Test
@@ -84,8 +84,8 @@ class WordOfTheDayIT extends IntegrationTest {
 					org.junit.jupiter.api.Assertions.assertNotEquals(retired, id, "retired word returned on " + day);
 					seen.add(id);
 				}
-				// Eight active common words are left; 400 dates reach all of them.
-				org.junit.jupiter.api.Assertions.assertEquals(8, seen.size());
+				// Ten active common words are left; 400 dates reach all of them.
+				org.junit.jupiter.api.Assertions.assertEquals(10, seen.size());
 			}
 			finally {
 				db.createStatement().executeUpdate("update vocab_entry set retired_at = null where ent_seq = " + retired);
