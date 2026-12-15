@@ -8,8 +8,8 @@
 
 **Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t24`)
 
-- [ ] Typing makes no request
-- [ ] Enter on taberu shows 食べる first
-- [ ] A forced 500 shows an error message, and a response delayed over 1 s shows a loading indicator
-- [ ] An empty result for tabenakatta shows how it was read
-- [ ] axe reports no WCAG AA violations on this page, and it works by keyboard
+- [x] Typing makes no request
+- [x] Enter on taberu shows 食べる first
+- [x] A forced 500 shows an error message, and a response delayed over 1 s shows a loading indicator
+- [x] An empty result for tabenakatta shows how it was read
+- [x] axe reports no WCAG AA violations on this page, and it works by keyboard

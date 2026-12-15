@@ -1,12 +1,64 @@
 import { API_BASE } from './config'
 
-export interface SearchResponse {
-  page: { totalElements: number }
+export interface VocabEntry {
+  entSeq: number
+  common: boolean
+  kanji: string[]
+  readings: string[]
+  senses: { glosses: string[]; partsOfSpeech: string[]; miscTags: string[] }[]
 }
 
-export async function search(q: string): Promise<SearchResponse> {
+export interface KanjiSummary {
+  character: string
+  onyomi: string[]
+  kunyomi: string[]
+  meanings: string[]
+  strokeCount: number | null
+  grade: number | null
+  joyo: boolean
+  frequency: number | null
+}
+
+export interface NameEntry {
+  entSeq: number
+  kanji: string[]
+  readings: string[]
+  nameTypes: string[]
+  translations: string[]
+}
+
+export type SearchHit =
+  | { type: 'vocabulary'; result: VocabEntry }
+  | { type: 'kanji'; result: KanjiSummary }
+  | { type: 'names'; result: NameEntry }
+
+export interface DeinflectionTried {
+  form: string
+  chain: string[]
+  wordClass: string
+  matches: string[]
+}
+
+/** How the input was read (R7.6). The text fields are null for a tags-only request. */
+export interface InputReport {
+  typed: string | null
+  inputType: string | null
+  normalized: string | null
+  alternativesTried: string[]
+  englishAlternative: string | null
+  deinflected: DeinflectionTried[]
+}
+
+export interface SearchResponse {
+  content: SearchHit[]
+  page: { size: number; number: number; totalElements: number; totalPages: number }
+  input: InputReport
+}
+
+export async function search(q: string, page = 0): Promise<SearchResponse> {
   const url = new URL('/api/v1/search', API_BASE)
   url.searchParams.set('q', q)
+  if (page > 0) url.searchParams.set('page', String(page))
   const res = await fetch(url)
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return (await res.json()) as SearchResponse
