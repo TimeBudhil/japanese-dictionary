@@ -6,7 +6,7 @@
 
 **Covers:** R24.1
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t33`)
 
 - [ ] Toggling hides and shows the readings on the word page
 - [ ] Toggling hides and shows the readings on the sentence page
