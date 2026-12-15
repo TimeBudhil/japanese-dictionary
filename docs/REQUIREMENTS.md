@@ -259,14 +259,14 @@ _Front-end_
 | R20.6 | An empty result explains how the input was read (R7.6) and suggests other types or spellings | `tabenakatta` with no results shows "searched 食べる (negative + past) from たべなかった" | `🟡` |
 | R20.7 | The search box has a type selector (Vocabulary, Kanji/Radicals, Names, Sentences; none picked shows vocabulary + kanji), an Auto \| Japanese \| English toggle sent as `lang` (R7.7), and buttons for the drawing pad (R21.3) and the radical picker (R21.1) (D112, D115, D116) | Picking Names sends `types=names`. Picking English sends `lang=en`. A converted romaji search offers a one-click "search as English" | `⬜` |
 
-### R21: Kanji tools `⬜`
+### R21: Kanji tools `🟡`
 
 _Front-end_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R21.1 | A radical picker, opened from a button beside the search box and grouped by stroke count (R2.4), runs a radical search (R2.2). Clicking a result inserts it into the search box (D115) | Picking 化 and 木 shows 休 and 体. Clicking 休 puts it in the search box, with no search until Enter | `⬜` |
-| R21.2 | Kanji pages show the stroke order from the KanjiVG paths | The strokes draw in order | `⬜` |
+| R21.2 | Kanji pages show the stroke order from the KanjiVG paths | The strokes draw in order | `🟡` |
 | R21.3 | A drawing pad, opened from a button beside the search box, recognizes a drawn kanji in the browser with KanjiCanvas and lists candidates. Clicking one inserts it into the search box. No request is sent while drawing (was S3) (D114, D115) | Drawing 猫 lists 猫 among the first 10 candidates. Drawing makes no network request | `⬜` |
 
 ### R22: Search history on the device `⬜`
@@ -311,7 +311,7 @@ _Front-end_
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R26.1 | A word page lists each kanji in its writing, linked to the kanji page | 日本語 links 日, 本 and 語 | `🟡` |
-| R26.2 | A kanji page lists common words that use it (R1.5) | 猫's page lists 猫 | `⬜` |
+| R26.2 | A kanji page lists common words that use it (R1.5) | 猫's page lists 猫 | `🟡` |
 | R26.3 | A name page links each kanji in its writings | 田中 links 田 and 中 | `⬜` |
 | R26.4 | A sentence page links each of its words to the word page (R4.5) | Clicking 食べ in seed sentence 170682 opens 食べる | `⬜` needs R4.5 |
 
