@@ -6,7 +6,7 @@
 
 **Covers:** R21.3, R20.7 [drawing pad button], N4.1 [drawing pad]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t27`)
 
 - [ ] Drawing 猫 lists 猫 among the first 10 candidates
 - [ ] No network request is sent while drawing

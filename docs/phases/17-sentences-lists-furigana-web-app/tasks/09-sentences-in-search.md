@@ -6,9 +6,9 @@
 
 **Covers:** R4.4
 
-**Status:** `⬜` ready
+**Status:** `✅` verified (branch `phase/17-sentences-lists-furigana-web-app`)
 
-- [ ] The module-structure check passes and search uses only SentencesApi
-- [ ] The default search stays vocabulary and kanji
-- [ ] Picking the sentences type returns sentences, ranked by match tier
-- [ ] The sentences type combined with tags is rejected like any non-vocabulary type
+- [x] The module-structure check passes and search uses only SentencesApi
+- [x] The default search stays vocabulary and kanji
+- [x] Picking the sentences type returns sentences, ranked by match tier
+- [x] The sentences type combined with tags is rejected like any non-vocabulary type

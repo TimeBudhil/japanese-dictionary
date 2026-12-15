@@ -6,7 +6,7 @@
 
 **Covers:** R10.1
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t15`)
 
 - [ ] Two calls on the same date return the same entry
 - [ ] The next UTC date returns a different entry

@@ -305,4 +305,37 @@ class SearchModuleIT extends IntegrationTest {
 						org.hamcrest.Matchers.lessThanOrEqualTo(3)))
 				.andExpect(jsonPath("$.page.totalElements").value(1));
 	}
+
+	@Test
+	void typesSentencesReturnsSentencesRankedByMatchTier() throws Exception {
+		mockMvc.perform(get(BASE).param("q", "eat").param("types", "sentences"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[0].type").value("sentences"))
+				.andExpect(jsonPath("$.content[0].result.english").isNotEmpty())
+				.andExpect(jsonPath("$.content[*].type", everyItem(is("sentences"))));
+	}
+
+	@Test
+	void sentenceMatchingTheQueryInFullComesFirst() throws Exception {
+		mockMvc.perform(get(BASE).param("q", "You should eat more fruit.").param("types", "sentences"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[0].result.id").value(193344))
+				.andExpect(jsonPath("$.page.totalElements").value(3));
+	}
+
+	@Test
+	void defaultSearchLeavesSentencesOut() throws Exception {
+		mockMvc.perform(get(BASE).param("q", "eat"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[*].type", not(hasItem("sentences"))));
+	}
+
+	@Test
+	void sentencesTypeWithTagsIs400() throws Exception {
+		mockMvc.perform(get(BASE).param("q", "eat").param("tags", "sl").param("types", "sentences"))
+				.andExpect(status().isBadRequest())
+				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+		mockMvc.perform(get(BASE).param("q", "eat").param("tags", "sl").param("types", "vocabulary,sentences"))
+				.andExpect(status().isBadRequest());
+	}
 }
