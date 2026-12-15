@@ -35,6 +35,7 @@ class RankingComparator implements Comparator<Candidate> {
 			case VOCABULARY -> kanjiFirst ? 1 : 0;
 			case KANJI -> kanjiFirst ? 0 : 1;
 			case NAMES -> 2;
+			case SENTENCES -> 3;
 		};
 	}
 
