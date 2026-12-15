@@ -58,14 +58,14 @@ _Module: `names`_
 | R3.1 | `GET /api/v1/names/{entSeq}` returns a name with its writings, readings, types and translations in JMnedict order | Seed name 5543705 (田中) returns 200. An unknown id returns 404 | `✅` |
 | R3.2 | `GET /api/v1/names?q=` searches in tiers: exact (writing, reading or whole translation, any case) > prefix > a later translation word starts with q. Then by id, with no retired names (D90) | `q=田中` on seed data returns 200 with 5543705 first | `✅` |
 
-### R4: Example sentences `⬜`
+### R4: Example sentences `🟡`
 
 _Module: `sentences`_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R4.1 | `GET /api/v1/sentences/{id}` returns a Japanese sentence with its English translation, without the raw `index_words`. Retired sentences are returned unchanged (D98) | Seed sentence 170682 returns 200. An unknown id returns 404 | `⬜` |
-| R4.2 | `GET /api/v1/sentences?word=` returns sentences whose index words contain that headword, paged. Sentences marked as a good example of the word (`~`) come first, then shorter ones, then by id (D97) | `word=食べる` returns only sentences that list 食べる in `index_words`, with the seed sentence marked `~` first | `⬜` |
+| R4.1 | `GET /api/v1/sentences/{id}` returns a Japanese sentence with its English translation, without the raw `index_words`. Retired sentences are returned unchanged (D98) | Seed sentence 170682 returns 200. An unknown id returns 404 | `🟡` |
+| R4.2 | `GET /api/v1/sentences?word=` returns sentences whose index words contain that headword, paged. Sentences marked as a good example of the word (`~`) come first, then shorter ones, then by id (D97) | `word=食べる` returns only sentences that list 食べる in `index_words`, with the seed sentence marked `~` first | `🟡` |
 | R4.3 | `GET /api/v1/sentences?q=` searches the Japanese or English text in ES, paged, with no retired sentences. Until X2 it uses the default analyzers (D98) | `q=eat` returns sentences whose English contains "eat" | `⬜` (match quality needs R14.2, phase 17) |
 | R4.4 | `SentencesApi` exposes both searches to `search` and for "example sentences of this word" | `ApplicationModules.verify()` passes, and `search` uses only `SentencesApi` | `⬜` |
 | R4.5 | Sentence detail returns its words as segments, each linked to a vocab `ent_seq` when one matches (uses `ParsingApi` R6.3 and `VocabularyApi`) | Every segment of seed sentence 170682 that is a dictionary word carries an `ent_seq` | `⬜` |
@@ -106,13 +106,13 @@ _Module: `search`_
 | R7.6 | The response says how the input was read: input type, normalized form, and the deinflected forms tried | `q=tabenakatta` reports romaji → たべなかった → 食べる (negative + past), even when there are no results | `✅` |
 | R7.7 | `lang=auto\|ja\|en` (default `auto`) sets the input language. `ja` always converts romaji to kana, `en` never converts, and `auto` uses R6.1. When `auto` converts, the response offers the English search as an alternative (D116) | `q=sake` searches さけ and offers English. `q="sake"` and `q=sake&lang=en` search English. `lang=fr` returns 400 | `✅` |
 
-### R8: Premade lists `⬜`
+### R8: Premade lists `🟡`
 
 _Module: `lists`_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R8.1 | `GET /api/v1/lists` returns the catalogue, and `GET /api/v1/lists/{id}` a paged list. Read-only (D11) | An unknown list id returns 404 | `⬜` |
+| R8.1 | `GET /api/v1/lists` returns the catalogue, and `GET /api/v1/lists/{id}` a paged list. Read-only (D11) | An unknown list id returns 404 | `🟡` |
 | R8.2 | Lists built from current data: common words, by POS, expressions, slang (misc tag), and kanji by grade, jōyō, old JLPT or frequency | Every entry in "jōyō grade 1" has `grade=1` | `⬜` |
 | R8.3 | Subject and dialect lists | `field=medicine` lists only words tagged with that subject | `⬜` needs R14.3 (phase 17) |
 | R8.4 | Words by JLPT level, from OpenJLPT (D111) | N5 list is non-empty and every entry has `jlpt=5` | `⬜` needs R14.4 (phase 17) |
@@ -183,10 +183,10 @@ _Updater: spokes as listed_
 | R14.1 | X5: `pg_trgm`, two functions and two trigram indexes on `name_entry` (spec in the updater's PLAN), for R3.2 | A name search takes at most 40 ms on the full load | `✅` |
 | R14.2 | X2 (`jmdict`, `tatoeba`): kuromoji + ICU multi-fields, plus a keyword subfield on `glosses`, for R1.4 and R4.3 | The ES mapping has the fields, and an exact gloss query matches | `⬜` |
 | R14.3 | X3 (`jmdict`): store `<field>` and `<dial>` tags with order columns, for R8.3 | Rows exist after a re-import, in JMdict order | `🟡` |
-| R14.4 | X6 (new spoke `jlpt`): word-level JLPT from OpenJLPT (CC BY-SA 4.0), pinned to a release and joined on its `jmdict_id`, for R8.4 (D111) | Vocab rows carry a JLPT level. A `jmdict_id` with no vocab row is logged and skipped | `⬜` |
+| R14.4 | X6 (new spoke `jlpt`): word-level JLPT from OpenJLPT (CC BY-SA 4.0), pinned to a release and joined on its `jmdict_id`, for R8.4 (D111) | Vocab rows carry a JLPT level. A `jmdict_id` with no vocab row is logged and skipped | `🟡` |
 | R14.5 | X8: keep upstream order for X3's new tables | Order columns exist | `✅` kanji and names checked; X3's tables get order columns as part of R14.3 |
 | R14.6 | X10 (`jmdict`): store POS and misc as JMdict codes, for R7.5 | Rows hold `n`, `v1`, not expanded text | `✅` |
-| R14.7 | New spoke `furigana`: import JmdictFurigana (CC BY-SA, monthly release). Its entries have no `ent_seq`, so they are matched to vocab by writing + reading, for R9 (D106) | Every common vocab writing that contains kanji has segments | `⬜` |
+| R14.7 | New spoke `furigana`: import JmdictFurigana (CC BY-SA, monthly release). Its entries have no `ent_seq`, so they are matched to vocab by writing + reading, for R9 (D106) | Every common vocab writing that contains kanji has segments | `🟡` |
 | R14.8 | X12 (`tatoeba`): `headwords` and `exampleFor` keyword arrays on the `example-sentence` document, parsed from `index_words`, for R4.2 (D97) | Seed sentence 170682 has `headwords` 最近, 猫, は, 鼠, を, 食べる | `✅` |
 | R14.9 | X13 (`jmdict`): index POS and misc codes on the `vocab` Elasticsearch document, for R7.5 (D124) | After re-import, a `vocab` document carries its senses' POS and misc codes | `✅` |
 
@@ -315,26 +315,26 @@ _Front-end_
 | R26.3 | A name page links each kanji in its writings | 田中 links 田 and 中 | `⬜` |
 | R26.4 | A sentence page links each of its words to the word page (R4.5) | Clicking 食べ in seed sentence 170682 opens 食べる | `⬜` needs R4.5 |
 
-### R27: Retire entries removed upstream `🔵`
+### R27: Retire entries removed upstream `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R27.1 | An entry whose key disappears from a changed file is retired: its ES document is deleted and its Postgres row gets `retired_at`; the row and its children stay. | _None stated._ | `🔵` |
 | R27.2 | If a retired entry's key comes back, the row is un-retired and re-indexed. | _None stated._ | `🔵` |
-| R27.3 | Retirement happens only at the end of a fully successful changed-file run; a failed run or a hash-skip retires nothing. | _None stated._ | `🔵` |
-| R27.4 | Guard `updater.<feedId>.retire-guard` (default `0.98`) is the smallest share of active entries a run may leave active; a file below it retires nothing and logs a WARN, while its upserts still apply. | A file leaving fewer than 98% of entries active retires nothing and logs a WARN. | `🔵` |
-| R27.5 | Every changed-file run logs the would-retire count. | _None stated._ | `🔵` |
-| R27.6 | ES deletes go before the Postgres update, so a failed update is redone next run. | _None stated._ | `🔵` |
+| R27.3 | Retirement happens only at the end of a fully successful changed-file run; a failed run or a hash-skip retires nothing. | _None stated._ | `🟡` |
+| R27.4 | Guard `updater.<feedId>.retire-guard` (default `0.98`) is the smallest share of active entries a run may leave active; a file below it retires nothing and logs a WARN, while its upserts still apply. | A file leaving fewer than 98% of entries active retires nothing and logs a WARN. | `⬜` |
+| R27.5 | Every changed-file run logs the would-retire count. | _None stated._ | `🟡` |
+| R27.6 | ES deletes go before the Postgres update, so a failed update is redone next run. | _None stated._ | `🟡` |
 | R27.7 | Kanji: a sub-source that drops a character deletes only its own data; the row is retired once no sub-source has it. | _None stated._ | `🔵` |
 | R27.8 | A spoke retires only its own source's rows (Tatoeba: `source = 'tanaka-corpus'`). | _None stated._ | `🔵` |
 
-### R28: Run feeds `🔵`
+### R28: Run feeds `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R28.1 | A run is started by the cron (`0 0 3 * * *`, UTC in the container), by the admin API, or on startup (`docker` profile only). | _None stated._ | `🔵` |
-| R28.2 | Admin-API and startup runs share one background thread, so they queue; the cron uses the scheduler thread. | _None stated._ | `🔵` |
-| R28.3 | Per feed: download, hash, and skip if the hash is unchanged; otherwise parse, upsert every entry under its stable key, and index the searched ones. | _None stated._ | `🔵` |
+| R28.1 | A run is started by the cron (`0 0 3 * * *`, UTC in the container), by the admin API, or on startup (`docker` profile only). | _None stated._ | `🟡` |
+| R28.2 | Admin-API and startup runs share one background thread, so they queue; the cron uses the scheduler thread. | _None stated._ | `🟡` |
+| R28.3 | Per feed: download, hash, and skip if the hash is unchanged; otherwise parse, upsert every entry under its stable key, and index the searched ones. | _None stated._ | `🟡` |
 | R28.4 | Re-running is safe: the same file gives the same rows. | The same file run twice gives the same rows. | `🔵` |
 
 ### R29: Data the dictionary service needs `🟡`
@@ -422,7 +422,7 @@ _None._
 
 _Retired 2026-11-23: N3.1, N3.2 and N3.4 moved into S22; N3.3 moved to the front-end as N4.4._
 
-### N4: Front-end `⬜`
+### N4: Front-end `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -430,16 +430,16 @@ _Retired 2026-11-23: N3.1, N3.2 and N3.4 moved into S22; N3.3 moved to the front
 | N4.2 | Works on the latest two versions of Chrome, Firefox, Safari and Edge, from 360 px wide | A manual check at 360 px shows no horizontal scroll | `⬜` |
 | N4.3 | Fast first load | The search page is interactive in < 3 s on a throttled 4G profile | `⬜` |
 | N4.4 | Exporting is quick (was N3.3) | A 1,000-entry list exports in < 10 s in the browser | `⬜` |
-| N4.5 | The UI is English only, with every string in one place | No UI string literal outside the strings file (lint rule) | `⬜` |
+| N4.5 | The UI is English only, with every string in one place | No UI string literal outside the strings file (lint rule) | `🔵` |
 
-### N5: Whole application `⬜`
+### N5: Whole application `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | N5.1 | 99% monthly availability for the front-end and the dictionary service | Uptime check: ≤ 7.3 h downtime per month | `⬜` |
 | N5.2 | Abusive traffic is rate-limited at the edge (D8), sized for fewer than 100 daily users | Requests over the limit get 429 | `⬜` |
 | N5.3 | Data licences are honoured: only open sources (U12), with attribution (R25.1) | Every source in the about page is listed with its licence | `⬜` |
-| N5.4 | Every repo follows the docs system (D103, U10) | Each repo has CLAUDE.md, README and docs within budget | `⬜` |
+| N5.4 | Every repo follows the docs system (D103, U10) | Each repo has CLAUDE.md, README and docs within budget | `🔵` |
 | N5.5 | Unverified code is visible as unverified | Features built without Docker carry `🔵` until checked on seed or full data | `⬜` |
 | N5.6 | Hosting stays within the budget | The monthly AWS + ES bill is ≤ $200 (tentative, O4) | `⬜` |
 
