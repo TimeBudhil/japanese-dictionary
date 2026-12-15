@@ -50,4 +50,7 @@ export const strings = {
   radicalGroupLabel: (n: number) => `${n} stroke${n === 1 ? '' : 's'}`,
   radicalResultsLabel: 'Matching kanji',
   radicalNoMatches: 'No kanji contain all the picked radicals.',
+  wordOfTheDay: 'Word of the day',
+  wordOfTheDayError: 'Could not load the word of the day.',
+  glossSeparator: ', ',
 }

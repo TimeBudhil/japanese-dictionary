@@ -4,6 +4,7 @@ import { NamePage } from './pages/NamePage'
 import { SearchPage } from './pages/SearchPage'
 import { SentencePage } from './pages/SentencePage'
 import { WordPage } from './pages/WordPage'
+import { WordOfTheDay } from './pages/WordOfTheDay'
 import { strings } from './strings'
 
 export function App() {
@@ -11,7 +12,15 @@ export function App() {
     <main>
       <h1>{strings.appTitle}</h1>
       <Routes>
-        <Route path="/" element={<SearchPage />} />
+        <Route
+          path="/"
+          element={
+            <>
+              <SearchPage />
+              <WordOfTheDay />
+            </>
+          }
+        />
         <Route path="/sentence/:id" element={<SentencePage />} />
         <Route path="/kanji/:char" element={<KanjiPage />} />
         <Route path="/word/:id" element={<WordPage />} />

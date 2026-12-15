@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { axe } from 'vitest-axe'
@@ -38,11 +38,12 @@ describe('search page', () => {
     const user = userEvent.setup()
     renderApp()
     await user.type(screen.getByRole('searchbox'), 'taberu{Enter}')
-    const groups = await screen.findAllByRole('heading', { level: 2 })
+    await screen.findByRole('heading', { name: 'Vocabulary' })
+    const groups = screen.getAllByRole('heading', { level: 2 }).filter((h) => h.textContent !== 'Word of the day')
     expect(groups.map((g) => g.textContent)).toEqual(['Vocabulary', 'Kanji'])
     const items = screen.getAllByRole('listitem')
     expect(items[0]).toHaveTextContent('食べる')
-    expect(screen.getByText('食べる')).toHaveAttribute('lang', 'ja')
+    expect(within(items[0]).getByText('食べる')).toHaveAttribute('lang', 'ja')
   })
 
   it('shows an error message on a 500, not a blank page', async () => {
