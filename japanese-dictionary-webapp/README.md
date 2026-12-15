@@ -42,6 +42,7 @@ The API base is `VITE_API_BASE`, default `http://localhost:8080`. To change it, 
 - `src/api.ts`: calls to the services.
 - `src/pages/`: one file per page; `src/App.tsx` holds the routes.
 - `src/test/`: test setup and the MSW mock API.
+- Routes: `/word/:id` (word page; each kanji links to `/kanji/:char`).
 
 ## Coming back after a while
 

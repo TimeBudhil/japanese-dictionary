@@ -6,9 +6,11 @@
 
 **Covers:** R20.2 [sentence page], R26.4, N4.1 [sentence page]
 
-**Status:** `⬜` ready
+**Status:** `✅` verified (branch `phase/17-sentences-lists-furigana-web-app`)
 
-- [ ] The sentence page URL loads directly
-- [ ] Clicking 食べ in sentence 170682 opens 食べる
-- [ ] A segment with no entry shows as plain text
-- [ ] axe reports no WCAG AA violations on this page, and it works by keyboard
+- [x] The sentence page URL loads directly
+- [x] Clicking 食べ in sentence 170682 opens 食べる
+- [x] A segment with no entry shows as plain text
+- [x] axe reports no WCAG AA violations on this page, and it works by keyboard
+
+_Note:_ axe ran in jsdom, so contrast is not measured.

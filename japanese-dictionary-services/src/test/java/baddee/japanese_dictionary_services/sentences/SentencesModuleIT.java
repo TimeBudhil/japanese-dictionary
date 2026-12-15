@@ -99,6 +99,43 @@ class SentencesModuleIT extends IntegrationTest {
 				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
 	}
 
+	/** R4.5: dictionary words of the seed sentence link to their vocab entry; the rest have no link. */
+	@Test
+	void detailSplitsIntoWordSegmentsLinkedToVocabByDictionaryForm() throws Exception {
+		mockMvc.perform(get(BASE + "/170682"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.segments[*].surface",
+						contains("最近", "の", "猫", "は", "ネズミ", "を", "食べない")))
+				.andExpect(jsonPath("$.segments[2].dictionaryForm").value("猫"))
+				.andExpect(jsonPath("$.segments[2].entSeq").value(1467640))
+				.andExpect(jsonPath("$.segments[6].dictionaryForm").value("食べる"))
+				.andExpect(jsonPath("$.segments[6].entSeq").value(1358280));
+	}
+
+	/** R4.5: particles and words absent from the dictionary have a null link and cause no error. */
+	@Test
+	void segmentsWithNoVocabMatchHaveNoLink() throws Exception {
+		mockMvc.perform(get(BASE + "/170682"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.segments[1].surface").value("の"))
+				.andExpect(jsonPath("$.segments[1].entSeq").doesNotExist())
+				.andExpect(jsonPath("$.segments[3].entSeq").doesNotExist())
+				.andExpect(jsonPath("$.segments[5].entSeq").doesNotExist());
+	}
+
+	@Test
+	void sentenceWithNoSplittableWordsHasEmptySegments() throws Exception {
+		try (Connection c = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(),
+				postgres.getPassword()); Statement st = c.createStatement()) {
+			st.execute("insert into example_sentence (id, source, japanese, english, index_words)"
+					+ " values (9999010, 'tanaka-corpus', '。。。', null, '')"
+					+ " on conflict do nothing");
+		}
+		mockMvc.perform(get(BASE + "/9999010"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.segments.length()").value(0));
+	}
+
 	// --- R4.3: text search on the default analyzers (D98) ---
 
 	@Test
