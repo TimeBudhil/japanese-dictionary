@@ -6,7 +6,7 @@
 
 **Covers:** R4.4
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t09`)
 
 - [ ] The module-structure check passes and search uses only SentencesApi
 - [ ] The default search stays vocabulary and kanji
