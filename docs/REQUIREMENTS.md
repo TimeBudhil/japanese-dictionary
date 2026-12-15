@@ -319,23 +319,23 @@ _Front-end_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R27.1 | An entry whose key disappears from a changed file is retired: its ES document is deleted and its Postgres row gets `retired_at`; the row and its children stay. | _None stated._ | `🔵` |
-| R27.2 | If a retired entry's key comes back, the row is un-retired and re-indexed. | _None stated._ | `🔵` |
+| R27.1 | An entry whose key disappears from a changed file is retired: its ES document is deleted and its Postgres row gets `retired_at`; the row and its children stay. | _None stated._ | `🟡` |
+| R27.2 | If a retired entry's key comes back, the row is un-retired and re-indexed. | _None stated._ | `🟡` |
 | R27.3 | Retirement happens only at the end of a fully successful changed-file run; a failed run or a hash-skip retires nothing. | _None stated._ | `✅` |
-| R27.4 | Guard `updater.<feedId>.retire-guard` (default `0.98`) is the smallest share of active entries a run may leave active; a file below it retires nothing and logs a WARN, while its upserts still apply. | A file leaving fewer than 98% of entries active retires nothing and logs a WARN. | `⬜` |
+| R27.4 | Guard `updater.<feedId>.retire-guard` (default `0.98`) is the smallest share of active entries a run may leave active; a file below it retires nothing and logs a WARN, while its upserts still apply. | A file leaving fewer than 98% of entries active retires nothing and logs a WARN. | `🟡` |
 | R27.5 | Every changed-file run logs the would-retire count. | _None stated._ | `✅` |
 | R27.6 | ES deletes go before the Postgres update, so a failed update is redone next run. | _None stated._ | `✅` |
-| R27.7 | Kanji: a sub-source that drops a character deletes only its own data; the row is retired once no sub-source has it. | _None stated._ | `🔵` |
-| R27.8 | A spoke retires only its own source's rows (Tatoeba: `source = 'tanaka-corpus'`). | _None stated._ | `🔵` |
+| R27.7 | Kanji: a sub-source that drops a character deletes only its own data; the row is retired once no sub-source has it. | _None stated._ | `🟡` |
+| R27.8 | A spoke retires only its own source's rows (Tatoeba: `source = 'tanaka-corpus'`). | _None stated._ | `🟡` |
 
-### R28: Run feeds `🔵`
+### R28: Run feeds `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R28.1 | A run is started by the cron (`0 0 3 * * *`, UTC in the container), by the admin API, or on startup (`docker` profile only). | _None stated._ | `✅` |
 | R28.2 | Admin-API and startup runs share one background thread, so they queue; the cron uses the scheduler thread. | _None stated._ | `✅` |
 | R28.3 | Per feed: download, hash, and skip if the hash is unchanged; otherwise parse, upsert every entry under its stable key, and index the searched ones. | _None stated._ | `✅` |
-| R28.4 | Re-running is safe: the same file gives the same rows. | The same file run twice gives the same rows. | `🔵` |
+| R28.4 | Re-running is safe: the same file gives the same rows. | The same file run twice gives the same rows. | `🟡` |
 
 ### R29: Data the dictionary service needs `🟡`
 
@@ -440,7 +440,7 @@ _Retired 2026-11-23: N3.1, N3.2 and N3.4 moved into S22; N3.3 moved to the front
 | N5.2 | Abusive traffic is rate-limited at the edge (D8), sized for fewer than 100 daily users | Requests over the limit get 429 | `⬜` |
 | N5.3 | Data licences are honoured: only open sources (U12), with attribution (R25.1) | Every source in the about page is listed with its licence | `⬜` |
 | N5.4 | Every repo follows the docs system (D103, U10) | Each repo has CLAUDE.md, README and docs within budget | `🔵` |
-| N5.5 | Unverified code is visible as unverified | Features built without Docker carry `🔵` until checked on seed or full data | `⬜` |
+| N5.5 | Unverified code is visible as unverified | Features built without Docker carry `🔵` until checked on seed or full data | `🟡` |
 | N5.6 | Hosting stays within the budget | The monthly AWS + ES bill is ≤ $200 (tentative, O4) | `⬜` |
 
 _Skipped areas:_ usability: covered by the front-end requirements and N4.1, data retention: the server keeps no user data in the first release (D94).
