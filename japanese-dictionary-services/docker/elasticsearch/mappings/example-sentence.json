@@ -7,6 +7,12 @@
       "max_ngram_diff": 20
     },
     "analysis": {
+      "filter": {
+        "kana_fold": {
+          "type": "icu_transform",
+          "id": "Katakana-Hiragana"
+        }
+      },
       "tokenizer": {
         "edge_prefix_tokenizer": {
           "type": "edge_ngram",
@@ -30,6 +36,7 @@
             "kuromoji_baseform",
             "kuromoji_part_of_speech",
             "cjk_width",
+            "kana_fold",
             "lowercase"
           ]
         },
