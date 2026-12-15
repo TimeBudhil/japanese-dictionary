@@ -1,6 +1,6 @@
 # CLAUDE.md — japanese-dictionary-services
 
-Read `../japanese-dictionary/docs/JUMPPOINT.md` first: it says which docs to read and what to do next.
+Read `../docs/JUMPPOINT.md` first: it says which docs to read and what to do next.
 
 The read-only dictionary API. Its data is written by the updater in
 `../japanese-dictionary-updater-component`, which has its own `CLAUDE.md` with the same rules.
@@ -8,28 +8,28 @@ The read-only dictionary API. Its data is written by the updater in
 ## Reading
 
 Read as little as the task needs.
-- **Start of a session:** `../japanese-dictionary/docs/JUMPPOINT.md`, then only the phase doc and ids it links.
-- **What to build:** the phase doc `../japanese-dictionary/docs/phases/NN-slug/phase.md` and its tasks; in
-  `../japanese-dictionary/docs/REQUIREMENTS.md` **only the R-ids** for the task (grep the id). Never read the whole file.
-- **Terms:** `../japanese-dictionary/docs/GLOSSARY.md`, whole.
+- **Start of a session:** `../docs/JUMPPOINT.md`, then only the phase doc and ids it links.
+- **What to build:** the phase doc `../docs/phases/NN-slug/phase.md` and its tasks; in
+  `../docs/REQUIREMENTS.md` **only the R-ids** for the task (grep the id). Never read the whole file.
+- **Terms:** `../docs/GLOSSARY.md`, whole.
 - **Running, loading data, regenerating seed files:** `README.md`.
-- **Why something is so, or the user asks about the past:** `../japanese-dictionary/docs/HISTORY.md`, by grep only. It
+- **Why something is so, or the user asks about the past:** `../docs/HISTORY.md`, by grep only. It
   is the archive (the old CONTEXT notes on data caveats are there too); leave it closed otherwise.
 
 ## The docs
 
-The standard docs set, shared with the updater, at `../japanese-dictionary/docs/` (D103). Each doc's shape is its template in the budhilthijm-skills pack.
+The standard docs set, shared with the updater, at `../docs/` (D103). Each doc's shape is its template in the budhilthijm-skills pack.
 
 | File | Holds | Budget |
 |---|---|---|
 | `CLAUDE.md` | These rules and pointers | 80 lines |
 | `README.md` | Index of the docs, return steps, how to run | 100 lines |
-| `../japanese-dictionary/docs/JUMPPOINT.md` | Read-first file: read rules, doc index, next phase. Written only by update-jumppoint | its template |
-| `../japanese-dictionary/docs/REQUIREMENTS.md` | App-wide requirements with status tags, decisions (`D<n>`), open questions (`O<n>`) | none |
-| `../japanese-dictionary/docs/PLAN.md` | Ordered phases of R-ids | 150 lines |
-| `../japanese-dictionary/docs/phases/NN-slug/` | `phase.md` (the phase's spec) and `tasks/` | none |
-| `../japanese-dictionary/docs/GLOSSARY.md` | One row per project term | ~60 rows |
-| `../japanese-dictionary/docs/HISTORY.md` | Append-only: decisions' why, retired text, archived phases | none |
+| `../docs/JUMPPOINT.md` | Read-first file: read rules, doc index, next phase. Written only by update-jumppoint | its template |
+| `../docs/REQUIREMENTS.md` | App-wide requirements with status tags, decisions (`D<n>`), open questions (`O<n>`) | none |
+| `../docs/PLAN.md` | Ordered phases of R-ids | 150 lines |
+| `../docs/phases/NN-slug/` | `phase.md` (the phase's spec) and `tasks/` | none |
+| `../docs/GLOSSARY.md` | One row per project term | ~60 rows |
+| `../docs/HISTORY.md` | Append-only: decisions' why, retired text, archived phases | none |
 
 ## Keeping the docs current
 
@@ -47,7 +47,7 @@ Update the docs in the same change as the code. After any change, apply every ro
 | A new doc or folder | A row in README.md "The docs", and a return step if a returning reader needs it |
 | This repo needs updater work | A requirement row for the updater (its spoke or `hub`) in REQUIREMENTS.md, and "blocked by" that id on the requirement here. Build it in the same session when the row needs it (D96) |
 | A step needs Docker and this machine has none | Add it to the phase doc's Further Notes; the row stays 🔵 (D100) |
-| A session ends | Offer to refresh `../japanese-dictionary/docs/JUMPPOINT.md` (update-jumppoint) |
+| A session ends | Offer to refresh `../docs/JUMPPOINT.md` (update-jumppoint) |
 
 Bump `_Last updated_` in each doc you change.
 
@@ -56,7 +56,7 @@ Bump `_Last updated_` in each doc you change.
 - **README stays a lightweight index.** Section order is fixed: "The docs", "Coming back after
   a while", "Run it".
 - **The app-wide docs** (requirements, plan, glossary, history) for all four applications live
-  in `../japanese-dictionary/docs/`, which must sit next to this repo; diagrams stay in
+  in `../docs/` (the apps and `docs/` are folders of one repo, `japanese-dictionary`); diagrams stay in
   `written_reports/` here (D92).
 - **Requirements name the owning module** of each dictionary-service feature, and the spoke or
   `hub` for updater features.
@@ -64,7 +64,7 @@ Bump `_Last updated_` in each doc you change.
 - **Write sentences that read on their own.** Ids go at the end as a reference, like "(D12)".
 - **Cross-repo decisions** live in the repo whose code or data they change; the other links to it.
 - **Code comments** explain only what the code can't: a non-obvious reason or a gotcha.
-- **Work is named by phase and R-ids** (`../japanese-dictionary/docs/PLAN.md`).
+- **Work is named by phase and R-ids** (`../docs/PLAN.md`).
 
 ## Working
 
