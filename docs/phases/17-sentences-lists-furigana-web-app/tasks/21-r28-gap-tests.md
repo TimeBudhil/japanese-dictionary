@@ -8,7 +8,7 @@
 
 **Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t21`)
 
-- [ ] A run starts from the cron, the admin API and, in the docker profile, at startup
-- [ ] An admin run and a startup run queue on one background thread
-- [ ] An unchanged hash skips the feed
-- [ ] A changed hash parses, upserts and indexes
+- [x] A run starts from the cron, the admin API and, in the docker profile, at startup
+- [x] An admin run and a startup run queue on one background thread
+- [x] An unchanged hash skips the feed
+- [x] A changed hash parses, upserts and indexes
