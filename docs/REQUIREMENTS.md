@@ -304,13 +304,13 @@ _Front-end_
 |----|-------------|----------------------|--------|
 | R25.1 | An about page credits every data source with its licence, plus contact information | It lists EDRDG (JMdict, JMnedict, KanjiDic2, RADKFILE), KanjiVG, Tatoeba, JmdictFurigana, OpenJLPT and KanjiCanvas, with licence links | `⬜` |
 
-### R26: Cross-links between pages `⬜`
+### R26: Cross-links between pages `🟡`
 
 _Front-end_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R26.1 | A word page lists each kanji in its writing, linked to the kanji page | 日本語 links 日, 本 and 語 | `⬜` |
+| R26.1 | A word page lists each kanji in its writing, linked to the kanji page | 日本語 links 日, 本 and 語 | `🟡` |
 | R26.2 | A kanji page lists common words that use it (R1.5) | 猫's page lists 猫 | `⬜` |
 | R26.3 | A name page links each kanji in its writings | 田中 links 田 and 中 | `⬜` |
 | R26.4 | A sentence page links each of its words to the word page (R4.5) | Clicking 食べ in seed sentence 170682 opens 食べる | `⬜` needs R4.5 |
