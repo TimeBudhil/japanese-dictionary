@@ -1,0 +1,110 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
+import { axe } from 'vitest-axe'
+import { App } from '../App'
+import { taberuBody } from '../test/fixtures'
+import { searchRequests } from '../test/server'
+import { http, HttpResponse } from 'msw'
+import { API_BASE } from '../config'
+import { server } from '../test/server'
+
+function renderApp() {
+  return render(
+    <MemoryRouter>
+      <App />
+    </MemoryRouter>,
+  )
+}
+
+describe('search box filters', () => {
+  beforeEach(() => {
+    searchRequests.length = 0
+  })
+
+  it('sends the sentences type for 食べる #sentences, without the tag in q', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    await user.type(screen.getByRole('searchbox'), '食べる #sentences{Enter}')
+    await screen.findByRole('heading', { name: 'Vocabulary' })
+    const p = searchRequests[0].searchParams
+    expect(p.get('q')).toBe('食べる')
+    expect(p.getAll('types')).toEqual(['sentences'])
+    expect(p.has('tags')).toBe(false)
+  })
+
+  it('sends the slang tag for #slang やば', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    await user.type(screen.getByRole('searchbox'), '#slang やば{Enter}')
+    await screen.findByRole('heading', { name: 'Vocabulary' })
+    const p = searchRequests[0].searchParams
+    expect(p.get('q')).toBe('やば')
+    expect(p.getAll('tags')).toEqual(['slang'])
+    expect(p.has('types')).toBe(false)
+  })
+
+  it('sends types=names when Names is picked', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    await user.click(screen.getByRole('checkbox', { name: 'Names' }))
+    await user.type(screen.getByRole('searchbox'), '田中{Enter}')
+    await screen.findByRole('heading', { name: 'Vocabulary' })
+    expect(searchRequests[0].searchParams.getAll('types')).toEqual(['names'])
+  })
+
+  it('sends lang=en when English is picked, and nothing for Auto', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    await user.type(screen.getByRole('searchbox'), 'sake{Enter}')
+    await screen.findByRole('heading', { name: 'Vocabulary' })
+    expect(searchRequests[0].searchParams.has('lang')).toBe(false)
+    await user.click(screen.getByRole('radio', { name: 'English' }))
+    await user.click(screen.getByRole('button', { name: 'Search' }))
+    await screen.findByRole('heading', { name: 'Vocabulary' })
+    expect(searchRequests.at(-1)?.searchParams.get('lang')).toBe('en')
+  })
+
+  it('offers search as English after a converted romaji search, and searches lang=en', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    await user.type(screen.getByRole('searchbox'), 'taberu{Enter}')
+    await user.click(await screen.findByRole('button', { name: 'Search as English' }))
+    await screen.findByRole('heading', { name: 'Vocabulary' })
+    const last = searchRequests.at(-1)!.searchParams
+    expect(last.get('q')).toBe('taberu')
+    expect(last.get('lang')).toBe('en')
+  })
+
+  it('offers no English alternative when the response has none', async () => {
+    server.use(
+      http.get(`${API_BASE}/api/v1/search`, () =>
+        HttpResponse.json({ ...taberuBody, input: { ...taberuBody.input, englishAlternative: null } }),
+      ),
+    )
+    const user = userEvent.setup()
+    renderApp()
+    await user.type(screen.getByRole('searchbox'), 'eat{Enter}')
+    await screen.findByRole('heading', { name: 'Vocabulary' })
+    expect(screen.queryByRole('button', { name: 'Search as English' })).not.toBeInTheDocument()
+  })
+
+  it('works by keyboard: Space picks a type, arrow keys move the language', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    screen.getByRole('checkbox', { name: 'Names' }).focus()
+    await user.keyboard(' ')
+    expect(screen.getByRole('checkbox', { name: 'Names' })).toBeChecked()
+    screen.getByRole('radio', { name: 'Auto' }).focus()
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByRole('radio', { name: 'Japanese' })).toBeChecked()
+  })
+
+  it('has no accessibility violations', async () => {
+    const user = userEvent.setup()
+    const { container } = renderApp()
+    await user.type(screen.getByRole('searchbox'), 'taberu{Enter}')
+    await screen.findByRole('button', { name: 'Search as English' })
+    expect(await axe(container)).toHaveNoViolations()
+  })
+})
