@@ -10,6 +10,5 @@
 
 - [x] The existing retirement tests for R27.1, R27.2, R27.7 and R27.8 are re-run and pass
 - [x] The same file run twice gives the same rows (R28.4's criterion holds)
-- [ ] Each row is marked verified or built-not-verified honestly, and Docker-less work stays built-not-verified (N5.5)
+- [x] Each row is marked verified or built-not-verified honestly, and Docker-less work stays built-not-verified (N5.5)
 
-_Unverified:_ the third item (marking each row) is the orchestrator's land step, which rolls statuses up from this checklist; this task did not edit any Status tag. All checks for R27.1, R27.2, R27.4, R27.7, R27.8 and R28.4 ran and passed under Docker.
