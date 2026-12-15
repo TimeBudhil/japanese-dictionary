@@ -8,33 +8,33 @@ Spring Boot modular monolith. All dictionary data is written by a separate repo,
 
 | File | Holds |
 |---|---|
-| [`../japanese-dictionary/docs/JUMPPOINT.md`](../japanese-dictionary/docs/JUMPPOINT.md) | **Start here.** Read rules, doc index, the next phase and what blocks it |
-| [`../japanese-dictionary/docs/REQUIREMENTS.md`](../japanese-dictionary/docs/REQUIREMENTS.md) | What the **whole app** must do, by module, with status tags; decisions (`D<n>`) and open questions (`O<n>`). Grep the id, don't read it whole |
-| [`../japanese-dictionary/docs/PLAN.md`](../japanese-dictionary/docs/PLAN.md) | Ordered phases of R-ids; each phase's spec and tasks live in `../japanese-dictionary/docs/phases/NN-slug/` |
-| [`../japanese-dictionary/docs/GLOSSARY.md`](../japanese-dictionary/docs/GLOSSARY.md) | The project's terms (modules, data words like bare row or retired entry) |
-| [`../japanese-dictionary/docs/HISTORY.md`](../japanese-dictionary/docs/HISTORY.md) | Append-only archive: done work, each decision's why, the old CONTEXT notes on data caveats. Grep by id |
+| [`../docs/JUMPPOINT.md`](../docs/JUMPPOINT.md) | **Start here.** Read rules, doc index, the next phase and what blocks it |
+| [`../docs/REQUIREMENTS.md`](../docs/REQUIREMENTS.md) | What the **whole app** must do, by module, with status tags; decisions (`D<n>`) and open questions (`O<n>`). Grep the id, don't read it whole |
+| [`../docs/PLAN.md`](../docs/PLAN.md) | Ordered phases of R-ids; each phase's spec and tasks live in `../docs/phases/NN-slug/` |
+| [`../docs/GLOSSARY.md`](../docs/GLOSSARY.md) | The project's terms (modules, data words like bare row or retired entry) |
+| [`../docs/HISTORY.md`](../docs/HISTORY.md) | Append-only archive: done work, each decision's why, the old CONTEXT notes on data caveats. Grep by id |
 | [`CLAUDE.md`](CLAUDE.md) | Rules, including "Keeping the docs current": which doc each kind of change updates |
 | [`written_reports/Architectures/`](written_reports/Architectures/) | Hand-drawn container diagrams (V03 is current, but it says MySQL; it's Postgres) |
-The app-wide docs for this repo and the updater are one set at `../japanese-dictionary/docs/`
-(merged 2026-12-15), which must sit next to this repo. The updater's own rows are R27–R29 and its
+The app-wide docs for this repo and the updater are one set at `../docs/`
+(merged 2026-12-15); the two apps and `docs/` are folders of one repo, `japanese-dictionary`. The updater's own rows are R27–R29 and its
 decisions D127–D138 there (D92).
 
 Ids in the docs: `R<n>` in scope, `S<n>` stretch, `N<n>` non-functional, `X<n>` out of scope,
-`D<n>` decision, `O<n>` open question, all in `../japanese-dictionary/docs/REQUIREMENTS.md`. The
+`D<n>` decision, `O<n>` open question, all in `../docs/REQUIREMENTS.md`. The
 updater's old `X<n>` and `U<n>` ids map to new ones in HISTORY (grep `merge-docs merged`).
-For a decision's reasoning, grep `../japanese-dictionary/docs/HISTORY.md`.
+For a decision's reasoning, grep `../docs/HISTORY.md`.
 
 ## Coming back after a while
 
-1. Read [`../japanese-dictionary/docs/JUMPPOINT.md`](../japanese-dictionary/docs/JUMPPOINT.md). It says where things stand and what to do first.
-2. Check both repos are clean and up to date: `git status` and `git pull` here and in
-   `../japanese-dictionary-updater-component`. The updater must sit next to this repo; the
+1. Read [`../docs/JUMPPOINT.md`](../docs/JUMPPOINT.md). It says where things stand and what to do first.
+2. Check the repo is clean and up to date: `git status` and `git pull` in `japanese-dictionary`.
+   The updater is the sibling folder `../japanese-dictionary-updater-component`; the
    scripts below use that path.
-3. Open the phase doc JUMPPOINT names, and grep [`../japanese-dictionary/docs/REQUIREMENTS.md`](../japanese-dictionary/docs/REQUIREMENTS.md)
+3. Open the phase doc JUMPPOINT names, and grep [`../docs/REQUIREMENTS.md`](../docs/REQUIREMENTS.md)
    for its R-ids: module, status (`🔵` = built without Docker, not yet checked on data) and
    acceptance criterion.
 4. Start the stack and run the app (next section).
-5. When you need why something is the way it is, grep [`../japanese-dictionary/docs/HISTORY.md`](../japanese-dictionary/docs/HISTORY.md) for its id.
+5. When you need why something is the way it is, grep [`../docs/HISTORY.md`](../docs/HISTORY.md) for its id.
 
 ## Run it
 
