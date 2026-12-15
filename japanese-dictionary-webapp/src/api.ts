@@ -63,3 +63,17 @@ export async function search(q: string, page = 0): Promise<SearchResponse> {
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return (await res.json()) as SearchResponse
 }
+
+export interface NameDetail {
+  entSeq: number
+  kanji: string[]
+  readings: string[]
+  nameTypes: string[]
+  translations: string[]
+}
+
+export async function getName(id: string): Promise<NameDetail> {
+  const res = await fetch(new URL(`/api/v1/names/${encodeURIComponent(id)}`, API_BASE))
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return (await res.json()) as NameDetail
+}
