@@ -37,3 +37,6 @@ docker/snapshots/
 
 ### Specs: local working files, not committed (D95) ###
 written_reports/specs/
+
+# merge-docs leftovers: gitignored specs and HELP.md moved out of the docs layout (2026-12-15)
+.restructure-leftovers/
