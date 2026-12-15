@@ -123,6 +123,29 @@ class SentencesModuleIT extends IntegrationTest {
 				.andExpect(jsonPath("$.segments[5].entSeq").doesNotExist());
 	}
 
+	/** R9.2: a kanji word linked to a vocab entry carries the stored furigana of its dictionary form (D156). */
+	@Test
+	void kanjiWordsCarryFuriganaSegmentsLookedUpFromTheirVocabEntry() throws Exception {
+		mockMvc.perform(get(BASE + "/170682"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.segments[2].furigana[*].text").value(contains("猫")))
+				.andExpect(jsonPath("$.segments[2].furigana[*].reading").value(contains("ねこ")))
+				.andExpect(jsonPath("$.segments[6].furigana[*].text").value(contains("食", "べる")))
+				.andExpect(jsonPath("$.segments[6].furigana[*].reading").value(contains("た", null)));
+	}
+
+	/** R9.2: a word with no stored furigana (no vocab match, particle, kana-only) shows without a reading. */
+	@Test
+	void wordsWithNoStoredFuriganaHaveAnEmptyListAndBreakNothing() throws Exception {
+		mockMvc.perform(get(BASE + "/170682"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.segments[0].surface").value("最近"))
+				.andExpect(jsonPath("$.segments[0].furigana.length()").value(0))
+				.andExpect(jsonPath("$.segments[1].furigana.length()").value(0))
+				.andExpect(jsonPath("$.segments[4].furigana.length()").value(0))
+				.andExpect(jsonPath("$.segments[2].furigana.length()").value(1));
+	}
+
 	@Test
 	void sentenceWithNoSplittableWordsHasEmptySegments() throws Exception {
 		try (Connection c = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(),

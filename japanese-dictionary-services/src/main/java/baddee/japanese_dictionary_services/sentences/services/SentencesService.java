@@ -16,6 +16,7 @@ import baddee.japanese_dictionary_services.sentences.SentenceSegment;
 import baddee.japanese_dictionary_services.sentences.SentenceWithSegments;
 import baddee.japanese_dictionary_services.sentences.SentencesApi;
 import baddee.japanese_dictionary_services.sentences.integration.SentenceSearchClient;
+import baddee.japanese_dictionary_services.vocabulary.FuriganaSegment;
 import baddee.japanese_dictionary_services.vocabulary.MatchTier;
 import baddee.japanese_dictionary_services.vocabulary.VocabCandidate;
 import baddee.japanese_dictionary_services.vocabulary.VocabularyApi;
@@ -52,13 +53,28 @@ public class SentencesService implements SentencesApi {
 				parsing.splitSentence(s.japanese()).stream().map(this::link).toList()));
 	}
 
-	/** Links a word to the best exact vocab match of its dictionary form, if any (D118). */
+	/** Links a word to the best exact vocab match of its dictionary form, if any (D118), with its furigana. */
 	private SentenceSegment link(Word word) {
 		Long entSeq = vocabulary.findCandidates(word.dictionaryForm(), PageRequest.of(0, 1)).stream()
 				.filter(c -> c.tier() == MatchTier.EXACT)
 				.map(VocabCandidate::entSeq)
 				.findFirst().orElse(null);
-		return new SentenceSegment(word.surface(), word.dictionaryForm(), word.reading(), entSeq);
+		return new SentenceSegment(word.surface(), word.dictionaryForm(), word.reading(), entSeq,
+				furiganaOf(entSeq, word.dictionaryForm()));
+	}
+
+	/** Furigana of the first stored reading of the entry's kanji writing equal to the form; empty otherwise (D156). */
+	private List<FuriganaSegment> furiganaOf(Long entSeq, String dictionaryForm) {
+		if (entSeq == null) {
+			return List.of();
+		}
+		return vocabulary.findByEntSeq(entSeq)
+				.filter(entry -> entry.kanji().contains(dictionaryForm))
+				.flatMap(entry -> entry.readings().stream()
+						.map(reading -> vocabulary.findFurigana(dictionaryForm, reading))
+						.flatMap(Optional::stream)
+						.findFirst())
+				.orElse(List.of());
 	}
 
 	@Override
