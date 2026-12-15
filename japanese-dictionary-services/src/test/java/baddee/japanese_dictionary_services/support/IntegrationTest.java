@@ -18,7 +18,9 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.elasticsearch.ElasticsearchContainer;
+import org.testcontainers.images.builder.ImageFromDockerfile;
 import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.testcontainers.utility.DockerImageName;
 import org.testcontainers.utility.MountableFile;
 
 /**
@@ -29,7 +31,7 @@ import org.testcontainers.utility.MountableFile;
  * Spring context). They are filled from the same {@code docker/} files as the compose stack:
  * Postgres runs {@code docker/postgres/init} (schema, seed, read-only role), and ES gets
  * {@code docker/elasticsearch/mappings} and {@code seed} over HTTP, as {@code init.sh} does.
- * Images match {@code docker-compose.yml}. The app connects as {@code dictionary_reader}, not the
+ * The ES image is built from {@code ../docker/elasticsearch/Dockerfile}, as in {@code docker-compose.yml}. The app connects as {@code dictionary_reader}, not the
  * owner, so a write the app attempts would fail here as it would in production (D23).
  *
  * <p>Tests only read, so they share the data and need no reset. Paths are relative to the
@@ -60,8 +62,13 @@ public abstract class IntegrationTest {
 			.withCopyFileToContainer(MountableFile.forHostPath(DOCKER.resolve("postgres/seed/seed.sql")),
 					"/seed/seed.sql");
 
-	static final ElasticsearchContainer elasticsearch = new ElasticsearchContainer(
-			"docker.elastic.co/elasticsearch/elasticsearch:9.4.8")
+	/** The monorepo's custom ES image (kuromoji + ICU), built from the same Dockerfile as the compose stack (D158). */
+	private static final DockerImageName ELASTICSEARCH_IMAGE = DockerImageName
+			.parse(new ImageFromDockerfile("japanese-dictionary-elasticsearch", false)
+					.withDockerfile(Path.of("..", "docker", "elasticsearch", "Dockerfile")).get())
+			.asCompatibleSubstituteFor("docker.elastic.co/elasticsearch/elasticsearch");
+
+	static final ElasticsearchContainer elasticsearch = new ElasticsearchContainer(ELASTICSEARCH_IMAGE)
 			.withEnv("xpack.security.enabled", "false")
 			.withEnv("ES_JAVA_OPTS", "-Xms512m -Xmx512m")
 			.waitingFor(Wait.forHttp("/_cluster/health?wait_for_status=yellow&timeout=30s")
