@@ -6,7 +6,7 @@
 
 **Covers:** R14.3, R29.2
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t03`)
 
 - [ ] A new migration adds the tables; no existing migration is edited
 - [ ] Both tags are stored on a sense, like misc
