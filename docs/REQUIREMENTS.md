@@ -473,7 +473,7 @@ _None._
 - **D33:** No Cognito here: this API has no users
 - **D34:** Upstream order is data and the updater keeps it; `search` only ranks results
 - **D35:** Collections load lazily in batches, never join-fetched
-- **D36:** Vocab search is one ES query with named exact / prefix / partial clauses
+- **D36:** Vocab search is one ES query with named exact / prefix / partial clauses; the English exact clause matches a normalized `glosses.exact` keyword that drops one trailing parenthetical and a leading 'to ', so `cat` ranks 猫 first and `eat` ranks 食べる first
 - **D37:** Each module's public API is one interface + its records in the module's base package
 - **D57:** Elasticsearch 9.x: Boot 4.1's client rejects 8.x servers
 - **D59:** Seed data is generated from a full load, never hand-written
@@ -514,11 +514,11 @@ _None._
 - **D108:** Front-end is a temporary React + TypeScript web app in its own folder, `japanese-dictionary-webapp/`, in this monorepo next to the services and the updater, with its own CLAUDE.md and README (N5.4); it uses the services API; a stopgap front-end to use all the features (was O18)
 - **D109:** Era years cover Meiji to Reiwa, including 元年, and reject years past an era's end; kanji numerals go up to 兆, with mixed and 〇-style forms and no decimals
 - **D110:** Deinflection covers godan, ichidan, する and 来る verbs and i- and na-adjectives: negative, past, te, potential, passive, causative, causative-passive, volitional, imperative, ば and たら conditionals, たい, ている/てる and ます; chains of up to 5; lexical keigo is out
-- **D111:** Word-level JLPT comes from OpenJLPT (CC BY-SA 4.0, Waller-derived), pinned to a release and joined on its `jmdict_id` (was O3)
+- **D111:** Word-level JLPT comes from OpenJLPT (CC BY-SA 4.0, Waller-derived), pinned to commit `0d1d341` because no tagged release has `jmdict_id`, and joined on its `jmdict_id` (was O3)
 - **D112:** No name detection: the learner picks the type (Vocabulary, Kanji/Radicals, Names, Sentences); none picked means vocabulary + kanji; `#words`, `#kanji`, `#names` and `#sentences` pick the type, and other `#tags` filter
 - **D113:** Kanji text search matches English meaning, on and kun readings, and the kanji characters in the query
 - **D114:** Handwriting recognition runs in the browser with KanjiCanvas (MIT); no backend module
-- **D115:** The drawing pad and the radical picker open from buttons beside the search box and insert the chosen kanji into it; search still runs on Enter
+- **D115:** The drawing pad and the radical picker open from buttons beside the search box and insert the chosen kanji into it; search still runs on Enter; the drawing pad is pointer-only and the radical picker is the keyboard path (N4.1)
 - **D116:** Input language is `lang=auto|ja|en`, default `auto`, romaji first like jisho: in `auto`, ASCII that is valid romaji is romaji unless it's in double quotes; the response offers the English search as an alternative; the search box has an Auto | Japanese | English toggle (replaces D107)
 - **D117:** Kuromoji is Lucene's `lucene-analysis-kuromoji` (IPADIC), pinned to the Lucene major the ES 9 server uses
 - **D118:** A word from sentence splitting merges auxiliaries and て/た endings into the verb or adjective before it, and carries its surface, dictionary form and reading
@@ -543,13 +543,13 @@ _None._
 - **D137:** Tasks other than specs live as rows in the services repo's `docs/REQUIREMENTS.md` (mirrors its D95).
 - **D138:** The dictionary service's sessions may change this repo when one of its requirement rows needs it: committed here first, D133 still holds (mirrors its D96).
 - **D155:** Word of the day is picked by the hash of the UTC date mod the count of common, non-retired words, over a stable order: no stored state, so it fits the read-only login (R10.1)
-- **D156:** Furigana is stored in a table keyed by (writing, reading) with ordered segment rows and served as `[{text, reading|null}]`; sentence furigana (R9.2) is computed from the R4.5 segments by lookup, not stored; JmdictFurigana is pinned to a release, like D111 (extends D106)
-- **D157:** Word-level JLPT is a `jlpt` column on vocab (one new Flyway migration) filled by the `jlpt` spoke, with the OpenJLPT release pinned (extends D111)
-- **D158:** ES analyzers (R14.2): a custom Elasticsearch image, a Dockerfile adding `analysis-kuromoji` and `analysis-icu` to 9.4.8, shared by the compose stack and Testcontainers; D98's "default analyzers until X2" clause ends when R14.2 lands (extends D14, D117)
+- **D156:** Furigana is stored in a table keyed by (writing, reading) with ordered segment rows and served as `[{text, reading|null}]`; sentence furigana (R9.2) is computed from the R4.5 segments by lookup, not stored; JmdictFurigana is pinned to a release, like D111; the web app shows furigana by default on word and sentence pages, a toggle hides it, and `rt`/`rp` are `aria-hidden` so accessible names stay plain (extends D106)
+- **D157:** Word-level JLPT is a `jlpt` column on vocab (one new Flyway migration) filled by the `jlpt` spoke, with OpenJLPT pinned to commit `0d1d341` (extends D111)
+- **D158:** ES analyzers (R14.2): a custom Elasticsearch image, a Dockerfile adding `analysis-kuromoji` and `analysis-icu` to 9.4.8, shared by the compose stack and Testcontainers; D98's "default analyzers until X2" clause ends when R14.2 lands; kana-variant matching lives in the analyzer: an ICU Katakana-Hiragana `kana_fold` filter in `ja_tokenized` plus a `readings.kana` keyword subfield (extends D14, D117)
 - **D159:** Sentences join unified search only with `types=sentences` or `#sentences`; the default stays vocabulary + kanji (D112); inside the type they rank by match tier (D125 applies)
 - **D160:** Premade lists use slug ids (`jlpt-n5`, `joyo-grade-1`, ...); word lists return the existing `VocabCandidate` shape and kanji lists the `KanjiSummary` shape, both paged (D28) (extends D11)
 - **D161:** The web app is built with Vite + React Router; its API base is `VITE_API_BASE` (default `http://localhost:8080`; the services' CORS default already allows :5173); routes are client-side, such as `/word/:id`; KanjiVG strokes render as SVG and KanjiCanvas is vendored (MIT) (extends D108, D114)
-- **D162:** Web app tests: component tests with Vitest + React Testing Library + MSW, axe for N4.1, plus one Playwright smoke test against the compose stack (search `taberu`, open 食べる, see sentences and furigana); N4.2 and N4.3 are manual checks
+- **D162:** Web app tests: component tests with Vitest + React Testing Library + MSW, axe for N4.1, plus one Playwright smoke test (`npm run test:smoke`) that runs unmocked against the services over a full-load stack and checks only that a word of the day shows; N4.2 and N4.3 are manual checks
 - **D163:** Phase 17 verifies R27 and R28 by adding integration tests for the rows with no test (R27.3, R27.5, R27.6, R28.1 to R28.3); every other R27/R28 row is verified by a Docker run (D100)
 
 ## Open Questions

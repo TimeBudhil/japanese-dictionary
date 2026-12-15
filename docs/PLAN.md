@@ -12,14 +12,13 @@ _Last updated: 2026-12-15_
 | 01 | Name search and integration tests | R3.2, R14.1, R14.8 | N1.5 | none | `✅` |
 | 02 | Normalization and parsing | R5.1–R5.4, R6.1–R6.4 | none | none | `✅` |
 | 03 | Search and ranking | R7.1–R7.7, R1.5, R2.5, R14.6 | none | 02 | `✅` |
-| 06 | Containerized stack | R15.1 | N1.8, N1.1, N1.2 | 01, 11, 17 | `⬜` |
-| 10 | Front-end: history and about | R22.1, R25.1 | none | 17 | `⬜` |
-| 11 | Front-end: lists, import, export | R17.1–R17.6, R18.1–R18.2, R19.1–R19.3, R23.2–R23.3 | N4.4 | 17 | `⬜` |
+| 06 | Containerized stack | R15.1 | N1.8, N1.1, N1.2 | 01, 10, 17 | `⬜` |
+| 10 | Front-end: history, about, lists, import, export | R22.1, R25.1, R17.1–R17.6, R18.1–R18.2, R19.1–R19.3, R23.2–R23.3 | N4.4 | 17 | `⬜` |
 | 13 | Deployment | R15.2–R15.6, R13.2, R12.6 | N1.6, N1.7, N2.2, N2.3, N2.4, N2.6, N5.2 | 06 | `⬜` |
 | 14 | Production tuning | R12.7, R13.3 | N2.1, N5.1, N5.6 | 13 | `⬜` |
 | 17 | Sentences, lists, furigana, JLPT and basic web app | R4.1–R4.5, R8.1–R8.4, R9.1–R9.2, R10.1, R1.4, R14.2–R14.4, R14.7, R14.9, R20.1–R20.7, R21.1–R21.3, R24.1–R24.2, R26.1–R26.4, R27.1–R27.8, R28.1–R28.4, R29.1–R29.3 | N4.1, N4.2, N4.3, N4.5, N5.3, N5.4, N5.5 | none | `✅` |
 
-**Parallel:** 00–03 are done, so 17 starts now. Once 17 is done, 10 and 11 can run in parallel. 06 waits for 11 and 17, then 13 and 14 run in order.
+**Parallel:** 00–03 and 17 are done, so 10 starts now. 06 waits for 10, then 13 and 14 run in order.
 
 ## 06: Containerized stack
 
@@ -28,18 +27,11 @@ _Last updated: 2026-12-15_
 - **Done when:** the dictionary service, updater and front-end each run from their image, and the e2e suite passes against the composed stack on seed data.
 - **Phase doc:** not written yet
 
-## 10: Front-end: history and about
+## 10: Front-end: history, about, lists, import, export
 
-- **Closes:** R22.1 (search history on the device), R25.1 (about page).
-- **Why here:** Adds to 17's web app pages; its other R-ids moved to 17.
-- **Done when:** a learner's past searches show on the device and the about page is reachable from the home page.
-- **Phase doc:** not written yet
-
-## 11: Front-end: lists, import, export
-
-- **Closes:** R17.1–R17.6 (device lists in IndexedDB), R18.1–R18.2 (Anki, CSV, TSV export), R19.1–R19.3 (import), R23.2–R23.3 (lists UI).
-- **Why here:** Adds to 17's detail pages; needs only the dictionary API that 17's web app already uses (D94).
-- **Done when:** a list is built from detail pages, exported as `.apkg` and CSV, and imported back with unmatched rows reported.
+- **Closes:** R22.1 (search history on the device), R25.1 (about page), R17.1–R17.6 (device lists in IndexedDB), R18.1–R18.2 (Anki, CSV, TSV export), R19.1–R19.3 (import), R23.2–R23.3 (lists UI); checks N4.4.
+- **Why here:** Adds to 17's web app pages and needs only the dictionary API it already uses (D94). Old phases 10 and 11 merged here (2026-12-15); 11 is not reused. The user also wants this phase to deliver the whole working front-end and a visual identity found by prototyping; those have no R-ids yet and join once grill-requirements adds them.
+- **Done when:** past searches show on the device, the about page opens from the home page, and a list built from detail pages exports as `.apkg` and CSV and imports back with unmatched rows reported.
 - **Phase doc:** not written yet
 
 ## 13: Deployment
