@@ -51,6 +51,11 @@ public class VocabularyService implements VocabularyApi {
 	}
 
 	@Override
+	public Page<VocabCandidate> findCommonCandidates(Pageable pageable) {
+		return searchClient.findCommon(pageable);
+	}
+
+	@Override
 	public Page<VocabCandidate> findCandidates(String query, List<String> tags, Pageable pageable) {
 		List<String> wanted = tags == null ? List.of() : tags.stream().distinct().toList();
 		requireKnown(wanted);
