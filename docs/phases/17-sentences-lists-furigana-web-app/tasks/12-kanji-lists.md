@@ -6,7 +6,7 @@
 
 **Covers:** R8.2 [kanji lists]
 
-**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t12`)
+**Status:** `✅` verified (branch `phase/17-sentences-lists-furigana-web-app`)
 
 - [x] Every entry in the jōyō grade 1 list has grade 1 (R8.2's criterion holds)
 - [x] A kanji-list entry carries the same fields as a kanji summary
