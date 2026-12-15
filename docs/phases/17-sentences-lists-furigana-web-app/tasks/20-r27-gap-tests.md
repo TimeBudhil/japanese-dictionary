@@ -8,8 +8,8 @@
 
 **Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t20`)
 
-- [ ] A failed run retires nothing
-- [ ] A hash-skip retires nothing
-- [ ] Every changed-file run logs the would-retire count
-- [ ] The search delete happens before the Postgres update
-- [ ] A file leaving under 98% of entries active retires nothing and logs a warning (R27.4's criterion holds)
+- [x] A failed run retires nothing
+- [x] A hash-skip retires nothing
+- [x] Every changed-file run logs the would-retire count
+- [x] The search delete happens before the Postgres update
+- [x] A file leaving under 98% of entries active retires nothing and logs a warning (R27.4's criterion holds)
