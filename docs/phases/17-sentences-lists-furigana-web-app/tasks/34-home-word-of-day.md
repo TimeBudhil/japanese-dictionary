@@ -8,6 +8,6 @@
 
 **Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t34`)
 
-- [ ] The home page shows the day's word
-- [ ] A failed fetch shows an error state
-- [ ] axe reports no WCAG AA violations on this page, and it works by keyboard
+- [x] The home page shows the day's word
+- [x] A failed fetch shows an error state
+- [x] axe reports no WCAG AA violations on this page, and it works by keyboard

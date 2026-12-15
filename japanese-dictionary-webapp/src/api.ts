@@ -188,3 +188,16 @@ export async function searchByRadicals(radicals: string[]): Promise<KanjiSummary
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return ((await res.json()) as { content: KanjiSummary[] }).content
 }
+
+/** The word of the day: a vocabulary candidate (entry id, match tier, common flag) (R10.1). */
+export interface VocabCandidate {
+  entSeq: number
+  tier: string
+  common: boolean
+}
+
+export async function getWordOfTheDay(): Promise<VocabCandidate> {
+  const res = await fetch(new URL('/api/v1/lists/word-of-the-day', API_BASE))
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return (await res.json()) as VocabCandidate
+}

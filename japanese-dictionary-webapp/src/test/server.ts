@@ -6,6 +6,18 @@ import { taberuBody } from './fixtures'
 export const searchRequests: URL[] = []
 
 export const handlers = [
+  http.get(`${API_BASE}/api/v1/lists/word-of-the-day`, () =>
+    HttpResponse.json({ entSeq: 1358280, tier: 'EXACT', common: true }),
+  ),
+  http.get(`${API_BASE}/api/v1/vocabulary/1358280`, () =>
+    HttpResponse.json({
+      entSeq: 1358280,
+      common: true,
+      kanji: ['食べる'],
+      readings: ['たべる'],
+      senses: [{ glosses: ['to eat'], partsOfSpeech: ['v1'], miscTags: [] }],
+    }),
+  ),
   http.get(`${API_BASE}/api/v1/search`, ({ request }) => {
     searchRequests.push(new URL(request.url))
     return HttpResponse.json(taberuBody)
