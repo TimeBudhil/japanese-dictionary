@@ -6,7 +6,7 @@
 
 **Covers:** R20.2 [kanji page], R21.2, R26.2, N4.1 [kanji page]
 
-**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t30`)
+**Status:** `✅` verified (branch `phase/17-sentences-lists-furigana-web-app`)
 
 - [x] The kanji page URL loads directly
 - [x] The strokes draw in order
