@@ -321,10 +321,10 @@ _Front-end_
 |----|-------------|----------------------|--------|
 | R27.1 | An entry whose key disappears from a changed file is retired: its ES document is deleted and its Postgres row gets `retired_at`; the row and its children stay. | _None stated._ | `🔵` |
 | R27.2 | If a retired entry's key comes back, the row is un-retired and re-indexed. | _None stated._ | `🔵` |
-| R27.3 | Retirement happens only at the end of a fully successful changed-file run; a failed run or a hash-skip retires nothing. | _None stated._ | `🟡` |
+| R27.3 | Retirement happens only at the end of a fully successful changed-file run; a failed run or a hash-skip retires nothing. | _None stated._ | `✅` |
 | R27.4 | Guard `updater.<feedId>.retire-guard` (default `0.98`) is the smallest share of active entries a run may leave active; a file below it retires nothing and logs a WARN, while its upserts still apply. | A file leaving fewer than 98% of entries active retires nothing and logs a WARN. | `⬜` |
-| R27.5 | Every changed-file run logs the would-retire count. | _None stated._ | `🟡` |
-| R27.6 | ES deletes go before the Postgres update, so a failed update is redone next run. | _None stated._ | `🟡` |
+| R27.5 | Every changed-file run logs the would-retire count. | _None stated._ | `✅` |
+| R27.6 | ES deletes go before the Postgres update, so a failed update is redone next run. | _None stated._ | `✅` |
 | R27.7 | Kanji: a sub-source that drops a character deletes only its own data; the row is retired once no sub-source has it. | _None stated._ | `🔵` |
 | R27.8 | A spoke retires only its own source's rows (Tatoeba: `source = 'tanaka-corpus'`). | _None stated._ | `🔵` |
 
@@ -422,7 +422,7 @@ _None._
 
 _Retired 2026-11-23: N3.1, N3.2 and N3.4 moved into S22; N3.3 moved to the front-end as N4.4._
 
-### N4: Front-end `⬜`
+### N4: Front-end `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -430,16 +430,16 @@ _Retired 2026-11-23: N3.1, N3.2 and N3.4 moved into S22; N3.3 moved to the front
 | N4.2 | Works on the latest two versions of Chrome, Firefox, Safari and Edge, from 360 px wide | A manual check at 360 px shows no horizontal scroll | `⬜` |
 | N4.3 | Fast first load | The search page is interactive in < 3 s on a throttled 4G profile | `⬜` |
 | N4.4 | Exporting is quick (was N3.3) | A 1,000-entry list exports in < 10 s in the browser | `⬜` |
-| N4.5 | The UI is English only, with every string in one place | No UI string literal outside the strings file (lint rule) | `⬜` |
+| N4.5 | The UI is English only, with every string in one place | No UI string literal outside the strings file (lint rule) | `🔵` |
 
-### N5: Whole application `⬜`
+### N5: Whole application `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | N5.1 | 99% monthly availability for the front-end and the dictionary service | Uptime check: ≤ 7.3 h downtime per month | `⬜` |
 | N5.2 | Abusive traffic is rate-limited at the edge (D8), sized for fewer than 100 daily users | Requests over the limit get 429 | `⬜` |
 | N5.3 | Data licences are honoured: only open sources (U12), with attribution (R25.1) | Every source in the about page is listed with its licence | `⬜` |
-| N5.4 | Every repo follows the docs system (D103, U10) | Each repo has CLAUDE.md, README and docs within budget | `⬜` |
+| N5.4 | Every repo follows the docs system (D103, U10) | Each repo has CLAUDE.md, README and docs within budget | `🔵` |
 | N5.5 | Unverified code is visible as unverified | Features built without Docker carry `🔵` until checked on seed or full data | `⬜` |
 | N5.6 | Hosting stays within the budget | The monthly AWS + ES bill is ≤ $200 (tentative, O4) | `⬜` |
 
