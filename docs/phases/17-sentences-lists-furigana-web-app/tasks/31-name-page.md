@@ -8,6 +8,6 @@
 
 **Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t31`)
 
-- [ ] The name page URL loads directly
-- [ ] 田中 links 田 and 中
-- [ ] axe reports no WCAG AA violations on this page, and it works by keyboard
+- [x] The name page URL loads directly
+- [x] 田中 links 田 and 中
+- [x] axe reports no WCAG AA violations on this page, and it works by keyboard
