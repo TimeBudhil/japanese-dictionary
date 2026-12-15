@@ -11,3 +11,25 @@ export async function search(q: string): Promise<SearchResponse> {
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return (await res.json()) as SearchResponse
 }
+
+export interface SentenceSegment {
+  surface: string
+  dictionaryForm: string
+  reading: string
+  entSeq: number | null
+}
+
+export interface Sentence {
+  id: number
+  japanese: string
+  english: string | null
+  segments: SentenceSegment[]
+}
+
+/** Returns null when the sentence does not exist (404). */
+export async function getSentence(id: string): Promise<Sentence | null> {
+  const res = await fetch(new URL(`/api/v1/sentences/${encodeURIComponent(id)}`, API_BASE))
+  if (res.status === 404) return null
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return (await res.json()) as Sentence
+}
