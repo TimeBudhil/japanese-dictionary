@@ -106,13 +106,13 @@ _Module: `search`_
 | R7.6 | The response says how the input was read: input type, normalized form, and the deinflected forms tried | `q=tabenakatta` reports romaji → たべなかった → 食べる (negative + past), even when there are no results | `✅` |
 | R7.7 | `lang=auto\|ja\|en` (default `auto`) sets the input language. `ja` always converts romaji to kana, `en` never converts, and `auto` uses R6.1. When `auto` converts, the response offers the English search as an alternative (D116) | `q=sake` searches さけ and offers English. `q="sake"` and `q=sake&lang=en` search English. `lang=fr` returns 400 | `✅` |
 
-### R8: Premade lists `⬜`
+### R8: Premade lists `🟡`
 
 _Module: `lists`_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R8.1 | `GET /api/v1/lists` returns the catalogue, and `GET /api/v1/lists/{id}` a paged list. Read-only (D11) | An unknown list id returns 404 | `⬜` |
+| R8.1 | `GET /api/v1/lists` returns the catalogue, and `GET /api/v1/lists/{id}` a paged list. Read-only (D11) | An unknown list id returns 404 | `🟡` |
 | R8.2 | Lists built from current data: common words, by POS, expressions, slang (misc tag), and kanji by grade, jōyō, old JLPT or frequency | Every entry in "jōyō grade 1" has `grade=1` | `⬜` |
 | R8.3 | Subject and dialect lists | `field=medicine` lists only words tagged with that subject | `⬜` needs R14.3 (phase 17) |
 | R8.4 | Words by JLPT level, from OpenJLPT (D111) | N5 list is non-empty and every entry has `jlpt=5` | `⬜` needs R14.4 (phase 17) |
