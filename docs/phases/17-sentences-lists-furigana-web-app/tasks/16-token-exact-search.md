@@ -8,5 +8,5 @@
 
 **Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t16`)
 
-- [ ] The query cat ranks entries whose gloss is exactly cat first (R1.4's criterion holds)
-- [ ] A conjugated or kana-variant Japanese query finds its entry by token
+- [x] The query cat ranks entries whose gloss is exactly cat first (R1.4's criterion holds)
+- [x] A conjugated or kana-variant Japanese query finds its entry by token
