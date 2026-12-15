@@ -6,7 +6,7 @@
 
 **Covers:** R4.3
 
-**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t08`)
+**Status:** `✅` verified (branch `phase/17-sentences-lists-furigana-web-app`)
 
 - [x] The query eat returns sentences whose English contains eat
 - [x] A retired sentence is not returned
