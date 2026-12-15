@@ -22,4 +22,10 @@ public interface SentencesApi {
 	 * @throws SentencePageTooDeepException (400) if the page ends past the first 10,000 hits
 	 */
 	Page<SentenceDetail> findByHeadword(String headword, Pageable pageable);
+
+	/**
+	 * One sentence by id with its words from sentence splitting, each linked to a vocab entry by
+	 * dictionary form when one matches (R4.5, D118). Retired sentences are included (D98).
+	 */
+	Optional<SentenceWithSegments> findWithSegmentsById(long id);
 }

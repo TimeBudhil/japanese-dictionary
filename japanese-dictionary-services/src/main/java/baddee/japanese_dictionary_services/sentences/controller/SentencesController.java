@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import baddee.japanese_dictionary_services.sentences.SentenceDetail;
+import baddee.japanese_dictionary_services.sentences.SentenceWithSegments;
 import baddee.japanese_dictionary_services.sentences.SentencesApi;
 
 /**
@@ -35,8 +36,8 @@ public class SentencesController {
 
 	/** One sentence by id, retired ones included (D98). 404 if unknown. */
 	@GetMapping("/{id}")
-	public SentenceDetail getSentence(@PathVariable long id) {
-		return sentences.findById(id).orElseThrow(() -> new SentenceNotFoundException(id));
+	public SentenceWithSegments getSentence(@PathVariable long id) {
+		return sentences.findWithSegmentsById(id).orElseThrow(() -> new SentenceNotFoundException(id));
 	}
 
 	/** Sentences listing the headword {@code word}, good examples first, then shorter, then by id (D97). */
