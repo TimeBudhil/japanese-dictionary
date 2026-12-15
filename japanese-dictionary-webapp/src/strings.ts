@@ -7,7 +7,6 @@ export const strings = {
   resultCount: (n: number) => `${n} result${n === 1 ? '' : 's'}`,
   error: 'Something went wrong. Please try again.',
   notFound: 'Page not found',
-<<<<<<< HEAD
   groupVocabulary: 'Vocabulary',
   groupKanji: 'Kanji',
   groupNames: 'Names',
@@ -18,11 +17,9 @@ export const strings = {
   previousPage: 'Previous',
   nextPage: 'Next',
   pageOf: (n: number, total: number) => `Page ${n} of ${total}`,
-=======
   nameWritings: 'Writings',
   nameReadings: 'Readings',
   nameTypes: 'Name types',
   nameTranslations: 'Translations',
   loading: 'Loading…',
->>>>>>> phase/17-sentences-lists-furigana-web-app
 }
