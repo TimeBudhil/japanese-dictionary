@@ -6,7 +6,7 @@
 
 **Covers:** R20.2 [name page], R26.3, N4.1 [name page]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t31`)
 
 - [ ] The name page URL loads directly
 - [ ] 田中 links 田 and 中
