@@ -6,7 +6,7 @@
 
 **Covers:** R20.2 [word page], R26.1, N4.1 [word page]
 
-**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t28`)
+**Status:** `✅` verified (branch `phase/17-sentences-lists-furigana-web-app`)
 
 - [x] The word page URL loads directly
 - [x] 日本語 links 日, 本 and 語
