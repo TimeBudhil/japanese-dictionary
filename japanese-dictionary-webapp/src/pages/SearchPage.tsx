@@ -11,7 +11,7 @@ export function SearchPage() {
     setMessage(strings.searching)
     try {
       const result = await search(query)
-      setMessage(strings.resultCount(result.totalElements))
+      setMessage(strings.resultCount(result.page.totalElements))
     } catch {
       setMessage(strings.error)
     }

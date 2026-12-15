@@ -7,7 +7,7 @@ export const searchRequests: URL[] = []
 export const handlers = [
   http.get(`${API_BASE}/api/v1/search`, ({ request }) => {
     searchRequests.push(new URL(request.url))
-    return HttpResponse.json({ content: [{ entSeq: 1358280 }], totalElements: 1 })
+    return HttpResponse.json({ content: [{ type: 'vocabulary', result: { entSeq: 1358280 } }], page: { size: 20, number: 0, totalElements: 1, totalPages: 1 } })
   }),
 ]
 

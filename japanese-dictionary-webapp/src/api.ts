@@ -1,7 +1,7 @@
 import { API_BASE } from './config'
 
 export interface SearchResponse {
-  totalElements: number
+  page: { totalElements: number }
 }
 
 export async function search(q: string): Promise<SearchResponse> {
