@@ -6,7 +6,7 @@
 
 **Covers:** R4.3 [match quality after the analyzers]
 
-**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t17`)
+**Status:** `✅` verified (branch `phase/17-sentences-lists-furigana-web-app`)
 
 - [x] The query eat still returns sentences whose English contains eat
 - [x] A Japanese variant or token query now matches
