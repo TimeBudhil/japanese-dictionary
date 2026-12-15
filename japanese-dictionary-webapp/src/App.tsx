@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router-dom'
+import { KanjiPage } from './pages/KanjiPage'
 import { NamePage } from './pages/NamePage'
 import { SearchPage } from './pages/SearchPage'
 import { SentencePage } from './pages/SentencePage'
@@ -12,6 +13,7 @@ export function App() {
       <Routes>
         <Route path="/" element={<SearchPage />} />
         <Route path="/sentence/:id" element={<SentencePage />} />
+        <Route path="/kanji/:char" element={<KanjiPage />} />
         <Route path="/word/:id" element={<WordPage />} />
         <Route path="/name/:id" element={<NamePage />} />
         <Route path="*" element={<p>{strings.notFound}</p>} />
