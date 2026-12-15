@@ -117,13 +117,13 @@ _Module: `lists`_
 | R8.3 | Subject and dialect lists | `field=medicine` lists only words tagged with that subject | `🟡` |
 | R8.4 | Words by JLPT level, from OpenJLPT (D111) | N5 list is non-empty and every entry has `jlpt=5` | `🟡` |
 
-### R9: Furigana `⬜`
+### R9: Furigana `🟡`
 
 _Modules: `vocabulary` (word readings) and `sentences` (sentence readings, using `parsing`)_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R9.1 | Vocabulary detail returns furigana segments, from the JmdictFurigana data (R14.7), that align each kanji run with its kana | 食べる → [食:た][べる]. 今日 → [今日:きょう] as one segment | `⬜` needs R14.7 |
+| R9.1 | Vocabulary detail returns furigana segments, from the JmdictFurigana data (R14.7), that align each kanji run with its kana | 食べる → [食:た][べる]. 今日 → [今日:きょう] as one segment | `🟡` |
 | R9.2 | Sentence detail returns furigana segments for its kanji words | Every kanji run in the sentence has a reading segment | `⬜` needs R4.5 and R9.1 |
 
 ### R10: Word of the day `✅`
