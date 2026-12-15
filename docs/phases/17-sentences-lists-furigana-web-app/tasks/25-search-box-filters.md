@@ -6,7 +6,7 @@
 
 **Covers:** R20.5, R20.7 [selector, language toggle, search as English], N4.1 [search box]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t25`)
 
 - [ ] 食べる #sentences sends the sentences type
 - [ ] #slang やば sends the slang tag

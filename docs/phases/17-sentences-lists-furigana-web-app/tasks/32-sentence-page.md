@@ -6,7 +6,7 @@
 
 **Covers:** R20.2 [sentence page], R26.4, N4.1 [sentence page]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t32`)
 
 - [ ] The sentence page URL loads directly
 - [ ] Clicking 食べ in sentence 170682 opens 食べる
