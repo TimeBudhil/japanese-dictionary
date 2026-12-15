@@ -7,4 +7,11 @@ export const strings = {
   resultCount: (n: number) => `${n} result${n === 1 ? '' : 's'}`,
   error: 'Something went wrong. Please try again.',
   notFound: 'Page not found',
+  loading: 'Loading…',
+  onyomi: 'On readings:',
+  kunyomi: 'Kun readings:',
+  noStrokeData: 'No stroke order data for this kanji.',
+  commonWords: 'Common words that use this kanji',
+  strokeOrderLabel: (c: string) => `Stroke order of ${c}`,
+  backToSearch: 'Back to search',
 }
