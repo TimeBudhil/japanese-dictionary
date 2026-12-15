@@ -17,14 +17,16 @@ the regenerated files.
 """
 
 import json
+import os
 import subprocess
 import urllib.request
 from pathlib import Path
 
-PG_CONTAINER = "dictionary-postgres"
+# Override these when the full load runs in a stack with other container names or ports.
+PG_CONTAINER = os.environ.get("PG_CONTAINER", "dictionary-postgres")
 PG_USER = "dictionary_owner"
 PG_DB = "dictionary"
-ES_URL = "http://localhost:9201"
+ES_URL = os.environ.get("ES_URL", "http://localhost:9201")
 
 # JMdict entries, each picked for an edge case.
 VOCAB = {
@@ -38,6 +40,8 @@ VOCAB = {
     2839132: "猫タワー: non-common, prefix hit for 猫",
     1206730: "学校: two kanji writings (学校 / 學校)",
     1012840: "やばい: slang misc tag",
+    1158880: "違う: dial tag (ksb, Kansai-ben), JLPT level, furigana",
+    1016840: "アトピー: field tag (med, medicine), common, katakana only",
     2561870: "a gloss longer than 255 characters (text column)",
 }
 
@@ -126,7 +130,7 @@ def es_docs(index: str, doc_ids) -> list[str]:
 
 def main() -> None:
     v = ids(VOCAB)
-    entries = query(f"select ent_seq, common from vocab_entry where ent_seq in ({v}) order by ent_seq")
+    entries = query(f"select ent_seq, common, jlpt from vocab_entry where ent_seq in ({v}) order by ent_seq")
     if len(entries) != len(VOCAB):
         raise SystemExit("some VOCAB ids are missing from Postgres: run a full load first")
     readings = query(f"select id, ent_seq, text, kanji from reading where ent_seq in ({v}) order by id")
@@ -135,6 +139,15 @@ def main() -> None:
     glosses = query(f"select sense_id, gloss_order, gloss from sense_gloss where sense_id in ({s}) order by 1, 2")
     pos = query(f"select sense_id, pos_order, pos from sense_pos where sense_id in ({s}) order by 1, 2")
     misc = query(f"select sense_id, misc_order, misc from sense_misc where sense_id in ({s}) order by 1, 2")
+    field = query(f"select sense_id, field_order, field from sense_field where sense_id in ({s}) order by 1, 2")
+    dial = query(f"select sense_id, dial_order, dial from sense_dial where sense_id in ({s}) order by 1, 2")
+    # JmdictFurigana rows (D156) for every (kanji writing, kana reading) pair of a seeded entry.
+    pair = ("select distinct k.text as writing, r.text as reading from reading k "
+            "join reading r on r.ent_seq = k.ent_seq and r.kanji = false "
+            f"where k.kanji = true and k.ent_seq in ({v})")
+    furigana = query(f"select writing, reading from furigana where (writing, reading) in ({pair}) order by 1, 2")
+    furigana_segments = query("select writing, reading, position, text, segment_reading from furigana_segment "
+                              f"where (writing, reading) in ({pair}) order by 1, 2, 3")
 
     k = ids(KANJI)
     kanji_cols = ["character", "codepoint", "onyomi", "kunyomi", "nanori", "meanings", "stroke_count",
@@ -161,12 +174,17 @@ def main() -> None:
         "",
         "begin;",
         "",
-        *inserts("vocab_entry", entries, ["ent_seq", "common"]),
+        *inserts("vocab_entry", entries, ["ent_seq", "common", "jlpt"]),
         *inserts("reading", readings, ["id", "ent_seq", "text", "kanji"]),
         *inserts("sense", senses, ["id", "ent_seq"]),
         *inserts("sense_gloss", glosses, ["sense_id", "gloss_order", "gloss"]),
         *inserts("sense_pos", pos, ["sense_id", "pos_order", "pos"]),
         *inserts("sense_misc", misc, ["sense_id", "misc_order", "misc"]),
+        *inserts("sense_field", field, ["sense_id", "field_order", "field"]),
+        *inserts("sense_dial", dial, ["sense_id", "dial_order", "dial"]),
+        *inserts("furigana", furigana, ["writing", "reading"]),
+        *inserts("furigana_segment", furigana_segments,
+                 ["writing", "reading", "position", "text", "segment_reading"]),
         *inserts("radical", radicals, ["character", "stroke_count"]),
         *inserts("kanji", kanji, kanji_cols),
         *inserts("kanji_radical", kanji_radical, ["kanji", "radical"]),
@@ -191,6 +209,7 @@ def main() -> None:
         (seed_dir / f"{index}.ndjson").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     print(f"vocab {len(entries)} (readings {len(readings)}, senses {len(senses)}, glosses {len(glosses)}), "
+          f"field {len(field)}, dial {len(dial)}, furigana {len(furigana)} ({len(furigana_segments)} segments), "
           f"kanji {len(kanji)}, radicals {len(radicals)}, names {len(names)}, sentences {len(sentences)}")
 
 

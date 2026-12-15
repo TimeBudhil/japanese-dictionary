@@ -8,7 +8,7 @@
 
 **Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t06`)
 
-- [ ] The seed holds furigana, JLPT levels and field and dial tags
-- [ ] The seed holds sentence 170682
-- [ ] The seed carries the new analyzer mapping
-- [ ] Existing services integration tests pass on the new seed
+- [x] The seed holds furigana, JLPT levels and field and dial tags
+- [x] The seed holds sentence 170682
+- [x] The seed carries the new analyzer mapping
+- [x] Existing services integration tests pass on the new seed

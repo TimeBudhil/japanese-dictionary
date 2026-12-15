@@ -54,7 +54,7 @@ CI (`.github/workflows/ci.yml`) runs `./mvnw -B verify` on every push and pull r
 
 **Two modes**, chosen when the volumes are first created. Init scripts only run on empty
 volumes, so to switch, run `docker compose down -v` first.
-- **Seed mode** (default): the schema and a small seed (11 words, 12 kanji, 2 names, 3 sentences).
+- **Seed mode** (default): the schema and a small seed (13 words with JLPT, field, dial and furigana data, 12 kanji, 2 names, 3 sentences).
 - **Empty mode** (`DICTIONARY_SEED=false docker compose up -d`): no tables, for a full load.
   Never point the updater at a seed-mode database: Flyway can't adopt tables it didn't create.
 
@@ -72,7 +72,9 @@ cd ../japanese-dictionary-updater-component
 curl -X POST -H "Authorization: Bearer dev-token" localhost:8091/admin/updates   # all feeds
 ```
 
-One feed only: `POST /admin/updates/{id}` with `jmdict`, `jmnedict`, `kanji` or `tatoeba`.
+One feed only: `POST /admin/updates/{id}` with `jmdict`, `jmnedict`, `kanji`, `tatoeba`, `furigana` or `jlpt`.
+`furigana` and `jlpt` match existing vocab rows, so run them after `jmdict`: the all-feeds run goes in
+alphabetical order and matches nothing on an empty database. Run those two feeds again afterwards.
 
 **Snapshots** save a full load so you don't repeat it:
 `sh docker/snapshot.sh save` once, `sh docker/snapshot.sh restore` later (~30 s; it **deletes**
