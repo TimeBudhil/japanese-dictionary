@@ -7,6 +7,30 @@
       "max_ngram_diff": 20
     },
     "analysis": {
+      "char_filter": {
+        "gloss_strip_parenthetical": {
+          "type": "pattern_replace",
+          "pattern": "\\s*\\([^)]*\\)\\s*$",
+          "replacement": ""
+        },
+        "gloss_strip_leading_to": {
+          "type": "pattern_replace",
+          "pattern": "^\\s*to\\s+",
+          "replacement": ""
+        }
+      },
+      "normalizer": {
+        "gloss_exact": {
+          "type": "custom",
+          "char_filter": [
+            "gloss_strip_parenthetical",
+            "gloss_strip_leading_to"
+          ],
+          "filter": [
+            "lowercase"
+          ]
+        }
+      },
       "filter": {
         "kana_fold": {
           "type": "icu_transform",
@@ -128,6 +152,10 @@
           "keyword": {
             "type": "keyword",
             "ignore_above": 256
+          },
+          "exact": {
+            "type": "keyword",
+            "normalizer": "gloss_exact"
           }
         }
       },
