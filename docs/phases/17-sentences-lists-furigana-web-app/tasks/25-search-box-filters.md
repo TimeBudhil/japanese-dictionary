@@ -8,8 +8,8 @@
 
 **Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t25`)
 
-- [ ] 食べる #sentences sends the sentences type
-- [ ] #slang やば sends the slang tag
-- [ ] Picking Names sends the names type, and picking English sends the English language
-- [ ] A converted romaji search offers search as English
-- [ ] axe reports no WCAG AA violations on this page, and it works by keyboard
+- [x] 食べる #sentences sends the sentences type
+- [x] #slang やば sends the slang tag
+- [x] Picking Names sends the names type, and picking English sends the English language
+- [x] A converted romaji search offers search as English
+- [x] axe reports no WCAG AA violations on this page, and it works by keyboard

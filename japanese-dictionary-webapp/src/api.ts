@@ -1,4 +1,5 @@
 import { API_BASE } from './config'
+import type { SearchParams } from './searchQuery'
 
 export interface VocabEntry {
   entSeq: number
@@ -55,9 +56,13 @@ export interface SearchResponse {
   input: InputReport
 }
 
-export async function search(q: string, page = 0): Promise<SearchResponse> {
+export async function search(params: Partial<SearchParams> & { q: string }, page = 0): Promise<SearchResponse> {
+  const { q, types = [], tags = [], lang = 'auto' } = params
   const url = new URL('/api/v1/search', API_BASE)
-  url.searchParams.set('q', q)
+  if (q) url.searchParams.set('q', q)
+  types.forEach((t) => url.searchParams.append('types', t))
+  tags.forEach((t) => url.searchParams.append('tags', t))
+  if (lang !== 'auto') url.searchParams.set('lang', lang)
   if (page > 0) url.searchParams.set('page', String(page))
   const res = await fetch(url)
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
