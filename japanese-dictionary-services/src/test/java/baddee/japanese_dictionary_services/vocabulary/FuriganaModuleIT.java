@@ -35,15 +35,14 @@ class FuriganaModuleIT extends IntegrationTest {
 	}
 
 	@Test
-	void aCompoundReadAsOneUnitIsOneSegment() throws Exception {
-		// The seed has no 今日; 日本 is the same case: two kanji read together (にほん).
-		mockMvc.perform(get(BASE + "/1582710"))
+	void aJukujikunIsOneSegmentNotSplitPerKanji() throws Exception {
+		mockMvc.perform(get(BASE + "/1579110"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.furigana[?(@.writing=='日本' && @.reading=='にほん')].segments", hasSize(1)))
-				.andExpect(jsonPath("$.furigana[?(@.writing=='日本' && @.reading=='にほん')].segments[0].text")
-						.value(contains("日本")))
-				.andExpect(jsonPath("$.furigana[?(@.writing=='日本' && @.reading=='にほん')].segments[0].reading")
-						.value(contains("にほん")));
+				.andExpect(jsonPath("$.furigana[?(@.writing=='今日' && @.reading=='きょう')].segments", hasSize(1)))
+				.andExpect(jsonPath("$.furigana[?(@.writing=='今日' && @.reading=='きょう')].segments[0].text")
+						.value(contains("今日")))
+				.andExpect(jsonPath("$.furigana[?(@.writing=='今日' && @.reading=='きょう')].segments[0].reading")
+						.value(contains("きょう")));
 	}
 
 	@Test
