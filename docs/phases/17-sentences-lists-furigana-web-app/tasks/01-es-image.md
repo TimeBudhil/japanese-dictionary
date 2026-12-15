@@ -6,7 +6,7 @@
 
 **Covers:** R14.2 [image part], R29.1 [image part]
 
-**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t01`)
+**Status:** `✅` verified (branch `phase/17-sentences-lists-furigana-web-app`)
 
 - [x] The image builds and the server lists the kuromoji and ICU plugins
 - [x] The compose stack uses the image
