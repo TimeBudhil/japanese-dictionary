@@ -71,4 +71,15 @@ public interface VocabularyRepository extends Repository<VocabEntry, Long> {
 	org.springframework.data.domain.Page<EntryFlag> findActiveByDial(
 			@org.springframework.data.repository.query.Param("code") String code,
 			org.springframework.data.domain.Pageable pageable);
+
+	/** Active entries at this JLPT level (1 = N1 ... 5 = N5). */
+	@Query(value = "select count(*) from vocab_entry where jlpt = :level and retired_at is null", nativeQuery = true)
+	long countActiveByJlpt(@org.springframework.data.repository.query.Param("level") int level);
+
+	/** One page of the active entries at this JLPT level, in id order: each row is {ent_seq, common}. */
+	@Query(value = "select ent_seq, coalesce(common, false) from vocab_entry where jlpt = :level and retired_at is null "
+			+ "order by ent_seq offset :offset limit :limit", nativeQuery = true)
+	List<Object[]> findActiveByJlpt(@org.springframework.data.repository.query.Param("level") int level,
+			@org.springframework.data.repository.query.Param("offset") long offset,
+			@org.springframework.data.repository.query.Param("limit") int limit);
 }

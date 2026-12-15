@@ -61,6 +61,17 @@ public class VocabularyService implements VocabularyApi {
 
 	@Override
 	@org.springframework.transaction.annotation.Transactional(readOnly = true)
+	public Page<VocabCandidate> findByJlpt(int level, Pageable pageable) {
+		List<VocabCandidate> content = repository
+				.findActiveByJlpt(level, pageable.getOffset(), pageable.getPageSize()).stream()
+				.map(row -> new VocabCandidate(((Number) row[0]).longValue(),
+						baddee.japanese_dictionary_services.vocabulary.MatchTier.EXACT, Boolean.TRUE.equals(row[1])))
+				.toList();
+		return new PageImpl<>(content, pageable, repository.countActiveByJlpt(level));
+	}
+
+	@Override
+	@org.springframework.transaction.annotation.Transactional(readOnly = true)
 	public Optional<VocabCandidate> findCommonAt(long index) {
 		return repository.findActiveCommonEntSeqAt(index)
 				.map(id -> new VocabCandidate(id, baddee.japanese_dictionary_services.vocabulary.MatchTier.EXACT, true));

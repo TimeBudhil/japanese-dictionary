@@ -188,4 +188,39 @@ class ListsModuleIT extends IntegrationTest {
 				.andExpect(jsonPath("$.content[*].entSeq", contains(1158880)))
 				.andExpect(jsonPath("$.page.totalElements").value(1));
 	}
+
+	@Test
+	void jlptN5ListIsNonEmptyAndHoldsOnlyLevel5Words() throws Exception {
+		mockMvc.perform(get(BASE + "/jlpt-n5"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.page.totalElements").value(6))
+				.andExpect(jsonPath("$.content[*].entSeq",
+						contains(1000420, 1158880, 1206730, 1343950, 1358280, 1467640)))
+				.andExpect(jsonPath("$.content[0].tier").isString())
+				.andExpect(jsonPath("$.content[0].common").isBoolean());
+	}
+
+	@Test
+	void jlptListsExistForN4ToN1AndHoldOnlyTheirOwnLevel() throws Exception {
+		mockMvc.perform(get(BASE))
+				.andExpect(jsonPath("$[*].slug", hasItems("jlpt-n5", "jlpt-n4", "jlpt-n3", "jlpt-n2", "jlpt-n1")))
+				.andExpect(jsonPath("$[?(@.slug=='jlpt-n4')].kind").value("WORDS"));
+		mockMvc.perform(get(BASE + "/jlpt-n3"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[*].entSeq", contains(1582710)));
+		for (String slug : new String[] { "jlpt-n4", "jlpt-n2", "jlpt-n1" }) {
+			mockMvc.perform(get(BASE + "/" + slug))
+					.andExpect(status().isOk())
+					.andExpect(jsonPath("$.content", hasSize(0)));
+		}
+	}
+
+	@Test
+	void jlptListPagesWithPageAndSize() throws Exception {
+		mockMvc.perform(get(BASE + "/jlpt-n5").param("size", "4").param("page", "1"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content", hasSize(2)))
+				.andExpect(jsonPath("$.page.number").value(1));
+		mockMvc.perform(get(BASE + "/jlpt-n5").param("size", "101")).andExpect(status().isBadRequest());
+	}
 }
