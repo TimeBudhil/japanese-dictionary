@@ -24,6 +24,12 @@ public interface SentencesApi {
 	Page<SentenceDetail> findByHeadword(String headword, Pageable pageable);
 
 	/**
+	 * One sentence by id with its words from sentence splitting, each linked to a vocab entry by
+	 * dictionary form when one matches (R4.5, D118). Retired sentences are included (D98).
+	 */
+	Optional<SentenceWithSegments> findWithSegmentsById(long id);
+
+	/**
 	 * Active sentences whose Japanese or English text matches {@code text}, paged, on the default
 	 * analyzers (D98): phrase match on Japanese, word match on English, best score first, then by
 	 * id. Retired sentences have no search document, so they never appear (D131). A blank text

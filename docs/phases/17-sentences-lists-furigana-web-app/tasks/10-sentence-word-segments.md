@@ -6,7 +6,7 @@
 
 **Covers:** R4.5
 
-**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t10`)
+**Status:** `✅` verified (branch `phase/17-sentences-lists-furigana-web-app`)
 
-- [ ] Every dictionary-word segment of sentence 170682 carries an entry id
-- [ ] A particle or punctuation segment has no link and causes no error
+- [x] Every dictionary-word segment of sentence 170682 carries an entry id
+- [x] A particle or punctuation segment has no link and causes no error
