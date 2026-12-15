@@ -40,4 +40,15 @@ public interface VocabularyRepository extends Repository<VocabEntry, Long> {
 	@Query(value = "select ent_seq from vocab_entry where common = true and retired_at is null "
 			+ "order by ent_seq offset :index limit 1", nativeQuery = true)
 	Optional<Long> findActiveCommonEntSeqAt(@org.springframework.data.repository.query.Param("index") long index);
+
+	/** Active entries at this JLPT level (1 = N1 ... 5 = N5). */
+	@Query(value = "select count(*) from vocab_entry where jlpt = :level and retired_at is null", nativeQuery = true)
+	long countActiveByJlpt(@org.springframework.data.repository.query.Param("level") int level);
+
+	/** One page of the active entries at this JLPT level, in id order: each row is {ent_seq, common}. */
+	@Query(value = "select ent_seq, coalesce(common, false) from vocab_entry where jlpt = :level and retired_at is null "
+			+ "order by ent_seq offset :offset limit :limit", nativeQuery = true)
+	List<Object[]> findActiveByJlpt(@org.springframework.data.repository.query.Param("level") int level,
+			@org.springframework.data.repository.query.Param("offset") long offset,
+			@org.springframework.data.repository.query.Param("limit") int limit);
 }

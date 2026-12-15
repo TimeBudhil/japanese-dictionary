@@ -33,6 +33,11 @@ public class ListsService implements ListsApi {
 			ListDefinition.tagged("pos-adverb", "Adverbs", "adv"),
 			ListDefinition.tagged("expressions", "Expressions", "exp"),
 			ListDefinition.tagged("slang", "Slang", "sl"),
+			ListDefinition.jlpt(5),
+			ListDefinition.jlpt(4),
+			ListDefinition.jlpt(3),
+			ListDefinition.jlpt(2),
+			ListDefinition.jlpt(1),
 			ListDefinition.kanji("joyo-grade-1", "Jōyō kanji, grade 1", KanjiListSource.GRADE, 1),
 			ListDefinition.kanji("joyo-grade-2", "Jōyō kanji, grade 2", KanjiListSource.GRADE, 2),
 			ListDefinition.kanji("joyo-grade-3", "Jōyō kanji, grade 3", KanjiListSource.GRADE, 3),
@@ -101,6 +106,9 @@ public class ListsService implements ListsApi {
 	}
 
 	private Page<?> wordPage(ListDefinition definition, Pageable pageable) {
+		if (definition.jlptLevel() > 0) {
+			return vocabulary.findByJlpt(definition.jlptLevel(), pageable);
+		}
 		if (definition.tags().isEmpty()) {
 			return vocabulary.findCommonCandidates(pageable);
 		}
