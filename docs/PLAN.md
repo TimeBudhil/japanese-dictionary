@@ -56,13 +56,6 @@ _Last updated: 2026-12-15_
 - **Done when:** a month in production meets N2.1, N5.1 and N5.6, with retire guards set from logged counts.
 - **Phase doc:** not written yet
 
-## 17: Sentences, lists, furigana, JLPT and basic web app
-
-- **Closes:** R4.1–R4.5 (sentences), R8.1–R8.4 (lists, JLPT), R9.1–R9.2 (furigana), R10.1 (word of the day), R1.4 and R14.2 (analyzers), R14.3 (field and dial tags), R14.4 (JLPT spoke), R14.7 (furigana spoke), R14.9 (done, duplicate of R29.3), R20.1–R20.7, R21.1–R21.3, R26.1–R26.4 (search, detail, kanji tools, cross-links), R24.1–R24.2 (furigana toggle, word of the day), R27.1–R27.8 and R28.1–R28.4 (built, to verify), R29.1–R29.3 (data needs).
-- **Why here:** The user chose one phase. Old phases 04, 05, 07, 08, 09, 12 and the unstarted 15 (no folder or tasks) are folded in, which merges the R29.1/R14.2 and R29.2/R14.3 duplicates. The front-end is a temporary React + TypeScript app in a new japanese-dictionary-webapp folder in this monorepo (D108). R27 and R28 lost their phase in the merge. In-phase order: R4.5 before R9.2, R14.7 before R9.1, R14.2 before R1.4, R14.4 before R8.4, R14.3 before R8.3, R4.4 before R20.3, R10.1 before R24.2.
-- **Done when:** `SentencesModuleIT`, `ListsModuleIT` and the furigana IT pass on seed data, R27 and R28 pass their acceptance checks, and in japanese-dictionary-webapp a learner can search `taberu` and open 食べる with example sentences, the furigana toggle and word of the day.
-- **Phase doc:** [phases/17-sentences-lists-furigana-web-app/phase.md](phases/17-sentences-lists-furigana-web-app/phase.md)
-
 ## Not planned
 
 Stretch S1–S28 wait in [REQUIREMENTS.md](REQUIREMENTS.md#stretch). Each one gets a phase only through `amend` moving it to In-Scope:
