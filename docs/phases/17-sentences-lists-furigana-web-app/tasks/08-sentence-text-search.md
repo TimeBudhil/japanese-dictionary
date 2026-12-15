@@ -8,6 +8,6 @@
 
 **Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t08`)
 
-- [ ] The query eat returns sentences whose English contains eat
-- [ ] A retired sentence is not returned
-- [ ] A query that matches nothing returns an empty page
+- [x] The query eat returns sentences whose English contains eat
+- [x] A retired sentence is not returned
+- [x] A query that matches nothing returns an empty page
