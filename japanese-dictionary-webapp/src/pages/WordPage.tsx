@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getSentencesForWord, getWord, type SentenceSummary, type VocabEntryDetail } from '../api'
 import { strings } from '../strings'
+import { FuriganaToggle, RubyText } from './Furigana'
 
 const KANJI = /[㐀-䶿一-鿿豈-﫿々]/u
 
-function Writing({ text }: { text: string }) {
+function KanjiLinks({ text }: { text: string }) {
   return (
     <>
       {Array.from(text).map((ch, i) =>
@@ -19,6 +20,12 @@ function Writing({ text }: { text: string }) {
       )}
     </>
   )
+}
+
+function Writing({ text, word, furigana }: { text: string; word: VocabEntryDetail; furigana: boolean }) {
+  const form = word.furigana?.find((f) => f.writing === text)
+  if (!form) return <KanjiLinks text={text} />
+  return <RubyText segments={form.segments} shown={furigana} renderText={(t) => <KanjiLinks text={t} />} />
 }
 
 type Sentences = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; items: SentenceSummary[] }
@@ -73,6 +80,7 @@ type State = { id: string; word?: VocabEntryDetail; failed?: boolean }
 export function WordPage() {
   const { id = '' } = useParams()
   const [state, setState] = useState<State>({ id })
+  const [furigana, setFurigana] = useState(true)
 
   useEffect(() => {
     let current = true
@@ -92,9 +100,10 @@ export function WordPage() {
   const headings = word.kanji.length > 0 ? word.kanji : word.readings
   return (
     <article>
+      <FuriganaToggle shown={furigana} onToggle={() => setFurigana((v) => !v)} />
       {headings.map((w) => (
         <h2 key={w} lang="ja">
-          <Writing text={w} />
+          <Writing text={w} word={word} furigana={furigana} />
         </h2>
       ))}
       {word.kanji.length > 0 && (

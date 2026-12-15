@@ -8,6 +8,6 @@
 
 **Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t33`)
 
-- [ ] Toggling hides and shows the readings on the word page
-- [ ] Toggling hides and shows the readings on the sentence page
-- [ ] A kana-only word or a word with no stored furigana shows no error
+- [x] Toggling hides and shows the readings on the word page
+- [x] Toggling hides and shows the readings on the sentence page
+- [x] A kana-only word or a word with no stored furigana shows no error

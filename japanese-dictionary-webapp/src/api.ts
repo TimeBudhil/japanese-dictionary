@@ -69,11 +69,24 @@ export async function search(params: Partial<SearchParams> & { q: string }, page
   return (await res.json()) as SearchResponse
 }
 
+/** One run of a written form with the kana to show above it; reading is null for okurigana and kana (D156). */
+export interface FuriganaSegment {
+  text: string
+  reading: string | null
+}
+
+export interface FuriganaForm {
+  writing: string
+  reading: string
+  segments: FuriganaSegment[]
+}
+
 export interface SentenceSegment {
   surface: string
   dictionaryForm: string
   reading: string
   entSeq: number | null
+  furigana: FuriganaSegment[]
 }
 
 export interface Sentence {
@@ -103,6 +116,7 @@ export interface VocabEntryDetail {
   kanji: string[]
   readings: string[]
   senses: VocabSense[]
+  furigana?: FuriganaForm[]
 }
 
 export async function getWord(id: string): Promise<VocabEntryDetail> {

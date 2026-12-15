@@ -1,13 +1,21 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { getSentence, type Sentence } from '../api'
+import { getSentence, type Sentence, type SentenceSegment } from '../api'
 import { strings } from '../strings'
+import { FuriganaToggle, RubyText, fitToSurface } from './Furigana'
+
+function Surface({ segment, shown }: { segment: SentenceSegment; shown: boolean }) {
+  const furigana = segment.furigana ?? []
+  if (!shown || furigana.length === 0) return <>{segment.surface}</>
+  return <RubyText segments={fitToSurface(segment.surface, furigana)} shown />
+}
 
 type State = { kind: 'loading' } | { kind: 'missing' } | { kind: 'error' } | { kind: 'ready'; sentence: Sentence }
 
 export function SentencePage() {
   const { id = '' } = useParams()
   const [state, setState] = useState<State>({ kind: 'loading' })
+  const [furigana, setFurigana] = useState(true)
 
   useEffect(() => {
     let live = true
@@ -26,6 +34,7 @@ export function SentencePage() {
   const { sentence } = state
   return (
     <article>
+      <FuriganaToggle shown={furigana} onToggle={() => setFurigana((v) => !v)} />
       <p lang="ja">{sentence.japanese}</p>
       {sentence.english && <p>{sentence.english}</p>}
       <h2>{strings.sentenceWords}</h2>
@@ -33,10 +42,12 @@ export function SentencePage() {
         {sentence.segments.map((s, i) => (
           <li key={i}>
             {s.entSeq === null ? (
-              <span lang="ja">{s.surface}</span>
+              <span lang="ja">
+                <Surface segment={s} shown={furigana} />
+              </span>
             ) : (
               <Link to={`/word/${s.entSeq}`} lang="ja">
-                {s.surface}
+                <Surface segment={s} shown={furigana} />
               </Link>
             )}
           </li>
