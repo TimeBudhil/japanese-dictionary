@@ -67,7 +67,7 @@ _Module: `sentences`_
 | R4.1 | `GET /api/v1/sentences/{id}` returns a Japanese sentence with its English translation, without the raw `index_words`. Retired sentences are returned unchanged (D98) | Seed sentence 170682 returns 200. An unknown id returns 404 | `✅` |
 | R4.2 | `GET /api/v1/sentences?word=` returns sentences whose index words contain that headword, paged. Sentences marked as a good example of the word (`~`) come first, then shorter ones, then by id (D97) | `word=食べる` returns only sentences that list 食べる in `index_words`, with the seed sentence marked `~` first | `✅` |
 | R4.3 | `GET /api/v1/sentences?q=` searches the Japanese or English text in ES, paged, with no retired sentences. Until X2 it uses the default analyzers (D98) | `q=eat` returns sentences whose English contains "eat" | `⬜` (match quality needs R14.2, phase 17) |
-| R4.4 | `SentencesApi` exposes both searches to `search` and for "example sentences of this word" | `ApplicationModules.verify()` passes, and `search` uses only `SentencesApi` | `🟡` |
+| R4.4 | `SentencesApi` exposes both searches to `search` and for "example sentences of this word" | `ApplicationModules.verify()` passes, and `search` uses only `SentencesApi` | `✅` |
 | R4.5 | Sentence detail returns its words as segments, each linked to a vocab `ent_seq` when one matches (uses `ParsingApi` R6.3 and `VocabularyApi`) | Every segment of seed sentence 170682 that is a dictionary word carries an `ent_seq` | `✅` |
 
 ### R5: Input normalization `✅`
@@ -113,7 +113,7 @@ _Module: `lists`_
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R8.1 | `GET /api/v1/lists` returns the catalogue, and `GET /api/v1/lists/{id}` a paged list. Read-only (D11) | An unknown list id returns 404 | `✅` |
-| R8.2 | Lists built from current data: common words, by POS, expressions, slang (misc tag), and kanji by grade, jōyō, old JLPT or frequency | Every entry in "jōyō grade 1" has `grade=1` | `🟡` |
+| R8.2 | Lists built from current data: common words, by POS, expressions, slang (misc tag), and kanji by grade, jōyō, old JLPT or frequency | Every entry in "jōyō grade 1" has `grade=1` | `✅` |
 | R8.3 | Subject and dialect lists | `field=medicine` lists only words tagged with that subject | `⬜` needs R14.3 (phase 17) |
 | R8.4 | Words by JLPT level, from OpenJLPT (D111) | N5 list is non-empty and every entry has `jlpt=5` | `⬜` needs R14.4 (phase 17) |
 
@@ -252,8 +252,8 @@ _Front-end_
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R20.1 | The search box calls `/api/v1/search` when the learner presses Enter or the search button, not while typing. Results are grouped by type and paged | Typing makes no request. Enter on `taberu` shows 食べる first | `✅` |
-| R20.2 | Detail pages for words, kanji, names and sentences | Each has a shareable URL that loads directly | `🟡` |
-| R20.3 | Word pages show example sentences (R4) | 食べる's page lists sentences that contain it | `⬜` |
+| R20.2 | Detail pages for words, kanji, names and sentences | Each has a shareable URL that loads directly | `✅` |
+| R20.3 | Word pages show example sentences (R4) | 食べる's page lists sentences that contain it | `🟡` |
 | R20.4 | Errors and slow responses each show a clear state | A forced 500 shows an error message, not a blank page. A response delayed over 1 s shows a loading indicator | `✅` |
 | R20.5 | `#words`, `#kanji`, `#names` and `#sentences` in the search box set `types=`. Any other `#tag` is sent as `tags=` (R7.5) (D112) | `食べる #sentences` sends `q=食べる&types=sentences`. `#slang やば` sends `q=やば&tags=slang` | `🟡` |
 | R20.6 | An empty result explains how the input was read (R7.6) and suggests other types or spellings | `tabenakatta` with no results shows "searched 食べる (negative + past) from たべなかった" | `✅` |
@@ -304,7 +304,7 @@ _Front-end_
 |----|-------------|----------------------|--------|
 | R25.1 | An about page credits every data source with its licence, plus contact information | It lists EDRDG (JMdict, JMnedict, KanjiDic2, RADKFILE), KanjiVG, Tatoeba, JmdictFurigana, OpenJLPT and KanjiCanvas, with licence links | `⬜` |
 
-### R26: Cross-links between pages `🟡`
+### R26: Cross-links between pages `✅`
 
 _Front-end_
 
@@ -313,7 +313,7 @@ _Front-end_
 | R26.1 | A word page lists each kanji in its writing, linked to the kanji page | 日本語 links 日, 本 and 語 | `✅` |
 | R26.2 | A kanji page lists common words that use it (R1.5) | 猫's page lists 猫 | `✅` |
 | R26.3 | A name page links each kanji in its writings | 田中 links 田 and 中 | `✅` |
-| R26.4 | A sentence page links each of its words to the word page (R4.5) | Clicking 食べ in seed sentence 170682 opens 食べる | `🟡` |
+| R26.4 | A sentence page links each of its words to the word page (R4.5) | Clicking 食べ in seed sentence 170682 opens 食べる | `✅` |
 
 ### R27: Retire entries removed upstream `✅`
 

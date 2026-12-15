@@ -9,17 +9,18 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import baddee.japanese_dictionary_services.kanji.KanjiApi;
+import baddee.japanese_dictionary_services.lists.ListKind;
 import baddee.japanese_dictionary_services.lists.ListSummary;
 import baddee.japanese_dictionary_services.lists.ListsApi;
 import baddee.japanese_dictionary_services.vocabulary.UnknownTagException;
 import baddee.japanese_dictionary_services.vocabulary.VocabCandidate;
 import baddee.japanese_dictionary_services.vocabulary.VocabularyApi;
 
-/** Implements {@link ListsApi}. Word lists are built through {@link VocabularyApi} only (D10). */
+/** Implements {@link ListsApi}. Word lists are built through {@link VocabularyApi}, kanji lists through {@link KanjiApi} (D10). */
 @Service
 public class ListsService implements ListsApi {
 
@@ -31,16 +32,28 @@ public class ListsService implements ListsApi {
 			ListDefinition.tagged("pos-adjective-na", "Na-adjectives", "adj-na"),
 			ListDefinition.tagged("pos-adverb", "Adverbs", "adv"),
 			ListDefinition.tagged("expressions", "Expressions", "exp"),
-			ListDefinition.tagged("slang", "Slang", "sl"));
-
-	/** Search paging reaches only the first 10,000 hits, so the word of the day is picked among those. */
-	private static final long REACHABLE_WORDS = 10_000;
+			ListDefinition.tagged("slang", "Slang", "sl"),
+			ListDefinition.kanji("joyo-grade-1", "Jōyō kanji, grade 1", KanjiListSource.GRADE, 1),
+			ListDefinition.kanji("joyo-grade-2", "Jōyō kanji, grade 2", KanjiListSource.GRADE, 2),
+			ListDefinition.kanji("joyo-grade-3", "Jōyō kanji, grade 3", KanjiListSource.GRADE, 3),
+			ListDefinition.kanji("joyo-grade-4", "Jōyō kanji, grade 4", KanjiListSource.GRADE, 4),
+			ListDefinition.kanji("joyo-grade-5", "Jōyō kanji, grade 5", KanjiListSource.GRADE, 5),
+			ListDefinition.kanji("joyo-grade-6", "Jōyō kanji, grade 6", KanjiListSource.GRADE, 6),
+			ListDefinition.kanji("joyo-grade-8", "Jōyō kanji, secondary school", KanjiListSource.GRADE, 8),
+			ListDefinition.kanji("joyo", "All jōyō kanji", KanjiListSource.JOYO, 0),
+			ListDefinition.kanji("old-jlpt-4", "Old JLPT level 4 kanji", KanjiListSource.OLD_JLPT, 4),
+			ListDefinition.kanji("old-jlpt-3", "Old JLPT level 3 kanji", KanjiListSource.OLD_JLPT, 3),
+			ListDefinition.kanji("old-jlpt-2", "Old JLPT level 2 kanji", KanjiListSource.OLD_JLPT, 2),
+			ListDefinition.kanji("old-jlpt-1", "Old JLPT level 1 kanji", KanjiListSource.OLD_JLPT, 1),
+			ListDefinition.kanji("kanji-frequency", "Kanji by frequency", KanjiListSource.FREQUENCY, 0));
 
 	private final VocabularyApi vocabulary;
+	private final KanjiApi kanji;
 	private final Clock clock;
 
-	public ListsService(VocabularyApi vocabulary, Clock clock) {
+	public ListsService(VocabularyApi vocabulary, KanjiApi kanji, Clock clock) {
 		this.vocabulary = vocabulary;
+		this.kanji = kanji;
 		this.clock = clock;
 	}
 
@@ -50,13 +63,12 @@ public class ListsService implements ListsApi {
 	 */
 	@Override
 	public Optional<VocabCandidate> wordOfTheDay() {
-		long total = vocabulary.findCommonCandidates(PageRequest.of(0, 1)).getTotalElements();
-		long count = Math.min(total, REACHABLE_WORDS);
+		long count = vocabulary.countCommon();
 		if (count == 0) {
 			return Optional.empty();
 		}
 		long index = Long.remainderUnsigned(dateHash(LocalDate.now(clock.withZone(java.time.ZoneOffset.UTC))), count);
-		return vocabulary.findCommonCandidates(PageRequest.of((int) index, 1)).stream().findFirst();
+		return vocabulary.findCommonAt(index);
 	}
 
 	private static long dateHash(LocalDate date) {
@@ -83,7 +95,9 @@ public class ListsService implements ListsApi {
 		return DEFINITIONS.stream()
 				.filter(d -> d.slug().equals(slug))
 				.findFirst()
-				.map(d -> wordPage(d, pageable));
+				.map(d -> d.kind() == ListKind.KANJI
+						? d.kanjiSource().page(kanji, d.kanjiValue(), pageable)
+						: wordPage(d, pageable));
 	}
 
 	private Page<?> wordPage(ListDefinition definition, Pageable pageable) {

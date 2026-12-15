@@ -16,7 +16,7 @@ public interface ListsApi {
 
 	/**
 	 * One page of the list with this slug, or empty if there is no such list. The entries'
-	 * shape depends on the list's {@link ListKind} (word lists: {@code VocabCandidate}, D160).
+	 * shape depends on the list's {@link ListKind} (word lists: {@code VocabCandidate}; kanji lists: {@code KanjiSummary}, D160).
 	 *
 	 * @throws baddee.japanese_dictionary_services.vocabulary.VocabPageTooDeepException (400) if the
 	 *         page ends past the first 10,000 hits
