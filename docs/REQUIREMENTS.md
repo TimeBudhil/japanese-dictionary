@@ -124,7 +124,7 @@ _Modules: `vocabulary` (word readings) and `sentences` (sentence readings, using
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R9.1 | Vocabulary detail returns furigana segments, from the JmdictFurigana data (R14.7), that align each kanji run with its kana | 食べる → [食:た][べる]. 今日 → [今日:きょう] as one segment | `✅` |
-| R9.2 | Sentence detail returns furigana segments for its kanji words | Every kanji run in the sentence has a reading segment | `⬜` needs R4.5 and R9.1 |
+| R9.2 | Sentence detail returns furigana segments for its kanji words | Every kanji run in the sentence has a reading segment | `🟡` |
 
 ### R10: Word of the day `✅`
 
