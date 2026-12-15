@@ -1,0 +1,101 @@
+package baddee.japanese_dictionary_services.sentences;
+
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.hasKey;
+import static org.hamcrest.Matchers.not;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.Statement;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
+
+import baddee.japanese_dictionary_services.support.IntegrationTest;
+
+/** Checks R4.1 and R4.2 over HTTP against the seed data (D99). */
+class SentencesModuleIT extends IntegrationTest {
+
+	private static final String BASE = "/api/v1/sentences";
+
+	@Test
+	void sentenceByIdReturnsTextWithoutRawIndexWords() throws Exception {
+		mockMvc.perform(get(BASE + "/170682"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.id").value(170682))
+				.andExpect(jsonPath("$.japanese").value("最近の猫はネズミを食べない。"))
+				.andExpect(jsonPath("$.english").value("Modern cats don't eat rats."))
+				.andExpect(jsonPath("$", not(hasKey("indexWords"))))
+				.andExpect(jsonPath("$", not(hasKey("index_words"))));
+	}
+
+	@Test
+	void unknownIdIsA404ProblemDetail() throws Exception {
+		mockMvc.perform(get(BASE + "/999999999"))
+				.andExpect(status().isNotFound())
+				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+				.andExpect(jsonPath("$.status").value(404));
+	}
+
+	/** A retired sentence keeps its Postgres row and has no search document (D76, D98). */
+	@Test
+	void retiredSentenceIsReturnedUnchanged() throws Exception {
+		try (Connection c = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(),
+				postgres.getPassword()); Statement st = c.createStatement()) {
+			st.execute("insert into example_sentence (id, source, japanese, english, index_words, retired_at)"
+					+ " values (9999001, 'tanaka-corpus', '消えた文。', 'A retired sentence.', '消える{消えた}', now())"
+					+ " on conflict do nothing");
+		}
+		mockMvc.perform(get(BASE + "/9999001"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.japanese").value("消えた文。"))
+				.andExpect(jsonPath("$.english").value("A retired sentence."));
+	}
+
+	@Test
+	void wordSearchReturnsOnlySentencesListingTheHeadwordGoodExampleFirstThenShorterThenId() throws Exception {
+		// Seed: 193344 is marked ~ for 食べる; 170682 (14 chars) is shorter than 207310.
+		mockMvc.perform(get(BASE).param("word", "食べる"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.page.totalElements").value(3))
+				.andExpect(jsonPath("$.content[*].id", contains(193344, 170682, 207310)))
+				.andExpect(jsonPath("$.content[0]", not(hasKey("indexWords"))));
+	}
+
+	@Test
+	void wordSearchOnlyMatchesTheHeadwordNotOtherText() throws Exception {
+		// 魚 is only in 207310; 果物 only in 193344.
+		mockMvc.perform(get(BASE).param("word", "魚"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[*].id", contains(207310)));
+	}
+
+	@Test
+	void wordSearchIsPaged() throws Exception {
+		mockMvc.perform(get(BASE).param("word", "食べる").param("size", "1").param("page", "1"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content.length()").value(1))
+				.andExpect(jsonPath("$.content[0].id").value(170682))
+				.andExpect(jsonPath("$.page.number").value(1))
+				.andExpect(jsonPath("$.page.totalElements").value(3));
+	}
+
+	@Test
+	void headwordWithNoSentencesReturnsAnEmptyPage() throws Exception {
+		mockMvc.perform(get(BASE).param("word", "存在しない"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content.length()").value(0))
+				.andExpect(jsonPath("$.page.totalElements").value(0));
+	}
+
+	@Test
+	void sizeOver100IsA400() throws Exception {
+		mockMvc.perform(get(BASE).param("word", "食べる").param("size", "101"))
+				.andExpect(status().isBadRequest())
+				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+	}
+}
