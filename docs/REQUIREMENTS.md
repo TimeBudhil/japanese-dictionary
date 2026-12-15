@@ -126,13 +126,13 @@ _Modules: `vocabulary` (word readings) and `sentences` (sentence readings, using
 | R9.1 | Vocabulary detail returns furigana segments, from the JmdictFurigana data (R14.7), that align each kanji run with its kana | 食べる → [食:た][べる]. 今日 → [今日:きょう] as one segment | `⬜` needs R14.7 |
 | R9.2 | Sentence detail returns furigana segments for its kanji words | Every kanji run in the sentence has a reading segment | `⬜` needs R4.5 and R9.1 |
 
-### R10: Word of the day `⬜`
+### R10: Word of the day `🟡`
 
 _Module: `lists`_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R10.1 | `GET /api/v1/lists/word-of-the-day` returns one common, non-retired word, the same for every caller on a UTC date | Two calls on the same day return the same entry. The next day returns a different one | `⬜` |
+| R10.1 | `GET /api/v1/lists/word-of-the-day` returns one common, non-retired word, the same for every caller on a UTC date | Two calls on the same day return the same entry. The next day returns a different one | `🟡` |
 
 ### R11: API platform `✅`
 
