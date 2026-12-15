@@ -6,7 +6,7 @@
 
 **Covers:** R14.2, R29.1, R14.9, R29.3
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/17-sentences-lists-furigana-web-app-t02`)
 
 - [ ] The vocab document has keyword, tokenized and edge-ngram multi-fields
 - [ ] The example-sentence document has the same multi-fields
