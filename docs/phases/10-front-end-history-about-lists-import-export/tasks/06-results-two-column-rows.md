@@ -6,7 +6,7 @@
 
 **Covers:** R37.4
 
-**Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t06`)
+**Status:** `✅` verified (branch `phase/10-front-end-history-about-lists-import-export`)
 
 - [x] R37.4's criterion holds: 食べる's row shows furigana and numbered senses.
 - [x] R37.4's criterion holds: at 700 px there is one column.
