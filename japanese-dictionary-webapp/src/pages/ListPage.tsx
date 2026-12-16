@@ -1,12 +1,19 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ImportRefusedError, exportList, readImportFile, getKanjiByChars, getNamesByIds, getSentencesByIds, getWordsByIds } from '../api'
 import type { ExportFormat } from '../api'
 import { importFileProblem, MAX_IMPORT_ROWS } from '../lists/importCheck'
+import { matchRows, type RowIssue } from '../lists/importMatch'
 import { chosenFields, loadChoice, OFFERED_FIELDS, saveChoice, type FieldChoice, type Side } from '../lists/exportFields'
-import { addEntry, EntryLimitError, getList, removeEntry, type DeviceList, type ListEntry } from '../lists/store'
+import { addEntry, createListWithEntries, EntryLimitError, getList, ListLimitError, removeEntry, type DeviceList, type ListEntry } from '../lists/store'
 import { strings } from '../strings'
+
+/** What a finished import leaves for the list it made: the rows task 23's report shows (R19.2, R23.3). */
+export interface ImportLocationState {
+  imported: number
+  issues: RowIssue[]
+}
 
 /** List pages show 50 entries a page (D177). */
 export const PAGE_SIZE = 50
@@ -57,6 +64,10 @@ export function ListPage() {
   const [entryId, setEntryId] = useState('')
   const [importNote, setImportNote] = useState<{ role: 'status' | 'alert'; text: string } | null>(null)
   const picker = useRef<HTMLInputElement>(null)
+  const navigate = useNavigate()
+  const arrived = (useLocation().state as ImportLocationState | null) ?? null
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
+  const matching = useRef<AbortController | null>(null)
   const [choice, setChoice] = useState<FieldChoice>(loadChoice)
 
   const load = useCallback(async (): Promise<State> => {
@@ -116,17 +127,33 @@ export function ListPage() {
     }
   }
 
-  /** Pre-checks the file, then reads it into rows through the services; matching the rows is task 22 (D176). */
+  /** Pre-checks the file, reads it into rows through the services, matches the rows and makes a new list from them (D176). */
   async function onImportFile(file: File) {
     const problem = importFileProblem(file)
     if (problem) return setImportNote({ role: 'alert', text: problem })
     setImportNote(null)
+    const controller = new AbortController()
     try {
-      const { rows } = await readImportFile(file)
-      if (rows.length > MAX_IMPORT_ROWS) return setImportNote({ role: 'alert', text: strings.importTooManyRows })
-      setImportNote({ role: 'status', text: strings.importRead(rows.length) })
+      const imported = await readImportFile(file)
+      if (imported.rows.length > MAX_IMPORT_ROWS) return setImportNote({ role: 'alert', text: strings.importTooManyRows })
+      matching.current = controller
+      setProgress({ done: 0, total: imported.rows.length })
+      const { entries, issues } = await matchRows(imported, {
+        signal: controller.signal,
+        onProgress: (done, total) => setProgress({ done, total }),
+      })
+      if (entries.length === 0) return setImportNote({ role: 'status', text: strings.importNothingMatched })
+      const made = await createListWithEntries(file.name.replace(/\.[^.]*$/, ''), entries)
+      const state: ImportLocationState = { imported: made.entries.length, issues }
+      navigate(`/lists/${made.id}`, { state })
     } catch (err) {
-      setImportNote({ role: 'alert', text: err instanceof ImportRefusedError && err.message ? err.message : strings.importFailed })
+      if (controller.signal.aborted) setImportNote({ role: 'status', text: strings.importCancelled })
+      else if (err instanceof ListLimitError) setImportNote({ role: 'alert', text: strings.listLimitReached })
+      else if (err instanceof EntryLimitError) setImportNote({ role: 'alert', text: strings.entryLimitReached })
+      else setImportNote({ role: 'alert', text: err instanceof ImportRefusedError && err.message ? err.message : strings.importFailed })
+    } finally {
+      matching.current = null
+      setProgress(null)
     }
   }
 
@@ -223,6 +250,16 @@ export function ListPage() {
           }}
         />
       </p>
+      {progress && (
+        <p>
+          <progress aria-label={strings.importProgressLabel} value={progress.done} max={Math.max(progress.total, 1)} />{' '}
+          <span role="status">{strings.importProgress(progress.done, progress.total)}</span>{' '}
+          <button type="button" onClick={() => matching.current?.abort()}>
+            {strings.cancel}
+          </button>
+        </p>
+      )}
+      {arrived && <p role="status">{strings.importDone(arrived.imported, arrived.issues.length)}</p>}
       {importNote && <p role={importNote.role}>{importNote.text}</p>}
       {message && <p role="alert">{message}</p>}
       <ul>

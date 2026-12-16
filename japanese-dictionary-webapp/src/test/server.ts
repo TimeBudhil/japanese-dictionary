@@ -1,5 +1,5 @@
 import { setupServer } from 'msw/node'
-import { http, HttpResponse } from 'msw'
+import { delay, http, HttpResponse } from 'msw'
 import { API_BASE } from '../config'
 import {
   japaneseBody,
@@ -12,6 +12,10 @@ import {
   nomuWord,
   exportedCsv,
   importedRows,
+  knownWord,
+  hashiBridge,
+  hashiChopsticks,
+  hashiru,
   premadeCatalogue,
   retiredWord,
   sakuraName,
@@ -29,9 +33,10 @@ const MAX_BATCH = 100
 
 /** A batch read as the services answer it: the known items in the requested order, unknown ids left out. */
 function batchHandler<T>(path: string, param: string, known: Map<string, T>, split: (raw: string) => string[]) {
-  return http.get(`${API_BASE}${path}`, ({ request }) => {
+  return http.get(`${API_BASE}${path}`, async ({ request }) => {
     const raw = new URL(request.url).searchParams.get(param)
     if (raw === null) return undefined
+    await holdRequest()
     const keys = split(raw)
     if (keys.length > MAX_BATCH) {
       return HttpResponse.json({ status: 400, title: 'Bad Request', detail: `${param} takes at most ${MAX_BATCH}.` }, { status: 400 })
@@ -43,6 +48,26 @@ function batchHandler<T>(path: string, param: string, known: Map<string, T>, spl
 const byComma = (raw: string) => raw.split(',')
 const byCharacter = (raw: string) => [...raw].filter((c) => c !== ',')
 
+/** Requests the import lookups hold open at once; the tests read `peak` to prove the cap of 4 (D176). */
+export const inFlight = { now: 0, peak: 0 }
+
+async function holdRequest() {
+  inFlight.now += 1
+  inFlight.peak = Math.max(inFlight.peak, inFlight.now)
+  await delay(4)
+  inFlight.now -= 1
+}
+
+/** The vocabulary text search as the services answer it: exact hits first, then prefix hits (D28). */
+function vocabularyQuery(q: string) {
+  const known = /^単語(\d+)$/.exec(q)
+  if (known && Number(known[1]) >= 1 && Number(known[1]) <= 100) return [knownWord(Number(known[1]))]
+  if (q === 'はし') return [hashiBridge, hashiChopsticks, hashiru]
+  if (q === '食べ') return [taberuWord]
+  if (q === '食べる') return [taberuWord]
+  return []
+}
+
 export const searchRequests: URL[] = []
 export const parseRequests: string[] = []
 
@@ -53,6 +78,13 @@ export const exportRequests: { format: string; entries: { type: string; id: stri
 export const importRequests: string[] = []
 
 export const handlers = [
+  http.get(`${API_BASE}/api/v1/vocabulary`, async ({ request }) => {
+    const q = new URL(request.url).searchParams.get('q')
+    if (q === null) return undefined
+    await holdRequest()
+    const content = vocabularyQuery(q)
+    return HttpResponse.json({ content, page: { size: 100, number: 0, totalElements: content.length, totalPages: 1 } })
+  }),
   batchHandler('/api/v1/vocabulary', 'ids', new Map([['1358280', taberuWord], ['1000040', retiredWord]]), byComma),
   batchHandler('/api/v1/kanji', 'chars', new Map([['猫', nekoKanji], ['食', shokuKanji]]), byCharacter),
   batchHandler('/api/v1/names', 'ids', new Map([['5002725', sakuraName], ['5543705', tanakaName]]), byComma),
