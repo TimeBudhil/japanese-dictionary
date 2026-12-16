@@ -402,14 +402,14 @@ _Front-end · D183_
 | R39.2 | Matches are grouped under stroke-count headings; clicking a heading shows only that stroke count through `strokes=` (R2.3), and clicking it again clears the filter (D183) | 化 + 木 shows 休 under 6 and 体 under 7. Clicking 7 sends `strokes=7` and shows only 体 | `⬜` |
 | R39.3 | Radicals that can't combine with the current selection are greyed and can't be picked, from R40.1 (D183) | After picking 化, every radical R40.1 marks unavailable is greyed and disabled; clearing the selection enables them all | `⬜` |
 
-### R40: Radical combination `⬜`
+### R40: Radical combination `🟡`
 
 _Module: `kanji` · was S1 (D183)_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R40.1 | `GET /api/v1/radicals?selected=` returns the same groups as R2.4, each radical marked available when the selection plus that radical still matches at least one active, non-bare kanji (D84) | `selected=化` marks 木 available and a radical that shares no kanji with 化 unavailable. With no `selected`, every radical with kanji is available | `⬜` |
-| R40.2 | A `selected` radical that isn't a known radical returns 400 | `selected=x` returns a 400 ProblemDetail | `⬜` |
+| R40.1 | `GET /api/v1/radicals?selected=` returns the same groups as R2.4, each radical marked available when the selection plus that radical still matches at least one active, non-bare kanji (D84) | `selected=化` marks 木 available and a radical that shares no kanji with 化 unavailable. With no `selected`, every radical with kanji is available | `🟡` |
+| R40.2 | A `selected` radical that isn't a known radical returns 400 | `selected=x` returns a 400 ProblemDetail | `🟡` |
 
 ### R41: Prototype styling `🟡`
 
