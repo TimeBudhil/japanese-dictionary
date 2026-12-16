@@ -235,14 +235,14 @@ Fields offered per type:
 - **Sentences:** Japanese, furigana, English.
 - **Names:** writing, reading, type, translation.
 
-### R19: Import `🟡`
+### R19: Import `✅`
 
 _Front-end · moved from the user service_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R19.1 | Import CSV, TSV or an Anki deck into a new list: the services' `lists` module reads the file and returns its rows, storing nothing, and the rows are matched to dictionary entries through the dictionary API (D171, D176) | A file of 100 known words gives a list of 100 entries | `✅` |
-| R19.2 | Rows that match no entry, or more than one, are reported, not silently dropped | The import report lists each unmatched or ambiguous row with its line number | `🟡` |
+| R19.2 | Rows that match no entry, or more than one, are reported, not silently dropped | The import report lists each unmatched or ambiguous row with its line number | `✅` |
 | R19.3 | Files over 50 MB or 50,000 rows, or of the wrong format, are rejected before any lookups (D168) | A 60 MB file shows a reason and makes no API calls | `✅` |
 
 ### R20: Search and entry pages `✅`
@@ -285,7 +285,7 @@ _Front-end_
 |----|-------------|----------------------|--------|
 | R23.1 | _Retired 2026-11-23: sign-in screens moved to Stretch (S22)._ | — | `⬜` |
 | R23.2 | Manage lists, and add an entry from any detail page (R17) | "Add to list" on a word, kanji, name or sentence page saves it | `🟡` |
-| R23.3 | Import and export from a list page (R18, R19), showing unmatched rows | The import report lists unmatched rows | `🟡` |
+| R23.3 | Import and export from a list page (R18, R19), showing unmatched rows | The import report lists unmatched rows | `✅` |
 
 ### R24: Learning extras `✅`
 

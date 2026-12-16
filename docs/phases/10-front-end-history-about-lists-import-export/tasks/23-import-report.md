@@ -6,7 +6,7 @@
 
 **Covers:** R19.2, R23.3
 
-**Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t23`)
+**Status:** `✅` verified (branch `phase/10-front-end-history-about-lists-import-export`)
 
 - [x] R19.2's criterion holds: the report lists each unmatched or ambiguous row with its line number.
 - [x] Ambiguous rows are marked as ambiguous, and unmatched ones as unmatched.
