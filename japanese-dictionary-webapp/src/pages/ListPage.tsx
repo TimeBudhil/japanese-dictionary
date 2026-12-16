@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { exportList, getKanjiByChars, getNamesByIds, getSentencesByIds, getWordsByIds } from '../api'
 import type { ExportFormat } from '../api'
-import { DEFAULT_EXPORT_FIELDS } from '../lists/exportFields'
+import { chosenFields, loadChoice, OFFERED_FIELDS, saveChoice, type FieldChoice, type Side } from '../lists/exportFields'
 import { addEntry, EntryLimitError, getList, removeEntry, type DeviceList, type ListEntry } from '../lists/store'
 import { strings } from '../strings'
 
@@ -53,6 +53,7 @@ export function ListPage() {
   const [message, setMessage] = useState<string | null>(null)
   const [type, setType] = useState('vocabulary')
   const [entryId, setEntryId] = useState('')
+  const [choice, setChoice] = useState<FieldChoice>(loadChoice)
 
   const load = useCallback(async (): Promise<State> => {
     const list = await getList(id)
@@ -91,9 +92,15 @@ export function ListPage() {
     await reload()
   }
 
-  async function onExport(list: DeviceList, format: ExportFormat) {
+  function onSide(type: string, field: string, side: Side) {
+    const next = { ...choice, [type]: { ...choice[type], [field]: side } }
+    setChoice(next)
+    saveChoice(next)
+  }
+
+  async function onExport(list: DeviceList, format: ExportFormat, fields: Record<string, string[]>) {
     try {
-      const file = await exportList(list.entries, format, DEFAULT_EXPORT_FIELDS)
+      const file = await exportList(list.entries, format, fields)
       const link = document.createElement('a')
       link.href = URL.createObjectURL(file)
       link.download = `${list.name}.${format}`
@@ -117,6 +124,9 @@ export function ListPage() {
 
   const { list, rows } = state
   const totalPages = Math.max(1, Math.ceil(list.entries.length / PAGE_SIZE))
+  const typesInList = Object.keys(OFFERED_FIELDS).filter((t) => list.entries.some((e) => e.type === t))
+  const fields = chosenFields(choice, typesInList)
+  const nothingPicked = typesInList.every((t) => fields[t].length === 0)
   const go = (n: number) => setParams(n > 0 ? { page: String(n) } : {})
   return (
     <section aria-labelledby="list-heading">
@@ -138,14 +148,46 @@ export function ListPage() {
         <input id="entry-id" value={entryId} onChange={(e) => setEntryId(e.target.value)} />
         <button type="submit">{strings.addEntry}</button>
       </form>
-      <p>
-        <button type="button" onClick={() => void onExport(list, 'csv')}>
-          {strings.exportCsv}
-        </button>{' '}
-        <button type="button" onClick={() => void onExport(list, 'tsv')}>
-          {strings.exportTsv}
-        </button>
-      </p>
+      {list.entries.length === 0 ? (
+        <p>{strings.exportEmpty}</p>
+      ) : (
+        <>
+          <fieldset>
+            <legend>{strings.exportFieldsHeading}</legend>
+            {typesInList.map((t) => (
+              <fieldset key={t}>
+                <legend>{strings.exportFieldsFor(strings.entryTypes[t as keyof typeof strings.entryTypes])}</legend>
+                {OFFERED_FIELDS[t].map((f) => (
+                  <p key={f}>
+                    <label htmlFor={`field-${t}-${f}`}>{strings.exportFields[f]}</label>{' '}
+                    <select
+                      id={`field-${t}-${f}`}
+                      aria-label={strings.fieldSide(strings.entryTypes[t as keyof typeof strings.entryTypes], strings.exportFields[f])}
+                      value={choice[t][f]}
+                      onChange={(e) => onSide(t, f, e.target.value as Side)}
+                    >
+                      {(['front', 'back', 'off'] as Side[]).map((s) => (
+                        <option key={s} value={s}>
+                          {strings.sides[s]}
+                        </option>
+                      ))}
+                    </select>
+                  </p>
+                ))}
+              </fieldset>
+            ))}
+          </fieldset>
+          {nothingPicked && <p id="export-hint">{strings.exportNoFields}</p>}
+          <p>
+            <button type="button" disabled={nothingPicked} aria-describedby={nothingPicked ? 'export-hint' : undefined} onClick={() => void onExport(list, 'csv', fields)}>
+              {strings.exportCsv}
+            </button>{' '}
+            <button type="button" disabled={nothingPicked} aria-describedby={nothingPicked ? 'export-hint' : undefined} onClick={() => void onExport(list, 'tsv', fields)}>
+              {strings.exportTsv}
+            </button>
+          </p>
+        </>
+      )}
       {message && <p role="alert">{message}</p>}
       <ul>
         {rows.map((r) => (
