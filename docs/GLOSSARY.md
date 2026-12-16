@@ -7,6 +7,7 @@ _Last updated: 2026-12-16_
 | Term | Meaning | Avoid |
 |---|---|---|
 | assumed word class | The word class a deinflection candidate is taken to have (`WordClass`, carrying its JMdict POS tag), so `search` can match it to vocabulary (D119) | |
+| available radical | A radical that, added to the current selection, still matches at least one kanji; others are greyed in the radical picker (R39.3, R40.1) | |
 | bare row | A `kanji` row with only KanjiVG stroke paths (radical forms such as ⺉); `codepoint IS NULL` identifies them | |
 | breakdown row | The first row of search results for Japanese input that splits into several words: each word with furigana, linked to its word page (R35.2) | |
 | candidate | A hit a module returns to `search` before ranking | |
@@ -31,10 +32,12 @@ _Last updated: 2026-12-16_
 | `normalization` (module) | Romaji → kana, era years, numerals; public API `NormalizationApi` | |
 | old JLPT | `kanji.jlpt`: the old 1–4 scale, `oldJlpt` in the API | |
 | OpenJLPT | Word-level JLPT source (CC BY-SA 4.0), each word carries a `jmdict_id` (D111) | |
+| options popover | The tool popover holding the type selector and the Auto \| Japanese \| English toggle (R38.4) | search options, details |
 | palette preset | One of the accent colour choices, Crimson or Burgundy, kept on the device (R37.7, D167) | |
 | `parsing` (module) | Input type, deinflection, sentence splitting; public API `ParsingApi` | |
 | premade list | A read-only list the dictionary service serves by slug, such as JLPT N5 or jōyō grade 1 (R8.1) | |
 | quoted input | ASCII in double quotes (`"date"`): always searched as English, never converted to kana (D116) | ambiguous input |
+| radical picker | Front-end tool: pick radicals, see kanji containing all of them, grouped by stroke count, click one to insert it (R21.1, R39) | kanji selector |
 | RADKFILE stand-in | A radical written as a kanji containing it (犯 for 犭); returned as stored | |
 | retired entry | An entry whose key left upstream: its row is kept (with `retired_at`), its ES document deleted, so it is gone from search but still returned by id (D131) | deleted, archived |
 | seal | The crimson 辞 square that is the app's logo; it goes home (R37.3, D164) | hanko, logo |
@@ -45,6 +48,8 @@ _Last updated: 2026-12-16_
 | `sentences` (module) | Example sentences (Postgres + ES) | |
 | ~~shell page~~ | _Retired 2026-12-15: the CloudFront rewrite is gone with D108 and X109._ | |
 | token file | The one front-end file holding every colour, font, spacing and motion value, tuned after implementation (N4.6, D167) | |
+| tool icon | One of the three icons at the right end of the search input that opens a tool popover (R38.1) | |
+| tool popover | A panel anchored below the search input that overlays the page: the drawing pad, the radical picker or the options popover; one open at a time (R38, D180) | modal, dropdown |
 | top bar | The bar on every page but home: seal, compact search, and History, Lists, About, Dark, Palette links (R37.3) | |
 | type #tag / filter #tag | `#words`, `#kanji`, `#names`, `#sentences` pick the search type; any other `#tag` filters by POS or misc code (D112) | |
 | Updater | `japanese-dictionary-updater-component`: scheduled import of upstream dictionary files; the only writer of Postgres + ES | |

@@ -17,16 +17,16 @@ _Last updated: 2026-12-16_
 | 13 | Deployment | R15.2–R15.6, R13.2, R12.6 | N1.6, N1.7, N2.2, N2.3, N2.4, N2.6, N5.2 | 06 | `⬜` |
 | 14 | Production tuning | R12.7, R13.3 | N2.1, N5.1, N5.6 | 13 | `⬜` |
 | 17 | Sentences, lists, furigana, JLPT and basic web app | R4.1–R4.5, R8.1–R8.4, R9.1–R9.2, R10.1, R1.4, R14.2–R14.4, R14.7, R14.9, R20.1–R20.7, R21.1–R21.3, R24.1–R24.2, R26.1–R26.4, R27.1–R27.8, R28.1–R28.4, R29.1–R29.3 | N4.1, N4.2, N4.3, N4.5, N5.3, N5.4, N5.5 | none | `✅` |
-| 18 | Front-end refinement | none yet (to be scoped) | N4.6 | 10 | `⬜` |
+| 18 | Front-end refinement | R38–R42 | N4.1, N4.2, N4.6 | 10 | `⬜` |
 
 **Parallel:** 00–03, 10 and 17 are done, so 18 starts now. 06 waits for 18, then 13 and 14 run in order. Nothing runs in parallel.
 
 ## 18: Front-end refinement
 
-- **Closes:** no R-ids yet; scope it first. Candidates: the open issues phase 10 left (KanjiPage.css stroke animation, R37.8; the N4.6 px/rem lint and DrawingPad.tsx's inline 1px border; entries.ts bare type strings and VocabRow/NameRow duplication; DrawingPad.test.tsx's 150 ms sleep) and UI polish (neutral background, search placeholder, styled top bar).
-- **Why here:** The front-end should be polished before it is containerized and deployed, so 06 waits for it.
-- **Done when:** its scoped R-ids are `✅` and the phase-10 open issues are fixed or moved to Stretch.
-- **Phase doc:** not written yet
+- **Closes:** R38 (search tool popovers: drawing pad, radical picker and options under the search input), R39 (radical picker matches: More, stroke groups, grey-out), R40 (`kanji` radical combination endpoint, was S1), R41 (prototype styling: buttons, paper, tags, popovers, crimson kanji), R42 (phase-10 leftovers: token lint, per-type table, DrawingPad test sleep); re-checks N4.1 and N4.2 on the popovers and N4.6's lint.
+- **Why here:** The front-end should be finished before it is containerized and deployed, so 06 waits for it. R40 is its only backend work and R39.3 needs it. R37.1 (reworded, `🟡`) sits in frozen phase 10; R38.1 builds it, and it flips to `✅` with 18.
+- **Done when:** on home and in the top bar, at 1280 px and 360 px, each tool popover overlays the page without moving it; picking 化 + 木 shows 休 under 6 and 体 under 7 with non-combining radicals greyed; no page shows a browser-default button; and the token lint fails on an inline style.
+- **Phase doc:** [phases/18-front-end-refinement/phase.md](phases/18-front-end-refinement/phase.md) · [9 tasks](phases/18-front-end-refinement/tasks/)
 
 ## 06: Containerized stack
 
@@ -51,11 +51,12 @@ _Last updated: 2026-12-16_
 
 ## Not planned
 
-Stretch S1–S28 wait in [REQUIREMENTS.md](REQUIREMENTS.md#stretch). Each one gets a phase only through `amend` moving it to In-Scope:
+Stretch S2–S28, S37 and S38 wait in [REQUIREMENTS.md](REQUIREMENTS.md#stretch). Each one gets a phase only through `amend` moving it to In-Scope:
 - S37 and S23 would join `search`'s phases.
 - S8–S12, S25 and S28 are updater work, after 13.
 - S22 (accounts and sync) brings S16 and the user service.
 - S17–S18 are the mobile app.
+- S38 (keyboard shortcuts for the search tools) would join a later front-end phase.
 - The rest wait on a data source (S5, S7, S21) or on S3, S4 and S6 for their UIs (S20).
 
 S29 (word-level JLPT source) waits on the dictionary service choosing a list (its O3); it gets a phase then.

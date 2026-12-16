@@ -6,8 +6,8 @@ _Last updated: 2026-12-16_
 
 ## Next
 
-- **Phase 18: Front-end refinement:** `⬜`, blocked by nothing (10 is done). Closes no R-ids yet; its candidates are in [PLAN.md § 18](PLAN.md#18-front-end-refinement).
-- **Next action:** Scope phase 18 first: run `/budhilthijm-skills:grill-requirements` to turn its candidates into R-ids, then `/budhilthijm-skills:to-phase-doc 18`. It has no phase folder yet.
+- **Phase 18: Front-end refinement:** `⬜`, blocked by nothing (10 is done). Closes R38–R42 and checks N4.1, N4.2 and N4.6. See [PLAN.md § 18](PLAN.md#18-front-end-refinement).
+- **Next action:** Implement phase 18: `/budhilthijm-skills:implement-phase 18`. Frontier tasks, all ready to start in parallel: [01](phases/18-front-end-refinement/tasks/01-button-styles.md), [02](phases/18-front-end-refinement/tasks/02-tags-and-crimson-kanji.md), [03](phases/18-front-end-refinement/tasks/03-lint-and-drawing-pad-cleanup.md), [04](phases/18-front-end-refinement/tasks/04-entries-table-and-shared-row.md) and [05](phases/18-front-end-refinement/tasks/05-radical-availability-endpoint.md). Then 06 → 07 → 08 → 09. Context: [phases/18-front-end-refinement/phase.md](phases/18-front-end-refinement/phase.md).
 - **After that:** 06 (containerized stack) waits for 18, then 13 (deployment) and 14 (production tuning) in order. Nothing runs in parallel.
 
 ## Open questions
@@ -47,4 +47,4 @@ Bump `_Last updated_` in each doc you change.
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
 | [flows/INDEX.md](flows/INDEX.md) | One line per flow (F-id, kind, file, purpose), or `_None._`; flows in `flows/<kind>-<slug>.md` |
 | [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md) | Principles, tokens, layout, how it was picked (≤ 60 lines). Only when it exists |
-| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. None exist now; 18, 06, 13 and 14 have no folder yet |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Only `18-front-end-refinement/` exists: phase doc and 9 ready tasks |

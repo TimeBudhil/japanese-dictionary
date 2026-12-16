@@ -1,0 +1,15 @@
+# 08: Radical picker paging and stroke groups
+
+**What to build:** The radical picker loads matches 100 at a time (`size=100`); More appends the next page and is gone on the last page. Matches sit under stroke-count headings that are `.btn-text` buttons: a click sets `strokes=` and resets paging, a second click clears it. A new selection resets paging and the stroke filter. With nothing selected there is no matches area, and a selection matching nothing shows a "no matches" message.
+
+**Blocked by:** 07
+
+**Covers:** R39.1, R39.2
+
+**Status:** `⬜` ready
+
+- [ ] R39.1's criterion holds: selecting 口 shows 100 matches and More, clicking More appends the next 100, and More is gone on the last page.
+- [ ] R39.2's criterion holds: 化 + 木 shows 休 under 6 and 体 under 7, and clicking 7 sends `strokes=7`.
+- [ ] Clicking the active heading again clears the stroke filter.
+- [ ] Changing the selection resets paging to the first page and clears the stroke filter.
+- [ ] Nothing selected shows no matches area, and an empty result shows "no matches".
