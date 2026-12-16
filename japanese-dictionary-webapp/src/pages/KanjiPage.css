@@ -2,6 +2,8 @@
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   animation-name: draw-stroke;
+  animation-duration: var(--dur-stroke);
+  animation-delay: calc(var(--dur-stroke) * var(--stroke-index));
   animation-timing-function: linear;
   animation-fill-mode: forwards;
 }

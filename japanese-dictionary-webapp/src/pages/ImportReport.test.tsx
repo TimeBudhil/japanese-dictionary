@@ -52,6 +52,15 @@ describe('import report on the list page (R19.2, R23.3)', () => {
     await arriveWith({ imported: 5, issues: [] })
     await screen.findByText(strings.entryCount(0))
     expect(screen.queryByRole('region', { name: strings.importReportHeading })).not.toBeInTheDocument()
+    // nothing to report: no "0 rows had no single match" and nothing to dismiss either
+    expect(screen.queryByText(strings.importDone(5, 0))).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: strings.importReportDismiss })).not.toBeInTheDocument()
+  })
+
+  it('shows the summary and Dismiss when some rows were left out', async () => {
+    await arriveWith({ imported: 2, issues })
+    expect(await screen.findByText(strings.importDone(2, 2))).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: strings.importReportDismiss })).toBeInTheDocument()
   })
 
   it('shows no report when the page is opened without an import', async () => {

@@ -164,22 +164,61 @@ public class ListImporter {
 		}
 	}
 
-	/** Copies the newest collection in the zip (the legacy {@code .anki2} or {@code .anki21}) to {@code target}. */
+	/** Most a zstd collection may expand to, so a small crafted file cannot fill the disk. */
+	private static final long MAX_COLLECTION_BYTES = 1024L * 1024L * 1024L;
+	private static final String TOO_NEW = "The Anki deck was made by a newer version of Anki than this app can read. "
+			+ "Export it again with \"Support older Anki versions\" ticked.";
+
+	/**
+	 * Copies the newest collection in the zip to {@code target}: {@code collection.anki21b} (zstd-compressed
+	 * SQLite, current Anki), else {@code .anki21}, else the legacy {@code .anki2}. Current Anki writes a stub
+	 * {@code .anki2} beside the real {@code .anki21b}, so the newest one wins whatever the zip order.
+	 */
 	private boolean extractCollection(byte[] bytes, Path target) throws IOException {
-		boolean found = false;
+		byte[] anki21b = null;
+		byte[] anki21 = null;
+		byte[] anki2 = null;
 		try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(bytes))) {
 			ZipEntry entry;
 			while ((entry = zip.getNextEntry()) != null) {
-				String n = entry.getName();
-				if (n.equals("collection.anki21") || (n.equals("collection.anki2") && !found)) {
-					Files.copy(zip, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-					found = true;
+				switch (entry.getName()) {
+					case "collection.anki21b" -> anki21b = zip.readAllBytes();
+					case "collection.anki21" -> anki21 = zip.readAllBytes();
+					case "collection.anki2" -> anki2 = zip.readAllBytes();
+					default -> { }
 				}
 			}
 		} catch (java.util.zip.ZipException e) {
 			throw new InvalidImportException("The file is not an Anki deck (not a zip).");
 		}
-		return found;
+		if (anki21b != null) {
+			decompress(anki21b, target);
+			return true;
+		}
+		byte[] legacy = anki21 != null ? anki21 : anki2;
+		if (legacy == null) {
+			return false;
+		}
+		Files.write(target, legacy);
+		return true;
+	}
+
+	private void decompress(byte[] compressed, Path target) throws IOException {
+		try (var in = new com.github.luben.zstd.ZstdInputStream(new ByteArrayInputStream(compressed));
+				var out = Files.newOutputStream(target)) {
+			byte[] buffer = new byte[64 * 1024];
+			long total = 0;
+			for (int n = in.read(buffer); n >= 0; n = in.read(buffer)) {
+				total += n;
+				if (total > MAX_COLLECTION_BYTES) {
+					throw new InvalidImportException("The Anki deck is too large to read.");
+				}
+				out.write(buffer, 0, n);
+			}
+		} catch (IOException e) {
+			// not zstd, or a zstd format this library does not know: made by a newer Anki
+			throw new InvalidImportException(TOO_NEW);
+		}
 	}
 
 	private ImportedRows notes(Path collection) throws SQLException {

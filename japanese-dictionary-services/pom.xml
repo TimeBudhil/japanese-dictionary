@@ -39,6 +39,12 @@
 			<version>3.49.1.0</version>
 		</dependency>
 		<dependency>
+			<!-- reads the zstd-compressed collection.anki21b of current Anki decks (R19.1) -->
+			<groupId>com.github.luben</groupId>
+			<artifactId>zstd-jni</artifactId>
+			<version>1.5.7-6</version>
+		</dependency>
+		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-actuator</artifactId>
 		</dependency>

@@ -66,7 +66,15 @@ export function ListPage() {
 
   async function onExport(list: DeviceList, format: ExportFormat, fields: Record<string, string[]>, back?: Record<string, string[]>) {
     try {
-      const file = await exportList(list.entries, format, fields, back)
+      // The services refuse a type with no fields (or, for Anki, no front field), so such a type is left out.
+      const sent = Object.keys(fields).filter((t) => fields[t].length > 0 && (!back || fields[t].length > back[t].length))
+      const pick = (record: Record<string, string[]>) => Object.fromEntries(sent.map((t) => [t, record[t]]))
+      const file = await exportList(
+        list.entries.filter((e) => sent.includes(e.type)),
+        format,
+        pick(fields),
+        back && pick(back),
+      )
       const link = document.createElement('a')
       link.href = URL.createObjectURL(file)
       link.download = `${list.name}.${format}`
@@ -123,13 +131,15 @@ export function ListPage() {
   if (state.kind === 'error') return <p role="alert">{strings.error}</p>
 
   const { list, rows } = state
-  const arrived = list.importReport ?? null
+  // only an import that left rows out has anything to report (R19.2)
+  const arrived = list.importReport && list.importReport.issues.length > 0 ? list.importReport : null
   const totalPages = Math.max(1, Math.ceil(list.entries.length / PAGE_SIZE))
   const typesInList = Object.keys(OFFERED_FIELDS).filter((t) => list.entries.some((e) => e.type === t))
   const fields = chosenFields(choice, typesInList)
   const nothingPicked = typesInList.every((t) => fields[t].length === 0)
   const back = backFields(choice, typesInList)
-  const noFront = !nothingPicked && typesInList.some((t) => fields[t].length === back[t].length)
+  // Anki leaves out a type with no front field; it cannot export at all when no type in the list has one.
+  const noFront = !nothingPicked && typesInList.every((t) => fields[t].length === back[t].length)
   const go = (n: number) => setParams(n > 0 ? { page: String(n) } : {})
   return (
     <section aria-labelledby="list-heading">
@@ -221,7 +231,7 @@ export function ListPage() {
           </button>
         </p>
       )}
-      {arrived && arrived.issues.length > 0 && (
+      {arrived && (
         <section aria-labelledby="import-report-heading">
           <h3 id="import-report-heading">{strings.importReportHeading}</h3>
           <ul>

@@ -1,11 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import './KanjiPage.css'
 import { Link, useParams } from 'react-router-dom'
 import { getKanji, getWordsUsingKanji, type KanjiDetail, type VocabEntryDetail } from '../api'
 import { strings } from '../strings'
 import { ReadingColumn } from './ReadingColumn'
-
-const STROKE_SECONDS = 0.6
 
 function StrokeOrder({ paths, character }: { paths: string[]; character: string }) {
   return (
@@ -26,7 +24,7 @@ function StrokeOrder({ paths, character }: { paths: string[]; character: string 
           d={d}
           pathLength={1}
           className="stroke"
-          style={{ animationDelay: `${i * STROKE_SECONDS}s`, animationDuration: `${STROKE_SECONDS}s` }}
+          style={{ '--stroke-index': i } as CSSProperties}
         />
       ))}
     </svg>

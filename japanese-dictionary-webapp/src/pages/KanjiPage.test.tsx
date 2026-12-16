@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { render, screen, within } from '@testing-library/react'
 import { tabTo } from '../test/keyboard'
 import userEvent from '@testing-library/user-event'
@@ -69,9 +72,19 @@ describe('kanji page', () => {
     const figure = await screen.findByRole('img', { name: /stroke order/i })
     const paths = Array.from(figure.querySelectorAll('path'))
     expect(paths.map((p) => p.getAttribute('d'))).toEqual(neko.strokePaths)
-    const delays = paths.map((p) => parseFloat(p.style.animationDelay))
-    expect(delays).toEqual([...delays].sort((a, b) => a - b))
-    expect(new Set(delays).size).toBe(3)
+    // each stroke starts after the ones before it: its index, times the --dur-stroke token, in the CSS
+    expect(paths.map((p) => p.style.getPropertyValue('--stroke-index'))).toEqual(['0', '1', '2'])
+    expect(paths.every((p) => p.style.animationDelay === '' && p.style.animationDuration === '')).toBe(true)
+  })
+
+  it('takes the stroke timing from the --dur-stroke token, which reduced motion zeroes (N4.6)', () => {
+    const dir = dirname(fileURLToPath(import.meta.url))
+    const css = readFileSync(`${dir}/KanjiPage.css`, 'utf8')
+    const tokens = readFileSync(`${dir}/../tokens.css`, 'utf8')
+    expect(css).toMatch(/animation-duration:\s*var\(--dur-stroke\)/)
+    expect(css).toMatch(/animation-delay:\s*calc\(var\(--dur-stroke\)\s*\*\s*var\(--stroke-index\)\)/)
+    expect(tokens).toMatch(/^\s*--dur-stroke:\s*600ms;/m)
+    expect(tokens).toMatch(/prefers-reduced-motion: reduce\)[\s\S]*--dur-stroke:\s*0ms;/)
   })
 
   it("lists 猫 among the common words that use it, common first", async () => {

@@ -258,6 +258,55 @@ describe('list page', () => {
       expect(screen.getByRole('button', { name: strings.exportCsv })).toBeEnabled()
     })
 
+    it('a type whose fields are all Off is left out of the Anki export, which stays enabled (R18.1)', async () => {
+      await seed('a', mixed)
+      const user = userEvent.setup()
+      renderAt('/lists/a')
+      await screen.findAllByRole('listitem')
+      for (const f of OFFERED_FIELDS.vocabulary) await pick(user, 'vocabulary', f, 'off')
+      expect(screen.getByRole('button', { name: strings.exportAnki })).toBeEnabled()
+      expect(screen.queryByText(strings.exportNoFront)).not.toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: strings.exportAnki }))
+      await waitFor(() => expect(saved).toHaveLength(1))
+      expect(exportRequests[0].entries).toEqual(mixed.filter((e) => e.type !== 'vocabulary'))
+      expect(Object.keys(exportRequests[0].fields).sort()).toEqual(['kanji', 'name', 'sentence'])
+      expect(Object.keys(exportRequests[0].backFields ?? {}).sort()).toEqual(['kanji', 'name', 'sentence'])
+    })
+
+    it('a type with no front field is also left out of the Anki export while another type has one', async () => {
+      await seed('a', mixed)
+      const user = userEvent.setup()
+      renderAt('/lists/a')
+      await screen.findAllByRole('listitem')
+      await pick(user, 'sentence', 'japanese', 'back')
+      expect(screen.getByRole('button', { name: strings.exportAnki })).toBeEnabled()
+      await user.click(screen.getByRole('button', { name: strings.exportAnki }))
+      await waitFor(() => expect(saved).toHaveLength(1))
+      expect(exportRequests[0].entries.map((e: Entry) => e.type)).toEqual(['vocabulary', 'kanji', 'name'])
+      expect(exportRequests[0].fields.sentence).toBeUndefined()
+    })
+
+    it('Anki export is disabled when every type in the list is all Off', async () => {
+      await seed('a', mixed)
+      const user = userEvent.setup()
+      renderAt('/lists/a')
+      await screen.findAllByRole('listitem')
+      for (const [type, offered] of Object.entries(OFFERED_FIELDS)) for (const f of offered) await pick(user, type, f, 'off')
+      expect(screen.getByRole('button', { name: strings.exportAnki })).toBeDisabled()
+    })
+
+    it('a CSV export leaves out a type whose fields are all Off, so the request is valid', async () => {
+      await seed('a', mixed)
+      const user = userEvent.setup()
+      renderAt('/lists/a')
+      await screen.findAllByRole('listitem')
+      for (const f of OFFERED_FIELDS.kanji) await pick(user, 'kanji', f, 'off')
+      await user.click(screen.getByRole('button', { name: strings.exportCsv }))
+      await waitFor(() => expect(saved).toHaveLength(1))
+      expect(exportRequests[0].entries).toEqual(mixed.filter((e) => e.type !== 'kanji'))
+      expect(exportRequests[0].fields.kanji).toBeUndefined()
+    })
+
     it('a failed export shows an error and saves nothing', async () => {
       server.use(http.post(`${API_BASE}/api/v1/lists/export`, () => HttpResponse.json({ status: 400 }, { status: 400 })))
       await seed('a', mixed)

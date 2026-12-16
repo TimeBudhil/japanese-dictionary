@@ -1,4 +1,4 @@
-import { MAX_ENTRIES, MAX_LISTS, type DeviceList } from './store'
+import { MAX_ENTRIES, MAX_LISTS, type DeviceList, type ImportReport } from './store'
 import { strings } from '../strings'
 
 const APP = 'japanese-dictionary-lists'
@@ -25,6 +25,26 @@ function isList(x: unknown): x is DeviceList {
   )
 }
 
+/** A list's import report (R19.2), or nothing when the file has none or it is malformed: the lists still restore. */
+function readReport(x: unknown): ImportReport | undefined {
+  if (typeof x !== 'object' || x === null) return undefined
+  const r = x as { imported?: unknown; issues?: unknown }
+  if (typeof r.imported !== 'number' || !Array.isArray(r.issues)) return undefined
+  const issues: ImportReport['issues'] = []
+  for (const i of r.issues as Record<string, unknown>[]) {
+    const ok =
+      typeof i === 'object' &&
+      i !== null &&
+      typeof i.line === 'number' &&
+      Array.isArray(i.cells) &&
+      i.cells.every((c) => typeof c === 'string') &&
+      (i.reason === 'none' || i.reason === 'ambiguous')
+    if (!ok) return undefined
+    issues.push({ line: i.line as number, cells: i.cells as string[], reason: i.reason as 'none' | 'ambiguous' })
+  }
+  return { imported: r.imported, issues }
+}
+
 /** Reads a backup file's text, or throws a BackupError whose message is the reason (R17.6). */
 export function parseBackup(text: string): DeviceList[] {
   let data: unknown
@@ -41,7 +61,16 @@ export function parseBackup(text: string): DeviceList[] {
   if (!Array.isArray(f.lists) || f.lists.length > MAX_LISTS || !f.lists.every(isList)) {
     throw new BackupError(strings.backupWrongFormat)
   }
-  return f.lists.map((l) => ({ id: l.id, name: l.name, entries: l.entries.map((e) => ({ type: e.type, id: e.id })), createdAt: l.createdAt }))
+  return f.lists.map((l) => {
+    const importReport = readReport(l.importReport)
+    return {
+      id: l.id,
+      name: l.name,
+      entries: l.entries.map((e) => ({ type: e.type, id: e.id })),
+      createdAt: l.createdAt,
+      ...(importReport && { importReport }),
+    }
+  })
 }
 
 /** Lists to add on Merge: a clashing name becomes a copy marked " (restored)"; ids that clash get fresh ones. */

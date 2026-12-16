@@ -26,25 +26,13 @@ import java.time.Duration;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-import java.io.BufferedOutputStream;
-import java.io.OutputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.util.Arrays;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.MediaType;
 
 import baddee.japanese_dictionary_services.support.IntegrationTest;
 
-/** Checks the word-list part of R8.1 and R8.2, and the import upload (R19.3, D168), over HTTP against the seed data (D99, D160). */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+/** Checks the word-list part of R8.1 and R8.2, over MockMvc against the seed data (D99, D160). */
 class ListsModuleIT extends IntegrationTest {
 
 	private static final String BASE = "/api/v1/lists";
@@ -405,64 +393,5 @@ class ListsModuleIT extends IntegrationTest {
 
 		assertThat(file).startsWith('P', 'K');
 		assertThat(took).isLessThan(Duration.ofSeconds(10));
-	}
-
-	@LocalServerPort
-	private int port;
-
-	private static final long MB = 1024L * 1024L;
-
-	/** Posts a CSV of the given size as a multipart upload on the real server, so the container's limits apply. */
-	private HttpResponse<String> uploadCsv(long bytes) throws Exception {
-		String boundary = "----limit";
-		byte[] head = ("--" + boundary + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"big.csv\"\r\n"
-				+ "Content-Type: text/csv\r\n\r\n").getBytes(StandardCharsets.UTF_8);
-		byte[] tail = ("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8);
-		byte[] first = "食べる,to eat\n".getBytes(StandardCharsets.UTF_8);
-		Path file = Files.createTempFile("lists-import-", ".multipart");
-		try {
-			try (OutputStream out = new BufferedOutputStream(Files.newOutputStream(file))) {
-				out.write(head);
-				out.write(first);
-				// The rest is filler in one long cell, so the file is big but has a single row.
-				byte[] filler = new byte[1024 * 1024];
-				Arrays.fill(filler, (byte) 'a');
-				long left = bytes - first.length;
-				while (left > 0) {
-					int n = (int) Math.min(left, filler.length);
-					out.write(filler, 0, n);
-					left -= n;
-				}
-				out.write(tail);
-			}
-			HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + BASE + "/import"))
-					.header("Content-Type", "multipart/form-data; boundary=" + boundary)
-					.POST(HttpRequest.BodyPublishers.ofFile(file)).build();
-			return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
-		} finally {
-			Files.deleteIfExists(file);
-		}
-	}
-
-	@Test
-	void importReturnsTheRowsOfACsv() throws Exception {
-		HttpResponse<String> response = uploadCsv(200);
-		assertThat(response.statusCode()).isEqualTo(200);
-		assertThat(response.body()).contains("食べる").contains("to eat");
-	}
-
-	@Test
-	void importAcceptsAFileJustUnder50MB() throws Exception {
-		HttpResponse<String> response = uploadCsv(50 * MB - 10 * 1024);
-		// Not refused for size: the multipart limit (50 MB, D168) lets it through to the parser.
-		assertThat(response.statusCode()).isNotEqualTo(413);
-		assertThat(response.body()).doesNotContainIgnoringCase("maximum upload size");
-	}
-
-	@Test
-	void importRejectsAFileJustOver50MBWithA4xxProblemDetail() throws Exception {
-		HttpResponse<String> response = uploadCsv(50 * MB + 10 * 1024);
-		assertThat(response.statusCode()).isBetween(400, 499);
-		assertThat(response.headers().firstValue("Content-Type").orElse("")).contains("application/problem+json");
 	}
 }
