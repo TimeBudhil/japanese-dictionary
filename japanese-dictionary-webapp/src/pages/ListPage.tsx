@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { getKanjiByChars, getNamesByIds, getSentencesByIds, getWordsByIds } from '../api'
+import { exportList, getKanjiByChars, getNamesByIds, getSentencesByIds, getWordsByIds } from '../api'
+import type { ExportFormat } from '../api'
+import { DEFAULT_EXPORT_FIELDS } from '../lists/exportFields'
 import { addEntry, EntryLimitError, getList, removeEntry, type DeviceList, type ListEntry } from '../lists/store'
 import { strings } from '../strings'
 
@@ -89,6 +91,20 @@ export function ListPage() {
     await reload()
   }
 
+  async function onExport(list: DeviceList, format: ExportFormat) {
+    try {
+      const file = await exportList(list.entries, format, DEFAULT_EXPORT_FIELDS)
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(file)
+      link.download = `${list.name}.${format}`
+      link.click()
+      URL.revokeObjectURL(link.href)
+      setMessage(null)
+    } catch {
+      setMessage(strings.exportFailed)
+    }
+  }
+
   async function onRemove(entry: ListEntry) {
     await removeEntry(id, entry)
     setMessage(null)
@@ -122,6 +138,14 @@ export function ListPage() {
         <input id="entry-id" value={entryId} onChange={(e) => setEntryId(e.target.value)} />
         <button type="submit">{strings.addEntry}</button>
       </form>
+      <p>
+        <button type="button" onClick={() => void onExport(list, 'csv')}>
+          {strings.exportCsv}
+        </button>{' '}
+        <button type="button" onClick={() => void onExport(list, 'tsv')}>
+          {strings.exportTsv}
+        </button>
+      </p>
       {message && <p role="alert">{message}</p>}
       <ul>
         {rows.map((r) => (
