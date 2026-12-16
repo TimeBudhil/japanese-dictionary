@@ -81,4 +81,7 @@ export const strings = {
     pos: 'Parts of speech',
     other: 'Other word lists',
   },
+  themeGroup: 'Appearance',
+  themeToggle: 'Dark',
+  paletteToggle: 'Palette',
 }
