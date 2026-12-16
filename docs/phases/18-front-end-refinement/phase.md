@@ -2,6 +2,10 @@
 
 _Written 2026-12-16 · closes R38–R42 · checks N4.1, N4.2, N4.6 · decisions D84, D115, D162, D167, D170, D180, D181, D182, D183, D184, D185, D186, D187, D188, D189, D190, D191, D192, D193 · blocked by: 10 · status `🟡`_
 
+**Stale:** R41.3 changed, see HISTORY entry "2026-12-16: Amended R41.3 (R41.3)". Reconcile this doc with it, then delete this line.
+
+**Stale:** D182, R41.2 changed, see HISTORY entry "2026-12-16: Amended D182, R41.2 (D182, R41.2)". Reconcile this doc with it, then delete this line.
+
 ## Problem Statement
 
 Buttons render in the browser's default look. The options, the radical picker and the drawing pad open inside a `<details>` in the search form or inline below the header, in normal flow, so they push into and overlap page text. The radical picker shows only the first 20 matches because the client sends no size, and it can't narrow by stroke count or grey out radicals that can't combine. Colours have drifted from the picked focus prototype: paper changed to a neutral grey, `--tag` is unused, popovers are unstyled and kanji are not all crimson. Phase 10 also left open issues: gaps in the token lint and an inline border in DrawingPad, bare type strings in the list entries code, duplicated VocabRow and NameRow markup, and a fixed sleep in the drawing pad test.

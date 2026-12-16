@@ -1,6 +1,10 @@
 # 02: Tags, POS labels and crimson kanji
 
-**What to build:** Tags (common, JLPT) and part-of-speech labels render in `--tag`, and kanji characters render in `--accent` in the results' kanji side column, on the kanji page and in the kanji lists on word and name pages, in both palette presets (D182).
+**Stale:** R41.3 changed, see HISTORY entry "2026-12-16: Amended R41.3 (R41.3)". Reconcile this doc with it, then delete this line.
+
+**Stale:** D182 changed, see HISTORY entry "2026-12-16: Amended D182, R41.2 (D182, R41.2)". Reconcile this doc with it, then delete this line.
+
+**What to build:** Tags (the common tag) and part-of-speech labels render in `--tag`, and kanji characters render in `--accent` in the results' kanji side column, on the kanji page and in the kanji lists on word and name pages, in both palette presets (D182).
 
 **Blocked by:** None (can start immediately)
 
