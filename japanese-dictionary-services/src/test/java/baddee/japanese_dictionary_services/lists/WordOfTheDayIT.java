@@ -33,17 +33,17 @@ class WordOfTheDayIT extends IntegrationTest {
 	@Test
 	void twoCallsOnTheSameDateReturnTheSameEntry() throws Exception {
 		clock.set("2026-12-15T00:00:00Z");
-		mockMvc.perform(get(URL)).andExpect(status().isOk()).andExpect(jsonPath("$.entSeq").value(1579110));
+		mockMvc.perform(get(URL)).andExpect(status().isOk()).andExpect(jsonPath("$.entSeq").value(1012840));
 		clock.set("2026-12-15T23:59:59Z");
-		mockMvc.perform(get(URL)).andExpect(status().isOk()).andExpect(jsonPath("$.entSeq").value(1579110));
+		mockMvc.perform(get(URL)).andExpect(status().isOk()).andExpect(jsonPath("$.entSeq").value(1012840));
 	}
 
 	@Test
 	void theNextUtcDateReturnsADifferentEntry() throws Exception {
 		clock.set("2026-12-15T23:59:59Z");
-		mockMvc.perform(get(URL)).andExpect(jsonPath("$.entSeq").value(1579110));
+		mockMvc.perform(get(URL)).andExpect(jsonPath("$.entSeq").value(1012840));
 		clock.set("2026-12-16T00:00:00Z");
-		mockMvc.perform(get(URL)).andExpect(jsonPath("$.entSeq").value(1293780));
+		mockMvc.perform(get(URL)).andExpect(jsonPath("$.entSeq").value(1467640));
 	}
 
 	@Test
@@ -84,8 +84,8 @@ class WordOfTheDayIT extends IntegrationTest {
 					org.junit.jupiter.api.Assertions.assertNotEquals(retired, id, "retired word returned on " + day);
 					seen.add(id);
 				}
-				// Twelve active common words are left; 400 dates reach all of them.
-				org.junit.jupiter.api.Assertions.assertEquals(12, seen.size());
+				// Thirteen active common words are left; 400 dates reach all of them.
+				org.junit.jupiter.api.Assertions.assertEquals(13, seen.size());
 			}
 			finally {
 				db.createStatement().executeUpdate("update vocab_entry set retired_at = null where ent_seq = " + retired);

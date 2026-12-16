@@ -45,6 +45,7 @@ VOCAB = {
     1579110: "今日: jukujikun, one furigana segment きょう (R9.1)",
     1293780: "最近: kanji run in sentence 170682 (R9.2), common",
     2561870: "a gloss longer than 255 characters (text column)",
+    1206900: "学生: kanji writing, common, in 私は学生です (R35.1)",
 }
 
 # Kanji with their radicals (RADKFILE) and stroke paths (KanjiVG), each picked for an edge case.

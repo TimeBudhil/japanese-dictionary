@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { search, type SearchHit, type SearchResponse } from '../api'
+import { parseText, search, type ParsedWord, type SearchHit, type SearchResponse } from '../api'
 import { paramsFromUrl, searchUrl } from '../searchQuery'
 import { strings } from '../strings'
+import { RubyText, fitToSurface } from './Furigana'
 
 const LOADING_DELAY_MS = 1000
+/** A parse slower than this is dropped, so the row stays hidden (D174). */
+const PARSE_TIMEOUT_MS = 3000
 
 const groups: { type: SearchHit['type']; heading: string }[] = [
   { type: 'vocabulary', heading: strings.groupVocabulary },
@@ -27,6 +30,20 @@ function hitText(hit: SearchHit): { headword: string; reading: string; gloss: st
   }
 }
 
+type Breakdown = { key: string; words: ParsedWord[] }
+
+/** The words of a Japanese search, each with furigana and linked to its word page (R35.2, D165, D174). */
+function BreakdownRow({ words }: { words: ParsedWord[] }) {
+  return (
+    <ul aria-label={strings.breakdownLabel} lang="ja">
+      {words.map((w, i) => {
+        const text = <RubyText segments={fitToSurface(w.surface, w.furigana ?? [])} shown />
+        return <li key={i}>{w.entSeq === null ? text : <Link to={`/word/${w.entSeq}`}>{text}</Link>}</li>
+      })}
+    </ul>
+  )
+}
+
 type Outcome = { key: string; response: SearchResponse } | { key: string; error: true }
 
 /** Results of the search held in the URL (D173); the input itself lives in the layout. */
@@ -36,6 +53,7 @@ export function SearchPage() {
   const key = urlParams.toString()
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const [slowKey, setSlowKey] = useState('')
+  const [breakdown, setBreakdown] = useState<Breakdown | null>(null)
 
   useEffect(() => {
     const { params, page } = paramsFromUrl(new URLSearchParams(key))
@@ -52,6 +70,27 @@ export function SearchPage() {
     }
   }, [key])
 
+  // The parse starts once the search response reports Japanese input; a failed or slow parse just
+  // leaves the row out, and never touches the results (D174).
+  const japaneseQuery =
+    outcome?.key === key && 'response' in outcome && outcome.response.input.inputType === 'japanese'
+      ? paramsFromUrl(new URLSearchParams(key)).params.q
+      : ''
+  useEffect(() => {
+    if (!japaneseQuery) return
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), PARSE_TIMEOUT_MS)
+    parseText(japaneseQuery, controller.signal)
+      .then((words) => setBreakdown({ key, words }))
+      .catch(() => undefined)
+      .finally(() => clearTimeout(timer))
+    return () => {
+      controller.abort()
+      clearTimeout(timer)
+    }
+  }, [japaneseQuery, key])
+  const row = breakdown?.key === key && japaneseQuery && breakdown.words.length >= 2 ? breakdown.words : null
+
   // A result belongs to the URL that asked for it; any other is stale and shows as loading.
   const current = outcome?.key === key ? outcome : null
 
@@ -62,6 +101,7 @@ export function SearchPage() {
 
   return (
     <>
+      {row && <BreakdownRow words={row} />}
       <div role="status">{!current && slowKey === key ? strings.searching : ''}</div>
       {current && 'error' in current && <p role="alert">{strings.error}</p>}
       {current && 'response' in current && (

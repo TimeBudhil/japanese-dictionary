@@ -215,3 +215,18 @@ export async function getWordOfTheDay(): Promise<VocabCandidate> {
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return (await res.json()) as VocabCandidate
 }
+
+/** One word of a parsed text (R35.1); the same shape as a sentence segment. */
+export type ParsedWord = SentenceSegment
+
+/** Splits Japanese text into its words, each linked to an entry when one matches (D165). The text goes in the body, with no length limit. */
+export async function parseText(text: string, signal?: AbortSignal): Promise<ParsedWord[]> {
+  const res = await fetch(new URL('/api/v1/parse', API_BASE), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text }),
+    signal,
+  })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return (await res.json()) as ParsedWord[]
+}

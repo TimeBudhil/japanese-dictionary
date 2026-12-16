@@ -1,4 +1,4 @@
-import type { Sentence, VocabEntryDetail } from '../api'
+import type { ParsedWord, Sentence, VocabEntryDetail } from '../api'
 import type { SearchResponse } from '../api'
 
 const emptyInput = { typed: '', inputType: 'english', normalized: '', alternativesTried: [], englishAlternative: null, deinflected: [] }
@@ -107,3 +107,23 @@ export const sentence170682: Sentence = {
     },
   ],
 }
+
+const japaneseInput = (typed: string) => ({ typed, inputType: 'japanese', normalized: typed, alternativesTried: [], englishAlternative: null, deinflected: [] })
+
+/** A Japanese search response with no hits: the breakdown row does not depend on the hits. */
+export const japaneseBody = (typed: string) => searchBody({ input: japaneseInput(typed) })
+
+/** Japanese search response with one hit, so a test can see results next to the row. */
+export const japaneseTaberuBody = searchBody({ ...taberuBody, input: japaneseInput('食べる') })
+
+/** `POST /api/v1/parse` for 私は学生です: 学生 carries an entry id, the particles do not (R35.1). */
+export const parseWatashiWaGakusei: ParsedWord[] = [
+  { surface: '私', dictionaryForm: '私', reading: 'ワタシ', entSeq: 1311110, furigana: [{ text: '私', reading: 'わたし' }] },
+  { surface: 'は', dictionaryForm: 'は', reading: 'ハ', entSeq: null, furigana: [] },
+  { surface: '学生', dictionaryForm: '学生', reading: 'ガクセイ', entSeq: 1206900, furigana: [{ text: '学生', reading: 'がくせい' }] },
+  { surface: 'です', dictionaryForm: 'です', reading: 'デス', entSeq: null, furigana: [] },
+]
+
+export const parseTaberu: ParsedWord[] = [
+  { surface: '食べる', dictionaryForm: '食べる', reading: 'タベル', entSeq: 1358280, furigana: [{ text: '食', reading: 'た' }, { text: 'べる', reading: null }] },
+]

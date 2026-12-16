@@ -1,5 +1,6 @@
 /** Every UI string lives here (N4.5). The lint rule rejects UI literals elsewhere. */
 export const strings = {
+  breakdownLabel: 'Words in your search',
   appTitle: 'Japanese Dictionary',
   searchLabel: 'Search the dictionary',
   searchButton: 'Search',
