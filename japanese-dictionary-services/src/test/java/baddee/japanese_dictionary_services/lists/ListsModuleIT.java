@@ -322,4 +322,75 @@ class ListsModuleIT extends IntegrationTest {
 		assertThat(new String(file, StandardCharsets.UTF_8).split("\r\n")).hasSize(1001);
 		assertThat(took).isLessThan(Duration.ofSeconds(10));
 	}
+
+	/** R18.1 over HTTP on seed data: a mixed four-type list becomes a deck of four notes with the chosen fields. */
+	@Test
+	void aMixedListExportsAsAnApkgWithOneNotePerEntry() throws Exception {
+		byte[] file = mockMvc.perform(post(BASE + "/export").contentType(MediaType.APPLICATION_JSON).content("""
+				{"format":"apkg","entries":[{"type":"kanji","id":"猫"},{"type":"name","id":"5543705"},
+				 {"type":"vocabulary","id":"1358280"},{"type":"sentence","id":"170682"}],
+				 "fields":{"vocabulary":["word","meanings"],"kanji":["character","on","meanings"],
+				 "name":["writing","translation"],"sentence":["japanese","english"]},
+				 "backFields":{"vocabulary":["meanings"],"kanji":["on","meanings"],"name":["translation"],"sentence":["english"]}}"""))
+				.andExpect(status().isOk())
+				.andExpect(content().contentTypeCompatibleWith("application/apkg"))
+				.andReturn().getResponse().getContentAsByteArray();
+
+		java.nio.file.Path db = java.nio.file.Files.createTempFile("it", ".anki2");
+		try (java.util.zip.ZipInputStream zip = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(file))) {
+			for (java.util.zip.ZipEntry e = zip.getNextEntry(); e != null; e = zip.getNextEntry()) {
+				if (e.getName().equals("collection.anki2")) {
+					java.nio.file.Files.write(db, zip.readAllBytes());
+				}
+			}
+		}
+		try (Connection c = DriverManager.getConnection("jdbc:sqlite:" + db); Statement st = c.createStatement();
+				java.sql.ResultSet rs = st.executeQuery("select flds from notes order by id")) {
+			java.util.List<String> notes = new java.util.ArrayList<>();
+			while (rs.next()) {
+				notes.add(rs.getString(1));
+			}
+			assertThat(notes).hasSize(4);
+			assertThat(notes.get(0)).startsWith("猫\u001fビョウ");
+			assertThat(notes.get(2)).startsWith("食べる\u001fto eat");
+			assertThat(notes.get(3)).startsWith("私は学生です。\u001f");
+		} finally {
+			java.nio.file.Files.deleteIfExists(db);
+		}
+	}
+
+	@Test
+	void anApkgWithNoFrontFieldIsA400ProblemDetail() throws Exception {
+		mockMvc.perform(post(BASE + "/export").contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"format":"apkg","entries":[{"type":"vocabulary","id":"1358280"}],
+						 "fields":{"vocabulary":["word"]},"backFields":{"vocabulary":["word"]}}"""))
+				.andExpect(status().isBadRequest())
+				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+				.andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("front")));
+	}
+
+	/** N4.4 for the deck: 1,000 name entries, front and back, built from the database in under 10 s. */
+	@Test
+	void aThousandEntryAnkiDeckExportsInUnderTenSeconds() throws Exception {
+		try (Connection c = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(),
+				postgres.getPassword()); Statement st = c.createStatement()) {
+			st.execute("insert into name_entry (ent_seq, kanji, readings, name_types, translations, retired_at)"
+					+ " select 9100000 + g, array['名前' || g], array['なまえ'], array['given name or forename, gender not specified'],"
+					+ " array['Name ' || g], now() from generate_series(1, 1000) g on conflict do nothing");
+		}
+		String entries = IntStream.rangeClosed(1, 1000).mapToObj(i -> "{\"type\":\"name\",\"id\":\"" + (9100000 + i) + "\"}")
+				.collect(Collectors.joining(","));
+		String body = "{\"format\":\"apkg\",\"entries\":[" + entries
+				+ "],\"fields\":{\"name\":[\"writing\",\"reading\",\"nameType\",\"translation\"]},"
+				+ "\"backFields\":{\"name\":[\"reading\",\"nameType\",\"translation\"]}}";
+
+		long start = System.nanoTime();
+		byte[] file = mockMvc.perform(post(BASE + "/export").contentType(MediaType.APPLICATION_JSON).content(body))
+				.andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+		Duration took = Duration.ofNanos(System.nanoTime() - start);
+
+		assertThat(file).startsWith('P', 'K');
+		assertThat(took).isLessThan(Duration.ofSeconds(10));
+	}
 }

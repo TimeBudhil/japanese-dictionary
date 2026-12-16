@@ -6,12 +6,28 @@ import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.BDDMockito.given;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.mockito.Mockito;
 
 import baddee.japanese_dictionary_services.kanji.KanjiApi;
@@ -153,5 +169,123 @@ class ListExporterTests {
 		assertThatThrownBy(() -> exporter.export(request(ExportFormat.CSV,
 				List.of(new ExportEntry(EntryType.NAME, "abc")), Map.of(EntryType.NAME, List.of("writing")))))
 				.isInstanceOf(InvalidExportException.class);
+	}
+
+	// ---- Anki deck (R18.1) ----
+
+	@TempDir
+	Path tmp;
+
+	/** The apkg's zip entries by name. */
+	private Map<String, byte[]> unzip(byte[] apkg) throws IOException {
+		Map<String, byte[]> entries = new HashMap<>();
+		try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(apkg))) {
+			for (ZipEntry e = zip.getNextEntry(); e != null; e = zip.getNextEntry()) {
+				entries.put(e.getName(), zip.readAllBytes());
+			}
+		}
+		return entries;
+	}
+
+	private Connection open(byte[] collection) throws IOException, SQLException {
+		Path file = Files.write(tmp.resolve("collection.anki2"), collection);
+		return DriverManager.getConnection("jdbc:sqlite:" + file);
+	}
+
+	private List<String> column(Connection c, String sql) throws SQLException {
+		List<String> out = new ArrayList<>();
+		try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery(sql)) {
+			while (rs.next()) {
+				out.add(rs.getString(1));
+			}
+		}
+		return out;
+	}
+
+	private void mixedMocks() {
+		given(vocabulary.findAllByEntSeq(anyList())).willReturn(List.of(TABERU));
+		given(kanji.findAllByCharacter(anyCollection())).willReturn(List.of(new KanjiDetail("猫", "732b",
+				List.of("ビョウ"), List.of("ねこ"), List.of(), List.of("cat"), 11, null, false, null, null, null,
+				List.of(), List.of("M0,0"))));
+		given(names.findAllByEntSeq(anyList())).willReturn(List.of(new NameDetail(5543705L, List.of("田中"),
+				List.of("たなか"), List.of("family or surname"), List.of("Tanaka"))));
+		given(sentences.findAllById(anyList())).willReturn(List.of(new SentenceDetail(170682L, "私は学生です。", "I am a <b>student</b>.")));
+	}
+
+	private ExportRequest mixedApkg() {
+		return new ExportRequest(ExportFormat.APKG, List.of(
+				new ExportEntry(EntryType.KANJI, "猫"),
+				new ExportEntry(EntryType.NAME, "5543705"),
+				new ExportEntry(EntryType.VOCABULARY, "1358280"),
+				new ExportEntry(EntryType.SENTENCE, "170682")),
+				Map.of(EntryType.VOCABULARY, List.of("word", "meanings"),
+						EntryType.KANJI, List.of("character", "on", "meanings"),
+						EntryType.NAME, List.of("writing", "translation"),
+						EntryType.SENTENCE, List.of("japanese", "english")),
+				Map.of(EntryType.VOCABULARY, List.of("meanings"),
+						EntryType.KANJI, List.of("on", "meanings"),
+						EntryType.NAME, List.of("translation"),
+						EntryType.SENTENCE, List.of("english")));
+	}
+
+	@Test
+	void anApkgIsAZipWithACollectionAndAMediaFile() throws Exception {
+		mixedMocks();
+		Map<String, byte[]> zip = unzip(exporter.export(mixedApkg()));
+
+		assertThat(zip.keySet()).containsExactlyInAnyOrder("collection.anki2", "media");
+		assertThat(text(zip.get("media"))).isEqualTo("{}");
+		assertThat(zip.get("collection.anki2")).startsWith("SQLite format 3".getBytes(StandardCharsets.US_ASCII));
+	}
+
+	@Test
+	void theCollectionHoldsOneNoteAndOneCardPerEntryInListOrderWithTheChosenFields() throws Exception {
+		mixedMocks();
+		try (Connection c = open(unzip(exporter.export(mixedApkg())).get("collection.anki2"))) {
+			assertThat(column(c, "select flds from notes order by id")).containsExactly(
+					"猫\u001fビョウ<br>cat",
+					"田中\u001fTanaka",
+					"食べる\u001fto eat; to live on",
+					"私は学生です。\u001fI am a &lt;b&gt;student&lt;/b&gt;.");
+			assertThat(column(c, "select count(*) from cards")).containsExactly("4");
+			assertThat(column(c, "select count(distinct nid) from cards")).containsExactly("4");
+			assertThat(column(c, "select sfld from notes order by id")).containsExactly("猫", "田中", "食べる", "私は学生です。");
+		}
+	}
+
+	@Test
+	void theCollectionHasOneTwoFieldModelAndADeckThatTheCardsUse() throws Exception {
+		mixedMocks();
+		try (Connection c = open(unzip(exporter.export(mixedApkg())).get("collection.anki2"))) {
+			ObjectMapper json = new ObjectMapper();
+			JsonNode models = json.readTree(column(c, "select models from col").get(0));
+			JsonNode decks = json.readTree(column(c, "select decks from col").get(0));
+			assertThat(models.size()).isEqualTo(1);
+			JsonNode model = models.values().iterator().next();
+			assertThat(model.get("flds").get(0).get("name").asString()).isEqualTo("Front");
+			assertThat(model.get("flds").get(1).get("name").asString()).isEqualTo("Back");
+			assertThat(model.get("tmpls").get(0).get("qfmt").asString()).contains("{{Front}}");
+			assertThat(model.get("tmpls").get(0).get("afmt").asString()).contains("{{Back}}");
+			assertThat(column(c, "select distinct mid from notes")).containsExactly(models.propertyNames().iterator().next());
+			assertThat(decks.has(column(c, "select distinct did from cards").get(0))).isTrue();
+			assertThat(decks.size()).isEqualTo(2);
+			assertThat(column(c, "select ver from col")).containsExactly("11");
+		}
+	}
+
+	@Test
+	void anApkgNeedsAtLeastOneFrontField() {
+		assertThatThrownBy(() -> exporter.export(new ExportRequest(ExportFormat.APKG,
+				List.of(new ExportEntry(EntryType.VOCABULARY, "1")), Map.of(EntryType.VOCABULARY, List.of("word")),
+				Map.of(EntryType.VOCABULARY, List.of("word")))))
+				.isInstanceOf(InvalidExportException.class).hasMessageContaining("front");
+	}
+
+	@Test
+	void aBackFieldThatIsNotChosenIsRejected() {
+		assertThatThrownBy(() -> exporter.export(new ExportRequest(ExportFormat.APKG,
+				List.of(new ExportEntry(EntryType.VOCABULARY, "1")), Map.of(EntryType.VOCABULARY, List.of("word")),
+				Map.of(EntryType.VOCABULARY, List.of("meanings")))))
+				.isInstanceOf(InvalidExportException.class).hasMessageContaining("meanings");
 	}
 }

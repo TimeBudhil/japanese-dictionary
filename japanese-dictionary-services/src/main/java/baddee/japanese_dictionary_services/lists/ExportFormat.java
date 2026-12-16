@@ -2,9 +2,13 @@ package baddee.japanese_dictionary_services.lists;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** A text export format (R18.2): comma- or tab-separated, both UTF-8 with a BOM. */
+/**
+ * An export format: comma- or tab-separated text, both UTF-8 with a BOM (R18.2), or an Anki deck
+ * package (R18.1, whose delimiter is unused).
+ */
 public enum ExportFormat {
-	CSV("csv", ',', "text/csv"), TSV("tsv", '\t', "text/tab-separated-values");
+	CSV("csv", ',', "text/csv"), TSV("tsv", '\t', "text/tab-separated-values"),
+	APKG("apkg", '\t', "application/apkg");
 
 	private final String json;
 	private final char delimiter;
