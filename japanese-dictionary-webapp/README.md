@@ -22,14 +22,19 @@ all the dictionary's features. It runs locally only (D108, D161). The API is
 
 ## Run it
 
-Needs Node 22 or newer.
+Needs Node 22 or newer, and for the services JDK 25+ and Docker.
 
-1. `npm install`
-2. Start the services (see `../japanese-dictionary-services/README.md`); they listen on `:8080`.
-3. `npm run dev` and open http://localhost:5173.
+1. Start the data stack and the services, from `../japanese-dictionary-services`:
+   `docker compose up -d` (Postgres :5433, Elasticsearch :9201, seed data), then
+   `./mvnw spring-boot:run` (API on :8080). Their README covers a full load and snapshots.
+2. Here: `npm install`, then `npm run dev` and open http://localhost:5173.
+   Port 5173 is strict: if another dev server holds it, stop that one first.
 
 The API base is `VITE_API_BASE`, default `http://localhost:8080`. To change it, copy
 `.env.example` to `.env.local` and edit it. The services' CORS default already allows `:5173`.
+
+Device lists, search history, theme and palette live in this browser only (IndexedDB and
+local storage); clearing site data removes them, so back up lists from the Lists page.
 
 ## Scripts
 
@@ -37,24 +42,30 @@ The API base is `VITE_API_BASE`, default `http://localhost:8080`. To change it, 
 |---|---|
 | `npm run dev` | Dev server on :5173 |
 | `npm run build` | Type-check and build to `dist/` |
-| `npm run lint` | ESLint; fails on a UI string literal outside `src/strings.ts` (N4.5) |
+| `npm run lint` | ESLint; fails on a UI string literal outside `src/strings.ts` (N4.5), or a hex colour, font family, duration or px/rem size outside `src/tokens.css` (N4.6) |
 | `npm run preview` | Serve the built `dist/` on :4173 |
 | `npm test` | Vitest component tests (React Testing Library, MSW mock API, axe) |
 | `npm run test:e2e` | Playwright quality checks in `e2e/` (N4.2, N4.3): builds, previews, mocks the API. First run: `npx playwright install chromium` |
 
 ## Smoke test
 
-`npm run test:smoke` runs the phase acceptance test (D162) in `smoke/` against the **real** services, with
-no mocks: word of the day on the home page, search `taberu`, open 食べる, example sentences, furigana toggle.
-Prerequisite: the services on :8080 (`../japanese-dictionary-services`, `./mvnw spring-boot:run`) over a stack
-with a full load, or seeded data that contains 食べる and its sentences. It starts the dev server on :5173
-itself (the services' CORS allows it) and asserts only that a word of the day is shown, not which.
+`npm run test:smoke` runs the acceptance tests (D162, D170) in `smoke/` against the **real** services, with
+no mocks. Two paths: word of the day on home, search `taberu`, open 食べる, example sentences, furigana toggle;
+and search 私は学生です, open 学生 from the breakdown row, add it to a new list, export CSV and check it holds 学生.
+Prerequisites:
+- The services on :8080 built from the **same branch** as this app (older services lack `/parse` and
+  the lists export), over a stack with a full load. It was last run on a full load (2026-12-16).
+- Port 5173 free: it starts its own dev server there (`reuseExistingServer: false`).
+- First run: `npx playwright install chromium`.
 
 ## Layout
 
 - `src/strings.ts`: every UI string.
+- `src/tokens.css`: every colour, type, spacing and motion value, both themes and palettes (N4.6).
 - `src/config.ts`: `API_BASE`.
 - `src/api.ts`: calls to the services.
-- `src/pages/`: one file per page; `src/App.tsx` holds the routes.
+- `src/lists/`: device lists in IndexedDB, backup, export fields, import matching.
+- `src/pages/`: one file per page; `src/App.tsx` holds the routes under one `Layout` (search and top bar).
 - `src/test/`: test setup and the MSW mock API.
-- Routes: `/word/:id` (word page; each kanji links to `/kanji/:char`).
+- Routes: `/` home, `/search?q=…`, `/word/:id`, `/kanji/:char`, `/name/:id`, `/sentence/:id`,
+  `/history`, `/lists`, `/lists/:id`, `/premade`, `/premade/:slug`, `/about`.
