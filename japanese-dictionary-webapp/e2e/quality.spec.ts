@@ -79,6 +79,30 @@ test.describe('N4.2: no horizontal scroll at 360 px', () => {
     await expect(page.getByRole('heading', { name: 'Vocabulary' })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
   })
+
+  // N4.2 / D182: each tool popover sits fully on screen, below the input, and adds no horizontal scroll.
+  for (const where of [{ name: 'home', path: '/' }, { name: 'search results (top bar)', path: '/search?q=taberu' }]) {
+    for (const tool of ['Draw a kanji', 'Radical picker', 'Search options']) {
+      test(`${tool} popover on ${where.name}`, async ({ page }) => {
+        await mockApi(page)
+        await page.goto(where.path)
+        await page.getByRole('button', { name: tool }).click()
+        const popover = page.getByRole('dialog')
+        await expect(popover).toBeVisible()
+        await page.waitForTimeout(300) // the open animation
+        if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${where.name.split(' ')[0]}-${tool.split(' ')[0]}.png` })
+        const box = (await popover.boundingBox())!
+        const input = (await page.getByRole('searchbox').boundingBox())!
+        expect(box.x).toBeGreaterThanOrEqual(0)
+        expect(box.x + box.width).toBeLessThanOrEqual(360)
+        expect(box.y).toBeGreaterThanOrEqual(input.y + input.height)
+        // Spans the width under the input, and nothing inside is clipped (the 300 px drawing canvas).
+        expect(box.width).toBeGreaterThanOrEqual(340)
+        expect(await popover.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+      })
+    }
+  }
 })
 
 // R37.4: two columns on a wide screen, one column at 700 px.

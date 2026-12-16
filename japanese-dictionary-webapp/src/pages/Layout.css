@@ -141,6 +141,12 @@ main {
 
 /* The breakpoint mirrors --breakpoint-narrow in tokens.css. */
 @media (max-width: 760px) {
+  .top {
+    position: relative;
+  }
+  .top form {
+    position: static;
+  }
   .home input[type='search'] {
     font-size: var(--size-result-headword);
   }
