@@ -2,8 +2,6 @@
 
 _Written 2026-12-16 · closes R22.1, R25.1, R17.1–R17.6, R18.1–R18.2, R19.1–R19.3, R23.2–R23.3, R35.1–R35.2, R36.1–R36.3, R37.1–R37.8 · checks N4.4, N4.6 · decisions D11, D28, D76, D94, D112, D116, D118, D156, D160, D161, D162, D164, D165, D166, D167, D168, D170, D171, D172, D173, D174, D175, D176, D177, D178, D179 · blocked by: 17 · status `✅`_
 
-**Stale:** R37.1 changed, see HISTORY entry "2026-12-16: Amended R37.1 (R37.1)". Reconcile this doc with it, then delete this line.
-
 ## Problem Statement
 
 Today the web app is a bare set of pages. A learner can search and open a word, kanji, name or sentence page, but there is no visual identity: almost no styling, no dark mode, no palette, and no top bar to move around. The search query lives only in the page, so a reload or a shared link loses it. Pasting a whole sentence gives a flat result list with no way to see its words. There is no search history, no about page crediting the data sources, and no way to keep a list of words to study, copy a premade list, export to Anki or a spreadsheet, or bring a list in from a file. A learner who builds a list has nowhere safe to keep it and no backup.
@@ -14,7 +12,7 @@ This phase turns the web app into the whole working front-end. It adds the "Focu
 
 ## User Stories
 
-1. As a learner, I want the home page to show only the seal, one large centred search and the word of the day, so that it is calm and I can start at once (R37.1).
+1. As a learner, I want the home page to show only the seal, one large centred search, the word of the day and an About link, so that it is calm and I can start at once (R37.1).
 2. As a learner, I want the search input I typed in to glide into the top bar when I search, and keep my text, so that nothing is lost or re-typed (R37.2).
 3. As a learner, I want a reload, a back step or a shared link of a results page to show the same search, so that results are not tied to one tab's memory (R37.2, R37.4).
 4. As a learner, I want every page but home to have a top bar with the seal, a compact search and History, Lists, About, Dark and Palette links, so that I can reach everything from anywhere (R37.3).
@@ -88,7 +86,7 @@ This phase turns the web app into the whole working front-end. It adds the "Focu
 - **Token lint rule (N4.6):** A lint rule bans hex colours, font families and durations outside the token file. It joins the existing rule set that bans literal strings in JSX (N4.5), so one lint run enforces both (D179, N4.6).
 - **Layout route and search URL:** One layout route holds the single search input and the top bar for every page, so the input is never remounted (D173, R37.2). Results live at `/search` with the query, types, input language and page in the URL, so reload, back and shared links work; the types are the search types and `#tag` choices of D112 and the input language is the Auto, Japanese or English choice of D116 (D173).
 - **Single glide input:** On search, the input moves between the home centre and the top bar by the search glide in the identity's motion values (FLIP, transform and opacity only), in the same DOM node (R37.2, D164). Search runs on Enter, not while typing (F1.1).
-- **Top bar and home:** The top bar carries the seal (which goes home), the compact search, and History, Lists, About, Dark and Palette links; home shows only the seal, one large centred search and the word of the day (R37.1, R37.3, D164).
+- **Top bar and home:** The top bar carries the seal (which goes home), the compact search, and History, Lists, About, Dark and Palette links; home shows only the seal, one large centred search, the word of the day and an About link (R37.1, R37.3, D164).
 - **Results and reading pages:** Results are two-column rows with a kanji side column, stacking below 760 px; word, kanji, name and sentence pages follow the reading layouts of VISUAL-IDENTITY (R37.4, R37.5, F1.4). Furigana stays on by default with the toggle of D156.
 - **Motion and IME guard:** Only transform and opacity move, and nothing animates under reduced motion; an Enter that confirms an IME composition never searches (R37.8, F1.1).
 - **Breakdown row and `/parse`:** After the search response reports Japanese input, the app calls `POST /api/v1/parse` with the text in the body, no length limit (D165, F1.2). The breakdown row sits directly below the search input, above the results, and shows for 2 or more words; a failed or slow parse hides the row without blocking results (D174, F1.3). Words are merged as D118 describes. Each word links to its word page (F1.4).
@@ -132,7 +130,7 @@ This phase turns the web app into the whole working front-end. It adds the "Focu
   - The catalogue shows JLPT N5 and jōyō grade 1, each linking to its list page (R36.1).
   - Page 2 of `jlpt-n5` shows the next entries, and clicking one opens its word page (R36.2).
   - Copying `jlpt-n5` gives a device list with the same entries in the same order (R36.3).
-  - At 1280 px the home page shows only the seal, the search and the word of the day (R37.1).
+  - At 1280 px the home page shows only the seal, the search, the word of the day and an About link (R37.1).
   - Text typed on home is still in the top-bar input after searching, in the same DOM node (R37.2).
   - Each top-bar link opens its page or toggle, and the seal opens home (R37.3).
   - 食べる's row shows furigana and numbered senses; at 700 px there is one column (R37.4).
