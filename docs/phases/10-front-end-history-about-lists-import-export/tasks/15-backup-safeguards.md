@@ -6,7 +6,7 @@
 
 **Covers:** [R17.6: persistence request and 30-day reminder]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t15`)
 
 - [ ] The app requests persistent storage once, and a refusal does not break it.
 - [ ] R17.6's criterion holds: the reminder appears after 30 days without a backup (clock-faked test).
