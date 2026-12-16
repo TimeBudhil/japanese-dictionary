@@ -6,7 +6,7 @@
 
 **Covers:** R41.1, R41.2
 
-**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t01`)
+**Status:** `✅` verified (branch `phase/18-front-end-refinement`)
 
 - [x] A component test over every page finds every `<button>` carrying one of `.btn`, `.btn-text` or `.btn-icon`.
 - [x] R41.1's criterion holds: hovering a `.btn` turns its border and text accent.
