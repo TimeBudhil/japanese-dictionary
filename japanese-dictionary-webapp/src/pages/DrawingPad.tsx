@@ -64,7 +64,8 @@ export function DrawingPad({ onPick, onClose }: { onPick: (kanji: string) => voi
         data-stroke-numbers="false"
         width={CANVAS_SIZE}
         height={CANVAS_SIZE}
-        style={{ border: '1px solid currentColor', touchAction: 'none' }}
+        className="drawing-pad-canvas"
+        style={{ touchAction: 'none' }}
         onMouseUp={recognize}
         onTouchEnd={recognize}
       />

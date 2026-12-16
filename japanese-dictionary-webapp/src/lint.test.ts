@@ -81,6 +81,27 @@ describe('token lint rule (N4.6)', () => {
     expect(messages).toHaveLength(0)
   })
 
+  it('fails an inline style colour, border or size in a component, but allows touchAction and custom properties', async () => {
+    for (const value of [`{ color: 'red' }`, `{ border: '1px solid currentColor' }`, `{ width: 44 }`, `{ padding: '8px' }`]) {
+      const messages = await lint(`export const A = () => <div style={${value}} />\n`, `${cwd}/src/pages/Bad.tsx`)
+      expect(messages.length, value).toBeGreaterThan(0)
+    }
+    const fine = `export const A = () => <div style={{ touchAction: 'none', '--row-index': 3 } as React.CSSProperties} />\n`
+    expect(await lint(fine, `${cwd}/src/pages/Good.tsx`)).toHaveLength(0)
+  })
+
+  it('fails a hard-coded value inside an @media block, including on the query line, but allows the breakpoint', async () => {
+    for (const css of [
+      '@media (max-width: 760px) {\n  a { width: 44px; }\n}\n',
+      '@media (max-width: 760px) { a { width: 44px; } }\n',
+      '@media (max-width: 760px) {\n  a { margin: 1.5rem; }\n}\n',
+    ]) {
+      expect((await lint(css, `${cwd}/src/pages/Bad.css`)).length, css).toBeGreaterThan(0)
+    }
+    const fine = '@media (max-width: 760px) {\n  a { width: var(--w); margin: 0; }\n}\n'
+    expect(await lint(fine, `${cwd}/src/pages/Good.css`)).toHaveLength(0)
+  })
+
   it('runs in the same lint run as the strings rule', async () => {
     const messages = await lint(
       `export const A = () => <button style={{ color: '#fff' }}>Search now</button>\n`,
