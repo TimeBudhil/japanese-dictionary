@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { createList, deleteList, getLists, ListLimitError, renameList, type DeviceList } from '../lists/store'
 import { strings } from '../strings'
 
@@ -82,7 +83,7 @@ export function ListsPage() {
                 </form>
               ) : (
                 <>
-                  <span>{l.name}</span> <span>{strings.entryCount(l.entries.length)}</span>{' '}
+                  <Link to={`/lists/${l.id}`}>{l.name}</Link> <span>{strings.entryCount(l.entries.length)}</span>{' '}
                   <button type="button" aria-label={strings.renameList(l.name)} onClick={() => setRenaming({ id: l.id, name: l.name })}>
                     {strings.rename}
                   </button>{' '}

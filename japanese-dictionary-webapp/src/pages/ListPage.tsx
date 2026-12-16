@@ -1,0 +1,156 @@
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { getKanjiByChars, getNamesByIds, getSentencesByIds, getWordsByIds } from '../api'
+import { addEntry, EntryLimitError, getList, removeEntry, type DeviceList, type ListEntry } from '../lists/store'
+import { strings } from '../strings'
+
+/** List pages show 50 entries a page (D177). */
+export const PAGE_SIZE = 50
+
+type Row = { entry: ListEntry; to: string; label: string | null; gloss: string }
+
+const key = (e: ListEntry) => `${e.type}:${e.id}`
+
+function linkFor(e: ListEntry): string {
+  const id = encodeURIComponent(e.id)
+  return e.type === 'kanji' ? `/kanji/${id}` : e.type === 'name' ? `/name/${id}` : e.type === 'sentence' ? `/sentence/${id}` : `/word/${id}`
+}
+
+const join = (xs: string[]) => xs.join(strings.glossSeparator)
+
+/** One batch read per type, then each entry's label and gloss in list order; unknown ids come back unavailable (D177). */
+async function describe(entries: ListEntry[]): Promise<Row[]> {
+  const ofType = (t: string) => entries.filter((e) => e.type === t).map((e) => e.id)
+  const [words, kanji, names, sentences] = await Promise.all([
+    getWordsByIds(ofType('vocabulary').map(Number)),
+    getKanjiByChars(ofType('kanji')),
+    getNamesByIds(ofType('name').map(Number)),
+    getSentencesByIds(ofType('sentence').map(Number)),
+  ])
+  const found = new Map<string, { label: string; gloss: string }>()
+  for (const w of words) {
+    found.set(`vocabulary:${w.entSeq}`, { label: w.kanji[0] ?? w.readings[0], gloss: join(w.senses[0]?.glosses ?? []) })
+  }
+  for (const k of kanji) found.set(`kanji:${k.character}`, { label: k.character, gloss: join(k.meanings) })
+  for (const n of names) found.set(`name:${n.entSeq}`, { label: n.kanji[0] ?? n.readings[0], gloss: join(n.translations) })
+  for (const s of sentences) found.set(`sentence:${s.id}`, { label: s.japanese, gloss: s.english ?? '' })
+  return entries.map((entry) => {
+    const hit = found.get(key(entry))
+    return { entry, to: linkFor(entry), label: hit?.label ?? null, gloss: hit?.gloss ?? '' }
+  })
+}
+
+type State = { kind: 'loading' } | { kind: 'missing' } | { kind: 'error' } | { kind: 'ready'; list: DeviceList; rows: Row[] }
+
+/** A device list's entries, 50 a page, with add and remove (R17.2, R17.4, R17.5). */
+export function ListPage() {
+  const { id = '' } = useParams()
+  const [params, setParams] = useSearchParams()
+  const pageNumber = Math.max(0, Number(params.get('page')) || 0)
+  const [state, setState] = useState<State>({ kind: 'loading' })
+  const [message, setMessage] = useState<string | null>(null)
+  const [type, setType] = useState('vocabulary')
+  const [entryId, setEntryId] = useState('')
+
+  const load = useCallback(async (): Promise<State> => {
+    const list = await getList(id)
+    if (!list) return { kind: 'missing' }
+    const start = pageNumber * PAGE_SIZE
+    return { kind: 'ready', list, rows: await describe(list.entries.slice(start, start + PAGE_SIZE)) }
+  }, [id, pageNumber])
+
+  useEffect(() => {
+    let live = true
+    load().then(
+      (s) => live && setState(s),
+      () => live && setState({ kind: 'error' }),
+    )
+    return () => {
+      live = false
+    }
+  }, [load])
+
+  async function reload() {
+    setState(await load())
+  }
+
+  async function onAdd(e: FormEvent) {
+    e.preventDefault()
+    const value = entryId.trim()
+    if (!value) return
+    try {
+      const result = await addEntry(id, { type, id: value })
+      setMessage(result === 'exists' ? strings.entryAlreadyInList : null)
+      if (result === 'added') setEntryId('')
+    } catch (err) {
+      if (!(err instanceof EntryLimitError)) throw err
+      setMessage(strings.entryLimitReached)
+    }
+    await reload()
+  }
+
+  async function onRemove(entry: ListEntry) {
+    await removeEntry(id, entry)
+    setMessage(null)
+    await reload()
+  }
+
+  if (state.kind === 'loading') return <p role="status">{strings.loading}</p>
+  if (state.kind === 'missing') return <p role="alert">{strings.listNotFound}</p>
+  if (state.kind === 'error') return <p role="alert">{strings.error}</p>
+
+  const { list, rows } = state
+  const totalPages = Math.max(1, Math.ceil(list.entries.length / PAGE_SIZE))
+  const go = (n: number) => setParams(n > 0 ? { page: String(n) } : {})
+  return (
+    <section aria-labelledby="list-heading">
+      <p>
+        <Link to="/lists">{strings.allLists}</Link>
+      </p>
+      <h2 id="list-heading">{list.name}</h2>
+      <p>{strings.entryCount(list.entries.length)}</p>
+      <form onSubmit={(e) => void onAdd(e)}>
+        <label htmlFor="entry-type">{strings.entryTypeLabel}</label>
+        <select id="entry-type" value={type} onChange={(e) => setType(e.target.value)}>
+          {Object.entries(strings.entryTypes).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+        <label htmlFor="entry-id">{strings.entryIdLabel}</label>
+        <input id="entry-id" value={entryId} onChange={(e) => setEntryId(e.target.value)} />
+        <button type="submit">{strings.addEntry}</button>
+      </form>
+      {message && <p role="alert">{message}</p>}
+      <ul>
+        {rows.map((r) => (
+          <li key={key(r.entry)}>
+            {r.label === null ? (
+              <span>{strings.entryUnavailable}</span>
+            ) : (
+              <>
+                <Link to={r.to} lang="ja">
+                  {r.label}
+                </Link>{' '}
+                <span>{r.gloss}</span>
+              </>
+            )}{' '}
+            <button type="button" aria-label={strings.removeEntry(r.entry.id)} onClick={() => void onRemove(r.entry)}>
+              {strings.delete}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <nav>
+        <button type="button" disabled={pageNumber <= 0} onClick={() => go(pageNumber - 1)}>
+          {strings.previousPage}
+        </button>{' '}
+        <span>{strings.pageOf(pageNumber + 1, totalPages)}</span>{' '}
+        <button type="button" disabled={pageNumber + 1 >= totalPages} onClick={() => go(pageNumber + 1)}>
+          {strings.nextPage}
+        </button>
+      </nav>
+    </section>
+  )
+}
