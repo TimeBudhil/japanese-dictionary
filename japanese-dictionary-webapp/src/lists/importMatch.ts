@@ -1,5 +1,6 @@
-import { findWordsExact, getKanjiByChars, getNamesByIds, getSentencesByIds, getWordsByIds } from '../api'
+import { findWordsExact, getKanjiByChars } from '../api'
 import type { ImportedRow, ImportedRows } from '../api'
+import { ENTRY_KINDS, isEntryType, type EntryType } from './entries'
 import type { ListEntry } from './store'
 
 /** Lookups in flight at once (D176). */
@@ -28,7 +29,6 @@ export interface MatchOptions {
 
 type Outcome = ListEntry | 'none' | 'ambiguous'
 
-const TYPES = new Set(['vocabulary', 'kanji', 'name', 'sentence'])
 const SINGLE_KANJI = /^\p{Script=Han}$/u
 
 /** Runs the jobs with at most {@link MAX_IN_FLIGHT} at a time; stops starting new ones once aborted. */
@@ -46,27 +46,18 @@ async function runPool(jobs: (() => Promise<void>)[], signal?: AbortSignal): Pro
 const chunks = <T>(xs: T[]): T[][] => Array.from({ length: Math.ceil(xs.length / BATCH) }, (_, i) => xs.slice(i * BATCH, (i + 1) * BATCH))
 
 /** The ids a batch read of this type finds; unknown ids are left out. */
-async function existing(type: string, ids: string[], signal?: AbortSignal): Promise<Set<string>> {
-  switch (type) {
-    case 'vocabulary':
-      return new Set((await getWordsByIds(ids.map(Number), signal)).map((w) => String(w.entSeq)))
-    case 'name':
-      return new Set((await getNamesByIds(ids.map(Number), signal)).map((n) => String(n.entSeq)))
-    case 'sentence':
-      return new Set((await getSentencesByIds(ids.map(Number), signal)).map((s) => String(s.id)))
-    default:
-      return new Set((await getKanjiByChars(ids, signal)).map((k) => k.character))
-  }
+async function existing(type: EntryType, ids: string[], signal?: AbortSignal): Promise<Set<string>> {
+  return new Set((await ENTRY_KINDS[type].fetch(ids, signal)).map((e) => e.id))
 }
 
 /** Rows of this app's own export: the type and id columns say what the entry is, so a batch read only checks it exists (D176). */
 function exactJobs(rows: ImportedRow[], outcomes: Outcome[], tick: (n: number) => void, signal?: AbortSignal) {
-  const byType = new Map<string, number[]>()
+  const byType = new Map<EntryType, number[]>()
   rows.forEach((row, i) => {
     const type = row.cells[0]?.trim() ?? ''
     const id = row.cells[1]?.trim() ?? ''
     const numeric = type === 'kanji' || /^\d+$/.test(id)
-    if (!TYPES.has(type) || !id || !numeric) {
+    if (!isEntryType(type) || !id || !numeric) {
       outcomes[i] = 'none'
       tick(1)
       return
