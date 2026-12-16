@@ -11,6 +11,7 @@ import {
   nekoKanji,
   nomuWord,
   exportedCsv,
+  importedRows,
   premadeCatalogue,
   retiredWord,
   sakuraName,
@@ -47,6 +48,9 @@ export const parseRequests: string[] = []
 
 /** Every body posted to the export endpoint, parsed. */
 export const exportRequests: { format: string; entries: { type: string; id: string }[]; fields: Record<string, string[]> }[] = []
+
+/** The file names posted to the import endpoint. */
+export const importRequests: string[] = []
 
 export const handlers = [
   batchHandler('/api/v1/vocabulary', 'ids', new Map([['1358280', taberuWord], ['1000040', retiredWord]]), byComma),
@@ -91,6 +95,15 @@ export const handlers = [
     return new HttpResponse(text, {
       headers: { 'Content-Type': body.format === 'tsv' ? 'text/tab-separated-values;charset=UTF-8' : 'text/csv;charset=UTF-8' },
     })
+  }),
+  http.post(`${API_BASE}/api/v1/lists/import`, async ({ request }) => {
+    // request.formData() builds jsdom-incompatible Files, so read the part's file name from the raw body.
+    const name = /name="file"; filename="([^"]*)"/.exec(await request.text())?.[1] ?? ''
+    importRequests.push(name)
+    if (!/\.(csv|tsv|apkg)$/.test(name)) {
+      return HttpResponse.json({ status: 400, title: 'Bad Request', detail: 'Unsupported file type.' }, { status: 400 })
+    }
+    return HttpResponse.json(importedRows)
   }),
   http.get(`${API_BASE}/api/v1/sentences/:id`, ({ params }) => {
     if (params.id !== '170682') return HttpResponse.json({ status: 404 }, { status: 404 })

@@ -36,4 +36,12 @@ public interface ListsApi {
 	 * @throws InvalidExportException (400) for an unknown field, a type with entries but no fields, or an id that does not fit its type
 	 */
 	byte[] export(ExportRequest request);
+
+	/**
+	 * Reads an uploaded CSV, TSV or Anki deck (.apkg) into rows and stores nothing (R19.1, D171). The format
+	 * comes from the file name's extension.
+	 *
+	 * @throws InvalidImportException (400) for another extension, a malformed file or more than 50,000 rows
+	 */
+	ImportedRows importFile(String filename, byte[] content);
 }

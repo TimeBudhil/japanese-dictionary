@@ -6,7 +6,7 @@
 
 **Covers:** R19.1, [R23.3: import from a list page]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t22`)
 
 - [ ] R19.1's criterion holds: a file of 100 known words gives a list of 100 entries.
 - [ ] Type and id rows match exactly, without a search.

@@ -8,7 +8,10 @@ import { closeListsDb } from '../lists/store'
 
 expect.extend(axeMatchers)
 
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
+beforeAll(() => {
+  server.listen({ onUnhandledFrame: 'error' })
+  encodeFormDataBodies()
+})
 afterEach(async () => {
   cleanup()
   await new Promise<void>((done) => {
@@ -30,3 +33,28 @@ HTMLCanvasElement.prototype.getContext = function () {
 const rubyStyle = document.createElement('style')
 rubyStyle.textContent = 'ruby { display: inline; }'
 document.head.appendChild(rubyStyle)
+
+// jsdom's FormData and File are not the ones Node's fetch understands (the request fails with a
+// content-length mismatch), so encode a FormData body as multipart by hand before it reaches fetch.
+// It wraps the fetch MSW has patched in, so it is installed after the server starts.
+function encodeFormDataBodies() {
+  const mswFetch = globalThis.fetch
+  globalThis.fetch = async (input, init) => {
+    if (!(init?.body instanceof FormData)) return mswFetch(input, init)
+    const boundary = `----test${Math.random().toString(16).slice(2)}`
+    const parts: BlobPart[] = []
+    for (const [name, value] of init.body.entries()) {
+      const filename = typeof value === 'string' ? '' : `; filename="${value.name}"`
+      parts.push(`--${boundary}\r\nContent-Disposition: form-data; name="${name}"${filename}\r\n\r\n`)
+      parts.push(typeof value === 'string' ? value : await new Promise<ArrayBuffer>((done) => {
+        const reader = new FileReader()
+        reader.onload = () => done(reader.result as ArrayBuffer)
+        reader.readAsArrayBuffer(value)
+      }))
+      parts.push('\r\n')
+    }
+    parts.push(`--${boundary}--\r\n`)
+    const body = new Uint8Array(await new Blob(parts).arrayBuffer())
+    return mswFetch(input, { ...init, body, headers: { 'Content-Type': `multipart/form-data; boundary=${boundary}` } })
+  }
+}
