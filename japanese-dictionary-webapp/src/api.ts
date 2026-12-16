@@ -282,9 +282,10 @@ export interface PremadePage {
 }
 
 /** One page of a premade list (D28); null when the slug is unknown (404). */
-export async function getPremadeList(slug: string, page: number): Promise<PremadePage | null> {
+export async function getPremadeList(slug: string, page: number, size?: number): Promise<PremadePage | null> {
   const url = new URL(`/api/v1/lists/${encodeURIComponent(slug)}`, API_BASE)
   if (page > 0) url.searchParams.set('page', String(page))
+  if (size !== undefined) url.searchParams.set('size', String(size))
   const res = await fetch(url)
   if (res.status === 404) return null
   if (!res.ok) throw new Error(`HTTP ${res.status}`)

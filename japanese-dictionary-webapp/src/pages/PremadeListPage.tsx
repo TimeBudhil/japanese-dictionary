@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { getPremadeList, getWord, type KanjiSummary, type PremadePage, type VocabCandidate } from '../api'
+import { getPremadeCatalogue, getPremadeList, getWord, type KanjiSummary, type PremadePage, type VocabCandidate } from '../api'
+import { createListWithEntries, EntryLimitError, ListLimitError, MAX_LISTS, getLists, type ListEntry } from '../lists/store'
 import { strings } from '../strings'
 
 type Entry = { to: string; label: string; gloss: string }
@@ -21,6 +22,20 @@ async function toEntry(item: VocabCandidate | KanjiSummary): Promise<Entry> {
   }
 }
 
+const COPY_PAGE_SIZE = 100
+
+type Copy =
+  | { kind: 'idle' }
+  | { kind: 'running'; done: number; total: number }
+  | { kind: 'done'; id: string }
+  | { kind: 'failed'; message: string }
+
+function toListEntry(item: VocabCandidate | KanjiSummary): ListEntry {
+  return 'character' in item
+    ? { type: 'kanji', id: item.character }
+    : { type: 'vocabulary', id: String(item.entSeq) }
+}
+
 type State =
   | { kind: 'loading' }
   | { kind: 'missing' }
@@ -32,6 +47,33 @@ export function PremadeListPage() {
   const [params, setParams] = useSearchParams()
   const pageNumber = Math.max(0, Number(params.get('page')) || 0)
   const [state, setState] = useState<State>({ kind: 'loading' })
+  const [copy, setCopy] = useState<Copy>({ kind: 'idle' })
+
+  async function copyToMyLists() {
+    if ((await getLists()).length >= MAX_LISTS) {
+      setCopy({ kind: 'failed', message: strings.listLimitReached })
+      return
+    }
+    setCopy({ kind: 'running', done: 0, total: 0 })
+    try {
+      const entries: ListEntry[] = []
+      for (let n = 0, pages = 1; n < pages; n++) {
+        const data = await getPremadeList(slug, n, COPY_PAGE_SIZE)
+        if (!data) throw new Error('missing')
+        pages = data.page.totalPages
+        entries.push(...data.content.map(toListEntry))
+        setCopy({ kind: 'running', done: entries.length, total: data.page.totalElements })
+      }
+      const catalogue = await getPremadeCatalogue().catch(() => [])
+      const name = catalogue.find((c) => c.slug === slug)?.title ?? slug
+      const list = await createListWithEntries(name, entries)
+      setCopy({ kind: 'done', id: list.id })
+    } catch (err) {
+      if (err instanceof ListLimitError) setCopy({ kind: 'failed', message: strings.listLimitReached })
+      else if (err instanceof EntryLimitError) setCopy({ kind: 'failed', message: strings.entryLimitReached })
+      else setCopy({ kind: 'failed', message: strings.copyError })
+    }
+  }
 
   useEffect(() => {
     let live = true
@@ -61,6 +103,23 @@ export function PremadeListPage() {
       <p>
         <Link to="/premade">{strings.premadeBack}</Link>
       </p>
+      <p>
+        <button type="button" disabled={copy.kind === 'running'} onClick={() => void copyToMyLists()}>
+          {strings.copyToMyLists}
+        </button>
+      </p>
+      {copy.kind === 'running' && (
+        <p>
+          <progress aria-label={strings.copyToMyLists} aria-valuenow={copy.done} aria-valuemax={copy.total} value={copy.done} max={Math.max(copy.total, 1)} />{' '}
+          <span role="status">{strings.copyProgress(copy.done, copy.total)}</span>
+        </p>
+      )}
+      {copy.kind === 'done' && (
+        <p role="status">
+          {strings.copyDone} <Link to={`/lists/${copy.id}`}>{strings.copyOpenList}</Link>
+        </p>
+      )}
+      {copy.kind === 'failed' && <p role="alert">{copy.message}</p>}
       {entries.length === 0 && <p>{strings.premadeEmpty}</p>}
       <ul>
         {entries.map((e) => (
