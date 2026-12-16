@@ -20,7 +20,9 @@ public record RadicalGroup(Integer strokeCount, List<Radical> radicals) {
 	 *
 	 * @param character the radical, as used in {@code ?radicals=}
 	 * @param kanjiCount how many kanji a radical search for it alone returns
+	 * @param available whether an active kanji contains this radical together with every selected
+	 *        radical (D191); with nothing selected, {@code kanjiCount > 0}
 	 */
-	public record Radical(String character, long kanjiCount) {
+	public record Radical(String character, long kanjiCount, boolean available) {
 	}
 }
