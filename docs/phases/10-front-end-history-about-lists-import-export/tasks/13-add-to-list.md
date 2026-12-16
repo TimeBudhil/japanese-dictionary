@@ -6,7 +6,7 @@
 
 **Covers:** R23.2, [R17.2: add from detail pages]
 
-**Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t13`)
+**Status:** `✅` verified (branch `phase/10-front-end-history-about-lists-import-export`)
 
 - [x] R23.2's criterion holds: Add to list on a word page saves the entry to the picked list.
 - [x] The same works on a kanji page and on a name page.
