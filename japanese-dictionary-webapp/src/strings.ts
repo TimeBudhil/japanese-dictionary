@@ -67,4 +67,18 @@ export const strings = {
   rubyOpen: '(',
   rubyClose: ')',
   readingSeparator: ' · ',
+  premadeTitle: 'Premade lists',
+  premadeLoading: 'Loading lists…',
+  premadeError: 'Could not load the premade lists.',
+  premadeNotFound: 'List not found',
+  premadeEmpty: 'This list has no entries.',
+  premadeBack: 'All premade lists',
+  premadeFamilies: {
+    jlpt: 'JLPT words',
+    joyo: 'Jōyō kanji',
+    oldJlpt: 'Old JLPT kanji',
+    kanjiOther: 'Other kanji lists',
+    pos: 'Parts of speech',
+    other: 'Other word lists',
+  },
 }

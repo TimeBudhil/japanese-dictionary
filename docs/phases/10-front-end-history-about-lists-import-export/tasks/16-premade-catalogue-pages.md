@@ -8,8 +8,8 @@
 
 **Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t16`)
 
-- [ ] R36.1's criterion holds: the catalogue shows JLPT N5 and jōyō grade 1, each linking to its list page.
-- [ ] Lists are grouped by kind.
-- [ ] R36.2's criterion holds: page 2 of jlpt-n5 shows the next entries.
-- [ ] R36.2's criterion holds: clicking an entry opens its word page.
-- [ ] axe passes on both pages.
+- [x] R36.1's criterion holds: the catalogue shows JLPT N5 and jōyō grade 1, each linking to its list page.
+- [x] Lists are grouped by kind.
+- [x] R36.2's criterion holds: page 2 of jlpt-n5 shows the next entries.
+- [x] R36.2's criterion holds: clicking an entry opens its word page.
+- [x] axe passes on both pages.
