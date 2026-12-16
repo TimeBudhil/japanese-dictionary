@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { Link, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { paramsFromUrl, parseSearchInput, searchUrl, type Lang, type SearchType } from '../searchQuery'
 import { recordSearch } from '../searchHistory'
 import { strings } from '../strings'
@@ -75,6 +75,7 @@ export function Layout() {
           <input
             id="q"
             type="search"
+            placeholder={strings.searchPlaceholder}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onKeyDown}
@@ -100,9 +101,9 @@ export function Layout() {
         </form>
         {!home && (
           <nav aria-label={strings.navLabel}>
-            <Link to="/history">{strings.navHistory}</Link>
-            <Link to="/lists">{strings.navLists}</Link>
-            <Link to="/about">{strings.navAbout}</Link>
+            <NavLink to="/history">{strings.navHistory}</NavLink>
+            <NavLink to="/lists">{strings.navLists}</NavLink>
+            <NavLink to="/about">{strings.navAbout}</NavLink>
             <ThemeToggle />
           </nav>
         )}

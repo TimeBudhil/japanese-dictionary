@@ -9,6 +9,7 @@ export const strings = {
   historyClear: 'Clear history',
   historyListLabel: 'Past searches',
   searchLabel: 'Search the dictionary',
+  searchPlaceholder: 'Search…',
   searchButton: 'Search',
   searching: 'Searching…',
   resultCount: (n: number) => `${n} result${n === 1 ? '' : 's'}`,

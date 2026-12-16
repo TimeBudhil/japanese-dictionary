@@ -26,6 +26,7 @@ describe('home page (R37.1)', () => {
     renderApp('/')
     expect(screen.getByRole('link', { name: 'Dictionary home' })).toHaveAttribute('href', '/')
     expect(screen.getByRole('searchbox')).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('Search…')).toBe(screen.getByRole('searchbox'))
     expect(await screen.findByRole('link', { name: '食べる' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'History' })).toBeNull()
     expect(screen.queryByRole('link', { name: 'Lists' })).toBeNull()

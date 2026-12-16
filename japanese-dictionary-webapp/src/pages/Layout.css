@@ -72,6 +72,7 @@
   height: var(--bar-height);
   padding: 0 var(--space-6);
   border-bottom: 1px solid var(--rule);
+  background: var(--popover);
 }
 
 .bar .seal {
@@ -100,6 +101,17 @@
   border: 0;
   padding: 0;
   cursor: pointer;
+  text-decoration: none;
+}
+
+.bar nav a:hover,
+.bar nav button:hover {
+  text-decoration: underline;
+}
+
+.bar nav a[aria-current='page'] {
+  color: var(--ink);
+  border-bottom: var(--rule-strong) solid var(--accent);
 }
 
 .bar nav [role='group'] {
