@@ -97,7 +97,6 @@ export const strings = {
   navLists: 'Lists',
   navAbout: 'About',
   searchOptions: 'Search options',
-  historyHeading: 'History',
   listsHeading: 'Lists',
   aboutHeading: 'About',
   placeholderSoon: 'This page is coming soon.',

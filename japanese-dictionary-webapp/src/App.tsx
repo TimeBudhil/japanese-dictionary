@@ -25,7 +25,6 @@ export function App() {
         <Route path="kanji/:char" element={<KanjiPage />} />
         <Route path="word/:id" element={<WordPage />} />
         <Route path="name/:id" element={<NamePage />} />
-        <Route path="history" element={<Placeholder heading={strings.historyHeading} />} />
         <Route path="lists" element={<Placeholder heading={strings.listsHeading} />} />
         <Route path="about" element={<Placeholder heading={strings.aboutHeading} />} />
         <Route path="*" element={<p>{strings.notFound}</p>} />
