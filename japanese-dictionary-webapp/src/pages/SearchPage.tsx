@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { search, type SearchResponse } from '../api'
 import './Results.css'
 import { FuriganaToggle } from './Furigana'
@@ -62,6 +62,7 @@ function Results({
   onPage: (page: number) => void
   onSearchAsEnglish: () => void
 }) {
+  const { pathname, search: urlSearch } = useLocation()
   const { content, page, input } = response
   const [furigana, setFurigana] = useState(true)
   const asEnglish = input.englishAlternative ? (
@@ -115,7 +116,7 @@ function Results({
           <ul>
             {kanji.map((hit) => (
               <li key={hit.result.character}>
-                <Link to={`/kanji/${encodeURIComponent(hit.result.character)}`} lang="ja" className="side-kanji">
+                <Link to={`/kanji/${encodeURIComponent(hit.result.character)}`} state={{ from: `${pathname}${urlSearch}` }} lang="ja" className="side-kanji">
                   {hit.result.character}
                 </Link>{' '}
                 <span>{hit.result.meanings.join(strings.glossSeparator)}</span>

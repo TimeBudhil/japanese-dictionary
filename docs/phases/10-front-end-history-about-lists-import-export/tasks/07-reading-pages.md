@@ -8,8 +8,9 @@
 
 **Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t07`)
 
-- [ ] R37.5's criterion holds: a word page has a 680 px reading column with a breadcrumb back to the results.
-- [ ] R37.5's criterion holds: a kanji page puts the character beside its label and value table.
-- [ ] The name and sentence pages use the same column and breadcrumb.
-- [ ] The breadcrumb returns to the same search, with the query intact.
-- [ ] axe passes on all four pages.
+- [x] R37.5's criterion holds: a word page has a 680 px reading column with a breadcrumb back to the results.
+- [x] R37.5's criterion holds: a kanji page puts the character beside its label and value table.
+- [x] The name and sentence pages use the same column and breadcrumb.
+- [x] The breadcrumb returns to the same search, with the query intact.
+- [x] axe passes on all four pages.
+
