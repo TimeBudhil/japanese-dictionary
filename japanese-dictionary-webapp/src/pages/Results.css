@@ -47,14 +47,23 @@
   font-size: var(--size-sense);
 }
 
+.tag {
+  display: inline-block;
+  color: var(--tag);
+  font-size: var(--size-tag);
+  font-weight: var(--weight-tag);
+  border-radius: var(--radius-tag);
+}
+
 .pos {
   display: block;
-  color: var(--quiet);
+  color: var(--tag);
   font-size: var(--size-label);
   font-weight: var(--weight-label);
 }
 
 .side-kanji {
+  color: var(--accent);
   font-size: var(--size-side-kanji);
 }
 

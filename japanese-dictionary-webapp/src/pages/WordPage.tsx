@@ -12,7 +12,7 @@ function KanjiLinks({ text }: { text: string }) {
     <>
       {Array.from(text).map((ch, i) =>
         KANJI.test(ch) ? (
-          <Link key={i} to={`/kanji/${encodeURIComponent(ch)}`}>
+          <Link key={i} to={`/kanji/${encodeURIComponent(ch)}`} className="kanji-char">
             {ch}
           </Link>
         ) : (

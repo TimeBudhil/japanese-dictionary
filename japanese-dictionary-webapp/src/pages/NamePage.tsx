@@ -11,7 +11,7 @@ function Writing({ text }: { text: string }) {
     <span lang="ja">
       {Array.from(text).map((ch, i) =>
         HAN.test(ch) ? (
-          <Link key={i} to={`/kanji/${encodeURIComponent(ch)}`}>
+          <Link key={i} to={`/kanji/${encodeURIComponent(ch)}`} className="kanji-char">
             {ch}
           </Link>
         ) : (

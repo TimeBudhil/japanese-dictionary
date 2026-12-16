@@ -8,6 +8,7 @@ export const strings = {
   historyEmpty: 'No searches yet.',
   historyClear: 'Clear history',
   historyListLabel: 'Past searches',
+  commonTag: 'common',
   searchLabel: 'Search the dictionary',
   searchPlaceholder: 'Search…',
   searchButton: 'Search',
