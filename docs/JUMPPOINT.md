@@ -6,20 +6,9 @@ _Last updated: 2026-12-16_
 
 ## Next
 
-- **Phase 06: Containerized stack:** `⬜`, blocked by nothing (01, 10 and 17 are done). Closes R15.1. See [PLAN.md § 06](PLAN.md#06-containerized-stack).
-- **Next action:** Write the phase doc for phase 06 (Containerized stack): `/budhilthijm-skills:to-phase-doc 06`. It has no phase folder yet.
-- **After that:** 13 (deployment) waits for 06, then 14 (production tuning). No phase runs in parallel with 06.
-
-## Open issues from phase 10
-
-To be addressed in a later phase. Details in [HISTORY.md](HISTORY.md#2026-12-16-phase-10-front-end-history-about-lists-import-export-archived-r221-r251-r171r176-r181r182-r191r193-r232r233-r351r352-r361r363-r371r378).
-
-- KanjiPage.css stroke animation moves stroke-dashoffset (R37.8).
-- N4.6 px/rem lint is too narrow; DrawingPad.tsx has an inline 1px border.
-- entries.ts switches on bare type strings; VocabRow and NameRow repeat markup.
-- DrawingPad.test.tsx fixed 150 ms sleep could still flake.
-- zstd-jni 1.5.7-6 release date not checked against the two-week rule.
-- Homograph-linking rule still needs recording as a D-id (via amend).
+- **Phase 18: Front-end refinement:** `⬜`, blocked by nothing (10 is done). Closes no R-ids yet; its candidates are in [PLAN.md § 18](PLAN.md#18-front-end-refinement).
+- **Next action:** Scope phase 18 first: run `/budhilthijm-skills:grill-requirements` to turn its candidates into R-ids, then `/budhilthijm-skills:to-phase-doc 18`. It has no phase folder yet.
+- **After that:** 06 (containerized stack) waits for 18, then 13 (deployment) and 14 (production tuning) in order. Nothing runs in parallel.
 
 ## Open questions
 
@@ -58,4 +47,4 @@ Bump `_Last updated_` in each doc you change.
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
 | [flows/INDEX.md](flows/INDEX.md) | One line per flow (F-id, kind, file, purpose), or `_None._`; flows in `flows/<kind>-<slug>.md` |
 | [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md) | Principles, tokens, layout, how it was picked (≤ 60 lines). Only when it exists |
-| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. None now (phase 10 archived; phase 06 next) |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. None exist now; 18, 06, 13 and 14 have no folder yet |
