@@ -8,7 +8,7 @@
 
 **Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t17`)
 
-- [ ] R36.3's criterion holds: copying jlpt-n5 gives a device list with the same entries, in the same order.
-- [ ] Progress is shown during a large copy.
-- [ ] A copy that would pass the 100-list cap is refused with the message and nothing is half-written.
-- [ ] The copied list opens from the Lists page.
+- [x] R36.3's criterion holds: copying jlpt-n5 gives a device list with the same entries, in the same order.
+- [x] Progress is shown during a large copy.
+- [x] A copy that would pass the 100-list cap is refused with the message and nothing is half-written.
+- [x] The copied list opens from the Lists page.

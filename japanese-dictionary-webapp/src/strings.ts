@@ -111,6 +111,11 @@ export const strings = {
   premadeError: 'Could not load the premade lists.',
   premadeNotFound: 'List not found',
   premadeEmpty: 'This list has no entries.',
+  copyToMyLists: 'Copy to my lists',
+  copyProgress: (done: number, total: number) => `Copied ${done} of ${total}`,
+  copyDone: 'Copied to your lists.',
+  copyError: 'Could not copy this list.',
+  copyOpenList: 'Open the copy',
   premadeBack: 'All premade lists',
   premadeFamilies: {
     jlpt: 'JLPT words',
