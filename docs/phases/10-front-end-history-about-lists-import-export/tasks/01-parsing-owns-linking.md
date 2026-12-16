@@ -6,7 +6,7 @@
 
 **Covers:** [R35.1: the linking part only]
 
-**Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t01`)
+**Status:** `✅` verified (branch `phase/10-front-end-history-about-lists-import-export`)
 
 - [x] The vocabulary API exact-matches a set of dictionary forms in one call, and each distinct form is looked up once.
 - [x] The parsing API returns each word with surface, dictionary form, reading and entry id, in order, with furigana.
