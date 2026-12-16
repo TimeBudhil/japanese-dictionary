@@ -97,6 +97,7 @@ export const strings = {
   confirmDeleteText: (name: string) => `Delete the list "${name}" and its entries?`,
   entryCount: (n: number) => `${n} ${n === 1 ? 'entry' : 'entries'}`,
   backUp: 'Back up all lists',
+  backupReminder: 'It has been 30 days or more since your last backup. Back up your lists now so they are safe.',
   restoreFile: 'Restore from a backup file',
   restoreHeading: 'Restore lists',
   restoreCounts: (device: number, file: number) => `This device holds ${device} ${device === 1 ? 'list' : 'lists'}; the file holds ${file}.`,
