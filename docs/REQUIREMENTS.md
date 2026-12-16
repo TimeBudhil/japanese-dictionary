@@ -269,13 +269,13 @@ _Front-end_
 | R21.2 | Kanji pages show the stroke order from the KanjiVG paths | The strokes draw in order | `✅` |
 | R21.3 | A drawing pad, opened from a button beside the search box, recognizes a drawn kanji in the browser with KanjiCanvas and lists candidates. Clicking one inserts it into the search box. No request is sent while drawing (was S3) (D114, D115) | Drawing 猫 lists 猫 among the first 10 candidates. Drawing makes no network request | `✅` |
 
-### R22: Search history on the device `🟡`
+### R22: Search history on the device `✅`
 
 _Front-end_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R22.1 | The newest searches are kept in browser storage, can be cleared, and can be turned off | No network request contains the history. "Clear" empties it | `🟡` |
+| R22.1 | The newest searches are kept in browser storage, can be cleared, and can be turned off | No network request contains the history. "Clear" empties it | `✅` |
 
 ### R23: Lists UI `⬜`
 
@@ -360,8 +360,8 @@ _Front-end_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R36.1 | A catalogue page lists every premade list (R8.1), grouped by kind (D166) | It shows JLPT N5 and jōyō grade 1, each linking to its list page | `🟡` |
-| R36.2 | A premade list page shows its entries paged, each linking to its detail page | Page 2 of `jlpt-n5` shows the next entries. Clicking one opens its word page | `🟡` |
+| R36.1 | A catalogue page lists every premade list (R8.1), grouped by kind (D166) | It shows JLPT N5 and jōyō grade 1, each linking to its list page | `✅` |
+| R36.2 | A premade list page shows its entries paged, each linking to its detail page | Page 2 of `jlpt-n5` shows the next entries. Clicking one opens its word page | `✅` |
 | R36.3 | "Copy to my lists" copies a premade list whole into a new device list (R17) | Copying `jlpt-n5` gives a device list with the same entries, in the same order | `⬜` |
 
 ### R37: Visual identity `🟡`
@@ -373,7 +373,7 @@ _Front-end · D164, [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md)_
 | R37.1 | The home page shows only the seal, one large centred search and the word of the day below it | At 1280 px the home page shows nothing else | `🟡` |
 | R37.2 | One search input moves between the home page and the top bar with the search glide, and is never remounted | Text typed on the home page is still in the top-bar input after searching, in the same DOM node | `🟡` |
 | R37.3 | Every page but home has the top bar: the seal (goes home), the compact search, and History, Lists, About, Dark and Palette links | Each link opens its page or toggle. The seal opens the home page | `🟡` |
-| R37.4 | Results show two-column rows (furigana headword, then numbered senses with part-of-speech labels) and a kanji side column; below 760 px they stack into one column | 食べる's row shows furigana and numbered senses. At 700 px wide there is one column | `🟡` |
+| R37.4 | Results show two-column rows (furigana headword, then numbered senses with part-of-speech labels) and a kanji side column; below 760 px they stack into one column | 食べる's row shows furigana and numbered senses. At 700 px wide there is one column | `✅` |
 | R37.5 | Word, kanji, name and sentence pages follow the layouts in VISUAL-IDENTITY.md | A word page has a 680 px reading column with a breadcrumb back to the results. A kanji page puts the character beside its label/value table | `🟡` |
 | R37.6 | Dark mode follows `prefers-color-scheme` until the learner picks; the choice is kept on the device (D167) | A system set to dark opens dark. Picking light survives a reload | `✅` |
 | R37.7 | Palette presets Crimson and Burgundy; the choice is kept on the device (D167) | Picking Burgundy recolours the seal, links and tags, and survives a reload | `✅` |
