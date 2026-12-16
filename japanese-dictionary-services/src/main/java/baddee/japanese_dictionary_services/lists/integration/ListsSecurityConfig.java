@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -25,7 +26,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
  * <li>{@code @Order(MODULE_CHAIN_ORDER)} puts it before the root catch-all chain
  * ({@code LOWEST_PRECEDENCE}). Module paths never overlap, so all modules can use the same
  * value.</li>
- * <li>Public reads ({@code permitAll}, D8). Stateless; CSRF, basic auth, form login and
+ * <li>Public ({@code permitAll}, D8), reads and the stateless export POST. Stateless; CSRF, basic auth, form login and
  * logout are off. Spring Security's default security headers stay on.</li>
  * <li>CORS for this chain only, from the one key {@code app.cors.allowed-origins}. The
  * source is built here, not as a bean, so no module's CORS leaks into another chain.</li>
@@ -59,15 +60,16 @@ public class ListsSecurityConfig {
 	}
 
 	/**
-	 * Read-only CORS: {@code GET}, {@code HEAD}, {@code OPTIONS} from the allowed origins. Callers
-	 * may send {@code X-Request-Id} and can read it on the response. No credentials (public API).
+	 * CORS: {@code GET}, {@code HEAD}, {@code POST} (the stateless export, D171) and {@code OPTIONS} from the
+	 * allowed origins. Callers may send {@code Content-Type} (a JSON body) and {@code X-Request-Id}, and can read
+	 * {@code X-Request-Id} and {@code Content-Disposition} on the response. No credentials (public API).
 	 */
 	static CorsConfigurationSource corsSource(List<String> allowedOrigins) {
 		CorsConfiguration config = new CorsConfiguration();
 		config.setAllowedOrigins(allowedOrigins.stream().map(String::strip).filter(o -> !o.isEmpty()).toList());
-		config.setAllowedMethods(List.of(HttpMethod.GET.name(), HttpMethod.HEAD.name(), HttpMethod.OPTIONS.name()));
-		config.setAllowedHeaders(List.of(REQUEST_ID_HEADER));
-		config.setExposedHeaders(List.of(REQUEST_ID_HEADER));
+		config.setAllowedMethods(List.of(HttpMethod.GET.name(), HttpMethod.HEAD.name(), HttpMethod.POST.name(), HttpMethod.OPTIONS.name()));
+		config.setAllowedHeaders(List.of(HttpHeaders.CONTENT_TYPE, REQUEST_ID_HEADER));
+		config.setExposedHeaders(List.of(REQUEST_ID_HEADER, HttpHeaders.CONTENT_DISPOSITION));
 		config.setAllowCredentials(false);
 		config.setMaxAge(3600L);
 
