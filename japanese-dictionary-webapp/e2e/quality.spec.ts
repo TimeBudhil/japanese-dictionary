@@ -120,3 +120,28 @@ test('N4.3: search page is interactive in under 3 s on throttled slow 4G', async
   console.log(`N4.3 time to search input enabled and accepting typing: ${elapsed} ms`)
   expect(elapsed).toBeLessThan(3000)
 })
+
+// R37.5: the reading column is 680 px wide and the kanji page puts the character beside its table.
+test.describe('R37.5: reading layouts at 1280 px', () => {
+  test.use({ viewport: { width: 1280, height: 800 } })
+
+  for (const p of pages.filter((x) => x.name !== 'home' && x.name !== 'kanji')) {
+    test(`${p.name} page has a 680 px reading column`, async ({ page }) => {
+      await mockApi(page)
+      await page.goto(p.path)
+      await expect(page.getByText(p.ready).first()).toBeVisible()
+      const box = await page.locator('article').boundingBox()
+      expect(Math.round(box?.width ?? 0)).toBe(680)
+    })
+  }
+
+  test('kanji page puts the character beside its table', async ({ page }) => {
+    await mockApi(page)
+    await page.goto(`/kanji/${encodeURIComponent('猫')}`)
+    await expect(page.getByRole('table')).toBeVisible()
+    const kanji = await page.getByRole('heading', { level: 2, name: '猫' }).boundingBox()
+    const table = await page.getByRole('table').boundingBox()
+    expect(table!.x).toBeGreaterThan(kanji!.x + kanji!.width - 1)
+    expect(Math.abs(table!.y - kanji!.y)).toBeLessThan(120)
+  })
+})

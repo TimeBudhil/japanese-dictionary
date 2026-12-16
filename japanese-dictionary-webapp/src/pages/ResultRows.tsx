@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { getWord, type FuriganaSegment, type NameEntry, type VocabEntry } from '../api'
 import { strings } from '../strings'
 import { RubyText } from './Furigana'
@@ -21,13 +21,14 @@ function useHeadwordFuriganaSegments(entSeq: number, headword: string): Furigana
 
 /** One vocabulary row: furigana headword, then numbered senses under part-of-speech labels (R37.4). */
 export function VocabRow({ entry, furigana, index }: { entry: VocabEntry; furigana: boolean; index: number }) {
+  const { pathname, search } = useLocation()
   const headword = entry.kanji[0] ?? entry.readings[0]
   const segments = useHeadwordFuriganaSegments(entry.entSeq, headword)
   const showRuby = furigana && segments !== null
   return (
     <li className="entry-row" style={{ '--row-index': Math.min(index, 7) } as React.CSSProperties}>
       <div className="entry-headword">
-        <Link to={`/word/${entry.entSeq}`} lang="ja">
+        <Link to={`/word/${entry.entSeq}`} state={{ from: `${pathname}${search}` }} lang="ja">
           {segments ? <RubyText segments={segments} shown={furigana} /> : headword}
         </Link>
         {entry.kanji.length > 0 && !showRuby && (
@@ -52,10 +53,11 @@ export function VocabRow({ entry, furigana, index }: { entry: VocabEntry; furiga
 
 /** A name hit keeps its own row (R37.4). */
 export function NameRow({ entry }: { entry: NameEntry }) {
+  const { pathname, search } = useLocation()
   return (
     <li className="entry-row">
       <div className="entry-headword">
-        <Link to={`/name/${entry.entSeq}`} lang="ja">
+        <Link to={`/name/${entry.entSeq}`} state={{ from: `${pathname}${search}` }} lang="ja">
           {entry.kanji[0] ?? entry.readings[0]}
         </Link>
         {entry.kanji.length > 0 && (

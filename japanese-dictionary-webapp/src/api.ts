@@ -144,6 +144,8 @@ export interface KanjiDetail {
   meanings: string[]
   onyomi: string[]
   kunyomi: string[]
+  strokeCount?: number
+  grade?: number | null
   strokePaths: string[]
 }
 
