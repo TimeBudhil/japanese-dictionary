@@ -183,7 +183,7 @@ describe('popover surface (R41.4, D182)', () => {
 
   it('spans the width under the input below 760px', () => {
     const narrow = popoverCss.slice(popoverCss.indexOf('@media (max-width: 760px)'))
-    expect(narrow).toMatch(/\.tool-popover\s*\{[^}]*(width|inline-size):\s*100%/s)
+    expect(narrow).toMatch(/\.tool-popover\s*\{[^}]*left:\s*0[^}]*right:\s*0/s)
   })
 
   it('is recorded in VISUAL-IDENTITY as the exception to no shadows, with its token', () => {
