@@ -115,6 +115,7 @@ describe('search page', () => {
   it('works by keyboard alone: tab to the button and press Enter', async () => {
     const user = userEvent.setup()
     renderApp()
+    await user.tab() // the seal comes first
     await user.tab()
     expect(screen.getByRole('searchbox')).toHaveFocus()
     await user.keyboard('taberu')
