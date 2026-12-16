@@ -119,6 +119,9 @@ describe('search page', () => {
     await user.tab()
     expect(screen.getByRole('searchbox')).toHaveFocus()
     await user.keyboard('taberu')
+    await user.tab() // the three tool icons come before the search button
+    await user.tab()
+    await user.tab()
     await user.tab()
     expect(screen.getByRole('button', { name: 'Search' })).toHaveFocus()
     await user.keyboard('{Enter}')

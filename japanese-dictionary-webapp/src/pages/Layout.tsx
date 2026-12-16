@@ -1,14 +1,18 @@
-import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { paramsFromUrl, parseSearchInput, searchUrl, type Lang, type SearchType } from '../searchQuery'
 import { recordSearch } from '../searchHistory'
 import { strings } from '../strings'
 import { ThemeToggle } from '../ThemeToggle'
+import { DrawIcon, OptionsIcon, RadicalsIcon } from '../ToolIcons'
 import './Layout.css'
 import { DrawingPad } from './DrawingPad'
 import { RadicalPicker } from './RadicalPicker'
 import { glide } from './glide'
 import { SearchFilters } from './SearchFilters'
+import { ToolPopover } from './ToolPopover'
+
+type Tool = 'drawing' | 'radicals' | 'options'
 
 /** One layout route holds the single search input for every page, never remounted (D173, R37.2). */
 export function Layout() {
@@ -18,8 +22,8 @@ export function Layout() {
   const [query, setQuery] = useState('')
   const [types, setTypes] = useState<SearchType[]>([])
   const [lang, setLang] = useState<Lang>('auto')
-  const [padOpen, setPadOpen] = useState(false)
-  const padButton = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState<Tool | null>(null)
+  const icons = useRef<Record<Tool, HTMLButtonElement | null>>({ drawing: null, radicals: null, options: null })
   const key = urlParams.toString()
   const onResults = pathname === '/search'
 
@@ -50,6 +54,50 @@ export function Layout() {
     lastHome.current = home
     lastRect.current = el.getBoundingClientRect()
   })
+
+  // One popover is open at a time. A pointerdown outside the search form closes it; one inside the
+  // form (the input, the icons, the popover itself) does not (D190). Esc closes it and returns focus.
+  useEffect(() => {
+    if (!open) return
+    const tool = open
+    function onPointerDown(e: PointerEvent) {
+      if (!form.current?.contains(e.target as Node)) setOpen(null)
+    }
+    function onEscape(e: globalThis.KeyboardEvent) {
+      if (e.key !== 'Escape') return
+      setOpen(null)
+      icons.current[tool]?.focus()
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onEscape)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onEscape)
+    }
+  }, [open])
+
+  function closeTool() {
+    const tool = open
+    setOpen(null)
+    if (tool) icons.current[tool]?.focus()
+  }
+
+  function toolIcon(tool: Tool, label: string, icon: ReactNode) {
+    return (
+      <button
+        className="btn-icon"
+        ref={(el) => {
+          icons.current[tool] = el
+        }}
+        type="button"
+        aria-label={label}
+        aria-expanded={open === tool}
+        onClick={() => setOpen((o) => (o === tool ? null : tool))}
+      >
+        {icon}
+      </button>
+    )
+  }
 
   function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -89,15 +137,25 @@ export function Layout() {
               }, 0)
             }}
           />
+          {toolIcon('drawing', strings.drawButton, <DrawIcon />)}
+          {toolIcon('radicals', strings.radicalPickerButton, <RadicalsIcon />)}
+          {toolIcon('options', strings.searchOptions, <OptionsIcon />)}
           <button className="btn" type="submit">{strings.searchButton}</button>
-          <details className="options">
-            <summary>{strings.searchOptions}</summary>
-            <button className="btn-icon" ref={padButton} type="button" aria-expanded={padOpen} onClick={() => setPadOpen((o) => !o)}>
-              {strings.drawButton}
-            </button>
-            <SearchFilters types={types} onTypes={setTypes} lang={lang} onLang={setLang} />
-            <RadicalPicker onPick={(c) => setQuery((q) => q + c)} />
-          </details>
+          {open === 'drawing' && (
+            <ToolPopover label={strings.drawTitle}>
+              <DrawingPad onPick={(kanji) => setQuery((q) => q + kanji)} onClose={closeTool} />
+            </ToolPopover>
+          )}
+          {open === 'radicals' && (
+            <ToolPopover label={strings.radicalPickerHeading}>
+              <RadicalPicker onPick={(c) => setQuery((q) => q + c)} />
+            </ToolPopover>
+          )}
+          {open === 'options' && (
+            <ToolPopover label={strings.optionsTitle}>
+              <SearchFilters types={types} onTypes={setTypes} lang={lang} onLang={setLang} />
+            </ToolPopover>
+          )}
         </form>
         {!home && (
           <nav aria-label={strings.navLabel}>
@@ -108,15 +166,6 @@ export function Layout() {
           </nav>
         )}
       </header>
-      {padOpen && (
-        <DrawingPad
-          onPick={(kanji) => setQuery((q) => q + kanji)}
-          onClose={() => {
-            setPadOpen(false)
-            padButton.current?.focus()
-          }}
-        />
-      )}
       <main>
         <h1 className="sr-only">{strings.appTitle}</h1>
         <Outlet />

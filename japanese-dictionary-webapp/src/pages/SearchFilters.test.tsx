@@ -17,6 +17,9 @@ function renderApp() {
   )
 }
 
+const openOptions = (user: ReturnType<typeof userEvent.setup>) =>
+  user.click(screen.getByRole('button', { name: 'Search options' }))
+
 describe('search box filters', () => {
   beforeEach(() => {
     searchRequests.length = 0
@@ -47,6 +50,7 @@ describe('search box filters', () => {
   it('sends types=names when Names is picked', async () => {
     const user = userEvent.setup()
     renderApp()
+    await openOptions(user)
     await user.click(screen.getByRole('checkbox', { name: 'Names' }))
     await user.type(screen.getByRole('searchbox'), '田中{Enter}')
     await screen.findByRole('heading', { name: 'Vocabulary' })
@@ -59,6 +63,7 @@ describe('search box filters', () => {
     await user.type(screen.getByRole('searchbox'), 'sake{Enter}')
     await screen.findByRole('heading', { name: 'Vocabulary' })
     expect(searchRequests[0].searchParams.has('lang')).toBe(false)
+    await openOptions(user)
     await user.click(screen.getByRole('radio', { name: 'English' }))
     await user.click(screen.getByRole('button', { name: 'Search' }))
     await screen.findByRole('heading', { name: 'Vocabulary' })
@@ -92,6 +97,7 @@ describe('search box filters', () => {
   it('works by keyboard: Space picks a type, arrow keys move the language', async () => {
     const user = userEvent.setup()
     renderApp()
+    await openOptions(user)
     screen.getByRole('checkbox', { name: 'Names' }).focus()
     await user.keyboard(' ')
     expect(screen.getByRole('checkbox', { name: 'Names' })).toBeChecked()

@@ -58,6 +58,12 @@
   --radius-seal-bar: 3px;
   --radius-seal-home: 4px;
   --radius-button: 3px;
+  --radius-popover: 4px;
+  --popover-width: 380px;
+  --popover-max-height: 70vh;
+  --size-tool-icon: 20px;
+  /* The one shadow in the app: popovers only (VISUAL-IDENTITY). */
+  --shadow-popover: 0 4px 16px rgba(58, 42, 42, 0.14);
 
   --ease: cubic-bezier(.2, .8, .2, 1);
   --dur-glide: 420ms;

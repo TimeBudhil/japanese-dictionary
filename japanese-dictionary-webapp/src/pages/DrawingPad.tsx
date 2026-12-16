@@ -46,12 +46,7 @@ export function DrawingPad({ onPick, onClose }: { onPick: (kanji: string) => voi
   }
 
   return (
-    <section
-      aria-label={strings.drawTitle}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') onClose()
-      }}
-    >
+    <div>
       <p>{strings.drawHint}</p>
       {!ready && <p role="status">{strings.drawLoading}</p>}
       {ready && (
@@ -94,6 +89,6 @@ export function DrawingPad({ onPick, onClose }: { onPick: (kanji: string) => voi
       ) : (
         <p>{strings.drawNoCandidates}</p>
       )}
-    </section>
+    </div>
   )
 }
