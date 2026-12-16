@@ -6,7 +6,7 @@
 
 **Covers:** R18.2, R17.3, N4.4, [R23.3: export from a list page]
 
-**Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t18`)
+**Status:** `✅` verified (branch `phase/10-front-end-history-about-lists-import-export`)
 
 - [x] R18.2's criterion holds: the CSV has a BOM, a header row, Japanese text intact and one column per chosen field; the TSV matches.
 - [x] An invalid request (unknown field, over 50,000 ids) returns a 400 problem detail.
