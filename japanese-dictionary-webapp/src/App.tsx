@@ -5,6 +5,7 @@ import { SearchPage } from './pages/SearchPage'
 import { SentencePage } from './pages/SentencePage'
 import { WordPage } from './pages/WordPage'
 import { WordOfTheDay } from './pages/WordOfTheDay'
+import { ThemeToggle } from './ThemeToggle'
 import { strings } from './strings'
 
 export function App() {
@@ -27,6 +28,7 @@ export function App() {
         <Route path="/name/:id" element={<NamePage />} />
         <Route path="*" element={<p>{strings.notFound}</p>} />
       </Routes>
+      <ThemeToggle />
     </main>
   )
 }
