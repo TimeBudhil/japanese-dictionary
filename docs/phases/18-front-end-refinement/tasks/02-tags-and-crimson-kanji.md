@@ -6,7 +6,7 @@
 
 **Covers:** R41.3, R41.5
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t02`)
 
 - [ ] R41.3's criterion holds: 食べる's result row shows its common tag and POS labels in `--tag`.
 - [ ] R41.5's criterion holds for the results' kanji side column in the Crimson preset and in the Burgundy preset.
