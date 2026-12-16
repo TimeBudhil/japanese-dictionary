@@ -71,13 +71,13 @@ export function DrawingPad({ onPick, onClose }: { onPick: (kanji: string) => voi
       />
       )}
       <div>
-        <button type="button" onClick={undo} disabled={!ready}>
+        <button className="btn" type="button" onClick={undo} disabled={!ready}>
           {strings.drawUndo}
         </button>
-        <button type="button" onClick={clear} disabled={!ready}>
+        <button className="btn" type="button" onClick={clear} disabled={!ready}>
           {strings.drawClear}
         </button>
-        <button type="button" onClick={onClose}>
+        <button className="btn" type="button" onClick={onClose}>
           {strings.drawClose}
         </button>
       </div>
@@ -85,7 +85,7 @@ export function DrawingPad({ onPick, onClose }: { onPick: (kanji: string) => voi
         <ul aria-label={strings.drawCandidates}>
           {candidates.map((c) => (
             <li key={c}>
-              <button type="button" lang="ja" onClick={() => onPick(c)}>
+              <button className="btn" type="button" lang="ja" onClick={() => onPick(c)}>
                 {c}
               </button>
             </li>

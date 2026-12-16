@@ -89,10 +89,10 @@ export function Layout() {
               }, 0)
             }}
           />
-          <button type="submit">{strings.searchButton}</button>
+          <button className="btn" type="submit">{strings.searchButton}</button>
           <details className="options">
             <summary>{strings.searchOptions}</summary>
-            <button ref={padButton} type="button" aria-expanded={padOpen} onClick={() => setPadOpen((o) => !o)}>
+            <button className="btn-icon" ref={padButton} type="button" aria-expanded={padOpen} onClick={() => setPadOpen((o) => !o)}>
               {strings.drawButton}
             </button>
             <SearchFilters types={types} onTypes={setTypes} lang={lang} onLang={setLang} />

@@ -60,7 +60,7 @@ export function BackupPanel({ onChanged }: { onChanged: () => void }) {
   return (
     <div>
       {reminder && <p role="status">{strings.backupReminder}</p>}
-      <button type="button" onClick={() => void onBackUp()}>
+      <button className="btn" type="button" onClick={() => void onBackUp()}>
         {strings.backUp}
       </button>{' '}
       <label htmlFor="restore-file">{strings.restoreFile}</label>
@@ -70,13 +70,13 @@ export function BackupPanel({ onChanged }: { onChanged: () => void }) {
         <div role="dialog" aria-labelledby="restore-heading">
           <h3 id="restore-heading">{strings.restoreHeading}</h3>
           <p>{strings.restoreCounts(pending.device.length, pending.file.length)}</p>
-          <button type="button" onClick={() => void apply('replace')}>
+          <button className="btn" type="button" onClick={() => void apply('replace')}>
             {strings.replaceAll}
           </button>{' '}
-          <button type="button" onClick={() => void apply('merge')}>
+          <button className="btn" type="button" onClick={() => void apply('merge')}>
             {strings.merge}
           </button>{' '}
-          <button type="button" onClick={() => setPending(null)}>
+          <button className="btn" type="button" onClick={() => setPending(null)}>
             {strings.cancel}
           </button>
         </div>

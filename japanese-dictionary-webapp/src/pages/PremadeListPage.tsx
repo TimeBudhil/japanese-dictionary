@@ -96,7 +96,7 @@ export function PremadeListPage() {
         <Link to="/premade">{strings.premadeBack}</Link>
       </p>
       <p>
-        <button type="button" disabled={copy.kind === 'running'} onClick={() => void copyToMyLists()}>
+        <button className="btn" type="button" disabled={copy.kind === 'running'} onClick={() => void copyToMyLists()}>
           {strings.copyToMyLists}
         </button>
       </p>
@@ -130,11 +130,11 @@ export function PremadeListPage() {
         ))}
       </ul>
       <nav>
-        <button type="button" disabled={page.number <= 0} onClick={() => go(page.number - 1)}>
+        <button className="btn" type="button" disabled={page.number <= 0} onClick={() => go(page.number - 1)}>
           {strings.previousPage}
         </button>{' '}
         <span>{strings.pageOf(page.number + 1, Math.max(page.totalPages, 1))}</span>{' '}
-        <button type="button" disabled={page.number + 1 >= page.totalPages} onClick={() => go(page.number + 1)}>
+        <button className="btn" type="button" disabled={page.number + 1 >= page.totalPages} onClick={() => go(page.number + 1)}>
           {strings.nextPage}
         </button>
       </nav>

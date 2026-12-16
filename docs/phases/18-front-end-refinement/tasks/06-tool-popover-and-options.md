@@ -6,7 +6,7 @@
 
 **Covers:** R38.1 [the three tool icons and the options popover], R38.2, R38.4, R38.6, R41.4, N4.2
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t06`)
 
 - [ ] Home shows the three tool icons, and so does the top bar on every other page (so R37.1 can flip to `✅` when the phase closes).
 - [ ] R38.2's criterion holds: opening one popover closes another, a click on page text closes it, the icon again closes it, a click in the search input keeps it open, and Esc returns focus to the icon.
