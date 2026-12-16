@@ -29,7 +29,7 @@ export function HistoryPage() {
         <p>{strings.historyEmpty}</p>
       ) : (
         <>
-          <button
+          <button className="btn-text"
             type="button"
             onClick={() => {
               clearHistory()

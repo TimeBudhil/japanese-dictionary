@@ -112,7 +112,7 @@ function Results({
   const [furigana, setFurigana] = useState(true)
   const segments = useResultFurigana(content.flatMap((h) => (h.type === 'vocabulary' ? [h.result] : [])))
   const asEnglish = input.englishAlternative ? (
-    <button type="button" onClick={onSearchAsEnglish}>
+    <button className="btn-text" type="button" onClick={onSearchAsEnglish}>
       {strings.searchAsEnglish}
     </button>
   ) : null
@@ -172,11 +172,11 @@ function Results({
         </aside>
       )}
       <nav className="results-pages">
-        <button type="button" disabled={page.number <= 0} onClick={() => onPage(page.number - 1)}>
+        <button className="btn" type="button" disabled={page.number <= 0} onClick={() => onPage(page.number - 1)}>
           {strings.previousPage}
         </button>
         <span>{strings.pageOf(page.number + 1, page.totalPages)}</span>
-        <button type="button" disabled={page.number + 1 >= page.totalPages} onClick={() => onPage(page.number + 1)}>
+        <button className="btn" type="button" disabled={page.number + 1 >= page.totalPages} onClick={() => onPage(page.number + 1)}>
           {strings.nextPage}
         </button>
       </nav>

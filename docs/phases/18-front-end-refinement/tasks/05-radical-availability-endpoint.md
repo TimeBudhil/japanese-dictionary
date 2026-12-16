@@ -6,7 +6,7 @@
 
 **Covers:** R40.1, R40.2
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t05`)
 
 - [ ] A `@WebMvcTest` on RadicalController shows the `available` flag in the response and a 400 ProblemDetail for an unknown `selected`.
 - [ ] A `KanjiModuleIT` on seed data shows R40.1's criterion: with 化 selected, 木 is available and a radical sharing no kanji with 化 is not.
