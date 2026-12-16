@@ -85,8 +85,8 @@ export const handlers = [
     const content = vocabularyQuery(q)
     return HttpResponse.json({ content, page: { size: 100, number: 0, totalElements: content.length, totalPages: 1 } })
   }),
-  batchHandler('/api/v1/vocabulary', 'ids', new Map([['1358280', taberuWord], ['1000040', retiredWord]]), byComma),
-  batchHandler('/api/v1/kanji', 'chars', new Map([['猫', nekoKanji], ['食', shokuKanji]]), byCharacter),
+  batchHandler('/api/v1/vocabulary', 'ids', new Map([['1358280', taberuWord], ['1000040', retiredWord], ['1000030', nomuWord]]), byComma),
+  batchHandler('/api/v1/kanji', 'chars', new Map([['猫', nekoKanji], ['食', shokuKanji], ['一', joyoGrade1Page.content[0] as unknown as typeof nekoKanji]]), byCharacter),
   batchHandler('/api/v1/names', 'ids', new Map([['5002725', sakuraName], ['5543705', tanakaName]]), byComma),
   batchHandler(
     '/api/v1/sentences',

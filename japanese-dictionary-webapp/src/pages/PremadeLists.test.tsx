@@ -1,8 +1,12 @@
 import { render, screen, within } from '@testing-library/react'
+import { http, HttpResponse } from 'msw'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { axe } from 'vitest-axe'
 import { App } from '../App'
+import { API_BASE } from '../config'
+import { knownWord } from '../test/fixtures'
+import { server } from '../test/server'
 
 function renderAt(path: string) {
   return render(
@@ -76,5 +80,32 @@ describe('premade list page (R36.2)', () => {
     const { container } = renderAt('/premade/jlpt-n5')
     await screen.findByRole('link', { name: '食べる' })
     expect(await axe(container)).toHaveNoViolations()
+  })
+})
+
+describe('premade list page reads (D177)', () => {
+  it('describes a page of 60 entries with one batch call, not one request per entry', async () => {
+    const nums = Array.from({ length: 60 }, (_, i) => i + 1)
+    const page = {
+      content: nums.map((n) => ({ entSeq: knownWord(n).entSeq, tier: 'EXACT', common: true })),
+      page: { size: 60, number: 0, totalElements: 60, totalPages: 1 },
+    }
+    const requests: URL[] = []
+    server.use(
+      http.get(`${API_BASE}/api/v1/lists/many`, () => HttpResponse.json(page)),
+      http.get(`${API_BASE}/api/v1/vocabulary`, ({ request }) => {
+        const url = new URL(request.url)
+        requests.push(url)
+        const ids = url.searchParams.get('ids')?.split(',') ?? []
+        return HttpResponse.json(ids.map((id) => knownWord(Number(id) - 2_000_000)))
+      }),
+      http.get(`${API_BASE}/api/v1/vocabulary/:id`, ({ request }) => {
+        requests.push(new URL(request.url))
+        return HttpResponse.json({ status: 500 }, { status: 500 })
+      }),
+    )
+    renderAt('/premade/many')
+    expect(await screen.findByRole('link', { name: '単語60' })).toHaveAttribute('href', '/word/2000060')
+    expect(requests.map((u) => u.pathname + (u.searchParams.has('ids') ? '?ids' : ''))).toEqual(['/api/v1/vocabulary?ids'])
   })
 })

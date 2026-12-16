@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ImportRefusedError, exportList, readImportFile, getKanjiByChars, getNamesByIds, getSentencesByIds, getWordsByIds } from '../api'
+import { ImportRefusedError, exportList, readImportFile } from '../api'
+import { describeEntries, entryKey, entryRoute } from '../lists/entries'
 import type { ExportFormat } from '../api'
 import { importFileProblem, MAX_IMPORT_ROWS } from '../lists/importCheck'
 import { matchRows, type RowIssue } from '../lists/importMatch'
@@ -20,35 +21,9 @@ export const PAGE_SIZE = 50
 
 type Row = { entry: ListEntry; to: string; label: string | null; gloss: string }
 
-const key = (e: ListEntry) => `${e.type}:${e.id}`
-
-function linkFor(e: ListEntry): string {
-  const id = encodeURIComponent(e.id)
-  return e.type === 'kanji' ? `/kanji/${id}` : e.type === 'name' ? `/name/${id}` : e.type === 'sentence' ? `/sentence/${id}` : `/word/${id}`
-}
-
-const join = (xs: string[]) => xs.join(strings.glossSeparator)
-
-/** One batch read per type, then each entry's label and gloss in list order; unknown ids come back unavailable (D177). */
 async function describe(entries: ListEntry[]): Promise<Row[]> {
-  const ofType = (t: string) => entries.filter((e) => e.type === t).map((e) => e.id)
-  const [words, kanji, names, sentences] = await Promise.all([
-    getWordsByIds(ofType('vocabulary').map(Number)),
-    getKanjiByChars(ofType('kanji')),
-    getNamesByIds(ofType('name').map(Number)),
-    getSentencesByIds(ofType('sentence').map(Number)),
-  ])
-  const found = new Map<string, { label: string; gloss: string }>()
-  for (const w of words) {
-    found.set(`vocabulary:${w.entSeq}`, { label: w.kanji[0] ?? w.readings[0], gloss: join(w.senses[0]?.glosses ?? []) })
-  }
-  for (const k of kanji) found.set(`kanji:${k.character}`, { label: k.character, gloss: join(k.meanings) })
-  for (const n of names) found.set(`name:${n.entSeq}`, { label: n.kanji[0] ?? n.readings[0], gloss: join(n.translations) })
-  for (const s of sentences) found.set(`sentence:${s.id}`, { label: s.japanese, gloss: s.english ?? '' })
-  return entries.map((entry) => {
-    const hit = found.get(key(entry))
-    return { entry, to: linkFor(entry), label: hit?.label ?? null, gloss: hit?.gloss ?? '' }
-  })
+  const described = await describeEntries(entries)
+  return entries.map((entry, i) => ({ entry, to: entryRoute(entry), label: described[i]?.label ?? null, gloss: described[i]?.gloss ?? '' }))
 }
 
 type State = { kind: 'loading' } | { kind: 'missing' } | { kind: 'error' } | { kind: 'ready'; list: DeviceList; rows: Row[] }
@@ -258,7 +233,7 @@ export function ListPage() {
       {message && <p role="alert">{message}</p>}
       <ul>
         {rows.map((r) => (
-          <li key={key(r.entry)}>
+          <li key={entryKey(r.entry)}>
             {r.label === null ? (
               <span>{strings.entryUnavailable}</span>
             ) : (

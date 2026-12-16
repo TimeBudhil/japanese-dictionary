@@ -249,6 +249,16 @@ export async function getWordsByIds(ids: number[], signal?: AbortSignal): Promis
   return ids.length === 0 ? [] : getBatch('/api/v1/vocabulary', 'ids', ids.join(','), signal)
 }
 
+/** The most ids one batch read takes (D177). */
+export const BATCH_SIZE = 100
+
+/** `getWordsByIds` for any number of ids: chunks of at most 100, one call each, answers joined in order. */
+export async function getWordsInBatches(ids: number[], signal?: AbortSignal): Promise<VocabEntryDetail[]> {
+  const chunks: number[][] = []
+  for (let i = 0; i < ids.length; i += BATCH_SIZE) chunks.push(ids.slice(i, i + BATCH_SIZE))
+  return (await Promise.all(chunks.map((c) => getWordsByIds(c, signal)))).flat()
+}
+
 export async function getNamesByIds(ids: number[], signal?: AbortSignal): Promise<NameDetail[]> {
   return ids.length === 0 ? [] : getBatch('/api/v1/names', 'ids', ids.join(','), signal)
 }
