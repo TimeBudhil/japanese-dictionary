@@ -4,8 +4,9 @@ import { parseText, search, type ParsedWord, type SearchResponse } from '../api'
 import './Results.css'
 import { FuriganaToggle } from './Furigana'
 import { EntryRow, useResultFurigana } from './ResultRows'
-import { paramsFromUrl, searchUrl } from '../searchQuery'
+import { paramsFromUrl, searchUrl, type SearchType } from '../searchQuery'
 import { strings } from '../strings'
+import { typeOptions } from './SearchFilters'
 import { RubyText, fitToSurface } from './Furigana'
 
 const LOADING_DELAY_MS = 1000
@@ -28,6 +29,30 @@ function BreakdownRow({ words }: { words: ParsedWord[] }) {
           )}</li>
       })}
     </ul>
+  )
+}
+
+/** Multi-select type chips; they rebuild the URL, which the layout's type selector follows (R44.1, D199, D201). */
+function TypeChips({ onTypes }: { onTypes: (types: SearchType[]) => void }) {
+  const [urlParams] = useSearchParams()
+  const active = paramsFromUrl(urlParams).params.types
+  return (
+    <div className="type-chips" role="group" aria-label={strings.typesLegend}>
+      {typeOptions.map(({ value, label }) => {
+        const on = active.includes(value)
+        return (
+          <button
+            key={value}
+            className="btn"
+            type="button"
+            aria-pressed={on}
+            onClick={() => onTypes(on ? active.filter((t) => t !== value) : [...active, value])}
+          >
+            {label}
+          </button>
+        )
+      })}
+    </div>
   )
 }
 
@@ -86,8 +111,14 @@ export function SearchPage() {
     void navigate(searchUrl(lang ? { ...params, lang } : params, page))
   }
 
+  function setTypes(types: SearchType[]) {
+    const { params } = paramsFromUrl(urlParams)
+    void navigate(searchUrl({ ...params, types }, 0))
+  }
+
   return (
     <>
+      {current && 'response' in current && <TypeChips onTypes={setTypes} />}
       {row && <BreakdownRow words={row} />}
       <div role="status">{!current && slowKey === key ? strings.searching : ''}</div>
       {current && 'error' in current && <p role="alert">{strings.error}</p>}
