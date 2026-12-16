@@ -33,7 +33,7 @@ export function RadicalPicker({ onPick }: { onPick: (kanji: string) => void }) {
 
   return (
     <>
-      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <button className="btn-icon" type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         {strings.radicalPickerButton}
       </button>
       {open && (
@@ -43,7 +43,7 @@ export function RadicalPicker({ onPick }: { onPick: (kanji: string) => void }) {
             <div key={g.strokeCount} role="group" aria-label={strings.radicalGroupLabel(g.strokeCount)}>
               <span aria-hidden="true">{g.strokeCount}</span>
               {g.radicals.map((r) => (
-                <button
+                <button className="btn"
                   key={r.character}
                   type="button"
                   lang="ja"
@@ -60,7 +60,7 @@ export function RadicalPicker({ onPick }: { onPick: (kanji: string) => void }) {
               <ul aria-label={strings.radicalResultsLabel}>
                 {results.map((k) => (
                   <li key={k.character}>
-                    <button type="button" lang="ja" onClick={() => onPick(k.character)}>
+                    <button className="btn" type="button" lang="ja" onClick={() => onPick(k.character)}>
                       {k.character}
                     </button>
                   </li>

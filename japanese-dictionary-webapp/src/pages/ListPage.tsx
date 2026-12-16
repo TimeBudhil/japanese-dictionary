@@ -180,13 +180,13 @@ export function ListPage() {
           {nothingPicked && <p id="export-hint">{strings.exportNoFields}</p>}
           {noFront && <p id="anki-hint">{strings.exportNoFront}</p>}
           <p>
-            <button type="button" disabled={nothingPicked} aria-describedby={nothingPicked ? 'export-hint' : undefined} onClick={() => void onExport(list, 'csv', fields)}>
+            <button className="btn" type="button" disabled={nothingPicked} aria-describedby={nothingPicked ? 'export-hint' : undefined} onClick={() => void onExport(list, 'csv', fields)}>
               {strings.exportCsv}
             </button>{' '}
-            <button type="button" disabled={nothingPicked} aria-describedby={nothingPicked ? 'export-hint' : undefined} onClick={() => void onExport(list, 'tsv', fields)}>
+            <button className="btn" type="button" disabled={nothingPicked} aria-describedby={nothingPicked ? 'export-hint' : undefined} onClick={() => void onExport(list, 'tsv', fields)}>
               {strings.exportTsv}
             </button>{' '}
-            <button
+            <button className="btn"
               type="button"
               disabled={nothingPicked || noFront}
               aria-describedby={nothingPicked ? 'export-hint' : noFront ? 'anki-hint' : undefined}
@@ -198,7 +198,7 @@ export function ListPage() {
         </>
       )}
       <p>
-        <button type="button" onClick={() => picker.current?.click()}>
+        <button className="btn" type="button" onClick={() => picker.current?.click()}>
           {strings.importButton}
         </button>
         <input
@@ -218,7 +218,7 @@ export function ListPage() {
         <p>
           <progress aria-label={strings.importProgressLabel} value={progress.done} max={Math.max(progress.total, 1)} />{' '}
           <span role="status">{strings.importProgress(progress.done, progress.total)}</span>{' '}
-          <button type="button" onClick={() => matching.current?.abort()}>
+          <button className="btn" type="button" onClick={() => matching.current?.abort()}>
             {strings.cancel}
           </button>
         </p>
@@ -226,7 +226,7 @@ export function ListPage() {
       {arrived && (
         <p>
           <span role="status">{strings.importDone(arrived.imported, arrived.issues.length)}</span>{' '}
-          <button type="button" onClick={() => void dismissReport()}>
+          <button className="btn" type="button" onClick={() => void dismissReport()}>
             {strings.importReportDismiss}
           </button>
         </p>
@@ -259,18 +259,18 @@ export function ListPage() {
                 <span>{r.gloss}</span>
               </>
             )}{' '}
-            <button type="button" aria-label={strings.removeEntry(r.entry.id)} onClick={() => void onRemove(r.entry)}>
+            <button className="btn-text" type="button" aria-label={strings.removeEntry(r.entry.id)} onClick={() => void onRemove(r.entry)}>
               {strings.delete}
             </button>
           </li>
         ))}
       </ul>
       <nav>
-        <button type="button" disabled={pageNumber <= 0} onClick={() => go(pageNumber - 1)}>
+        <button className="btn" type="button" disabled={pageNumber <= 0} onClick={() => go(pageNumber - 1)}>
           {strings.previousPage}
         </button>{' '}
         <span>{strings.pageOf(pageNumber + 1, totalPages)}</span>{' '}
-        <button type="button" disabled={pageNumber + 1 >= totalPages} onClick={() => go(pageNumber + 1)}>
+        <button className="btn" type="button" disabled={pageNumber + 1 >= totalPages} onClick={() => go(pageNumber + 1)}>
           {strings.nextPage}
         </button>
       </nav>
