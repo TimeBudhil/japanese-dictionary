@@ -73,4 +73,7 @@ export const strings = {
   rubyOpen: '(',
   rubyClose: ')',
   readingSeparator: ' · ',
+  themeGroup: 'Appearance',
+  themeToggle: 'Dark',
+  paletteToggle: 'Palette',
 }

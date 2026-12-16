@@ -3,6 +3,7 @@ import { Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-
 import { paramsFromUrl, parseSearchInput, searchUrl, type Lang, type SearchType } from '../searchQuery'
 import { recordSearch } from '../searchHistory'
 import { strings } from '../strings'
+import { ThemeToggle } from '../ThemeToggle'
 import { DrawingPad } from './DrawingPad'
 import { RadicalPicker } from './RadicalPicker'
 import { SearchFilters } from './SearchFilters'
@@ -63,6 +64,7 @@ export function Layout() {
         />
       )}
       <Outlet />
+      <ThemeToggle />
     </main>
   )
 }
