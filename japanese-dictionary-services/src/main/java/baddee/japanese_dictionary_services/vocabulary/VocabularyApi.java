@@ -22,6 +22,14 @@ public interface VocabularyApi {
 	List<VocabEntryDetail> findAllByEntSeq(List<Long> entSeqs);
 
 	/**
+	 * The best exact match of each form, in one call (D172): a form maps to the {@code ent_seq} of the
+	 * top-ranked active entry whose kanji writing or reading equals it ({@link MatchTier#EXACT}, common
+	 * first, then by id). A form with no exact match is absent. Repeated forms count once; blank forms
+	 * are ignored.
+	 */
+	java.util.Map<String, Long> findExactEntSeqs(java.util.Collection<String> forms);
+
+	/**
 	 * Search candidates for {@code query}, each with its {@link MatchTier}, ordered best first
 	 * (see D36). A blank query returns an empty page. Any {@code Sort} on {@code pageable} is
 	 * ignored. Does not touch Postgres.
