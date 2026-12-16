@@ -6,10 +6,10 @@
 
 **Covers:** [R17.6: backup and restore]
 
-**Status:** `⬜` ready
+**Status:** `✅` verified (branch `phase/10-front-end-history-about-lists-import-export`)
 
-- [ ] R17.6's criterion holds: back up, clear site data, restore, and the lists are identical (order included).
-- [ ] The restore dialog shows the list count of the device and of the file.
-- [ ] Replace all leaves exactly the file's lists.
-- [ ] Merge keeps a clashing name as a copy marked " (restored)" and overwrites nothing.
-- [ ] A wrong-format or newer-version file is refused with a reason, and the lists are unchanged.
+- [x] R17.6's criterion holds: back up, clear site data, restore, and the lists are identical (order included).
+- [x] The restore dialog shows the list count of the device and of the file.
+- [x] Replace all leaves exactly the file's lists.
+- [x] Merge keeps a clashing name as a copy marked " (restored)" and overwrites nothing.
+- [x] A wrong-format or newer-version file is refused with a reason, and the lists are unchanged.
