@@ -1,31 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { search, type SearchHit, type SearchResponse } from '../api'
+import { search, type SearchResponse } from '../api'
+import './Results.css'
+import { FuriganaToggle } from './Furigana'
+import { NameRow, VocabRow } from './ResultRows'
 import { paramsFromUrl, searchUrl } from '../searchQuery'
 import { strings } from '../strings'
 
 const LOADING_DELAY_MS = 1000
-
-const groups: { type: SearchHit['type']; heading: string }[] = [
-  { type: 'vocabulary', heading: strings.groupVocabulary },
-  { type: 'kanji', heading: strings.groupKanji },
-  { type: 'names', heading: strings.groupNames },
-]
-
-function hitText(hit: SearchHit): { headword: string; reading: string; gloss: string; to: string } {
-  switch (hit.type) {
-    case 'vocabulary': {
-      const r = hit.result
-      return { headword: r.kanji[0] ?? r.readings[0], reading: r.kanji.length ? r.readings[0] : '', gloss: r.senses[0]?.glosses.join(strings.glossSeparator) ?? '', to: `/word/${r.entSeq}` }
-    }
-    case 'kanji':
-      return { headword: hit.result.character, reading: '', gloss: hit.result.meanings.join(strings.glossSeparator), to: `/kanji/${encodeURIComponent(hit.result.character)}` }
-    case 'names': {
-      const r = hit.result
-      return { headword: r.kanji[0] ?? r.readings[0], reading: r.kanji.length ? r.readings[0] : '', gloss: '', to: `/name/${r.entSeq}` }
-    }
-  }
-}
 
 type Outcome = { key: string; response: SearchResponse } | { key: string; error: true }
 
@@ -82,6 +64,7 @@ function Results({
 }) {
   const { pathname, search: urlSearch } = useLocation()
   const { content, page, input } = response
+  const [furigana, setFurigana] = useState(true)
   const asEnglish = input.englishAlternative ? (
     <button type="button" onClick={onSearchAsEnglish}>
       {strings.searchAsEnglish}
@@ -98,35 +81,51 @@ function Results({
       </section>
     )
   }
+  const vocab = content.filter((h) => h.type === 'vocabulary')
+  const names = content.filter((h) => h.type === 'names')
+  const kanji = content.filter((h) => h.type === 'kanji')
   return (
-    <section>
-      {asEnglish}
-      {groups.map(({ type, heading }) => {
-        const hits = content.filter((h) => h.type === type)
-        if (hits.length === 0) return null
-        return (
-          <div key={type}>
-            <h2>{heading}</h2>
-            <ul>
-              {hits.map((hit) => {
-                const { headword, reading, gloss, to } = hitText(hit)
-                const key = hit.type === 'kanji' ? hit.result.character : hit.result.entSeq
-                return (
-                  <li key={key}>
-                    <Link to={to} state={{ from: `${pathname}${urlSearch}` }} lang="ja">
-                      {headword}
-                    </Link>{' '}
-                    {reading && <span lang="ja">{reading}</span>}
-                    {reading && gloss && strings.readingSeparator}
-                    {gloss && <span>{gloss}</span>}
-                  </li>
-                )
-              })}
+    <section className="results">
+      <div className="results-main">
+        {asEnglish}
+        <FuriganaToggle shown={furigana} onToggle={() => setFurigana((v) => !v)} />
+        {vocab.length > 0 && (
+          <div>
+            <h2>{strings.groupVocabulary}</h2>
+            <ul className="entry-rows">
+              {vocab.map((hit, i) => (
+                <VocabRow key={hit.result.entSeq} entry={hit.result} furigana={furigana} index={i} />
+              ))}
             </ul>
           </div>
-        )
-      })}
-      <nav>
+        )}
+        {names.length > 0 && (
+          <div>
+            <h2>{strings.groupNames}</h2>
+            <ul className="entry-rows">
+              {names.map((hit) => (
+                <NameRow key={hit.result.entSeq} entry={hit.result} />
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+      {kanji.length > 0 && (
+        <aside className="results-kanji" aria-labelledby="kanji-heading">
+          <h2 id="kanji-heading">{strings.groupKanji}</h2>
+          <ul>
+            {kanji.map((hit) => (
+              <li key={hit.result.character}>
+                <Link to={`/kanji/${encodeURIComponent(hit.result.character)}`} state={{ from: `${pathname}${urlSearch}` }} lang="ja" className="side-kanji">
+                  {hit.result.character}
+                </Link>{' '}
+                <span>{hit.result.meanings.join(strings.glossSeparator)}</span>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+      <nav className="results-pages">
         <button type="button" disabled={page.number <= 0} onClick={() => onPage(page.number - 1)}>
           {strings.previousPage}
         </button>

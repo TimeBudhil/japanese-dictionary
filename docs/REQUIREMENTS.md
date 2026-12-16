@@ -269,13 +269,13 @@ _Front-end_
 | R21.2 | Kanji pages show the stroke order from the KanjiVG paths | The strokes draw in order | `✅` |
 | R21.3 | A drawing pad, opened from a button beside the search box, recognizes a drawn kanji in the browser with KanjiCanvas and lists candidates. Clicking one inserts it into the search box. No request is sent while drawing (was S3) (D114, D115) | Drawing 猫 lists 猫 among the first 10 candidates. Drawing makes no network request | `✅` |
 
-### R22: Search history on the device `🟡`
+### R22: Search history on the device `✅`
 
 _Front-end_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R22.1 | The newest searches are kept in browser storage, can be cleared, and can be turned off | No network request contains the history. "Clear" empties it | `🟡` |
+| R22.1 | The newest searches are kept in browser storage, can be cleared, and can be turned off | No network request contains the history. "Clear" empties it | `✅` |
 
 ### R23: Lists UI `⬜`
 
@@ -345,13 +345,13 @@ _Front-end_
 | R29.2 | Parse and store JMdict `<field>` (subject) and `<dial>` (dialect) tags on `Sense`, like misc, with order columns; re-import. | _None stated._ | `✅` |
 | R29.3 | Index each vocab sense's POS and misc codes on the `vocab` ES document, for the service's `tags=` filter; re-import. Built in the service's phase 03 task 05. | _None stated._ | `✅` |
 
-### R35: Sentence breakdown `⬜`
+### R35: Sentence breakdown `🟡`
 
 _Modules: `parsing` (endpoint) and front-end_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R35.1 | `POST /api/v1/parse` takes Japanese text in the request body and returns its words in order (R6.3, D118), each with its surface, dictionary form, reading and the vocab `ent_seq` when one matches (as R4.5). The app sets no length limit (D165) | 私は学生です returns 私 / は / 学生 / です, and 学生 carries an `ent_seq`. A 2,000-character text returns 200 | `⬜` |
+| R35.1 | `POST /api/v1/parse` takes Japanese text in the request body and returns its words in order (R6.3, D118), each with its surface, dictionary form, reading and the vocab `ent_seq` when one matches (as R4.5). The app sets no length limit (D165) | 私は学生です returns 私 / は / 学生 / です, and 学生 carries an `ent_seq`. A 2,000-character text returns 200 | `🟡` |
 | R35.2 | When the search input is Japanese and splits into more than one word, the results open with a breakdown row: each word with furigana, linked to its word page (D165) | Searching 私は学生です shows the row, and clicking 学生 opens its word page. Searching 食べる shows no row | `⬜` |
 
 ### R36: Premade list pages `🟡`
@@ -360,8 +360,8 @@ _Front-end_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R36.1 | A catalogue page lists every premade list (R8.1), grouped by kind (D166) | It shows JLPT N5 and jōyō grade 1, each linking to its list page | `🟡` |
-| R36.2 | A premade list page shows its entries paged, each linking to its detail page | Page 2 of `jlpt-n5` shows the next entries. Clicking one opens its word page | `🟡` |
+| R36.1 | A catalogue page lists every premade list (R8.1), grouped by kind (D166) | It shows JLPT N5 and jōyō grade 1, each linking to its list page | `✅` |
+| R36.2 | A premade list page shows its entries paged, each linking to its detail page | Page 2 of `jlpt-n5` shows the next entries. Clicking one opens its word page | `✅` |
 | R36.3 | "Copy to my lists" copies a premade list whole into a new device list (R17) | Copying `jlpt-n5` gives a device list with the same entries, in the same order | `⬜` |
 
 ### R37: Visual identity `🟡`
@@ -373,7 +373,7 @@ _Front-end · D164, [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md)_
 | R37.1 | The home page shows only the seal, one large centred search and the word of the day below it | At 1280 px the home page shows nothing else | `🟡` |
 | R37.2 | One search input moves between the home page and the top bar with the search glide, and is never remounted | Text typed on the home page is still in the top-bar input after searching, in the same DOM node | `🟡` |
 | R37.3 | Every page but home has the top bar: the seal (goes home), the compact search, and History, Lists, About, Dark and Palette links | Each link opens its page or toggle. The seal opens the home page | `🟡` |
-| R37.4 | Results show two-column rows (furigana headword, then numbered senses with part-of-speech labels) and a kanji side column; below 760 px they stack into one column | 食べる's row shows furigana and numbered senses. At 700 px wide there is one column | `🟡` |
+| R37.4 | Results show two-column rows (furigana headword, then numbered senses with part-of-speech labels) and a kanji side column; below 760 px they stack into one column | 食べる's row shows furigana and numbered senses. At 700 px wide there is one column | `✅` |
 | R37.5 | Word, kanji, name and sentence pages follow the layouts in VISUAL-IDENTITY.md | A word page has a 680 px reading column with a breadcrumb back to the results. A kanji page puts the character beside its label/value table | `🟡` |
 | R37.6 | Dark mode follows `prefers-color-scheme` until the learner picks; the choice is kept on the device (D167) | A system set to dark opens dark. Picking light survives a reload | `✅` |
 | R37.7 | Palette presets Crimson and Burgundy; the choice is kept on the device (D167) | Picking Burgundy recolours the seal, links and tags, and survives a reload | `✅` |

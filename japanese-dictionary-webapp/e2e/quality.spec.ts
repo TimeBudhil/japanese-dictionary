@@ -81,6 +81,22 @@ test.describe('N4.2: no horizontal scroll at 360 px', () => {
   })
 })
 
+// R37.4: two columns on a wide screen, one column at 700 px.
+for (const [width, columns] of [[1000, 2], [700, 1]] as const) {
+  test(`R37.4: results rows have ${columns} column(s) at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await mockApi(page)
+    await page.goto('/search?q=taberu')
+    await expect(page.getByRole('heading', { name: 'Vocabulary' })).toBeVisible()
+    const count = await page.locator('.entry-row').first().evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length)
+    expect(count).toBe(columns)
+    const side = await page.locator('.results-kanji').boundingBox()
+    const row = await page.locator('.entry-row').first().boundingBox()
+    if (columns === 1) expect(side!.y).toBeGreaterThan(row!.y)
+    else expect(side!.x).toBeGreaterThan(row!.x + row!.width - 1)
+  })
+}
+
 // DevTools "Slow 4G" (the stricter profile): 1.6 Mbit/s down, 750 kbit/s up, 150 ms RTT, plus 4x CPU slowdown.
 test('N4.3: search page is interactive in under 3 s on throttled slow 4G', async ({ page }) => {
   await mockApi(page)

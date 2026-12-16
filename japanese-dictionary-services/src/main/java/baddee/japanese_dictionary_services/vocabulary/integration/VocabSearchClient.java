@@ -81,18 +81,7 @@ public class VocabSearchClient {
 		// Page number and size only: a caller's Sort would be added after ours and break the order.
 		Pageable page = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize());
 
-		NativeQuery request = NativeQuery.builder()
-				.withQuery(withTags(text.isEmpty() ? null : candidateQuery(text), tags))
-				// Unique last key: equal-score hits (all exact, all prefix) keep one order across
-				// pages, so none repeat or go missing. unmappedType: no error on an empty index.
-				.withSort(
-						SortOptions.of(s -> s.score(sc -> sc.order(SortOrder.Desc))),
-						SortOptions.of(s -> s.field(f -> f.field(VocabDocument.COMMON).order(SortOrder.Desc))),
-						SortOptions.of(s -> s.field(f -> f.field(VocabDocument.ID_KEYWORD)
-								.order(SortOrder.Asc).unmappedType(FieldType.Keyword))))
-				.withPageable(page)
-				.withTrackTotalHits(true)
-				.build();
+		NativeQuery request = bestFirst(withTags(text.isEmpty() ? null : candidateQuery(text), tags), page);
 
 		SearchHits<VocabDocument> hits = operations.search(request, VocabDocument.class);
 		List<VocabCandidate> candidates = hits.getSearchHits().stream()
@@ -101,6 +90,44 @@ public class VocabSearchClient {
 						: toCandidate(hit))
 				.toList();
 		return new PageImpl<>(candidates, page, hits.getTotalHits());
+	}
+
+	/**
+	 * The best exact match of each form, from one multi-search round trip: the first hit of each
+	 * form's ranked candidates when its tier is {@code EXACT}. A form with no exact match is absent.
+	 */
+	public java.util.Map<String, Long> findExactEntSeqs(java.util.Collection<String> forms) {
+		List<String> distinct = forms.stream().filter(f -> f != null && !f.isBlank()).map(String::strip).distinct()
+				.toList();
+		if (distinct.isEmpty()) {
+			return java.util.Map.of();
+		}
+		List<NativeQuery> requests = distinct.stream()
+				.map(form -> bestFirst(withTags(candidateQuery(form), List.of()), PageRequest.of(0, 1)))
+				.toList();
+		List<SearchHits<VocabDocument>> results = operations.multiSearch(requests, VocabDocument.class);
+		java.util.Map<String, Long> found = new java.util.LinkedHashMap<>();
+		for (int i = 0; i < distinct.size(); i++) {
+			String form = distinct.get(i);
+			results.get(i).getSearchHits().stream().findFirst().map(VocabSearchClient::toCandidate)
+					.filter(c -> c.tier() == MatchTier.EXACT)
+					.ifPresent(c -> found.put(form, c.entSeq()));
+		}
+		return found;
+	}
+
+	/** Orders best first: score, then common, then id (unique, so pages are stable); unmappedType: no error on an empty index. */
+	private static NativeQuery bestFirst(Query query, Pageable page) {
+		return NativeQuery.builder()
+				.withQuery(query)
+				.withSort(
+						SortOptions.of(s -> s.score(sc -> sc.order(SortOrder.Desc))),
+						SortOptions.of(s -> s.field(f -> f.field(VocabDocument.COMMON).order(SortOrder.Desc))),
+						SortOptions.of(s -> s.field(f -> f.field(VocabDocument.ID_KEYWORD)
+								.order(SortOrder.Asc).unmappedType(FieldType.Keyword))))
+				.withPageable(page)
+				.withTrackTotalHits(true)
+				.build();
 	}
 
 	/**
