@@ -8,9 +8,9 @@
 
 **Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t08`)
 
-- [ ] R35.1's criterion holds: 私は学生です returns 私 / は / 学生 / です, and 学生 carries an entry id.
-- [ ] R35.1's criterion holds: a 2,000-character text returns 200, and a failure returns a problem detail.
-- [ ] The parsing module's security chain allows POST and Content-Type.
-- [ ] R35.2's criterion holds: searching 私は学生です shows the row, and clicking 学生 opens its word page.
-- [ ] R35.2's criterion holds: searching 食べる shows no row.
-- [ ] A slow or failed parse hides the row, and the results still appear.
+- [x] R35.1's criterion holds: 私は学生です returns 私 / は / 学生 / です, and 学生 carries an entry id.
+- [x] R35.1's criterion holds: a 2,000-character text returns 200, and a failure returns a problem detail.
+- [x] The parsing module's security chain allows POST and Content-Type.
+- [x] R35.2's criterion holds: searching 私は学生です shows the row, and clicking 学生 opens its word page.
+- [x] R35.2's criterion holds: searching 食べる shows no row.
+- [x] A slow or failed parse hides the row, and the results still appear.

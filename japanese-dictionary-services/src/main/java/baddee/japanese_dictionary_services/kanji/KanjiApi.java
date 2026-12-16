@@ -20,6 +20,12 @@ public interface KanjiApi {
 	Optional<KanjiDetail> findByCharacter(String character);
 
 	/**
+	 * The rows for these characters, retired and bare ones included (D76, D85), in the <b>same
+	 * order</b> as {@code characters}. Unknown characters are skipped; repeats appear once.
+	 */
+	List<KanjiDetail> findAllByCharacter(Collection<String> characters);
+
+	/**
 	 * The kanji that appear in {@code text}, in the order they first appear, each once.
 	 * Characters with no active kanji row (kana, Latin, bare rows, retired kanji) are skipped.
 	 */

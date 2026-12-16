@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { getSentence, type Sentence, type SentenceSegment } from '../api'
 import { strings } from '../strings'
 import { FuriganaToggle, RubyText, fitToSurface } from './Furigana'
+import { ReadingColumn } from './ReadingColumn'
 
 function Surface({ segment, shown }: { segment: SentenceSegment; shown: boolean }) {
   const furigana = segment.furigana ?? []
@@ -33,7 +34,7 @@ export function SentencePage() {
 
   const { sentence } = state
   return (
-    <article>
+    <ReadingColumn>
       <FuriganaToggle shown={furigana} onToggle={() => setFurigana((v) => !v)} />
       <p lang="ja">{sentence.japanese}</p>
       {sentence.english && <p>{sentence.english}</p>}
@@ -53,6 +54,6 @@ export function SentencePage() {
           </li>
         ))}
       </ul>
-    </article>
+    </ReadingColumn>
   )
 }

@@ -1,5 +1,7 @@
 package baddee.japanese_dictionary_services.names.controller;
 
+import java.util.List;
+
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -27,6 +29,9 @@ public class NamesController {
 	/** Longest accepted query (D79). */
 	static final int MAX_QUERY_LENGTH = 100;
 
+	/** Most ids one batch read takes (D177). */
+	static final int MAX_BATCH_IDS = 100;
+
 	private final NamesApi names;
 
 	public NamesController(NamesApi names) {
@@ -37,6 +42,12 @@ public class NamesController {
 	@GetMapping("/{entSeq}")
 	public NameDetail getName(@PathVariable long entSeq) {
 		return names.findByEntSeq(entSeq).orElseThrow(() -> new NameNotFoundException(entSeq));
+	}
+
+	/** Names by id, retired ones included, in the order asked; unknown ids are left out (D177, D76). */
+	@GetMapping(params = "ids")
+	public List<NameDetail> getNames(@RequestParam @Size(max = MAX_BATCH_IDS) List<Long> ids) {
+		return names.findAllByEntSeq(ids);
 	}
 
 	/**

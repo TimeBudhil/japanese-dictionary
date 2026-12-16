@@ -64,7 +64,7 @@ describe('theme before first paint (R37.6, D179)', () => {
 describe('Dark and Palette toggles', () => {
   function renderApp() {
     return render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/about']}>
         <App />
       </MemoryRouter>,
     )

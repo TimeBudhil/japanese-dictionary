@@ -1,14 +1,21 @@
 import '@testing-library/jest-dom/vitest'
+import 'fake-indexeddb/auto'
 import { expect, afterEach, beforeAll, afterAll } from 'vitest'
 import { cleanup } from '@testing-library/react'
 import * as axeMatchers from 'vitest-axe/matchers'
 import { server } from './server'
+import { closeListsDb } from '../lists/store'
 
 expect.extend(axeMatchers)
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterEach(() => {
+afterEach(async () => {
   cleanup()
+  await new Promise<void>((done) => {
+    closeListsDb()
+    const req = indexedDB.deleteDatabase('jd-lists')
+    req.onsuccess = req.onerror = req.onblocked = () => done()
+  })
   server.resetHandlers()
 })
 afterAll(() => server.close())

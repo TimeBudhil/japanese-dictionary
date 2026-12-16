@@ -1,4 +1,4 @@
-import type { ParsedWord, Sentence, VocabEntryDetail } from '../api'
+import type { KanjiDetail, NameDetail, ParsedWord, Sentence, SentenceSummary, VocabEntryDetail } from '../api'
 import type { SearchResponse } from '../api'
 
 const emptyInput = { typed: '', inputType: 'english', normalized: '', alternativesTried: [], englishAlternative: null, deinflected: [] }
@@ -127,3 +127,81 @@ export const parseWatashiWaGakusei: ParsedWord[] = [
 export const parseTaberu: ParsedWord[] = [
   { surface: '食べる', dictionaryForm: '食べる', reading: 'タベル', entSeq: 1358280, furigana: [{ text: '食', reading: 'た' }, { text: 'べる', reading: null }] },
 ]
+
+/** A retired word: the batch read returns it unchanged (D76). */
+export const retiredWord: VocabEntryDetail = {
+  entSeq: 1000030,
+  common: false,
+  kanji: ['廃語'],
+  readings: ['はいご'],
+  senses: [{ glosses: ['obsolete word'], partsOfSpeech: ['n'], miscTags: ['obs'] }],
+  furigana: [],
+}
+
+export const nekoKanji: KanjiDetail = {
+  character: '猫',
+  meanings: ['cat'],
+  onyomi: ['ビョウ'],
+  kunyomi: ['ねこ'],
+  strokePaths: [],
+}
+
+export const shokuKanji: KanjiDetail = {
+  character: '食',
+  meanings: ['eat', 'food'],
+  onyomi: ['ショク', 'ジキ'],
+  kunyomi: ['く.う', 'た.べる'],
+  strokePaths: [],
+}
+
+export const sakuraName: NameDetail = {
+  entSeq: 5002725,
+  kanji: [],
+  readings: ['さくら'],
+  nameTypes: ['female given name or forename'],
+  translations: ['Sakura'],
+}
+
+export const tanakaName: NameDetail = {
+  entSeq: 5543705,
+  kanji: ['田中'],
+  readings: ['たなか'],
+  nameTypes: ['family or surname', 'place name'],
+  translations: ['Tanaka'],
+}
+
+export const sentence193344: SentenceSummary = { id: 193344, japanese: 'もっと果物を食べるべきです。', english: 'You should eat more fruit.' }
+export const sentence170682Summary: SentenceSummary = { id: 170682, japanese: '最近の猫はネズミを食べない。', english: "Modern cats don't eat rats." }
+
+export const premadeCatalogue = [
+  { slug: 'common-words', title: 'Common words', kind: 'WORDS' },
+  { slug: 'pos-noun', title: 'Nouns', kind: 'WORDS' },
+  { slug: 'jlpt-n5', title: 'JLPT N5 words', kind: 'WORDS' },
+  { slug: 'jlpt-n4', title: 'JLPT N4 words', kind: 'WORDS' },
+  { slug: 'joyo-grade-1', title: 'Jōyō kanji, grade 1', kind: 'KANJI' },
+  { slug: 'old-jlpt-4', title: 'Old JLPT level 4 kanji', kind: 'KANJI' },
+]
+
+const listPage = (content: unknown[], number: number) => ({
+  content,
+  page: { size: 20, number, totalElements: 21, totalPages: 2 },
+})
+
+/** jlpt-n5 over two pages: 食べる then 飲む (D160 VocabCandidate shape). */
+export const jlptN5Pages = [
+  listPage([{ entSeq: 1358280, tier: 'EXACT', common: true }], 0),
+  listPage([{ entSeq: 1000030, tier: 'EXACT', common: true }], 1),
+]
+
+export const nomuWord: VocabEntryDetail = {
+  entSeq: 1000030,
+  common: true,
+  kanji: ['飲む'],
+  readings: ['のむ'],
+  senses: [{ glosses: ['to drink'], partsOfSpeech: ['v5m'], miscTags: [] }],
+}
+
+export const joyoGrade1Page = listPage(
+  [{ character: '一', onyomi: ['イチ'], kunyomi: ['ひと.つ'], meanings: ['one'], strokeCount: 1, grade: 1, joyo: true, frequency: 2 }],
+  0,
+)
