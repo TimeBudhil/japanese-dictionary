@@ -364,20 +364,20 @@ _Front-end_
 | R36.2 | A premade list page shows its entries paged, each linking to its detail page | Page 2 of `jlpt-n5` shows the next entries. Clicking one opens its word page | `✅` |
 | R36.3 | "Copy to my lists" copies a premade list whole into a new device list (R17) | Copying `jlpt-n5` gives a device list with the same entries, in the same order | `⬜` |
 
-### R37: Visual identity `🟡`
+### R37: Visual identity `✅`
 
 _Front-end · D164, [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md)_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R37.1 | The home page shows only the seal, one large centred search and the word of the day below it | At 1280 px the home page shows nothing else | `🟡` |
-| R37.2 | One search input moves between the home page and the top bar with the search glide, and is never remounted | Text typed on the home page is still in the top-bar input after searching, in the same DOM node | `🟡` |
-| R37.3 | Every page but home has the top bar: the seal (goes home), the compact search, and History, Lists, About, Dark and Palette links | Each link opens its page or toggle. The seal opens the home page | `🟡` |
+| R37.1 | The home page shows only the seal, one large centred search and the word of the day below it | At 1280 px the home page shows nothing else | `✅` |
+| R37.2 | One search input moves between the home page and the top bar with the search glide, and is never remounted | Text typed on the home page is still in the top-bar input after searching, in the same DOM node | `✅` |
+| R37.3 | Every page but home has the top bar: the seal (goes home), the compact search, and History, Lists, About, Dark and Palette links | Each link opens its page or toggle. The seal opens the home page | `✅` |
 | R37.4 | Results show two-column rows (furigana headword, then numbered senses with part-of-speech labels) and a kanji side column; below 760 px they stack into one column | 食べる's row shows furigana and numbered senses. At 700 px wide there is one column | `✅` |
 | R37.5 | Word, kanji, name and sentence pages follow the layouts in VISUAL-IDENTITY.md | A word page has a 680 px reading column with a breadcrumb back to the results. A kanji page puts the character beside its label/value table | `✅` |
 | R37.6 | Dark mode follows `prefers-color-scheme` until the learner picks; the choice is kept on the device (D167) | A system set to dark opens dark. Picking light survives a reload | `✅` |
 | R37.7 | Palette presets Crimson and Burgundy; the choice is kept on the device (D167) | Picking Burgundy recolours the seal, links and tags, and survives a reload | `✅` |
-| R37.8 | Motion moves only `transform` and `opacity` and is off under `prefers-reduced-motion`; an Enter that confirms an IME composition never searches | With reduced motion on, no animation runs. Enter during IME composition makes no request | `🟡` |
+| R37.8 | Motion moves only `transform` and `opacity` and is off under `prefers-reduced-motion`; an Enter that confirms an IME composition never searches | With reduced motion on, no animation runs. Enter during IME composition makes no request | `✅` |
 
 ## Stretch
 

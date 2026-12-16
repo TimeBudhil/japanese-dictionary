@@ -6,7 +6,7 @@
 
 **Covers:** R37.1, R37.2, R37.3, R37.8
 
-**Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t05`)
+**Status:** `✅` verified (branch `phase/10-front-end-history-about-lists-import-export`)
 
 - [x] R37.1's criterion holds: at 1280 px home shows only the seal, the search and the word of the day.
 - [x] R37.2's criterion holds: text typed on home is still in the top-bar input after searching, in the same DOM node.
