@@ -9,7 +9,7 @@ import { App } from '../App'
 import { API_BASE } from '../config'
 import { strings } from '../strings'
 import { DEFAULT_EXPORT_FIELDS } from '../lists/exportFields'
-import { exportRequests, server } from '../test/server'
+import { exportRequests, importRequests, server } from '../test/server'
 
 type Entry = { type: string; id: string }
 
@@ -204,5 +204,78 @@ describe('list page', () => {
       expect(exportRequests[0].entries).toHaveLength(1000)
       expect((await saved[0].blob.text()).split('\r\n')).toHaveLength(1002)
     })
+  })
+})
+
+describe('import file read and pre-checks (R19.1, R19.3, R23.3, D168, D171)', () => {
+  let requests: string[]
+
+  beforeEach(() => {
+    importRequests.length = 0
+    requests = []
+    server.events.on('request:start', ({ request }) => void requests.push(`${request.method} ${new URL(request.url).pathname}`))
+  })
+  afterEach(() => {
+    server.events.removeAllListeners()
+    vi.restoreAllMocks()
+  })
+
+  async function pick(file: File) {
+    await seed('a', mixed)
+    const user = userEvent.setup({ applyAccept: false })
+    const view = renderAt('/lists/a')
+    await screen.findAllByRole('listitem')
+    requests.length = 0
+    await user.upload(screen.getByLabelText(strings.importFileLabel), file)
+    return view
+  }
+
+  it('the Import button opens the file picker', async () => {
+    await seed('a', mixed)
+    const click = vi.spyOn(HTMLInputElement.prototype, 'click')
+    const user = userEvent.setup()
+    renderAt('/lists/a')
+    await screen.findAllByRole('listitem')
+    await user.click(screen.getByRole('button', { name: strings.importButton }))
+    expect(click.mock.contexts.some((el) => (el as HTMLInputElement).type === 'file')).toBe(true)
+  })
+
+  it('reads a CSV through the import endpoint and says how many rows it holds', async () => {
+    const { container } = await pick(new File(['食べる,to eat\n飲む,to drink\n'], 'words.csv', { type: 'text/csv' }))
+    expect(await screen.findByRole('status')).toHaveTextContent(strings.importRead(2))
+    expect(requests).toEqual(['POST /api/v1/lists/import'])
+    expect(importRequests).toEqual(['words.csv'])
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('a 60 MB file shows a reason and makes no API calls (R19.3)', async () => {
+    await pick(new File([new Uint8Array(60 * 1024 * 1024)], 'big.csv', { type: 'text/csv' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(strings.importTooBig)
+    expect(requests).toEqual([])
+  })
+
+  it('a file of the wrong format shows a reason and makes no API calls', async () => {
+    await pick(new File(['%PDF'], 'words.pdf', { type: 'application/pdf' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(strings.importWrongFormat)
+    expect(requests).toEqual([])
+  })
+
+  it('a file over 50,000 rows shows a reason and makes no lookup calls', async () => {
+    const rows = Array.from({ length: 50_001 }, (_, i) => ({ line: i + 1, cells: [`w${i}`] }))
+    server.use(http.post(`${API_BASE}/api/v1/lists/import`, () => HttpResponse.json({ header: [], rows })))
+    await pick(new File(['x'], 'many.csv', { type: 'text/csv' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(strings.importTooManyRows)
+    expect(requests).toEqual(['POST /api/v1/lists/import'])
+  })
+
+  it('a malformed file shows the services reason and makes no lookup calls', async () => {
+    server.use(
+      http.post(`${API_BASE}/api/v1/lists/import`, () =>
+        HttpResponse.json({ status: 400, title: 'Bad Request', detail: 'The file has a quoted cell that is never closed.' }, { status: 400 }),
+      ),
+    )
+    await pick(new File(['a,"b'], 'bad.csv', { type: 'text/csv' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('The file has a quoted cell that is never closed.')
+    expect(requests).toEqual(['POST /api/v1/lists/import'])
   })
 })

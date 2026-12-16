@@ -8,8 +8,8 @@
 
 **Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t21`)
 
-- [ ] The endpoint returns the rows of a CSV, a TSV and an Anki deck, and stores nothing.
-- [ ] A malformed file returns a 400 problem detail.
-- [ ] R19.3's criterion holds: a 60 MB file shows a reason and makes no API calls.
-- [ ] A file over 50,000 rows or of the wrong format shows a reason and makes no lookup calls.
-- [ ] An Import button on the list page opens the file picker.
+- [x] The endpoint returns the rows of a CSV, a TSV and an Anki deck, and stores nothing.
+- [x] A malformed file returns a 400 problem detail.
+- [x] R19.3's criterion holds: a 60 MB file shows a reason and makes no API calls.
+- [x] A file over 50,000 rows or of the wrong format shows a reason and makes no lookup calls.
+- [x] An Import button on the list page opens the file picker.
