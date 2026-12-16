@@ -4,7 +4,7 @@ import { KanjiPage } from './pages/KanjiPage'
 import { ListPage } from './pages/ListPage'
 import { ListsPage } from './pages/ListsPage'
 import { Layout } from './pages/Layout'
-import { Placeholder } from './pages/Placeholder'
+import { AboutPage } from './pages/AboutPage'
 import { NamePage } from './pages/NamePage'
 import { PremadeCatalogue } from './pages/PremadeCatalogue'
 import { PremadeListPage } from './pages/PremadeListPage'
@@ -29,7 +29,7 @@ export function App() {
         <Route path="name/:id" element={<NamePage />} />
         <Route path="lists" element={<ListsPage />} />
         <Route path="lists/:id" element={<ListPage />} />
-        <Route path="about" element={<Placeholder heading={strings.aboutHeading} />} />
+        <Route path="about" element={<AboutPage />} />
         <Route path="*" element={<p>{strings.notFound}</p>} />
       </Route>
     </Routes>

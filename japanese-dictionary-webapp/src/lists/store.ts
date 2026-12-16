@@ -116,6 +116,26 @@ export async function removeEntry(listId: string, entry: ListEntry): Promise<voi
   await tx.done
 }
 
+/** Swaps every list for the given ones in one transaction (restore, Replace all; D178). */
+export async function replaceAllLists(lists: DeviceList[]): Promise<void> {
+  const tx = (await db()).transaction('lists', 'readwrite')
+  await tx.store.clear()
+  for (const l of lists) await tx.store.put(l)
+  await tx.done
+}
+
+/** Adds lists without touching any existing one (restore, Merge); refused whole past the cap (D168). */
+export async function addLists(lists: DeviceList[]): Promise<void> {
+  const tx = (await db()).transaction('lists', 'readwrite')
+  if ((await tx.store.count()) + lists.length > MAX_LISTS) {
+    tx.abort()
+    await tx.done.catch(() => undefined)
+    throw new ListLimitError()
+  }
+  for (const l of lists) await tx.store.add(l)
+  await tx.done
+}
+
 /** Test hook: drop the cached connection so a deleted database is reopened. */
 export function closeListsDb(): void {
   void dbPromise?.then((d) => d.close())
