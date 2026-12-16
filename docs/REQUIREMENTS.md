@@ -226,7 +226,7 @@ _Front-end · moved from the user service_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R18.1 | Export a list as an Anki deck (`.apkg`), built by the services' `lists` module from the list's ids and chosen fields, storing nothing (D171). For each entry type, the learner picks which fields go on the front and the back. The choice is remembered on the device | A mixed list imports into Anki desktop with one note per entry, carrying exactly the chosen fields | `⬜` |
+| R18.1 | Export a list as an Anki deck (`.apkg`), built by the services' `lists` module from the list's ids and chosen fields, storing nothing (D171). For each entry type, the learner picks which fields go on the front and the back. The choice is remembered on the device | A mixed list imports into Anki desktop with one note per entry, carrying exactly the chosen fields | `🟡` |
 | R18.2 | Export a list as CSV or TSV (UTF-8 with a BOM, header row), built by the services' `lists` module the same way, with the same field picker (D171) | It opens in a spreadsheet with Japanese text intact and one column per chosen field | `🟡` |
 
 Fields offered per type:
@@ -464,7 +464,7 @@ _Retired 2026-11-23: N3.1, N3.2 and N3.4 moved into S22; N3.3 moved to the front
 | N4.1 | WCAG 2.1 AA | Search, results and lists work keyboard-only. Contrast is ≥ 4.5:1. Japanese text has `lang="ja"`. No axe violations at AA | `✅` |
 | N4.2 | Works on the latest two versions of Chrome, Firefox, Safari and Edge, from 360 px wide | A manual check at 360 px shows no horizontal scroll | `✅` |
 | N4.3 | Fast first load | The search page is interactive in < 3 s on a throttled 4G profile | `✅` |
-| N4.4 | Exporting is quick (was N3.3) | A 1,000-entry list exports in < 10 s, from the click to the downloaded file | `⬜` |
+| N4.4 | Exporting is quick (was N3.3) | A 1,000-entry list exports in < 10 s, from the click to the downloaded file | `🟡` |
 | N4.5 | The UI is English only, with every string in one place | No UI string literal outside the strings file (lint rule) | `✅` |
 | N4.6 | Colour, type, spacing and motion values live only in one token file, so they can be tuned after implementation without touching components (D167) | No colour hex, font family or duration outside the token file (lint rule, like N4.5) | `✅` |
 
