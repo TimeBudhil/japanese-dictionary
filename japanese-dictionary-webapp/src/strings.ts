@@ -191,25 +191,25 @@ export const strings = {
     {
       name: 'JMdict',
       use: 'Words, senses and glosses',
-      licence: 'EDRDG licence',
+      licence: 'EDRDG licence (CC BY-SA 4.0)',
       href: 'https://www.edrdg.org/edrdg/licence.html',
     },
     {
       name: 'JMnedict',
       use: 'Names',
-      licence: 'EDRDG licence',
+      licence: 'EDRDG licence (CC BY-SA 4.0)',
       href: 'https://www.edrdg.org/edrdg/licence.html',
     },
     {
       name: 'KanjiDic2',
       use: 'Kanji readings, meanings and grades',
-      licence: 'EDRDG licence',
+      licence: 'EDRDG licence (CC BY-SA 4.0)',
       href: 'https://www.edrdg.org/edrdg/licence.html',
     },
     {
       name: 'RADKFILE',
       use: 'Kanji by radical',
-      licence: 'EDRDG licence',
+      licence: 'EDRDG licence (CC BY-SA 4.0)',
       href: 'https://www.edrdg.org/edrdg/licence.html',
     },
     {
@@ -241,8 +241,9 @@ export const strings = {
       use: 'Handwriting recognition',
       licence: 'MIT',
       href: 'https://opensource.org/licenses/MIT',
+      note: 'Its recognition patterns derive from KanjiVG (CC BY-SA 3.0).',
     },
   ],
   aboutContactLabel: 'Contact',
-  aboutContactValue: '[contact information to be added]',
+  aboutContactValue: 'https://budhilthijm.com',
 }
