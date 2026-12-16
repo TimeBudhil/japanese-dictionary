@@ -147,6 +147,12 @@ export const strings = {
   navAbout: 'About',
   searchOptions: 'Search options',
   aboutHeading: 'About',
+  addToList: 'Add to list',
+  pickList: 'Choose a list',
+  addToThisList: 'Add to this list',
+  createAndAdd: 'Create list and add',
+  closePicker: 'Close',
+  addedToList: (name: string) => `Added to ${name}.`,
   aboutIntro: 'This dictionary is built from open data. Every source below is credited with its licence.',
   aboutSourcesLabel: 'Data sources',
   aboutSources: [

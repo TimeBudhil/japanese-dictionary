@@ -60,7 +60,7 @@ function KanjiContent({ char }: { char: string }) {
   if (!kanji) return <p role="status">{strings.loading}</p>
 
   return (
-    <ReadingColumn>
+    <ReadingColumn entry={{ type: 'kanji', id: kanji.character }}>
       <div className="kanji-head">
         <div className="kanji-column">
           <h2 lang="ja">{kanji.character}</h2>

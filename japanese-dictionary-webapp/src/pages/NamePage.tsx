@@ -43,7 +43,7 @@ export function NamePage() {
 
   const heading = name.kanji[0] ?? name.readings[0] ?? ''
   return (
-    <ReadingColumn>
+    <ReadingColumn entry={{ type: 'name', id: String(name.entSeq) }}>
       <h2 lang="ja">{heading}</h2>
       {name.kanji.length > 0 && (
         <section>

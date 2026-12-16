@@ -100,7 +100,7 @@ export function WordPage() {
   const { word } = state
   const headings = word.kanji.length > 0 ? word.kanji : word.readings
   return (
-    <ReadingColumn>
+    <ReadingColumn entry={{ type: 'vocabulary', id: String(word.entSeq) }}>
       <FuriganaToggle shown={furigana} onToggle={() => setFurigana((v) => !v)} />
       {headings.map((w) => (
         <h2 key={w} lang="ja">
