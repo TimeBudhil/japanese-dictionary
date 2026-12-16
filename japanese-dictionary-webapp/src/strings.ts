@@ -119,6 +119,7 @@ export const strings = {
   allLists: 'All my lists',
   removeEntry: (id: string) => `Remove ${id}`,
   premadeTitle: 'Premade lists',
+  browsePremade: 'Browse premade lists',
   premadeLoading: 'Loading lists…',
   premadeError: 'Could not load the premade lists.',
   premadeNotFound: 'List not found',
