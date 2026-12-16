@@ -32,10 +32,17 @@ const tokenRules = Object.values(tokenPatterns).flatMap((pattern) => [
 ]).concat([{ selector: 'Identifier[name=/^fontFamily$/]', message: tokenMessage }])
 
 // N4.6 for stylesheets: a px or rem size other than 0 and a 1px border belongs in src/tokens.css.
-// A line with @media is skipped, because a media query cannot read a custom property.
+// The query itself (the text from @media up to its brace) is skipped, because a media query cannot read a custom property;
+// a value inside the block body is checked.
 const sizeRule = {
-  selector: 'Literal[value=/(?:^|\\n)(?![^\\n]*@media)[^\\n]*?(?<![\\w.-])(?:\\d*\\.\\d*[1-9]\\d*|[2-9]\\d*(?:\\.\\d+)?|1\\d+(?:\\.\\d+)?)(?:px|rem)\\b/]',
+  selector: 'Literal[value=/(?:^|\\n|\\{)(?:(?!@media)[^\\n{])*?(?<![\\w.-])(?:\\d*\\.\\d*[1-9]\\d*|[2-9]\\d*(?:\\.\\d+)?|1\\d+(?:\\.\\d+)?)(?:px|rem)\\b/]',
   message: 'Spacing and size values belong in src/tokens.css (N4.6).',
+}
+
+// N4.6 for components: an inline style holds only touchAction and custom properties (--x).
+const inlineStyleRule = {
+  selector: "JSXAttribute[name.name='style'] ObjectExpression > Property:not([key.value=/^--/]):not([key.name='touchAction']):not([key.name=/^--/])",
+  message: 'Inline style values belong in a stylesheet and src/tokens.css (N4.6); only touchAction and custom properties stay inline.',
 }
 
 // Lets ESLint read a stylesheet: the whole file becomes one string literal the token rules can match.
@@ -64,7 +71,7 @@ export default tseslint.config(
   {
     files: ['src/**/*.tsx'],
     ignores: ['**/*.test.tsx'],
-    rules: { 'no-restricted-syntax': ['error', ...uiLiteralRules, ...tokenRules] },
+    rules: { 'no-restricted-syntax': ['error', ...uiLiteralRules, ...tokenRules, inlineStyleRule] },
   },
   {
     files: ['src/**/*.css'],

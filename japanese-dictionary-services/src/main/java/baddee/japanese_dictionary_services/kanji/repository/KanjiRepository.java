@@ -147,4 +147,23 @@ public interface KanjiRepository extends Repository<Kanji, String> {
 			from Radical r
 			order by r.strokeCount asc nulls last, r.character asc""")
 	List<RadicalCount> findAllRadicalCounts();
+
+	/** How many of {@code radicals} exist as radical rows. */
+	@Query("select count(r) from Radical r where r.character in :radicals")
+	long countExistingRadicals(@Param("radicals") Collection<String> radicals);
+
+	/**
+	 * The radicals contained by active kanji that contain all of {@code selected} (distinct,
+	 * size {@code selectedCount}), the selected ones included.
+	 */
+	@Query("""
+			select distinct r.character from Kanji k join k.radicals r
+			where k.retiredAt is null and k.codepoint is not null
+			  and k.character in (
+			    select k2.character from Kanji k2 join k2.radicals r2
+			    where r2.character in :selected
+			    group by k2.character
+			    having count(r2) = :selectedCount)""")
+	List<String> findRadicalsCombinableWith(
+			@Param("selected") Collection<String> selected, @Param("selectedCount") long selectedCount);
 }

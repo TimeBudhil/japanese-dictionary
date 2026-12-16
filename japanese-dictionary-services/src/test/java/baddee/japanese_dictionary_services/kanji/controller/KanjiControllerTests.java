@@ -41,6 +41,7 @@ import baddee.japanese_dictionary_services.kanji.KanjiDetail;
 import baddee.japanese_dictionary_services.kanji.KanjiFilters;
 import baddee.japanese_dictionary_services.kanji.KanjiSummary;
 import baddee.japanese_dictionary_services.kanji.RadicalGroup;
+import baddee.japanese_dictionary_services.kanji.UnknownRadicalException;
 import baddee.japanese_dictionary_services.kanji.integration.KanjiSecurityConfig;
 
 /**
@@ -284,9 +285,9 @@ class KanjiControllerTests {
 
 		@Test
 		void returnsGroupsByStrokeCount() throws Exception {
-			given(kanji.findRadicalGroups()).willReturn(List.of(
-					new RadicalGroup(1, List.of(new RadicalGroup.Radical("一", 990), new RadicalGroup.Radical("｜", 646))),
-					new RadicalGroup(3, List.of(new RadicalGroup.Radical("犯", 57)))));
+			given(kanji.findRadicalGroups(List.of())).willReturn(List.of(
+					new RadicalGroup(1, List.of(new RadicalGroup.Radical("一", 990, true), new RadicalGroup.Radical("｜", 646, true))),
+					new RadicalGroup(3, List.of(new RadicalGroup.Radical("犯", 57, false)))));
 
 			mvc.perform(get(RADICALS))
 				.andExpect(status().isOk())
@@ -294,7 +295,35 @@ class KanjiControllerTests {
 				.andExpect(jsonPath("$[0].strokeCount", is(1)))
 				.andExpect(jsonPath("$[0].radicals[0].character", is("一")))
 				.andExpect(jsonPath("$[0].radicals[0].kanjiCount", is(990)))
-				.andExpect(jsonPath("$[1].radicals[0].character", is("犯")));
+				.andExpect(jsonPath("$[1].radicals[0].character", is("犯")))
+				.andExpect(jsonPath("$[0].radicals[0].available", is(true)))
+				.andExpect(jsonPath("$[1].radicals[0].available", is(false)));
+		}
+
+		@Test
+		void passesSelectedRadicalsToTheApi() throws Exception {
+			given(kanji.findRadicalGroups(List.of("化", "木"))).willReturn(List.of(
+					new RadicalGroup(1, List.of(new RadicalGroup.Radical("一", 990, true)))));
+
+			mvc.perform(get(RADICALS).param("selected", "化").param("selected", " 木 "))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[0].radicals[0].available", is(true)));
+			mvc.perform(get(RADICALS).param("selected", "化,木")).andExpect(status().isOk());
+		}
+
+		@Test
+		void unknownSelectedRadicalIsA400ProblemDetail() throws Exception {
+			given(kanji.findRadicalGroups(List.of("x"))).willThrow(new UnknownRadicalException("x"));
+
+			mvc.perform(get(RADICALS).param("selected", "x"))
+				.andExpect(status().isBadRequest())
+				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+				.andExpect(jsonPath("$.status", is(400)));
+		}
+
+		@Test
+		void blankSelectedRadicalIsA400() throws Exception {
+			mvc.perform(get(RADICALS).param("selected", " ")).andExpect(status().isBadRequest());
 		}
 	}
 
@@ -309,7 +338,7 @@ class KanjiControllerTests {
 		@Test
 		void corsWorksOnBothPathTrees() throws Exception {
 			given(kanji.findByCharacter("日")).willReturn(Optional.of(HI));
-			given(kanji.findRadicalGroups()).willReturn(List.of());
+			given(kanji.findRadicalGroups(List.of())).willReturn(List.of());
 
 			mvc.perform(get(KANJI + "/日").header("X-Request-Id", "abc-123").header(HttpHeaders.ORIGIN, ALLOWED_ORIGIN))
 				.andExpect(status().isOk())

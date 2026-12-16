@@ -1,8 +1,9 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { axe } from 'vitest-axe'
 import { App } from '../App'
+import { API_BASE } from '../config'
 import { strings } from '../strings'
 import { nekoStrokePaths } from '../test/nekoStrokes'
 import { searchRequests, server } from '../test/server'
@@ -45,11 +46,19 @@ describe('drawing pad (R21.3)', () => {
     const searchesBefore = searchRequests.length
     await user.click(candidate)
     await waitFor(() => expect(screen.getByLabelText(strings.searchLabel)).toHaveValue('猫'))
-    // Let any search the click might have started reach the server and render before asserting there is none.
-    await act(() => new Promise((resolve) => setTimeout(resolve, 150)))
+    // A request sent after the click reaches the mocked API after any search the click started, so once it
+    // has answered, a search that was going to go out has been recorded: no sleep needed (R42.3).
+    await fetch(`${API_BASE}/api/v1/vocabulary/1358280`)
     expect(searchRequests).toHaveLength(searchesBefore)
     expect(screen.queryByRole('heading', { name: strings.groupVocabulary })).not.toBeInTheDocument()
   }, 60000)
+
+  it('keeps its border in the stylesheet: the canvas carries only touchAction inline (R42.1)', async () => {
+    const { canvas } = await openPad()
+    expect(canvas.style.border).toBe('')
+    expect(canvas.style.touchAction).toBe('none')
+    expect(canvas.style.length).toBe(1)
+  })
 
   it('opens and closes by keyboard, and has no axe violations', async () => {
     const { user } = await openPad()
