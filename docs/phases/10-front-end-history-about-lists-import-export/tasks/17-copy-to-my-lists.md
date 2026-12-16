@@ -6,7 +6,7 @@
 
 **Covers:** R36.3, [R17.5: the cap applies to a copy]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t17`)
 
 - [ ] R36.3's criterion holds: copying jlpt-n5 gives a device list with the same entries, in the same order.
 - [ ] Progress is shown during a large copy.
