@@ -61,6 +61,24 @@ export async function createList(name: string): Promise<DeviceList> {
   return list
 }
 
+/** Makes a list holding the entries in order, each once, in one write; over a cap nothing is written (R36.3, R17.5). */
+export async function createListWithEntries(name: string, entries: ListEntry[]): Promise<DeviceList> {
+  const seen = new Set<string>()
+  const unique = entries.filter((e) => {
+    const key = `${e.type}\u0000${e.id}`
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+  if (unique.length > MAX_ENTRIES) throw new EntryLimitError()
+  const tx = (await db()).transaction('lists', 'readwrite')
+  if ((await tx.store.count()) >= MAX_LISTS) throw new ListLimitError()
+  const list: DeviceList = { id: crypto.randomUUID(), name, entries: unique, createdAt: Date.now() }
+  await tx.store.put(list)
+  await tx.done
+  return list
+}
+
 /** Renames in one transaction so the entries are read and written back untouched. */
 export async function renameList(id: string, name: string): Promise<void> {
   const tx = (await db()).transaction('lists', 'readwrite')

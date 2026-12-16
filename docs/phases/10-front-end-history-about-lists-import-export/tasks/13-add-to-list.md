@@ -6,10 +6,10 @@
 
 **Covers:** R23.2, [R17.2: add from detail pages]
 
-**Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t13`)
+**Status:** `✅` verified (branch `phase/10-front-end-history-about-lists-import-export`)
 
-- [ ] R23.2's criterion holds: Add to list on a word page saves the entry to the picked list.
-- [ ] The same works on a kanji page and on a name page.
-- [ ] The same works on a sentence page.
-- [ ] The picker can create a new list and save to it in one step.
-- [ ] A full list (50,000 entries) shows the limit message from the picker.
+- [x] R23.2's criterion holds: Add to list on a word page saves the entry to the picked list.
+- [x] The same works on a kanji page and on a name page.
+- [x] The same works on a sentence page.
+- [x] The picker can create a new list and save to it in one step.
+- [x] A full list (50,000 entries) shows the limit message from the picker.
