@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { createList, deleteList, getLists, ListLimitError, renameList, type DeviceList } from '../lists/store'
+import { BackupPanel } from './BackupPanel'
 import { strings } from '../strings'
 
 /** Device lists: create, rename, delete with confirmation (R17.1, R17.5). */
@@ -66,6 +67,7 @@ export function ListsPage() {
         <button type="submit">{strings.createList}</button>
       </form>
       {message && <p role="alert">{message}</p>}
+      <BackupPanel onChanged={() => void refresh()} />
       {lists && lists.length === 0 && <p>{strings.noLists}</p>}
       {lists && lists.length > 0 && (
         <ul>
