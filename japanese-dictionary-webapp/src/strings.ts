@@ -137,6 +137,7 @@ export const strings = {
   importCancelled: 'Import cancelled. No list was made.',
   importNothingMatched: 'No row matched an entry, so no list was made.',
   importReportHeading: 'Rows not imported',
+  importReportDismiss: 'Dismiss',
   importReportLine: (line: number) => `Line ${line}`,
   importReasonNone: 'Unmatched: no entry found',
   importReasonAmbiguous: 'Ambiguous: more than one entry matches',

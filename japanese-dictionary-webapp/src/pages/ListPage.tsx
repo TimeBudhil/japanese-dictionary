@@ -1,20 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ImportRefusedError, exportList, readImportFile } from '../api'
 import { describeEntries, entryKey, entryRoute } from '../lists/entries'
 import type { ExportFormat } from '../api'
 import { importFileProblem, MAX_IMPORT_ROWS } from '../lists/importCheck'
 import { matchRows, type RowIssue } from '../lists/importMatch'
 import { backFields, chosenFields, loadChoice, OFFERED_FIELDS, saveChoice, type FieldChoice, type Side } from '../lists/exportFields'
-import { createListWithEntries, EntryLimitError, getList, ListLimitError, removeEntry, type DeviceList, type ListEntry } from '../lists/store'
+import { createListWithEntries, dismissImportReport, EntryLimitError, getList, ListLimitError, removeEntry, type DeviceList, type ListEntry } from '../lists/store'
 import { strings } from '../strings'
-
-/** What a finished import leaves for the list it made: the rows task 23's report shows (R19.2, R23.3). */
-export interface ImportLocationState {
-  imported: number
-  issues: RowIssue[]
-}
 
 /** List pages show 50 entries a page (D177). */
 export const PAGE_SIZE = 50
@@ -38,7 +32,6 @@ export function ListPage() {
   const [importNote, setImportNote] = useState<{ role: 'status' | 'alert'; text: string } | null>(null)
   const picker = useRef<HTMLInputElement>(null)
   const navigate = useNavigate()
-  const arrived = (useLocation().state as ImportLocationState | null) ?? null
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
   const matching = useRef<AbortController | null>(null)
   const [choice, setChoice] = useState<FieldChoice>(loadChoice)
@@ -101,9 +94,8 @@ export function ListPage() {
         onProgress: (done, total) => setProgress({ done, total }),
       })
       if (entries.length === 0) return setImportNote({ role: 'status', text: strings.importNothingMatched })
-      const made = await createListWithEntries(file.name.replace(/\.[^.]*$/, ''), entries)
-      const state: ImportLocationState = { imported: made.entries.length, issues }
-      navigate(`/lists/${made.id}`, { state })
+      const made = await createListWithEntries(file.name.replace(/\.[^.]*$/, ''), entries, { imported: entries.length, issues })
+      navigate(`/lists/${made.id}`)
     } catch (err) {
       if (controller.signal.aborted) setImportNote({ role: 'status', text: strings.importCancelled })
       else if (err instanceof ListLimitError) setImportNote({ role: 'alert', text: strings.listLimitReached })
@@ -113,6 +105,11 @@ export function ListPage() {
       matching.current = null
       setProgress(null)
     }
+  }
+
+  async function dismissReport() {
+    await dismissImportReport(id)
+    await reload()
   }
 
   async function onRemove(entry: ListEntry) {
@@ -126,6 +123,7 @@ export function ListPage() {
   if (state.kind === 'error') return <p role="alert">{strings.error}</p>
 
   const { list, rows } = state
+  const arrived = list.importReport ?? null
   const totalPages = Math.max(1, Math.ceil(list.entries.length / PAGE_SIZE))
   const typesInList = Object.keys(OFFERED_FIELDS).filter((t) => list.entries.some((e) => e.type === t))
   const fields = chosenFields(choice, typesInList)
@@ -215,7 +213,14 @@ export function ListPage() {
           </button>
         </p>
       )}
-      {arrived && <p role="status">{strings.importDone(arrived.imported, arrived.issues.length)}</p>}
+      {arrived && (
+        <p>
+          <span role="status">{strings.importDone(arrived.imported, arrived.issues.length)}</span>{' '}
+          <button type="button" onClick={() => void dismissReport()}>
+            {strings.importReportDismiss}
+          </button>
+        </p>
+      )}
       {arrived && arrived.issues.length > 0 && (
         <section aria-labelledby="import-report-heading">
           <h3 id="import-report-heading">{strings.importReportHeading}</h3>
