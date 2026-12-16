@@ -19,6 +19,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+import java.io.IOException;
+import baddee.japanese_dictionary_services.lists.ImportedRows;
 
 import baddee.japanese_dictionary_services.lists.ExportRequest;
 import baddee.japanese_dictionary_services.lists.ListSummary;
@@ -69,5 +72,11 @@ public class ListsController {
 				.header(HttpHeaders.CONTENT_DISPOSITION,
 						ContentDisposition.attachment().filename("list." + request.format().extension()).build().toString())
 				.body(file);
+	}
+
+	/** The rows of an uploaded CSV, TSV or Anki deck, stored nowhere (R19.1, D171). A multipart POST with a {@code file} part. */
+	@PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public ImportedRows importFile(@RequestParam("file") MultipartFile file) throws IOException {
+		return lists.importFile(file.getOriginalFilename(), file.getBytes());
 	}
 }

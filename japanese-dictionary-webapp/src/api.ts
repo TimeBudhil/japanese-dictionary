@@ -311,3 +311,34 @@ export async function exportList(
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return res.blob()
 }
+
+/** One data row of an imported file: its line in the file and its cells (D171). */
+export interface ImportedRow {
+  line: number
+  cells: string[]
+}
+
+/** The rows the import endpoint reads from a file; `header` is empty when the file has no `type,id` header. */
+export interface ImportedRows {
+  header: string[]
+  rows: ImportedRow[]
+}
+
+/** A file the services refused, with their reason (a 400 problem detail). */
+export class ImportRefusedError extends Error {}
+
+/**
+ * Uploads a CSV, TSV or Anki deck to the stateless import endpoint and returns its rows (D171); the
+ * services keep nothing. A 400 throws {@link ImportRefusedError} carrying the services' reason.
+ */
+export async function readImportFile(file: File): Promise<ImportedRows> {
+  const body = new FormData()
+  body.append('file', file)
+  const res = await fetch(new URL('/api/v1/lists/import', API_BASE), { method: 'POST', body })
+  if (res.status === 400) {
+    const problem = (await res.json().catch(() => ({}))) as { detail?: string }
+    throw new ImportRefusedError(problem.detail ?? '')
+  }
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return (await res.json()) as ImportedRows
+}

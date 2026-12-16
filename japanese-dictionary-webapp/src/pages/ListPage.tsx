@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { exportList, getKanjiByChars, getNamesByIds, getSentencesByIds, getWordsByIds } from '../api'
+import { ImportRefusedError, exportList, readImportFile, getKanjiByChars, getNamesByIds, getSentencesByIds, getWordsByIds } from '../api'
 import type { ExportFormat } from '../api'
+import { importFileProblem, MAX_IMPORT_ROWS } from '../lists/importCheck'
 import { chosenFields, loadChoice, OFFERED_FIELDS, saveChoice, type FieldChoice, type Side } from '../lists/exportFields'
 import { addEntry, EntryLimitError, getList, removeEntry, type DeviceList, type ListEntry } from '../lists/store'
 import { strings } from '../strings'
@@ -53,6 +55,8 @@ export function ListPage() {
   const [message, setMessage] = useState<string | null>(null)
   const [type, setType] = useState('vocabulary')
   const [entryId, setEntryId] = useState('')
+  const [importNote, setImportNote] = useState<{ role: 'status' | 'alert'; text: string } | null>(null)
+  const picker = useRef<HTMLInputElement>(null)
   const [choice, setChoice] = useState<FieldChoice>(loadChoice)
 
   const load = useCallback(async (): Promise<State> => {
@@ -109,6 +113,20 @@ export function ListPage() {
       setMessage(null)
     } catch {
       setMessage(strings.exportFailed)
+    }
+  }
+
+  /** Pre-checks the file, then reads it into rows through the services; matching the rows is task 22 (D176). */
+  async function onImportFile(file: File) {
+    const problem = importFileProblem(file)
+    if (problem) return setImportNote({ role: 'alert', text: problem })
+    setImportNote(null)
+    try {
+      const { rows } = await readImportFile(file)
+      if (rows.length > MAX_IMPORT_ROWS) return setImportNote({ role: 'alert', text: strings.importTooManyRows })
+      setImportNote({ role: 'status', text: strings.importRead(rows.length) })
+    } catch (err) {
+      setImportNote({ role: 'alert', text: err instanceof ImportRefusedError && err.message ? err.message : strings.importFailed })
     }
   }
 
@@ -188,6 +206,24 @@ export function ListPage() {
           </p>
         </>
       )}
+      <p>
+        <button type="button" onClick={() => picker.current?.click()}>
+          {strings.importButton}
+        </button>
+        <input
+          ref={picker}
+          type="file"
+          hidden
+          aria-label={strings.importFileLabel}
+          accept=".csv,.tsv,.apkg"
+          onChange={(e) => {
+            const file = e.target.files?.[0]
+            e.target.value = ''
+            if (file) void onImportFile(file)
+          }}
+        />
+      </p>
+      {importNote && <p role={importNote.role}>{importNote.text}</p>}
       {message && <p role="alert">{message}</p>}
       <ul>
         {rows.map((r) => (

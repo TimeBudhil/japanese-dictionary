@@ -208,3 +208,12 @@ export const joyoGrade1Page = listPage(
 
 /** What `POST /api/v1/lists/export` returns for a CSV of the mixed list: a BOM, a header row, Japanese text (R18.2). */
 export const exportedCsv = '﻿type,id,word\r\nvocabulary,1358280,食べる\r\n'
+
+/** What the import endpoint returns for a small CSV (D171): the header split off, rows with file line numbers. */
+export const importedRows = {
+  header: [] as string[],
+  rows: [
+    { line: 1, cells: ['食べる', 'to eat'] },
+    { line: 2, cells: ['飲む', 'to drink'] },
+  ],
+}
