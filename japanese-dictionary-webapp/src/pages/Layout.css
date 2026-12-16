@@ -1,0 +1,151 @@
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.top {
+  display: flex;
+  font-size: var(--size-link);
+}
+
+.top form {
+  transform-origin: top left;
+}
+
+.top label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.top input[type='search'] {
+  font: inherit;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  outline-offset: var(--space-1);
+  padding: var(--space-2) 0;
+}
+
+.top input[type='search']:focus {
+  border-bottom-color: var(--accent);
+}
+
+.seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent);
+  color: var(--paper);
+  text-decoration: none;
+}
+
+.top.home {
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  margin-top: 27vh;
+}
+
+.home .seal {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-seal-home);
+  font-size: var(--size-result-headword);
+}
+
+.home input[type='search'] {
+  width: min(640px, 86vw);
+  font-size: var(--size-home-search);
+}
+
+.top.bar {
+  align-items: center;
+  gap: var(--space-6);
+  height: 56px;
+  padding: 0 var(--space-6);
+  border-bottom: 1px solid var(--rule);
+}
+
+.bar .seal {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-seal-bar);
+}
+
+.bar input[type='search'] {
+  width: 288px;
+  font-size: var(--size-bar-search);
+}
+
+.bar nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  margin-left: auto;
+}
+
+.bar nav a,
+.bar nav button {
+  font: inherit;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.bar nav [role='group'] {
+  display: flex;
+  gap: var(--space-5);
+}
+
+.options {
+  font-size: var(--size-quiet);
+  color: var(--quiet);
+}
+
+main {
+  margin: var(--space-6) auto;
+  max-width: 1040px;
+  padding: 0 var(--space-6);
+}
+
+.home + main {
+  max-width: 520px;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .home input[type='search'] {
+    font-size: var(--size-result-headword);
+  }
+  .top.bar {
+    flex-wrap: wrap;
+    height: auto;
+    padding: var(--space-3) var(--space-5);
+  }
+}
+
+/* Home shows only the seal, the search and the word of the day (R37.1): Enter searches, and the
+   search options appear in the bar after the first search. */
+.home button[type='submit'] {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.home .options {
+  display: none;
+}

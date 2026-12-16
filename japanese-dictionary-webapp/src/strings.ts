@@ -122,4 +122,13 @@ export const strings = {
   themeGroup: 'Appearance',
   themeToggle: 'Dark',
   paletteToggle: 'Palette',
+  sealGlyph: '辞',
+  homeLink: 'Dictionary home',
+  navLabel: 'Main',
+  navHistory: 'History',
+  navLists: 'Lists',
+  navAbout: 'About',
+  searchOptions: 'Search options',
+  aboutHeading: 'About',
+  placeholderSoon: 'This page is coming soon.',
 }
