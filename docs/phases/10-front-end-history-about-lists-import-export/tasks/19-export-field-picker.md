@@ -6,7 +6,7 @@
 
 **Covers:** R18.1, R18.2, [R17.3]
 
-**Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t19`)
+**Status:** `✅` verified (branch `phase/10-front-end-history-about-lists-import-export`)
 
 - [x] The picker shows the fields per entry type for a mixed list.
 - [x] The choice survives a reload.
