@@ -1,7 +1,9 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { paramsFromUrl, parseSearchInput, searchUrl, type Lang, type SearchType } from '../searchQuery'
+import { recordSearch } from '../searchHistory'
 import { strings } from '../strings'
+import { ThemeToggle } from '../ThemeToggle'
 import { DrawingPad } from './DrawingPad'
 import { RadicalPicker } from './RadicalPicker'
 import { SearchFilters } from './SearchFilters'
@@ -35,6 +37,7 @@ export function Layout() {
     e.preventDefault()
     const params = parseSearchInput(query, types, lang)
     if (!params.q && params.tags.length === 0) return
+    recordSearch(query)
     void navigate(searchUrl(params))
   }
 
@@ -61,6 +64,7 @@ export function Layout() {
         />
       )}
       <Outlet />
+      <ThemeToggle />
     </main>
   )
 }

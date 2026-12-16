@@ -48,6 +48,11 @@ public class VocabularyService implements VocabularyApi {
 	}
 
 	@Override
+	public java.util.Map<String, Long> findExactEntSeqs(java.util.Collection<String> forms) {
+		return searchClient.findExactEntSeqs(forms);
+	}
+
+	@Override
 	public Optional<List<FuriganaSegment>> findFurigana(String writing, String reading) {
 		return reader.findFurigana(writing, reading);
 	}

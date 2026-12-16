@@ -6,9 +6,9 @@
 
 **Covers:** R37.4
 
-**Status:** `⬜` ready
+**Status:** `✅` verified (branch `phase/10-front-end-history-about-lists-import-export`)
 
-- [ ] R37.4's criterion holds: 食べる's row shows furigana and numbered senses.
-- [ ] R37.4's criterion holds: at 700 px there is one column.
-- [ ] The kanji side column shows the kanji hits, and name and sentence hits keep their own rows.
-- [ ] The furigana toggle still works, and axe passes.
+- [x] R37.4's criterion holds: 食べる's row shows furigana and numbered senses.
+- [x] R37.4's criterion holds: at 700 px there is one column.
+- [x] The kanji side column shows the kanji hits, and name and sentence hits keep their own rows.
+- [x] The furigana toggle still works, and axe passes.
