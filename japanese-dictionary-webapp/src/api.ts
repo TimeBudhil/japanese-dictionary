@@ -307,21 +307,23 @@ export async function getPremadeList(slug: string, page: number, size?: number):
   return (await res.json()) as PremadePage
 }
 
-export type ExportFormat = 'csv' | 'tsv'
+export type ExportFormat = 'csv' | 'tsv' | 'apkg'
 
 /**
  * Asks the services to build a list's export file (D171): the entry ids and the fields to write per
- * entry type go in the body, the file comes back, and the services keep nothing (R17.3, R18.2).
+ * entry type go in the body, the file comes back, and the services keep nothing (R17.3, R18.2). For an
+ * Anki deck, `backFields` names which of the fields go on the back of the card (R18.1).
  */
 export async function exportList(
   entries: { type: string; id: string }[],
   format: ExportFormat,
   fields: Record<string, string[]>,
+  backFields?: Record<string, string[]>,
 ): Promise<Blob> {
   const res = await fetch(new URL('/api/v1/lists/export', API_BASE), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ format, entries, fields }),
+    body: JSON.stringify({ format, entries, fields, ...(backFields ? { backFields } : {}) }),
   })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return res.blob()

@@ -63,3 +63,10 @@ export function chosenFields(choice: FieldChoice, types: string[]): Record<strin
   }
   return out
 }
+
+/** The chosen fields per type that go on the back of an Anki card; the rest of `chosenFields` go on the front. */
+export function backFields(choice: FieldChoice, types: string[]): Record<string, string[]> {
+  const out: Record<string, string[]> = {}
+  for (const type of types) out[type] = (OFFERED_FIELDS[type] ?? []).filter((f) => choice[type]?.[f] === 'back')
+  return out
+}

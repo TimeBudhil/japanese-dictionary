@@ -241,6 +241,36 @@ describe('list page', () => {
       expect(saved[0].name).toBe('Study.tsv')
     })
 
+    it('an Anki export sends the front and back fields apart and is saved as .apkg (R18.1)', async () => {
+      await seed('a', mixed)
+      const user = userEvent.setup()
+      renderAt('/lists/a')
+      await screen.findAllByRole('listitem')
+      for (const f of ['furigana', 'readings', 'pos', 'common']) await pick(user, 'vocabulary', f, 'off')
+      await pick(user, 'vocabulary', 'word', 'front')
+      await pick(user, 'vocabulary', 'meanings', 'back')
+      await user.click(screen.getByRole('button', { name: strings.exportAnki }))
+      await waitFor(() => expect(saved).toHaveLength(1))
+      expect(exportRequests[0].format).toBe('apkg')
+      expect(exportRequests[0].entries).toEqual(mixed)
+      expect(exportRequests[0].fields.vocabulary).toEqual(['word', 'meanings'])
+      expect(exportRequests[0].backFields?.vocabulary).toEqual(['meanings'])
+      expect(exportRequests[0].fields.sentence).toEqual(['japanese', 'furigana', 'english'])
+      expect(exportRequests[0].backFields?.sentence).toEqual(['furigana', 'english'])
+      expect(saved[0].name).toBe('Study.apkg')
+    })
+
+    it('Anki export is disabled with a hint while an entry type has no front field, but CSV is not', async () => {
+      await seed('a', [{ type: 'sentence', id: '193344' }])
+      const user = userEvent.setup()
+      renderAt('/lists/a')
+      await screen.findAllByRole('listitem')
+      await pick(user, 'sentence', 'japanese', 'back')
+      expect(screen.getByRole('button', { name: strings.exportAnki })).toBeDisabled()
+      expect(screen.getByText(strings.exportNoFront)).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: strings.exportCsv })).toBeEnabled()
+    })
+
     it('a failed export shows an error and saves nothing', async () => {
       server.use(http.post(`${API_BASE}/api/v1/lists/export`, () => HttpResponse.json({ status: 400 }, { status: 400 })))
       await seed('a', mixed)
