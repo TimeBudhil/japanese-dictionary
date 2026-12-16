@@ -107,3 +107,36 @@ export const sentence170682: Sentence = {
     },
   ],
 }
+
+export const premadeCatalogue = [
+  { slug: 'common-words', title: 'Common words', kind: 'WORDS' },
+  { slug: 'pos-noun', title: 'Nouns', kind: 'WORDS' },
+  { slug: 'jlpt-n5', title: 'JLPT N5 words', kind: 'WORDS' },
+  { slug: 'jlpt-n4', title: 'JLPT N4 words', kind: 'WORDS' },
+  { slug: 'joyo-grade-1', title: 'Jōyō kanji, grade 1', kind: 'KANJI' },
+  { slug: 'old-jlpt-4', title: 'Old JLPT level 4 kanji', kind: 'KANJI' },
+]
+
+const listPage = (content: unknown[], number: number) => ({
+  content,
+  page: { size: 20, number, totalElements: 21, totalPages: 2 },
+})
+
+/** jlpt-n5 over two pages: 食べる then 飲む (D160 VocabCandidate shape). */
+export const jlptN5Pages = [
+  listPage([{ entSeq: 1358280, tier: 'EXACT', common: true }], 0),
+  listPage([{ entSeq: 1000030, tier: 'EXACT', common: true }], 1),
+]
+
+export const nomuWord: VocabEntryDetail = {
+  entSeq: 1000030,
+  common: true,
+  kanji: ['飲む'],
+  readings: ['のむ'],
+  senses: [{ glosses: ['to drink'], partsOfSpeech: ['v5m'], miscTags: [] }],
+}
+
+export const joyoGrade1Page = listPage(
+  [{ character: '一', onyomi: ['イチ'], kunyomi: ['ひと.つ'], meanings: ['one'], strokeCount: 1, grade: 1, joyo: true, frequency: 2 }],
+  0,
+)

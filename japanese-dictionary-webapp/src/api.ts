@@ -215,3 +215,33 @@ export async function getWordOfTheDay(): Promise<VocabCandidate> {
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return (await res.json()) as VocabCandidate
 }
+
+export type PremadeKind = 'WORDS' | 'KANJI'
+
+export interface PremadeSummary {
+  slug: string
+  title: string
+  kind: PremadeKind
+}
+
+/** The catalogue of premade lists (R8.1). */
+export async function getPremadeCatalogue(): Promise<PremadeSummary[]> {
+  const res = await fetch(new URL('/api/v1/lists', API_BASE))
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return (await res.json()) as PremadeSummary[]
+}
+
+export interface PremadePage {
+  content: (VocabCandidate | KanjiSummary)[]
+  page: { size: number; number: number; totalElements: number; totalPages: number }
+}
+
+/** One page of a premade list (D28); null when the slug is unknown (404). */
+export async function getPremadeList(slug: string, page: number): Promise<PremadePage | null> {
+  const url = new URL(`/api/v1/lists/${encodeURIComponent(slug)}`, API_BASE)
+  if (page > 0) url.searchParams.set('page', String(page))
+  const res = await fetch(url)
+  if (res.status === 404) return null
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return (await res.json()) as PremadePage
+}
