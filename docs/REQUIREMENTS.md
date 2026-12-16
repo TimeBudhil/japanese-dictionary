@@ -379,18 +379,18 @@ _Front-end · D164, [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md)_
 | R37.7 | Palette presets Crimson and Burgundy; the choice is kept on the device (D167) | Picking Burgundy recolours the seal, links and tags, and survives a reload | `✅` |
 | R37.8 | Motion moves only `transform` and `opacity`, except the kanji stroke-order drawing (R21.2), which may move `stroke-dashoffset`; all motion is off under `prefers-reduced-motion`; an Enter that confirms an IME composition never searches (D186) | With reduced motion on, no animation runs. No animation outside KanjiPage's stroke drawing moves anything but `transform` or `opacity`. Enter during IME composition makes no request | `✅` |
 
-### R38: Search tool popovers `⬜`
+### R38: Search tool popovers `🟡`
 
 _Front-end · D180, D181, D184, D185, D187_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R38.1 | Three tool icons sit at the right end of the search input, on home and in the top bar: drawing pad, radical picker and search options. Each opens its tool popover anchored below the input, overlaying the page without moving it; below 760 px the popover spans the width under the input (D180, D184) | At 1280 px and 360 px, opening each popover leaves every element beneath it in the same position, and the popover is fully on screen | `⬜` |
-| R38.2 | One tool popover is open at a time. A click outside it, Esc, or its icon again closes it, and focus returns to its icon (D180) | Opening the drawing pad while the radical picker is open closes the picker. A click on page text closes the popover. Esc returns focus to the drawing pad icon | `⬜` |
+| R38.2 | One tool popover is open at a time. A click outside it, Esc, or its icon again closes it, and focus returns to its icon (D180) | Opening the drawing pad while the radical picker is open closes the picker. A click on page text closes the popover. Esc returns focus to the drawing pad icon | `🟡` |
 | R38.3 | Picking a kanji in the radical picker or the drawing pad appends it to the search input and keeps the popover open; the drawing pad clears for the next kanji; no search runs until Enter (D185) | Picking 休 then 体 leaves 休体 in the input, the popover open, and no request to `/api/v1/search` | `⬜` |
-| R38.4 | The options popover holds the type selector and the Auto \| Japanese \| English toggle (R20.7); the `<details>` in the search form is gone (D181) | Picking Names in the options popover then pressing Enter sends `types=names`. The search form has no `<details>` | `⬜` |
+| R38.4 | The options popover holds the type selector and the Auto \| Japanese \| English toggle (R20.7); the `<details>` in the search form is gone (D181) | Picking Names in the options popover then pressing Enter sends `types=names`. The search form has no `<details>` | `🟡` |
 | R38.5 | Each tool icon is a button with an accessible name from `strings.ts` and `aria-expanded`; opening a popover moves focus into it; the radical picker stays the keyboard path (D115) | Keyboard only: open the radical picker, select 化 and 木, pick 休, press Esc. axe reports no violations with each popover open | `⬜` |
-| R38.6 | The tool icons are Phosphor SVGs (MIT) copied inline, and the about page credits Phosphor with its licence (D187, R25.1) | The about page lists Phosphor with a link to its MIT licence. No icon is fetched over the network | `⬜` |
+| R38.6 | The tool icons are Phosphor SVGs (MIT) copied inline, and the about page credits Phosphor with its licence (D187, R25.1) | The about page lists Phosphor with a link to its MIT licence. No icon is fetched over the network | `🟡` |
 
 ### R39: Radical picker matches `⬜`
 
@@ -420,7 +420,7 @@ _Front-end · D182, [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md)_
 | R41.1 | No button uses the browser's default look: action buttons (Undo, Clear, Export, Import, Copy to my lists and the like) use the prototype's bordered style (rule border, 3 px radius, accent on hover), text buttons look like links, and tool icons are quiet and turn accent on hover or when open (D182) | A component test over every page finds no `<button>` without one of the three styles. Hovering an action button turns its border and text accent | `✅` |
 | R41.2 | Colour tokens equal the focus prototype's, with paper `#fffafa` (D182) | Every colour in `tokens.css` equals VISUAL-IDENTITY's tokens for both themes | `✅` |
 | R41.3 | Tags (common, JLPT) and part-of-speech labels use `--tag`, as in the prototype (D182) | 食べる's result row shows its common tag and POS labels in `--tag` | `🟡` |
-| R41.4 | Tool popovers use `--popover`, a rule border, a 4 px radius, the prototype's shadow and the 200 ms popover motion (D182) | An open popover's computed background is `--popover` and it has the border, radius and shadow. With reduced motion on, it opens with no animation | `⬜` |
+| R41.4 | Tool popovers use `--popover`, a rule border, a 4 px radius, the prototype's shadow and the 200 ms popover motion (D182) | An open popover's computed background is `--popover` and it has the border, radius and shadow. With reduced motion on, it opens with no animation | `🟡` |
 | R41.5 | Kanji characters are in `--accent` wherever the prototype shows them: the results' kanji side column, the kanji page's character, and the kanji list on word and name pages (D182) | Each of those kanji renders in `--accent` in both palette presets | `🟡` |
 
 ### R42: Phase-10 leftovers `🟡`
@@ -519,7 +519,7 @@ _Retired 2026-11-23: N3.1, N3.2 and N3.4 moved into S22; N3.3 moved to the front
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | N4.1 | WCAG 2.1 AA | Search, results and lists work keyboard-only. Contrast is ≥ 4.5:1. Japanese text has `lang="ja"`. No axe violations at AA | `✅` |
-| N4.2 | Works on the latest two versions of Chrome, Firefox, Safari and Edge, from 360 px wide | A manual check at 360 px shows no horizontal scroll | `✅` |
+| N4.2 | Works on the latest two versions of Chrome, Firefox, Safari and Edge, from 360 px wide | A manual check at 360 px shows no horizontal scroll | `🟡` |
 | N4.3 | Fast first load | The search page is interactive in < 3 s on a throttled 4G profile | `✅` |
 | N4.4 | Exporting is quick (was N3.3) | A 1,000-entry list exports in < 10 s, from the click to the downloaded file | `✅` |
 | N4.5 | The UI is English only, with every string in one place | No UI string literal outside the strings file (lint rule) | `✅` |
