@@ -34,7 +34,7 @@ export function SentencePage() {
 
   const { sentence } = state
   return (
-    <ReadingColumn>
+    <ReadingColumn entry={{ type: 'sentence', id: String(sentence.id) }}>
       <FuriganaToggle shown={furigana} onToggle={() => setFurigana((v) => !v)} />
       <p lang="ja">{sentence.japanese}</p>
       {sentence.english && <p>{sentence.english}</p>}
