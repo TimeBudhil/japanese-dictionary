@@ -1,7 +1,7 @@
 import type { Lang, SearchType } from '../searchQuery'
 import { strings } from '../strings'
 
-const typeOptions: { value: SearchType; label: string }[] = [
+export const typeOptions: { value: SearchType; label: string }[] = [
   { value: 'vocabulary', label: strings.typeVocabulary },
   { value: 'kanji', label: strings.typeKanji },
   { value: 'names', label: strings.typeNames },

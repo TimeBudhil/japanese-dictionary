@@ -8,8 +8,8 @@
 
 **Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t12`)
 
-- [ ] R44.1's criterion holds: clicking Kanji sends `types=kanji`, the options popover shows Kanji selected, and reloading the URL shows the same view.
-- [ ] Clicking a second chip adds its type, and clicking an active chip removes it.
-- [ ] With no chip on, no `types=` is sent.
-- [ ] A search with no results shows the chips above the empty-state message.
-- [ ] Each chip has `aria-pressed`, and axe reports no violations.
+- [x] R44.1's criterion holds: clicking Kanji sends `types=kanji`, the options popover shows Kanji selected, and reloading the URL shows the same view.
+- [x] Clicking a second chip adds its type, and clicking an active chip removes it.
+- [x] With no chip on, no `types=` is sent.
+- [x] A search with no results shows the chips above the empty-state message.
+- [x] Each chip has `aria-pressed`, and axe reports no violations.
