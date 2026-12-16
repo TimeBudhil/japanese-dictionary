@@ -40,7 +40,7 @@ const byCharacter = (raw: string) => [...raw].filter((c) => c !== ',')
 export const searchRequests: URL[] = []
 
 export const handlers = [
-  batchHandler('/api/v1/vocabulary', 'ids', new Map([['1358280', taberuWord], ['1000030', retiredWord]]), byComma),
+  batchHandler('/api/v1/vocabulary', 'ids', new Map([['1358280', taberuWord], ['1000040', retiredWord]]), byComma),
   batchHandler('/api/v1/kanji', 'chars', new Map([['猫', nekoKanji], ['食', shokuKanji]]), byCharacter),
   batchHandler('/api/v1/names', 'ids', new Map([['5002725', sakuraName], ['5543705', tanakaName]]), byComma),
   batchHandler(
@@ -60,6 +60,7 @@ export const handlers = [
     return HttpResponse.json({ status: 404 }, { status: 404 })
   }),
   http.get(`${API_BASE}/api/v1/vocabulary/1000030`, () => HttpResponse.json(nomuWord)),
+  http.get(`${API_BASE}/api/v1/vocabulary/1000040`, () => HttpResponse.json(retiredWord)),
   http.get(`${API_BASE}/api/v1/vocabulary/1358280`, () => HttpResponse.json(taberuWord)),
   http.get(`${API_BASE}/api/v1/search`, ({ request }) => {
     searchRequests.push(new URL(request.url))

@@ -106,13 +106,13 @@ describe('list page', () => {
   })
 
   it('a retired entry still opens its detail (R17.4)', async () => {
-    await seed('a', [{ type: 'vocabulary', id: '1000030' }])
+    await seed('a', [{ type: 'vocabulary', id: '1000040' }])
     const user = userEvent.setup()
     renderAt('/lists/a')
     const link = await screen.findByRole('link', { name: /廃語/ })
     expect(screen.getByText('obsolete word')).toBeInTheDocument()
     await user.click(link)
-    expect(await screen.findByRole('heading', { name: /飲む/ })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /廃語/ })).toBeInTheDocument()
   })
 
   it('an unknown entry shows as unavailable and the rest of the page renders', async () => {

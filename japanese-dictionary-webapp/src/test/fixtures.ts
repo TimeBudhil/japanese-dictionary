@@ -110,7 +110,7 @@ export const sentence170682: Sentence = {
 
 /** A retired word: the batch read returns it unchanged (D76). */
 export const retiredWord: VocabEntryDetail = {
-  entSeq: 1000030,
+  entSeq: 1000040,
   common: false,
   kanji: ['廃語'],
   readings: ['はいご'],

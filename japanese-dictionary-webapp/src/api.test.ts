@@ -4,8 +4,8 @@ import { getKanjiByChars, getNamesByIds, getSentencesByIds, getWordsByIds } from
 /** The four batch id reads (D177) through the MSW handlers: order, retired entries, unknown ids, the 100 cap. */
 describe('batch id reads', () => {
   it('returns words in the requested order, retired ones too, and leaves out unknown ids', async () => {
-    const words = await getWordsByIds([1358280, 999999999, 1000030])
-    expect(words.map((w) => w.entSeq)).toEqual([1358280, 1000030])
+    const words = await getWordsByIds([1358280, 999999999, 1000040])
+    expect(words.map((w) => w.entSeq)).toEqual([1358280, 1000040])
     expect(words[1].kanji).toEqual(['廃語'])
   })
 
