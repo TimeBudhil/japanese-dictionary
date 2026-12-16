@@ -59,7 +59,7 @@ describe('word page', () => {
     )
     renderAt('/word/2')
     await screen.findByRole('heading', { level: 2 })
-    expect(screen.getAllByRole('link')).toHaveLength(1)
+    expect(screen.getAllByRole('link').filter((l) => l.getAttribute('href')?.startsWith('/kanji/'))).toHaveLength(1)
     expect(screen.getByRole('link', { name: '食' })).toHaveAttribute('href', kanjiHref('食'))
   })
 

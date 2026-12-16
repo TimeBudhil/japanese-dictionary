@@ -3,6 +3,7 @@ import './KanjiPage.css'
 import { Link, useParams } from 'react-router-dom'
 import { getKanji, getWordsUsingKanji, type KanjiDetail, type VocabEntryDetail } from '../api'
 import { strings } from '../strings'
+import { ReadingColumn } from './ReadingColumn'
 
 const STROKE_SECONDS = 0.6
 
@@ -59,21 +60,45 @@ function KanjiContent({ char }: { char: string }) {
   if (!kanji) return <p role="status">{strings.loading}</p>
 
   return (
-    <article>
-      <Link to="/">{strings.backToSearch}</Link>
-      <h2 lang="ja">{kanji.character}</h2>
-      <p>{kanji.meanings.join(', ')}</p>
-      <p>
-        {strings.onyomi} <span lang="ja">{kanji.onyomi.join('、')}</span>
-      </p>
-      <p>
-        {strings.kunyomi} <span lang="ja">{kanji.kunyomi.join('、')}</span>
-      </p>
-      {kanji.strokePaths.length > 0 ? (
-        <StrokeOrder paths={kanji.strokePaths} character={kanji.character} />
-      ) : (
-        <p>{strings.noStrokeData}</p>
-      )}
+    <ReadingColumn>
+      <div className="kanji-head">
+        <div className="kanji-column">
+          <h2 lang="ja">{kanji.character}</h2>
+          {kanji.strokePaths.length > 0 ? (
+            <StrokeOrder paths={kanji.strokePaths} character={kanji.character} />
+          ) : (
+            <p>{strings.noStrokeData}</p>
+          )}
+        </div>
+        <table className="kanji-table">
+          <tbody>
+            <tr>
+              <th scope="row">{strings.kanjiMeanings}</th>
+              <td>{kanji.meanings.join(strings.glossSeparator)}</td>
+            </tr>
+            <tr>
+              <th scope="row">{strings.kanjiOn}</th>
+              <td lang="ja">{kanji.onyomi.join('、')}</td>
+            </tr>
+            <tr>
+              <th scope="row">{strings.kanjiKun}</th>
+              <td lang="ja">{kanji.kunyomi.join('、')}</td>
+            </tr>
+            {kanji.strokeCount != null && (
+              <tr>
+                <th scope="row">{strings.kanjiStrokes}</th>
+                <td>{kanji.strokeCount}</td>
+              </tr>
+            )}
+            {kanji.grade != null && (
+              <tr>
+                <th scope="row">{strings.kanjiGrade}</th>
+                <td>{kanji.grade}</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
       <h3 id="kanji-words">{strings.commonWords}</h3>
       <ul aria-labelledby="kanji-words">
         {words.map((w) => (
@@ -85,6 +110,6 @@ function KanjiContent({ char }: { char: string }) {
           </li>
         ))}
       </ul>
-    </article>
+    </ReadingColumn>
   )
 }

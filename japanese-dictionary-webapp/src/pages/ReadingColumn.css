@@ -1,0 +1,75 @@
+.reading-column {
+  max-width: var(--reading-width);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5);
+  font-size: var(--size-reading-sense);
+}
+
+.reading-column nav {
+  font-size: var(--size-link);
+  margin-bottom: var(--space-5);
+}
+
+.reading-column h2 {
+  font-size: var(--size-headword);
+  font-weight: var(--weight-normal);
+  margin: 0 0 var(--space-4);
+}
+
+.reading-column h3 {
+  font-size: var(--size-label);
+  font-weight: var(--weight-label);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
+  color: var(--quiet);
+}
+
+.reading-column ul li > p {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--rule);
+  font-size: var(--size-sentence);
+}
+
+.kanji-head {
+  display: flex;
+  gap: var(--space-6);
+  align-items: flex-start;
+}
+
+.kanji-column {
+  flex: 0 0 var(--kanji-column);
+}
+
+.kanji-column h2 {
+  font-size: var(--size-kanji);
+  line-height: 1;
+  margin: 0;
+}
+
+.kanji-table {
+  border-collapse: collapse;
+  flex: 1;
+}
+
+.kanji-table th {
+  text-align: left;
+  font-weight: var(--weight-label);
+  color: var(--quiet);
+  font-size: var(--size-label);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
+  padding: var(--space-3) var(--space-5) var(--space-3) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.kanji-table td {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+@media (max-width: 760px) {
+  .kanji-head {
+    flex-direction: column;
+  }
+}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { search, type SearchHit, type SearchResponse } from '../api'
 import { paramsFromUrl, searchUrl } from '../searchQuery'
 import { strings } from '../strings'
@@ -80,6 +80,7 @@ function Results({
   onPage: (page: number) => void
   onSearchAsEnglish: () => void
 }) {
+  const { pathname, search: urlSearch } = useLocation()
   const { content, page, input } = response
   const asEnglish = input.englishAlternative ? (
     <button type="button" onClick={onSearchAsEnglish}>
@@ -112,7 +113,7 @@ function Results({
                 const key = hit.type === 'kanji' ? hit.result.character : hit.result.entSeq
                 return (
                   <li key={key}>
-                    <Link to={to} lang="ja">
+                    <Link to={to} state={{ from: `${pathname}${urlSearch}` }} lang="ja">
                       {headword}
                     </Link>{' '}
                     {reading && <span lang="ja">{reading}</span>}
