@@ -81,6 +81,23 @@ class ListsExportControllerTests {
 	}
 
 	@Test
+	void anApkgRequestReturnsADeckAttachmentAndPassesTheBackFieldsOn() throws Exception {
+		given(lists.export(any())).willReturn(new byte[] { 'P', 'K' });
+		mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content("""
+				{"format":"apkg","entries":[{"type":"vocabulary","id":"1358280"}],
+				 "fields":{"vocabulary":["word","meanings"]},"backFields":{"vocabulary":["meanings"]}}"""))
+				.andExpect(status().isOk())
+				.andExpect(header().string(HttpHeaders.CONTENT_TYPE, containsString("application/apkg")))
+				.andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, containsString("list.apkg")))
+				.andExpect(content().bytes(new byte[] { 'P', 'K' }));
+		org.mockito.ArgumentCaptor<baddee.japanese_dictionary_services.lists.ExportRequest> sent =
+				org.mockito.ArgumentCaptor.forClass(baddee.japanese_dictionary_services.lists.ExportRequest.class);
+		org.mockito.Mockito.verify(lists).export(sent.capture());
+		org.assertj.core.api.Assertions.assertThat(sent.getValue().backFields())
+				.containsEntry(baddee.japanese_dictionary_services.lists.EntryType.VOCABULARY, java.util.List.of("meanings"));
+	}
+
+	@Test
 	void anUnknownFormatOrEntryTypeIsAProblemDetail400() throws Exception {
 		mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(BODY.replace("\"csv\"", "\"xlsx\"")))
 				.andExpect(status().isBadRequest())

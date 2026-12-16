@@ -208,3 +208,54 @@ export const joyoGrade1Page = listPage(
 
 /** What `POST /api/v1/lists/export` returns for a CSV of the mixed list: a BOM, a header row, Japanese text (R18.2). */
 export const exportedCsv = '﻿type,id,word\r\nvocabulary,1358280,食べる\r\n'
+
+/** What the import endpoint returns for a small CSV (D171): the header split off, rows with file line numbers. */
+export const importedRows = {
+  header: [] as string[],
+  rows: [
+    { line: 1, cells: ['食べる', 'to eat'] },
+    { line: 2, cells: ['飲む', 'to drink'] },
+  ],
+}
+
+/** One of the 100 known words of the import fixture: 単語1 to 単語100, each with one entry (R19.1). */
+export function knownWord(n: number) {
+  return {
+    entSeq: 2_000_000 + n,
+    common: true,
+    kanji: [`単語${n}`],
+    readings: [`たんご${n}`],
+    senses: [{ glosses: [`word ${n}`], partsOfSpeech: ['n'], miscTags: [] }],
+  }
+}
+
+/** はし is ambiguous (two entries read it); はしる only starts with it, so an exact match must skip it (D176). */
+export const hashiBridge = { entSeq: 1_000_001, common: true, kanji: ['橋'], readings: ['はし'], senses: [{ glosses: ['bridge'], partsOfSpeech: ['n'], miscTags: [] }] }
+export const hashiChopsticks = { entSeq: 1_000_002, common: true, kanji: ['箸'], readings: ['はし'], senses: [{ glosses: ['chopsticks'], partsOfSpeech: ['n'], miscTags: [] }] }
+export const hashiru = { entSeq: 1_000_003, common: true, kanji: ['走る'], readings: ['はしる'], senses: [{ glosses: ['to run'], partsOfSpeech: ['v5r'], miscTags: [] }] }
+
+/** The rows of a file of the 100 known words, one word a line (R19.1). */
+export const hundredKnownRows = Array.from({ length: 100 }, (_, i) => ({ line: i + 1, cells: [`単語${i + 1}`] }))
+
+/** A file with matched, unmatched and ambiguous rows; lines count from 1 (R19.2). */
+export const messyRows = {
+  header: [] as string[],
+  rows: [
+    { line: 1, cells: ['単語1', 'one'] },
+    { line: 2, cells: ['存在しない'] },
+    { line: 3, cells: ['はし'] },
+    { line: 4, cells: ['猫'] },
+    { line: 5, cells: ['食べ'] },
+  ],
+}
+
+/** The rows of a file this app exported for the mixed list: a type,id header and the list's order (R18.2, R19.1). */
+export const exportedMixedRows = {
+  header: ['type', 'id', 'word'],
+  rows: [
+    { line: 2, cells: ['vocabulary', '1358280', '食べる'] },
+    { line: 3, cells: ['kanji', '猫', '猫'] },
+    { line: 4, cells: ['name', '5002725', 'さくら'] },
+    { line: 5, cells: ['sentence', '193344', 'x'] },
+  ],
+}

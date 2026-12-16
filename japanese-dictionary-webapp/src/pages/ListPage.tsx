@@ -1,10 +1,19 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { exportList, getKanjiByChars, getNamesByIds, getSentencesByIds, getWordsByIds } from '../api'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { ImportRefusedError, exportList, readImportFile, getKanjiByChars, getNamesByIds, getSentencesByIds, getWordsByIds } from '../api'
 import type { ExportFormat } from '../api'
-import { DEFAULT_EXPORT_FIELDS } from '../lists/exportFields'
-import { addEntry, EntryLimitError, getList, removeEntry, type DeviceList, type ListEntry } from '../lists/store'
+import { importFileProblem, MAX_IMPORT_ROWS } from '../lists/importCheck'
+import { matchRows, type RowIssue } from '../lists/importMatch'
+import { backFields, chosenFields, loadChoice, OFFERED_FIELDS, saveChoice, type FieldChoice, type Side } from '../lists/exportFields'
+import { addEntry, createListWithEntries, EntryLimitError, getList, ListLimitError, removeEntry, type DeviceList, type ListEntry } from '../lists/store'
 import { strings } from '../strings'
+
+/** What a finished import leaves for the list it made: the rows task 23's report shows (R19.2, R23.3). */
+export interface ImportLocationState {
+  imported: number
+  issues: RowIssue[]
+}
 
 /** List pages show 50 entries a page (D177). */
 export const PAGE_SIZE = 50
@@ -53,6 +62,13 @@ export function ListPage() {
   const [message, setMessage] = useState<string | null>(null)
   const [type, setType] = useState('vocabulary')
   const [entryId, setEntryId] = useState('')
+  const [importNote, setImportNote] = useState<{ role: 'status' | 'alert'; text: string } | null>(null)
+  const picker = useRef<HTMLInputElement>(null)
+  const navigate = useNavigate()
+  const arrived = (useLocation().state as ImportLocationState | null) ?? null
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
+  const matching = useRef<AbortController | null>(null)
+  const [choice, setChoice] = useState<FieldChoice>(loadChoice)
 
   const load = useCallback(async (): Promise<State> => {
     const list = await getList(id)
@@ -91,9 +107,15 @@ export function ListPage() {
     await reload()
   }
 
-  async function onExport(list: DeviceList, format: ExportFormat) {
+  function onSide(type: string, field: string, side: Side) {
+    const next = { ...choice, [type]: { ...choice[type], [field]: side } }
+    setChoice(next)
+    saveChoice(next)
+  }
+
+  async function onExport(list: DeviceList, format: ExportFormat, fields: Record<string, string[]>, back?: Record<string, string[]>) {
     try {
-      const file = await exportList(list.entries, format, DEFAULT_EXPORT_FIELDS)
+      const file = await exportList(list.entries, format, fields, back)
       const link = document.createElement('a')
       link.href = URL.createObjectURL(file)
       link.download = `${list.name}.${format}`
@@ -102,6 +124,36 @@ export function ListPage() {
       setMessage(null)
     } catch {
       setMessage(strings.exportFailed)
+    }
+  }
+
+  /** Pre-checks the file, reads it into rows through the services, matches the rows and makes a new list from them (D176). */
+  async function onImportFile(file: File) {
+    const problem = importFileProblem(file)
+    if (problem) return setImportNote({ role: 'alert', text: problem })
+    setImportNote(null)
+    const controller = new AbortController()
+    try {
+      const imported = await readImportFile(file)
+      if (imported.rows.length > MAX_IMPORT_ROWS) return setImportNote({ role: 'alert', text: strings.importTooManyRows })
+      matching.current = controller
+      setProgress({ done: 0, total: imported.rows.length })
+      const { entries, issues } = await matchRows(imported, {
+        signal: controller.signal,
+        onProgress: (done, total) => setProgress({ done, total }),
+      })
+      if (entries.length === 0) return setImportNote({ role: 'status', text: strings.importNothingMatched })
+      const made = await createListWithEntries(file.name.replace(/\.[^.]*$/, ''), entries)
+      const state: ImportLocationState = { imported: made.entries.length, issues }
+      navigate(`/lists/${made.id}`, { state })
+    } catch (err) {
+      if (controller.signal.aborted) setImportNote({ role: 'status', text: strings.importCancelled })
+      else if (err instanceof ListLimitError) setImportNote({ role: 'alert', text: strings.listLimitReached })
+      else if (err instanceof EntryLimitError) setImportNote({ role: 'alert', text: strings.entryLimitReached })
+      else setImportNote({ role: 'alert', text: err instanceof ImportRefusedError && err.message ? err.message : strings.importFailed })
+    } finally {
+      matching.current = null
+      setProgress(null)
     }
   }
 
@@ -117,6 +169,11 @@ export function ListPage() {
 
   const { list, rows } = state
   const totalPages = Math.max(1, Math.ceil(list.entries.length / PAGE_SIZE))
+  const typesInList = Object.keys(OFFERED_FIELDS).filter((t) => list.entries.some((e) => e.type === t))
+  const fields = chosenFields(choice, typesInList)
+  const nothingPicked = typesInList.every((t) => fields[t].length === 0)
+  const back = backFields(choice, typesInList)
+  const noFront = !nothingPicked && typesInList.some((t) => fields[t].length === back[t].length)
   const go = (n: number) => setParams(n > 0 ? { page: String(n) } : {})
   return (
     <section aria-labelledby="list-heading">
@@ -138,14 +195,96 @@ export function ListPage() {
         <input id="entry-id" value={entryId} onChange={(e) => setEntryId(e.target.value)} />
         <button type="submit">{strings.addEntry}</button>
       </form>
+      {list.entries.length === 0 ? (
+        <p>{strings.exportEmpty}</p>
+      ) : (
+        <>
+          <fieldset>
+            <legend>{strings.exportFieldsHeading}</legend>
+            {typesInList.map((t) => (
+              <fieldset key={t}>
+                <legend>{strings.exportFieldsFor(strings.entryTypes[t as keyof typeof strings.entryTypes])}</legend>
+                {OFFERED_FIELDS[t].map((f) => (
+                  <p key={f}>
+                    <label htmlFor={`field-${t}-${f}`}>{strings.exportFields[f]}</label>{' '}
+                    <select
+                      id={`field-${t}-${f}`}
+                      aria-label={strings.fieldSide(strings.entryTypes[t as keyof typeof strings.entryTypes], strings.exportFields[f])}
+                      value={choice[t][f]}
+                      onChange={(e) => onSide(t, f, e.target.value as Side)}
+                    >
+                      {(['front', 'back', 'off'] as Side[]).map((s) => (
+                        <option key={s} value={s}>
+                          {strings.sides[s]}
+                        </option>
+                      ))}
+                    </select>
+                  </p>
+                ))}
+              </fieldset>
+            ))}
+          </fieldset>
+          {nothingPicked && <p id="export-hint">{strings.exportNoFields}</p>}
+          {noFront && <p id="anki-hint">{strings.exportNoFront}</p>}
+          <p>
+            <button type="button" disabled={nothingPicked} aria-describedby={nothingPicked ? 'export-hint' : undefined} onClick={() => void onExport(list, 'csv', fields)}>
+              {strings.exportCsv}
+            </button>{' '}
+            <button type="button" disabled={nothingPicked} aria-describedby={nothingPicked ? 'export-hint' : undefined} onClick={() => void onExport(list, 'tsv', fields)}>
+              {strings.exportTsv}
+            </button>{' '}
+            <button
+              type="button"
+              disabled={nothingPicked || noFront}
+              aria-describedby={nothingPicked ? 'export-hint' : noFront ? 'anki-hint' : undefined}
+              onClick={() => void onExport(list, 'apkg', fields, back)}
+            >
+              {strings.exportAnki}
+            </button>
+          </p>
+        </>
+      )}
       <p>
-        <button type="button" onClick={() => void onExport(list, 'csv')}>
-          {strings.exportCsv}
-        </button>{' '}
-        <button type="button" onClick={() => void onExport(list, 'tsv')}>
-          {strings.exportTsv}
+        <button type="button" onClick={() => picker.current?.click()}>
+          {strings.importButton}
         </button>
+        <input
+          ref={picker}
+          type="file"
+          hidden
+          aria-label={strings.importFileLabel}
+          accept=".csv,.tsv,.apkg"
+          onChange={(e) => {
+            const file = e.target.files?.[0]
+            e.target.value = ''
+            if (file) void onImportFile(file)
+          }}
+        />
       </p>
+      {progress && (
+        <p>
+          <progress aria-label={strings.importProgressLabel} value={progress.done} max={Math.max(progress.total, 1)} />{' '}
+          <span role="status">{strings.importProgress(progress.done, progress.total)}</span>{' '}
+          <button type="button" onClick={() => matching.current?.abort()}>
+            {strings.cancel}
+          </button>
+        </p>
+      )}
+      {arrived && <p role="status">{strings.importDone(arrived.imported, arrived.issues.length)}</p>}
+      {arrived && arrived.issues.length > 0 && (
+        <section aria-labelledby="import-report-heading">
+          <h3 id="import-report-heading">{strings.importReportHeading}</h3>
+          <ul>
+            {arrived.issues.map((issue) => (
+              <li key={issue.line}>
+                <strong>{strings.importReportLine(issue.line)}</strong> <span lang="ja">{issue.cells.join(strings.glossSeparator)}</span>{' '}
+                <em>{issue.reason === 'ambiguous' ? strings.importReasonAmbiguous : strings.importReasonNone}</em>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {importNote && <p role={importNote.role}>{importNote.text}</p>}
       {message && <p role="alert">{message}</p>}
       <ul>
         {rows.map((r) => (

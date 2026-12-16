@@ -6,10 +6,11 @@
 
 **Covers:** R18.1, N4.4
 
-**Status:** `⬜` ready
+**Status:** `✅` verified (branch `phase/10-front-end-history-about-lists-import-export`)
 
-- [ ] R18.1's criterion holds: a mixed list imports into Anki desktop with one note per entry carrying exactly the chosen fields (manual check).
-- [ ] The deck file opens as a valid deck, tested in the services against the file structure.
-- [ ] The Anki option is in the format choice and downloads the deck file.
-- [ ] N4.4's criterion holds for a 1,000-entry Anki export.
-- [ ] An invalid request returns a 400 problem detail.
+- [x] R18.1's criterion holds: a mixed list imports into Anki desktop with one note per entry carrying exactly the chosen fields (manual check).
+- [x] The deck file opens as a valid deck, tested in the services against the file structure.
+- [x] The Anki option is in the format choice and downloads the deck file.
+- [x] N4.4's criterion holds for a 1,000-entry Anki export.
+- [x] An invalid request returns a 400 problem detail.
+

@@ -8,8 +8,8 @@ import { axe } from 'vitest-axe'
 import { App } from '../App'
 import { API_BASE } from '../config'
 import { strings } from '../strings'
-import { DEFAULT_EXPORT_FIELDS } from '../lists/exportFields'
-import { exportRequests, server } from '../test/server'
+import { OFFERED_FIELDS } from '../lists/exportFields'
+import { exportRequests, importRequests, server } from '../test/server'
 
 type Entry = { type: string; id: string }
 
@@ -153,6 +153,63 @@ describe('list page', () => {
       })
     })
     afterEach(() => vi.restoreAllMocks())
+    beforeEach(() => localStorage.clear())
+
+    const pick = (user: ReturnType<typeof userEvent.setup>, type: string, field: string, side: string) =>
+      user.selectOptions(screen.getByLabelText(strings.fieldSide(strings.entryTypes[type as keyof typeof strings.entryTypes], strings.exportFields[field])), side)
+
+    it('shows the offered fields for each entry type of a mixed list (R18.1, F2.3)', async () => {
+      await seed('a', mixed)
+      const { container } = renderAt('/lists/a')
+      await screen.findAllByRole('listitem')
+      for (const [type, offered] of Object.entries(OFFERED_FIELDS)) {
+        const group = screen.getByRole('group', { name: strings.exportFieldsFor(strings.entryTypes[type as keyof typeof strings.entryTypes]) })
+        expect(within(group).getAllByRole('combobox')).toHaveLength(offered.length)
+      }
+      expect(await axe(container)).toHaveNoViolations()
+    })
+
+    it('the chosen fields are what is exported, front before back, and survive a reload (R18.1, R18.2)', async () => {
+      await seed('a', mixed)
+      const user = userEvent.setup()
+      const first = renderAt('/lists/a')
+      await screen.findAllByRole('listitem')
+      for (const f of ['furigana', 'readings', 'pos', 'common']) await pick(user, 'vocabulary', f, 'off')
+      await pick(user, 'vocabulary', 'meanings', 'front')
+      await pick(user, 'vocabulary', 'word', 'back')
+      first.unmount()
+
+      renderAt('/lists/a')
+      await screen.findAllByRole('listitem')
+      expect(screen.getByLabelText('Word: Meanings')).toHaveValue('front')
+      expect(screen.getByLabelText('Word: Furigana')).toHaveValue('off')
+      await user.click(screen.getByRole('button', { name: strings.exportCsv }))
+      await waitFor(() => expect(saved).toHaveLength(1))
+      expect(exportRequests[0].fields.vocabulary).toEqual(['meanings', 'word'])
+      expect(exportRequests[0].fields.kanji).toHaveLength(OFFERED_FIELDS.kanji.length)
+    })
+
+    it('with no field picked, export is disabled and a hint says why', async () => {
+      await seed('a', [{ type: 'sentence', id: '193344' }])
+      const user = userEvent.setup()
+      renderAt('/lists/a')
+      await screen.findAllByRole('listitem')
+      for (const f of OFFERED_FIELDS.sentence) await pick(user, 'sentence', f, 'off')
+      expect(screen.getByText(strings.exportNoFields)).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: strings.exportCsv })).toBeDisabled()
+      expect(screen.getByRole('button', { name: strings.exportTsv })).toBeDisabled()
+      await pick(user, 'sentence', 'english', 'back')
+      expect(screen.queryByText(strings.exportNoFields)).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: strings.exportCsv })).toBeEnabled()
+    })
+
+    it('an empty list says there is nothing to export and offers no download', async () => {
+      await seed('a', [])
+      renderAt('/lists/a')
+      expect(await screen.findByText(strings.exportEmpty)).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: strings.exportCsv })).not.toBeInTheDocument()
+      expect(exportRequests).toHaveLength(0)
+    })
 
     it('the Export button posts the list and every offered field per type, and saves the returned CSV (F2.4)', async () => {
       await seed('a', mixed)
@@ -161,8 +218,11 @@ describe('list page', () => {
       await screen.findAllByRole('listitem')
       await user.click(screen.getByRole('button', { name: strings.exportCsv }))
       await waitFor(() => expect(saved).toHaveLength(1))
-      expect(exportRequests).toEqual([{ format: 'csv', entries: mixed, fields: DEFAULT_EXPORT_FIELDS }])
-      expect(Object.keys(DEFAULT_EXPORT_FIELDS).sort()).toEqual(['kanji', 'name', 'sentence', 'vocabulary'])
+      expect(exportRequests).toHaveLength(1)
+      expect(exportRequests[0].entries).toEqual(mixed)
+      for (const [type, offered] of Object.entries(OFFERED_FIELDS)) {
+        expect([...exportRequests[0].fields[type]].sort()).toEqual([...offered].sort())
+      }
       expect(saved[0].name).toBe('Study.csv')
       const bytes = new Uint8Array(await saved[0].blob.arrayBuffer())
       expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf])
@@ -179,6 +239,36 @@ describe('list page', () => {
       await waitFor(() => expect(saved).toHaveLength(1))
       expect(exportRequests[0].format).toBe('tsv')
       expect(saved[0].name).toBe('Study.tsv')
+    })
+
+    it('an Anki export sends the front and back fields apart and is saved as .apkg (R18.1)', async () => {
+      await seed('a', mixed)
+      const user = userEvent.setup()
+      renderAt('/lists/a')
+      await screen.findAllByRole('listitem')
+      for (const f of ['furigana', 'readings', 'pos', 'common']) await pick(user, 'vocabulary', f, 'off')
+      await pick(user, 'vocabulary', 'word', 'front')
+      await pick(user, 'vocabulary', 'meanings', 'back')
+      await user.click(screen.getByRole('button', { name: strings.exportAnki }))
+      await waitFor(() => expect(saved).toHaveLength(1))
+      expect(exportRequests[0].format).toBe('apkg')
+      expect(exportRequests[0].entries).toEqual(mixed)
+      expect(exportRequests[0].fields.vocabulary).toEqual(['word', 'meanings'])
+      expect(exportRequests[0].backFields?.vocabulary).toEqual(['meanings'])
+      expect(exportRequests[0].fields.sentence).toEqual(['japanese', 'furigana', 'english'])
+      expect(exportRequests[0].backFields?.sentence).toEqual(['furigana', 'english'])
+      expect(saved[0].name).toBe('Study.apkg')
+    })
+
+    it('Anki export is disabled with a hint while an entry type has no front field, but CSV is not', async () => {
+      await seed('a', [{ type: 'sentence', id: '193344' }])
+      const user = userEvent.setup()
+      renderAt('/lists/a')
+      await screen.findAllByRole('listitem')
+      await pick(user, 'sentence', 'japanese', 'back')
+      expect(screen.getByRole('button', { name: strings.exportAnki })).toBeDisabled()
+      expect(screen.getByText(strings.exportNoFront)).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: strings.exportCsv })).toBeEnabled()
     })
 
     it('a failed export shows an error and saves nothing', async () => {
@@ -204,5 +294,78 @@ describe('list page', () => {
       expect(exportRequests[0].entries).toHaveLength(1000)
       expect((await saved[0].blob.text()).split('\r\n')).toHaveLength(1002)
     })
+  })
+})
+
+describe('import file read and pre-checks (R19.1, R19.3, R23.3, D168, D171)', () => {
+  let requests: string[]
+
+  beforeEach(() => {
+    importRequests.length = 0
+    requests = []
+    server.events.on('request:start', ({ request }) => void requests.push(`${request.method} ${new URL(request.url).pathname}`))
+  })
+  afterEach(() => {
+    server.events.removeAllListeners()
+    vi.restoreAllMocks()
+  })
+
+  async function pick(file: File) {
+    await seed('a', mixed)
+    const user = userEvent.setup({ applyAccept: false })
+    const view = renderAt('/lists/a')
+    await screen.findAllByRole('listitem')
+    requests.length = 0
+    await user.upload(screen.getByLabelText(strings.importFileLabel), file)
+    return view
+  }
+
+  it('the Import button opens the file picker', async () => {
+    await seed('a', mixed)
+    const click = vi.spyOn(HTMLInputElement.prototype, 'click')
+    const user = userEvent.setup()
+    renderAt('/lists/a')
+    await screen.findAllByRole('listitem')
+    await user.click(screen.getByRole('button', { name: strings.importButton }))
+    expect(click.mock.contexts.some((el) => (el as HTMLInputElement).type === 'file')).toBe(true)
+  })
+
+  it('reads a CSV through the import endpoint, then matches its rows', async () => {
+    const { container } = await pick(new File(['食べる,to eat\n飲む,to drink\n'], 'words.csv', { type: 'text/csv' }))
+    expect(await screen.findByText(strings.importDone(1, 1))).toBeInTheDocument()
+    expect(requests[0]).toBe('POST /api/v1/lists/import')
+    expect(importRequests).toEqual(['words.csv'])
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('a 60 MB file shows a reason and makes no API calls (R19.3)', async () => {
+    await pick(new File([new Uint8Array(60 * 1024 * 1024)], 'big.csv', { type: 'text/csv' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(strings.importTooBig)
+    expect(requests).toEqual([])
+  })
+
+  it('a file of the wrong format shows a reason and makes no API calls', async () => {
+    await pick(new File(['%PDF'], 'words.pdf', { type: 'application/pdf' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(strings.importWrongFormat)
+    expect(requests).toEqual([])
+  })
+
+  it('a file over 50,000 rows shows a reason and makes no lookup calls', async () => {
+    const rows = Array.from({ length: 50_001 }, (_, i) => ({ line: i + 1, cells: [`w${i}`] }))
+    server.use(http.post(`${API_BASE}/api/v1/lists/import`, () => HttpResponse.json({ header: [], rows })))
+    await pick(new File(['x'], 'many.csv', { type: 'text/csv' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(strings.importTooManyRows)
+    expect(requests).toEqual(['POST /api/v1/lists/import'])
+  })
+
+  it('a malformed file shows the services reason and makes no lookup calls', async () => {
+    server.use(
+      http.post(`${API_BASE}/api/v1/lists/import`, () =>
+        HttpResponse.json({ status: 400, title: 'Bad Request', detail: 'The file has a quoted cell that is never closed.' }, { status: 400 }),
+      ),
+    )
+    await pick(new File(['a,"b'], 'bad.csv', { type: 'text/csv' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('The file has a quoted cell that is never closed.')
+    expect(requests).toEqual(['POST /api/v1/lists/import'])
   })
 })

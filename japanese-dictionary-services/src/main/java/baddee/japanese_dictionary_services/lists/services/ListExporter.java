@@ -1,6 +1,7 @@
 package baddee.japanese_dictionary_services.lists.services;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -17,6 +18,7 @@ import baddee.japanese_dictionary_services.kanji.KanjiApi;
 import baddee.japanese_dictionary_services.kanji.KanjiDetail;
 import baddee.japanese_dictionary_services.lists.EntryType;
 import baddee.japanese_dictionary_services.lists.ExportEntry;
+import baddee.japanese_dictionary_services.lists.ExportFormat;
 import baddee.japanese_dictionary_services.lists.ExportRequest;
 import baddee.japanese_dictionary_services.lists.InvalidExportException;
 import baddee.japanese_dictionary_services.names.NameDetail;
@@ -54,6 +56,7 @@ public class ListExporter {
 			EntryType.NAME, Set.of("writing", "reading", "nameType", "translation"),
 			EntryType.SENTENCE, Set.of("japanese", "furigana", "english"));
 
+	private final ApkgWriter apkg = new ApkgWriter(Clock.systemUTC());
 	private final VocabularyApi vocabulary;
 	private final KanjiApi kanji;
 	private final NamesApi names;
@@ -68,12 +71,54 @@ public class ListExporter {
 
 	public byte[] export(ExportRequest request) {
 		validate(request);
+		return request.format() == ExportFormat.APKG ? exportApkg(request) : exportText(request);
+	}
+
+	/**
+	 * The Anki deck (R18.1): one note per entry, in list order, whose Front and Back hold the chosen
+	 * fields, one per line, with the fields in {@code backFields} on the back and the rest on the front.
+	 */
+	private byte[] exportApkg(ExportRequest request) {
+		Map<EntryType, List<String>> fields = chosenByType(request);
+		Map<EntryType, Map<String, Map<String, String>>> values = new HashMap<>();
+		fields.forEach((type, chosen) -> values.put(type, load(type, ids(request.entries(), type), chosen)));
+		List<ApkgWriter.Note> notes = new ArrayList<>();
+		for (ExportEntry entry : request.entries()) {
+			Map<String, String> known = values.get(entry.type()).getOrDefault(entry.id(), Map.of());
+			List<String> back = request.backFields().getOrDefault(entry.type(), List.of());
+			List<String> front = new ArrayList<>();
+			List<String> backValues = new ArrayList<>();
+			for (String field : fields.get(entry.type())) {
+				(back.contains(field) ? backValues : front).add(html(field, known.getOrDefault(field, "")));
+			}
+			notes.add(new ApkgWriter.Note(entry.type().json() + ":" + entry.id(),
+					lines(front), lines(backValues)));
+		}
+		return apkg.write(notes);
+	}
+
+	/** A field's value as Anki HTML: text is escaped; the stroke-order image is already markup. */
+	private static String html(String field, String value) {
+		return "strokeOrder".equals(field) ? value
+				: value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+	}
+
+	private static String lines(List<String> values) {
+		return String.join("<br>", values.stream().filter(v -> !v.isEmpty()).toList());
+	}
+
+	private static Map<EntryType, List<String>> chosenByType(ExportRequest request) {
 		Map<EntryType, List<String>> fields = new LinkedHashMap<>();
 		for (EntryType type : EntryType.values()) {
 			if (request.entries().stream().anyMatch(e -> e.type() == type)) {
 				fields.put(type, request.fields().get(type));
 			}
 		}
+		return fields;
+	}
+
+	private byte[] exportText(ExportRequest request) {
+		Map<EntryType, List<String>> fields = chosenByType(request);
 		List<String> columns = new ArrayList<>(new LinkedHashSet<>(fields.values().stream().flatMap(List::stream).toList()));
 
 		Map<EntryType, Map<String, Map<String, String>>> values = new HashMap<>();
@@ -102,10 +147,22 @@ public class ListExporter {
 				throw new InvalidExportException("Unknown " + type.json() + " field(s): " + String.join(", ", unknown) + ".");
 			}
 		});
+		request.backFields().forEach((type, back) -> {
+			List<String> chosen = request.fields().getOrDefault(type, List.of());
+			List<String> stray = back.stream().filter(f -> !chosen.contains(f)).toList();
+			if (!stray.isEmpty()) {
+				throw new InvalidExportException("Back field(s) not among the chosen " + type.json() + " fields: "
+						+ String.join(", ", stray) + ".");
+			}
+		});
 		for (ExportEntry entry : request.entries()) {
 			List<String> chosen = request.fields().get(entry.type());
 			if (chosen == null || chosen.isEmpty()) {
 				throw new InvalidExportException("No fields chosen for " + entry.type().json() + " entries.");
+			}
+			if (request.format() == ExportFormat.APKG
+					&& chosen.stream().allMatch(f -> request.backFields().getOrDefault(entry.type(), List.of()).contains(f))) {
+				throw new InvalidExportException("No front field chosen for " + entry.type().json() + " entries.");
 			}
 			if (entry.type() != EntryType.KANJI && !entry.id().matches("\\d{1,18}")) {
 				throw new InvalidExportException("Not a " + entry.type().json() + " id: " + entry.id() + ".");

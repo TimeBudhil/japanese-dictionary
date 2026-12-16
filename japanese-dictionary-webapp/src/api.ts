@@ -233,10 +233,10 @@ export async function parseText(text: string, signal?: AbortSignal): Promise<Par
   return (await res.json()) as ParsedWord[]
 }
 
-async function getBatch<T>(path: string, param: string, value: string): Promise<T[]> {
+async function getBatch<T>(path: string, param: string, value: string, signal?: AbortSignal): Promise<T[]> {
   const url = new URL(path, API_BASE)
   url.searchParams.set(param, value)
-  const res = await fetch(url)
+  const res = await fetch(url, { signal })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return (await res.json()) as T[]
 }
@@ -245,20 +245,35 @@ async function getBatch<T>(path: string, param: string, value: string): Promise<
  * The batch id reads (D177): up to 100 ids a call, in the requested order, retired entries
  * included (D76), unknown ids left out. Callers send at most 100; a 101st is a 400.
  */
-export async function getWordsByIds(ids: number[]): Promise<VocabEntryDetail[]> {
-  return ids.length === 0 ? [] : getBatch('/api/v1/vocabulary', 'ids', ids.join(','))
+export async function getWordsByIds(ids: number[], signal?: AbortSignal): Promise<VocabEntryDetail[]> {
+  return ids.length === 0 ? [] : getBatch('/api/v1/vocabulary', 'ids', ids.join(','), signal)
 }
 
-export async function getNamesByIds(ids: number[]): Promise<NameDetail[]> {
-  return ids.length === 0 ? [] : getBatch('/api/v1/names', 'ids', ids.join(','))
+export async function getNamesByIds(ids: number[], signal?: AbortSignal): Promise<NameDetail[]> {
+  return ids.length === 0 ? [] : getBatch('/api/v1/names', 'ids', ids.join(','), signal)
 }
 
-export async function getSentencesByIds(ids: number[]): Promise<SentenceSummary[]> {
-  return ids.length === 0 ? [] : getBatch('/api/v1/sentences', 'ids', ids.join(','))
+export async function getSentencesByIds(ids: number[], signal?: AbortSignal): Promise<SentenceSummary[]> {
+  return ids.length === 0 ? [] : getBatch('/api/v1/sentences', 'ids', ids.join(','), signal)
 }
 
-export async function getKanjiByChars(chars: string[]): Promise<KanjiDetail[]> {
-  return chars.length === 0 ? [] : getBatch('/api/v1/kanji', 'chars', chars.join(''))
+export async function getKanjiByChars(chars: string[], signal?: AbortSignal): Promise<KanjiDetail[]> {
+  return chars.length === 0 ? [] : getBatch('/api/v1/kanji', 'chars', chars.join(''), signal)
+}
+
+/**
+ * Vocabulary entries whose writing or reading is exactly `text` (D176). The services' text read
+ * answers exact hits first, then prefix and gloss hits, so this asks for the largest page and
+ * keeps only the exact ones.
+ */
+export async function findWordsExact(text: string, signal?: AbortSignal): Promise<VocabEntryDetail[]> {
+  const url = new URL('/api/v1/vocabulary', API_BASE)
+  url.searchParams.set('q', text)
+  url.searchParams.set('size', '100')
+  const res = await fetch(url, { signal })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  const { content } = (await res.json()) as { content: VocabEntryDetail[] }
+  return content.filter((w) => w.kanji.includes(text) || w.readings.includes(text))
 }
 
 export type PremadeKind = 'WORDS' | 'KANJI'
@@ -292,22 +307,55 @@ export async function getPremadeList(slug: string, page: number, size?: number):
   return (await res.json()) as PremadePage
 }
 
-export type ExportFormat = 'csv' | 'tsv'
+export type ExportFormat = 'csv' | 'tsv' | 'apkg'
 
 /**
  * Asks the services to build a list's export file (D171): the entry ids and the fields to write per
- * entry type go in the body, the file comes back, and the services keep nothing (R17.3, R18.2).
+ * entry type go in the body, the file comes back, and the services keep nothing (R17.3, R18.2). For an
+ * Anki deck, `backFields` names which of the fields go on the back of the card (R18.1).
  */
 export async function exportList(
   entries: { type: string; id: string }[],
   format: ExportFormat,
   fields: Record<string, string[]>,
+  backFields?: Record<string, string[]>,
 ): Promise<Blob> {
   const res = await fetch(new URL('/api/v1/lists/export', API_BASE), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ format, entries, fields }),
+    body: JSON.stringify({ format, entries, fields, ...(backFields ? { backFields } : {}) }),
   })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return res.blob()
+}
+
+/** One data row of an imported file: its line in the file and its cells (D171). */
+export interface ImportedRow {
+  line: number
+  cells: string[]
+}
+
+/** The rows the import endpoint reads from a file; `header` is empty when the file has no `type,id` header. */
+export interface ImportedRows {
+  header: string[]
+  rows: ImportedRow[]
+}
+
+/** A file the services refused, with their reason (a 400 problem detail). */
+export class ImportRefusedError extends Error {}
+
+/**
+ * Uploads a CSV, TSV or Anki deck to the stateless import endpoint and returns its rows (D171); the
+ * services keep nothing. A 400 throws {@link ImportRefusedError} carrying the services' reason.
+ */
+export async function readImportFile(file: File): Promise<ImportedRows> {
+  const body = new FormData()
+  body.append('file', file)
+  const res = await fetch(new URL('/api/v1/lists/import', API_BASE), { method: 'POST', body })
+  if (res.status === 400) {
+    const problem = (await res.json().catch(() => ({}))) as { detail?: string }
+    throw new ImportRefusedError(problem.detail ?? '')
+  }
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return (await res.json()) as ImportedRows
 }
