@@ -6,7 +6,7 @@
 
 **Covers:** R35.1, R35.2
 
-**Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t08`)
+**Status:** `✅` verified (branch `phase/10-front-end-history-about-lists-import-export`)
 
 - [x] R35.1's criterion holds: 私は学生です returns 私 / は / 学生 / です, and 学生 carries an entry id.
 - [x] R35.1's criterion holds: a 2,000-character text returns 200, and a failure returns a problem detail.
