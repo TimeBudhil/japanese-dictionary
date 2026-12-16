@@ -6,7 +6,7 @@
 
 **Covers:** [R35.2: breakdown in the smoke path], [R23.2: add from a detail page in the smoke path], [R18.2: CSV export in the smoke path]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t24`)
 
 - [ ] The path passes against the services on seed or full data via npm run test:smoke.
 - [ ] The existing word-of-the-day smoke check still passes.

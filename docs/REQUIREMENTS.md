@@ -220,14 +220,14 @@ _Front-end · moved from the user service (D94)_
 | R17.5 | At most 100 lists of 50,000 entries each (D168) | Adding the 50,001st entry shows a message, and the list is unchanged | `✅` |
 | R17.6 | Protection against data loss: request persistent storage, offer a one-click backup of all lists to a JSON file and a restore from it, and remind the learner when there has been no backup for 30 days | Back up, clear site data, restore: the lists are identical. The reminder appears after 30 days | `✅` |
 
-### R18: Export `⬜`
+### R18: Export `🟡`
 
 _Front-end · moved from the user service_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R18.1 | Export a list as an Anki deck (`.apkg`), built by the services' `lists` module from the list's ids and chosen fields, storing nothing (D171). For each entry type, the learner picks which fields go on the front and the back. The choice is remembered on the device | A mixed list imports into Anki desktop with one note per entry, carrying exactly the chosen fields | `⬜` |
-| R18.2 | Export a list as CSV or TSV (UTF-8 with a BOM, header row), built by the services' `lists` module the same way, with the same field picker (D171) | It opens in a spreadsheet with Japanese text intact and one column per chosen field | `⬜` |
+| R18.2 | Export a list as CSV or TSV (UTF-8 with a BOM, header row), built by the services' `lists` module the same way, with the same field picker (D171) | It opens in a spreadsheet with Japanese text intact and one column per chosen field | `🟡` |
 
 Fields offered per type:
 - **Vocabulary:** word, furigana, readings, meanings, POS, common, JLPT (once X6 lands).
@@ -235,7 +235,7 @@ Fields offered per type:
 - **Sentences:** Japanese, furigana, English.
 - **Names:** writing, reading, type, translation.
 
-### R19: Import `⬜`
+### R19: Import `🟡`
 
 _Front-end · moved from the user service_
 
@@ -243,7 +243,7 @@ _Front-end · moved from the user service_
 |----|-------------|----------------------|--------|
 | R19.1 | Import CSV, TSV or an Anki deck into a new list: the services' `lists` module reads the file and returns its rows, storing nothing, and the rows are matched to dictionary entries through the dictionary API (D171, D176) | A file of 100 known words gives a list of 100 entries | `⬜` |
 | R19.2 | Rows that match no entry, or more than one, are reported, not silently dropped | The import report lists each unmatched or ambiguous row with its line number | `⬜` |
-| R19.3 | Files over 50 MB or 50,000 rows, or of the wrong format, are rejected before any lookups (D168) | A 60 MB file shows a reason and makes no API calls | `⬜` |
+| R19.3 | Files over 50 MB or 50,000 rows, or of the wrong format, are rejected before any lookups (D168) | A 60 MB file shows a reason and makes no API calls | `🟡` |
 
 ### R20: Search and entry pages `✅`
 
@@ -277,14 +277,14 @@ _Front-end_
 |----|-------------|----------------------|--------|
 | R22.1 | The newest searches are kept in browser storage, can be cleared, and can be turned off | No network request contains the history. "Clear" empties it | `✅` |
 
-### R23: Lists UI `⬜`
+### R23: Lists UI `🟡`
 
 _Front-end_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R23.1 | _Retired 2026-11-23: sign-in screens moved to Stretch (S22)._ | — | `⬜` |
-| R23.2 | Manage lists, and add an entry from any detail page (R17) | "Add to list" on a word, kanji, name or sentence page saves it | `⬜` |
+| R23.2 | Manage lists, and add an entry from any detail page (R17) | "Add to list" on a word, kanji, name or sentence page saves it | `🟡` |
 | R23.3 | Import and export from a list page (R18, R19), showing unmatched rows | The import report lists unmatched rows | `⬜` |
 
 ### R24: Learning extras `✅`
@@ -352,7 +352,7 @@ _Modules: `parsing` (endpoint) and front-end_
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R35.1 | `POST /api/v1/parse` takes Japanese text in the request body and returns its words in order (R6.3, D118), each with its surface, dictionary form, reading and the vocab `ent_seq` when one matches (as R4.5). The app sets no length limit (D165) | 私は学生です returns 私 / は / 学生 / です, and 学生 carries an `ent_seq`. A 2,000-character text returns 200 | `✅` |
-| R35.2 | When the search input is Japanese and splits into more than one word, the results open with a breakdown row: each word with furigana, linked to its word page (D165) | Searching 私は学生です shows the row, and clicking 学生 opens its word page. Searching 食べる shows no row | `⬜` |
+| R35.2 | When the search input is Japanese and splits into more than one word, the results open with a breakdown row: each word with furigana, linked to its word page (D165) | Searching 私は学生です shows the row, and clicking 学生 opens its word page. Searching 食べる shows no row | `🟡` |
 
 ### R36: Premade list pages `✅`
 
