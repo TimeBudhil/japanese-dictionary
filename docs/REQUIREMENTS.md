@@ -385,11 +385,11 @@ _Front-end · D180, D181, D184, D185, D187, D200_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R38.1 | Three tool icons sit at the right end of the search input, on home and in the top bar: drawing pad, radical picker and search options. Each opens its tool popover anchored below the input, overlaying the page without moving it; below 760 px the popover spans the width under the input (D180, D184) | At 1280 px and 360 px, opening each popover leaves every element beneath it in the same position, and the popover is fully on screen | `⬜` |
+| R38.1 | Three tool icons sit at the right end of the search input, on home and in the top bar: drawing pad, radical picker and search options. Each opens its tool popover anchored below the input, overlaying the page without moving it; below 760 px the popover spans the width under the input (D180, D184) | At 1280 px and 360 px, opening each popover leaves every element beneath it in the same position, and the popover is fully on screen | `🟡` |
 | R38.2 | One tool popover is open at a time. A click outside it, Esc, or its icon again closes it, and focus returns to its icon (D180) | Opening the drawing pad while the radical picker is open closes the picker. A click on page text closes the popover. Esc returns focus to the drawing pad icon | `✅` |
-| R38.3 | Picking a kanji in the radical picker or the drawing pad appends it to the search input and keeps the popover open; the drawing pad clears for the next kanji; no search runs until Enter (D185) | Picking 休 then 体 leaves 休体 in the input, the popover open, and no request to `/api/v1/search` | `⬜` |
+| R38.3 | Picking a kanji in the radical picker or the drawing pad appends it to the search input and keeps the popover open; the drawing pad clears for the next kanji; no search runs until Enter (D185) | Picking 休 then 体 leaves 休体 in the input, the popover open, and no request to `/api/v1/search` | `🟡` |
 | R38.4 | The options popover holds the type selector and the Auto \| Japanese \| English toggle (R20.7); the `<details>` in the search form is gone (D181) | Picking Names in the options popover then pressing Enter sends `types=names`. The search form has no `<details>` | `✅` |
-| R38.5 | Each tool icon is a button with an accessible name from `strings.ts` and `aria-expanded`; opening a popover moves focus into it; the radical picker stays the keyboard path (D115) | Keyboard only: open the radical picker, select 化 and 木, pick 休, press Esc. axe reports no violations with each popover open | `⬜` |
+| R38.5 | Each tool icon is a button with an accessible name from `strings.ts` and `aria-expanded`; opening a popover moves focus into it; the radical picker stays the keyboard path (D115) | Keyboard only: open the radical picker, select 化 and 木, pick 休, press Esc. axe reports no violations with each popover open | `🟡` |
 | R38.6 | The tool icons are Phosphor SVGs (MIT) copied inline, and the about page credits Phosphor with its licence (D187, R25.1) | The about page lists Phosphor with a link to its MIT licence. No icon is fetched over the network | `✅` |
 | R38.7 | Candidate and match buttons in the drawing pad and the radical picker are spaced with a gap from the spacing tokens, and the drawing pad's candidates wrap into a grid of rows and columns that fills the popover width (D200) | No two kanji buttons touch; at 360 px, 10 drawing-pad candidates show in at least 2 rows | `⬜` |
 
@@ -540,7 +540,7 @@ _Retired 2026-11-23: N3.1, N3.2 and N3.4 moved into S22; N3.3 moved to the front
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| N4.1 | WCAG 2.1 AA | Search, results and lists work keyboard-only. Contrast is ≥ 4.5:1. Japanese text has `lang="ja"`. No axe violations at AA | `✅` |
+| N4.1 | WCAG 2.1 AA | Search, results and lists work keyboard-only. Contrast is ≥ 4.5:1. Japanese text has `lang="ja"`. No axe violations at AA | `🟡` |
 | N4.2 | Works on the latest two versions of Chrome, Firefox, Safari and Edge, from 360 px wide | A manual check at 360 px shows no horizontal scroll | `⬜` |
 | N4.3 | Fast first load | The search page is interactive in < 3 s on a throttled 4G profile | `✅` |
 | N4.4 | Exporting is quick (was N3.3) | A 1,000-entry list exports in < 10 s, from the click to the downloaded file | `✅` |
