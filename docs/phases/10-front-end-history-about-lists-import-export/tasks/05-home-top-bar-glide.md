@@ -1,5 +1,7 @@
 # 05: Home and top bar glide
 
+**Stale:** R37.1 changed, see HISTORY entry "2026-12-16: Amended R37.1 (R37.1)". Reconcile this doc with it, then delete this line.
+
 **What to build:** The home page shows only the seal, one large centred search and the word of the day. Every other page has the top bar: the seal (goes home), a compact search, and History, Lists, About, Dark and Palette links. The one input glides between the two places by FLIP, moving only transform and opacity.
 
 **Blocked by:** 03, 04

@@ -2,6 +2,8 @@
 
 _Written 2026-12-16 · closes R22.1, R25.1, R17.1–R17.6, R18.1–R18.2, R19.1–R19.3, R23.2–R23.3, R35.1–R35.2, R36.1–R36.3, R37.1–R37.8 · checks N4.4, N4.6 · decisions D11, D28, D76, D94, D112, D116, D118, D156, D160, D161, D162, D164, D165, D166, D167, D168, D170, D171, D172, D173, D174, D175, D176, D177, D178, D179 · blocked by: 17 · status `✅`_
 
+**Stale:** R37.1 changed, see HISTORY entry "2026-12-16: Amended R37.1 (R37.1)". Reconcile this doc with it, then delete this line.
+
 ## Problem Statement
 
 Today the web app is a bare set of pages. A learner can search and open a word, kanji, name or sentence page, but there is no visual identity: almost no styling, no dark mode, no palette, and no top bar to move around. The search query lives only in the page, so a reload or a shared link loses it. Pasting a whole sentence gives a flat result list with no way to see its words. There is no search history, no about page crediting the data sources, and no way to keep a list of words to study, copy a premade list, export to Anki or a spreadsheet, or bring a list in from a file. A learner who builds a list has nowhere safe to keep it and no backup.
