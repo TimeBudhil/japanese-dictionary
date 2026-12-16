@@ -353,7 +353,7 @@ class ListsModuleIT extends IntegrationTest {
 			assertThat(notes).hasSize(4);
 			assertThat(notes.get(0)).startsWith("猫\u001fビョウ");
 			assertThat(notes.get(2)).startsWith("食べる\u001fto eat");
-			assertThat(notes.get(3)).startsWith("私は学生です。\u001f");
+			assertThat(notes.get(3)).startsWith("最近の猫はネズミを食べない。\u001fModern cats");
 		} finally {
 			java.nio.file.Files.deleteIfExists(db);
 		}
