@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { Route, Routes } from 'react-router-dom'
+import { noteFirstUse, requestPersistence } from './backupSafeguards'
 import { HistoryPage } from './pages/HistoryPage'
 import { KanjiPage } from './pages/KanjiPage'
 import { ListPage } from './pages/ListPage'
@@ -15,6 +17,10 @@ import { WordOfTheDay } from './pages/WordOfTheDay'
 import { strings } from './strings'
 
 export function App() {
+  useEffect(() => {
+    noteFirstUse()
+    void requestPersistence()
+  }, [])
   return (
     <Routes>
       <Route element={<Layout />}>

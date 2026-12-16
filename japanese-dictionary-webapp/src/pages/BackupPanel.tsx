@@ -1,4 +1,5 @@
 import { useState, type ChangeEvent } from 'react'
+import { backupReminderDue, recordBackup } from '../backupSafeguards'
 import { BackupError, buildBackup, parseBackup, planMerge } from '../lists/backup'
 import { addLists, getLists, ListLimitError, replaceAllLists, type DeviceList } from '../lists/store'
 import { strings } from '../strings'
@@ -6,6 +7,7 @@ import { strings } from '../strings'
 /** One-click backup of all lists, and restore with Replace all or Merge (R17.6, D178, F2.5). */
 export function BackupPanel({ onChanged }: { onChanged: () => void }) {
   const [message, setMessage] = useState<string | null>(null)
+  const [reminder, setReminder] = useState(backupReminderDue)
   const [pending, setPending] = useState<{ device: DeviceList[]; file: DeviceList[] } | null>(null)
 
   async function onBackUp() {
@@ -16,6 +18,8 @@ export function BackupPanel({ onChanged }: { onChanged: () => void }) {
     a.download = strings.backupFileName
     a.click()
     URL.revokeObjectURL(url)
+    recordBackup()
+    setReminder(false)
     setMessage(null)
   }
 
@@ -55,6 +59,7 @@ export function BackupPanel({ onChanged }: { onChanged: () => void }) {
 
   return (
     <div>
+      {reminder && <p role="status">{strings.backupReminder}</p>}
       <button type="button" onClick={() => void onBackUp()}>
         {strings.backUp}
       </button>{' '}
