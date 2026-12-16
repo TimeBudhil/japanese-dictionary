@@ -260,6 +260,19 @@ export function ListPage() {
         </p>
       )}
       {arrived && <p role="status">{strings.importDone(arrived.imported, arrived.issues.length)}</p>}
+      {arrived && arrived.issues.length > 0 && (
+        <section aria-labelledby="import-report-heading">
+          <h3 id="import-report-heading">{strings.importReportHeading}</h3>
+          <ul>
+            {arrived.issues.map((issue) => (
+              <li key={issue.line}>
+                <strong>{strings.importReportLine(issue.line)}</strong> <span lang="ja">{issue.cells.join(strings.glossSeparator)}</span>{' '}
+                <em>{issue.reason === 'ambiguous' ? strings.importReasonAmbiguous : strings.importReasonNone}</em>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {importNote && <p role={importNote.role}>{importNote.text}</p>}
       {message && <p role="alert">{message}</p>}
       <ul>
