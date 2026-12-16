@@ -36,6 +36,9 @@ public class KanjiController {
 	/** The same query limit as search (D79). */
 	static final int MAX_QUERY_LENGTH = 100;
 
+	/** Most characters one batch read takes (D177). */
+	static final int MAX_BATCH_CHARS = 100;
+
 	private final KanjiApi kanji;
 
 	public KanjiController(KanjiApi kanji) {
@@ -47,6 +50,24 @@ public class KanjiController {
 	public KanjiDetail getKanji(@PathVariable String character) {
 		return kanji.findByCharacter(character)
 				.orElseThrow(() -> new KanjiNotFoundException(character));
+	}
+
+	/**
+	 * Kanji rows by character, retired and bare ones included, in the order asked; unknown
+	 * characters are left out (D177, D76). {@code chars} is the characters written together or
+	 * separated by commas; more than {@link #MAX_BATCH_CHARS} is a 400 (D28).
+	 */
+	@GetMapping(params = "chars")
+	public List<KanjiDetail> getKanjiBatch(@RequestParam String chars) {
+		List<String> characters = chars.codePoints()
+				.filter(cp -> cp != ',' && !Character.isWhitespace(cp))
+				.mapToObj(Character::toString)
+				.toList();
+		if (characters.size() > MAX_BATCH_CHARS) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+					"chars takes at most " + MAX_BATCH_CHARS + " characters.");
+		}
+		return kanji.findAllByCharacter(characters);
 	}
 
 	/**

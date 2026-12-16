@@ -1,5 +1,7 @@
 package baddee.japanese_dictionary_services.sentences.services;
 
+import java.util.List;
+
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -36,6 +38,11 @@ public class SentencesService implements SentencesApi {
 	@Override
 	public Optional<SentenceDetail> findById(long id) {
 		return reader.findById(id);
+	}
+
+	@Override
+	public List<SentenceDetail> findAllById(List<Long> ids) {
+		return reader.findAllById(ids);
 	}
 
 	@Override

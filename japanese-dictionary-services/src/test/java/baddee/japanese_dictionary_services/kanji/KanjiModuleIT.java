@@ -229,4 +229,54 @@ class KanjiModuleIT extends IntegrationTest {
 		mockMvc.perform(get(BASE).param("q", "a".repeat(101))).andExpect(status().isBadRequest());
 		mockMvc.perform(get(BASE).param("q", "cat").param("radicals", "日")).andExpect(status().isBadRequest());
 	}
+
+	// Batch reads (D177): GET /api/v1/kanji?chars=, up to 100 characters, in the requested order, retired included (D76).
+
+	@Test
+	void batchReadReturnsTheKanjiInTheRequestedOrderAndOmitsUnknownCharacters() throws Exception {
+		mockMvc.perform(get(BASE).param("chars", "猫あ日"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[*].character", contains("猫", "日")))
+				.andExpect(jsonPath("$[0].meanings", contains("cat")))
+				.andExpect(jsonPath("$[0].strokePaths", not(empty())));
+	}
+
+	@Test
+	void batchReadAlsoAcceptsCommaSeparatedCharacters() throws Exception {
+		mockMvc.perform(get(BASE).param("chars", "日,猫"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[*].character", contains("日", "猫")));
+	}
+
+	@Test
+	void batchReadReturnsARetiredKanji() throws Exception {
+		try (Connection owner = DriverManager.getConnection(jdbcUrl, "dictionary_owner", "dictionary_owner");
+				Statement statement = owner.createStatement()) {
+			statement.executeUpdate("""
+					insert into kanji (character, codepoint, onyomi, kunyomi, nanori, meanings, frequency, retired_at)
+					values ('猯', '732f', '{}', '{}', '{}', array['badger']::text[], 1, now())
+					on conflict do nothing""");
+			try {
+				mockMvc.perform(get(BASE).param("chars", "猯"))
+						.andExpect(status().isOk())
+						.andExpect(jsonPath("$[0].character").value("猯"))
+						.andExpect(jsonPath("$[0].meanings", contains("badger")));
+			}
+			finally {
+				statement.executeUpdate("delete from kanji where character = '猯'");
+			}
+		}
+		catch (SQLException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	@Test
+	void batchReadAcceptsOneHundredCharactersAndRejectsOneHundredAndOne() throws Exception {
+		mockMvc.perform(get(BASE).param("chars", "日".repeat(100))).andExpect(status().isOk());
+		mockMvc.perform(get(BASE).param("chars", "日".repeat(101)))
+				.andExpect(status().isBadRequest())
+				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+				.andExpect(jsonPath("$.status").value(400));
+	}
 }

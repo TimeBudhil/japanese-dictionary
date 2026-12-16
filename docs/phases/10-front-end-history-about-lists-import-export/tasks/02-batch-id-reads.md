@@ -8,7 +8,7 @@
 
 **Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t02`)
 
-- [ ] Each of the four modules returns its entries for up to 100 ids, in the requested order.
-- [ ] R17.4's criterion holds at the API: a retired id is returned.
-- [ ] An unknown id is omitted or flagged, not a 500; 101 ids gives a 400 problem detail.
-- [ ] The modularity verification passes, and MSW handlers and fixtures exist for all four reads.
+- [x] Each of the four modules returns its entries for up to 100 ids, in the requested order.
+- [x] R17.4's criterion holds at the API: a retired id is returned.
+- [x] An unknown id is omitted or flagged, not a 500; 101 ids gives a 400 problem detail.
+- [x] The modularity verification passes, and MSW handlers and fixtures exist for all four reads.

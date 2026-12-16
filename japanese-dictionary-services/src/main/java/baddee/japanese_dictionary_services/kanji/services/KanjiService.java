@@ -61,6 +61,17 @@ public class KanjiService implements KanjiApi {
 	}
 
 	@Override
+	public List<KanjiDetail> findAllByCharacter(Collection<String> characters) {
+		Set<String> distinct = new LinkedHashSet<>(characters);
+		if (distinct.isEmpty()) {
+			return List.of();
+		}
+		Map<String, Kanji> byCharacter = repository.findByCharacterIn(distinct).stream()
+				.collect(Collectors.toMap(Kanji::getCharacter, Function.identity()));
+		return distinct.stream().map(byCharacter::get).filter(Objects::nonNull).map(KanjiService::toDetail).toList();
+	}
+
+	@Override
 	public List<KanjiSummary> findInText(String text) {
 		if (text == null || text.isEmpty()) {
 			return List.of();

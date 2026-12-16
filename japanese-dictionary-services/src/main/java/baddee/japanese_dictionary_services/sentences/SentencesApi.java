@@ -1,5 +1,7 @@
 package baddee.japanese_dictionary_services.sentences;
 
+import java.util.List;
+
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -13,6 +15,12 @@ public interface SentencesApi {
 
 	/** One sentence by id, retired ones included (D98), or empty if there is no such sentence. */
 	Optional<SentenceDetail> findById(long id);
+
+	/**
+	 * Sentences for the given ids, retired ones included (D98), in the <b>same order</b> as
+	 * {@code ids}. Unknown ids are skipped; repeated ids appear once (first position).
+	 */
+	List<SentenceDetail> findAllById(List<Long> ids);
 
 	/**
 	 * Active sentences whose index words list {@code headword}, paged: sentences marked as a good

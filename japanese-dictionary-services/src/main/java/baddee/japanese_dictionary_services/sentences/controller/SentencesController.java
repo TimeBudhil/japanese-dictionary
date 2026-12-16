@@ -1,5 +1,7 @@
 package baddee.japanese_dictionary_services.sentences.controller;
 
+import java.util.List;
+
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -28,6 +30,9 @@ public class SentencesController {
 	/** Longest accepted headword. */
 	static final int MAX_WORD_LENGTH = 100;
 
+	/** Most ids one batch read takes (D177). */
+	static final int MAX_BATCH_IDS = 100;
+
 	private final SentencesApi sentences;
 
 	public SentencesController(SentencesApi sentences) {
@@ -38,6 +43,12 @@ public class SentencesController {
 	@GetMapping("/{id}")
 	public SentenceWithSegments getSentence(@PathVariable long id) {
 		return sentences.findWithSegmentsById(id).orElseThrow(() -> new SentenceNotFoundException(id));
+	}
+
+	/** Sentences by id, retired ones included, in the order asked; unknown ids are left out (D177, D98). */
+	@GetMapping(params = "ids")
+	public List<SentenceDetail> getSentences(@RequestParam @Size(max = MAX_BATCH_IDS) List<Long> ids) {
+		return sentences.findAllById(ids);
 	}
 
 	/** Sentences listing the headword {@code word}, good examples first, then shorter, then by id (D97). */
