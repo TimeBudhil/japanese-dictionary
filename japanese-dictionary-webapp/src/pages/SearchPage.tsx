@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { parseText, search, type ParsedWord, type SearchResponse } from '../api'
 import './Results.css'
 import { FuriganaToggle } from './Furigana'
-import { NameRow, useResultFurigana, VocabRow } from './ResultRows'
+import { EntryRow, useResultFurigana } from './ResultRows'
 import { paramsFromUrl, searchUrl } from '../searchQuery'
 import { strings } from '../strings'
 import { RubyText, fitToSurface } from './Furigana'
@@ -140,7 +140,7 @@ function Results({
             <h2>{strings.groupVocabulary}</h2>
             <ul className="entry-rows">
               {vocab.map((hit, i) => (
-                <VocabRow key={hit.result.entSeq} entry={hit.result} segments={segments.get(hit.result.entSeq)} furigana={furigana} index={i} />
+                <EntryRow type="vocabulary" key={hit.result.entSeq} entry={hit.result} segments={segments.get(hit.result.entSeq)} furigana={furigana} index={i} />
               ))}
             </ul>
           </div>
@@ -150,7 +150,7 @@ function Results({
             <h2>{strings.groupNames}</h2>
             <ul className="entry-rows">
               {names.map((hit) => (
-                <NameRow key={hit.result.entSeq} entry={hit.result} />
+                <EntryRow type="name" key={hit.result.entSeq} entry={hit.result} />
               ))}
             </ul>
           </div>

@@ -36,16 +36,27 @@ export function useResultFurigana(entries: VocabEntry[]): Map<number, FuriganaSe
 
 const NONE = new Map<number, FuriganaSegment[]>()
 
-/** One vocabulary row: furigana headword, then numbered senses under part-of-speech labels (R37.4). */
-export function VocabRow({ entry, segments, furigana, index }: { entry: VocabEntry; segments: FuriganaSegment[] | undefined; furigana: boolean; index: number }) {
+type RowProps =
+  | { type: 'vocabulary'; entry: VocabEntry; segments: FuriganaSegment[] | undefined; furigana: boolean; index: number }
+  | { type: 'name'; entry: NameEntry }
+
+/**
+ * One result row, shared by vocabulary and name hits (R37.4, R42.2): headword linking to its page
+ * with the reading beside it, then numbered senses under part-of-speech labels (vocabulary) or the
+ * translations (names).
+ */
+export function EntryRow(props: RowProps) {
   const { pathname, search } = useLocation()
+  const { entry } = props
+  const vocab = props.type === 'vocabulary' ? props : null
   const headword = entry.kanji[0] ?? entry.readings[0]
-  const showRuby = furigana && segments !== undefined
+  const showRuby = vocab !== null && vocab.furigana && vocab.segments !== undefined
+  const style = vocab ? ({ '--row-index': Math.min(vocab.index, 7) } as React.CSSProperties) : undefined
   return (
-    <li className="entry-row" style={{ '--row-index': Math.min(index, 7) } as React.CSSProperties}>
+    <li className="entry-row" style={style}>
       <div className="entry-headword">
-        <Link to={`/word/${entry.entSeq}`} state={{ from: `${pathname}${search}` }} lang="ja">
-          {segments ? <RubyText segments={segments} shown={furigana} /> : headword}
+        <Link to={`/${props.type === 'vocabulary' ? 'word' : 'name'}/${entry.entSeq}`} state={{ from: `${pathname}${search}` }} lang="ja">
+          {vocab?.segments ? <RubyText segments={vocab.segments} shown={vocab.furigana} /> : headword}
         </Link>
         {entry.kanji.length > 0 && !showRuby && (
           <span lang="ja" className="entry-reading">
@@ -53,36 +64,18 @@ export function VocabRow({ entry, segments, furigana, index }: { entry: VocabEnt
           </span>
         )}
       </div>
-      <ol className="entry-senses">
-        {entry.senses.map((sense, i) => (
-          <li key={i}>
-            {sense.partsOfSpeech.length > 0 && (
-              <span className="pos">{sense.partsOfSpeech.join(strings.glossSeparator)}</span>
-            )}
-            <span>{sense.glosses.join(strings.listSeparator)}</span>
-          </li>
-        ))}
-      </ol>
-    </li>
-  )
-}
-
-/** A name hit keeps its own row (R37.4). */
-export function NameRow({ entry }: { entry: NameEntry }) {
-  const { pathname, search } = useLocation()
-  return (
-    <li className="entry-row">
-      <div className="entry-headword">
-        <Link to={`/name/${entry.entSeq}`} state={{ from: `${pathname}${search}` }} lang="ja">
-          {entry.kanji[0] ?? entry.readings[0]}
-        </Link>
-        {entry.kanji.length > 0 && (
-          <span lang="ja" className="entry-reading">
-            {entry.readings[0]}
-          </span>
-        )}
-      </div>
-      <p className="entry-senses">{entry.translations.join(strings.listSeparator)}</p>
+      {props.type === 'vocabulary' ? (
+        <ol className="entry-senses">
+          {props.entry.senses.map((sense, i) => (
+            <li key={i}>
+              {sense.partsOfSpeech.length > 0 && <span className="pos">{sense.partsOfSpeech.join(strings.glossSeparator)}</span>}
+              <span>{sense.glosses.join(strings.listSeparator)}</span>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="entry-senses">{props.entry.translations.join(strings.listSeparator)}</p>
+      )}
     </li>
   )
 }
