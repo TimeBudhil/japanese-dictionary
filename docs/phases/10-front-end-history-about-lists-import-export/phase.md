@@ -1,6 +1,6 @@
 # Phase 10: Front-end: history, about, lists, import, export
 
-_Written 2026-12-16 · closes R22.1, R25.1, R17.1–R17.6, R18.1–R18.2, R19.1–R19.3, R23.2–R23.3, R35.1–R35.2, R36.1–R36.3, R37.1–R37.8 · checks N4.4, N4.6 · decisions D11, D28, D76, D94, D112, D116, D118, D156, D160, D161, D162, D164, D165, D166, D167, D168, D170, D171, D172, D173, D174, D175, D176, D177, D178, D179 · blocked by: 17 · status `🟡`_
+_Written 2026-12-16 · closes R22.1, R25.1, R17.1–R17.6, R18.1–R18.2, R19.1–R19.3, R23.2–R23.3, R35.1–R35.2, R36.1–R36.3, R37.1–R37.8 · checks N4.4, N4.6 · decisions D11, D28, D76, D94, D112, D116, D118, D156, D160, D161, D162, D164, D165, D166, D167, D168, D170, D171, D172, D173, D174, D175, D176, D177, D178, D179 · blocked by: 17 · status `✅`_
 
 ## Problem Statement
 
