@@ -288,4 +288,13 @@ class VocabularyModuleIT extends IntegrationTest {
 				.doesNotContainKey("存在しない語");
 		assertThat(vocabulary.findExactEntSeqs(List.of())).isEmpty();
 	}
+
+	/** One call returns every exact entry of each form, full, so the caller can pick by reading. */
+	@Test
+	void findExactEntriesReturnsFullEntriesPerForm() {
+		java.util.Map<String, List<VocabEntryDetail>> found = vocabulary.findExactEntries(List.of("猫", "存在しない語"));
+		assertThat(found).containsOnlyKeys("猫");
+		assertThat(found.get("猫")).extracting(VocabEntryDetail::entSeq).contains(1467640L);
+		assertThat(vocabulary.findExactEntries(List.of())).isEmpty();
+	}
 }
