@@ -1850,3 +1850,19 @@ Sections of `docs/HISTORY.md` itself (already at a standard path) and `docs/PLAN
 - **R41.3:** now: Tags (the common tag) and part-of-speech labels use `--tag`, as in the prototype (D182). The user deferred JLPT to Stretch on 2026-12-16, because the API has no JLPT field to show. Rejected: keeping a JLPT tag in scope.
 - **R41.3 old text:** Tags (common, JLPT) and part-of-speech labels use `--tag`, as in the prototype (D182)
 - **S39:** New Stretch item, JLPT tag on results (front-end), carrying the JLPT tag dropped from R41.3. Why stretch: the vocab API carries no JLPT field to show.
+
+## 2026-12-16: Phase 18 additions after the preview: top bar, type filter chips, picker spacing (R37.3, R38.7, R43, R44, D194, D195, D196, D197, D198, D199, D200)
+
+- **R37.3:** reworded to point at the R43 layout and set to `🟡` because it isn't built yet. The user checked the phase 18 preview and wanted the search centred with the links and toggles beside it.
+- **R37.3 old text:** Every page but home has the top bar: the seal (goes home), the compact search, and History, Lists, About, Dark and Palette links
+- **R37.3 old acceptance:** Each link opens its page or toggle. The seal opens the home page
+- **R43:** New capability, Top bar and navigation (R43.1-R43.4). The preview's top bar had no centred search and no small-screen navigation.
+- **R44:** New capability, Results type filter (R44.1-R44.2). The preview showed no way to see kanji or names on their own from the results, and the kanji column sat below the vocabulary on small screens.
+- **R38.7:** New row under R38: spaced candidate and match buttons, and a wrapping candidate grid in the drawing pad. The preview showed kanji buttons touching.
+- **D194:** The top bar on inner pages is seal | centred search | links and toggles. Why: links stay one click away on desktop; the menu is for small screens. Rejected: search centred with every link behind a menu icon at all widths.
+- **D195:** Dark and Palette are Phosphor icon toggle buttons with `aria-pressed`. Why: they match the tool icons and fit the bar on every width. Rejected: labelled switches (too wide), a settings popover (one click more).
+- **D196:** The top bar's links and toggles collapse into the menu below 960 px, not 760 px. Why: the seal, a 560 px search and five links don't fit between 760 and 960 px. Page layout still switches at 760 px. Rejected: collapsing at 760 px.
+- **D197:** On mobile browsers, navigation is a menu icon with a collapsible panel. Why: search stays the main element in one row. This is the mobile web only, not a native mobile front end. Rejected: an icon row under the search, a bottom tab bar.
+- **D198:** The menu panel behaves like a tool popover (one open at a time, Esc and outside click close, focus returns). Why: one interaction model for every overlay. Rejected: a panel that stays open until toggled.
+- **D199:** The results filter chips are the type selector's state: they set `types=` and rerun the search. Why: shareable URLs and correct paging. Rejected: a client-side filter of loaded groups (Names and Sentences would never appear, and paging breaks); one merged vocabulary-and-kanji list; treating it as a missing-kanji bug.
+- **D200:** The four changes and the drawing-pad and picker spacing land in phase 18 as new tasks, not as a new phase. Why: the user's choice; the phase is the front-end's finishing pass before it is containerized (06). Rejected: a new phase.
