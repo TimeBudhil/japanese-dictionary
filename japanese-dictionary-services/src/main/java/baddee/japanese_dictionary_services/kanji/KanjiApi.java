@@ -70,7 +70,11 @@ public interface KanjiApi {
 
 	/**
 	 * All radicals grouped by stroke count (fewest first), each with the number of kanji that
-	 * {@link #findByRadicals} would return for it alone.
+	 * {@link #findByRadicals} would return for it alone. Each radical is marked available when an
+	 * active kanji contains it together with every radical in {@code selected} (D191); with
+	 * nothing selected that is {@code kanjiCount > 0}. Repeats in {@code selected} count once.
+	 *
+	 * @throws UnknownRadicalException if a selected radical is not a radical
 	 */
-	List<RadicalGroup> findRadicalGroups();
+	List<RadicalGroup> findRadicalGroups(Collection<String> selected);
 }
