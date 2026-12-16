@@ -30,6 +30,14 @@ public interface VocabularyApi {
 	java.util.Map<String, Long> findExactEntSeqs(java.util.Collection<String> forms);
 
 	/**
+	 * Like {@link #findExactEntSeqs} but returns <b>every</b> active entry (up to 10 per form) whose kanji
+	 * writing or reading equals the form, as full entries, in one batch call (D172). The caller chooses
+	 * among them, for example by reading. Per form the entries are ordered common first, then by id. A form
+	 * with no exact match is absent; blank forms are ignored.
+	 */
+	java.util.Map<String, List<VocabEntryDetail>> findExactEntries(java.util.Collection<String> forms);
+
+	/**
 	 * Search candidates for {@code query}, each with its {@link MatchTier}, ordered best first
 	 * (see D36). A blank query returns an empty page. Any {@code Sort} on {@code pageable} is
 	 * ignored. Does not touch Postgres.

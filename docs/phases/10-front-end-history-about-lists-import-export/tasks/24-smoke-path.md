@@ -8,6 +8,7 @@
 
 **Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t24`)
 
-- [ ] The path passes against the services on seed or full data via npm run test:smoke.
-- [ ] The existing word-of-the-day smoke check still passes.
-- [ ] The exported CSV contains 学生.
+- [x] The path passes against the services on seed or full data via npm run test:smoke.
+- [x] The existing word-of-the-day smoke check still passes.
+- [x] The exported CSV contains 学生.
+

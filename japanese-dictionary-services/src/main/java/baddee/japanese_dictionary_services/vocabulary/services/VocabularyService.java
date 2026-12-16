@@ -53,6 +53,27 @@ public class VocabularyService implements VocabularyApi {
 	}
 
 	@Override
+	public java.util.Map<String, List<VocabEntryDetail>> findExactEntries(java.util.Collection<String> forms) {
+		java.util.Map<String, List<VocabCandidate>> candidates = searchClient.findExactCandidates(forms);
+		List<Long> ids = candidates.values().stream().flatMap(List::stream).map(VocabCandidate::entSeq).distinct()
+				.toList();
+		if (ids.isEmpty()) {
+			return java.util.Map.of();
+		}
+		java.util.Map<Long, VocabEntryDetail> byId = new java.util.HashMap<>();
+		reader.findAllByEntSeq(ids).forEach(entry -> byId.put(entry.entSeq(), entry));
+		java.util.Map<String, List<VocabEntryDetail>> result = new java.util.LinkedHashMap<>();
+		candidates.forEach((form, list) -> {
+			List<VocabEntryDetail> entries = list.stream().map(c -> byId.get(c.entSeq()))
+					.filter(java.util.Objects::nonNull).toList();
+			if (!entries.isEmpty()) {
+				result.put(form, entries);
+			}
+		});
+		return result;
+	}
+
+	@Override
 	public Optional<List<FuriganaSegment>> findFurigana(String writing, String reading) {
 		return reader.findFurigana(writing, reading);
 	}
