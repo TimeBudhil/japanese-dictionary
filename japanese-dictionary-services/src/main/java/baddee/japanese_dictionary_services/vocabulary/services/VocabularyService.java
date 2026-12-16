@@ -48,11 +48,6 @@ public class VocabularyService implements VocabularyApi {
 	}
 
 	@Override
-	public java.util.Map<String, Long> findExactEntSeqs(java.util.Collection<String> forms) {
-		return searchClient.findExactEntSeqs(forms);
-	}
-
-	@Override
 	public java.util.Map<String, List<VocabEntryDetail>> findExactEntries(java.util.Collection<String> forms) {
 		java.util.Map<String, List<VocabCandidate>> candidates = searchClient.findExactCandidates(forms);
 		List<Long> ids = candidates.values().stream().flatMap(List::stream).map(VocabCandidate::entSeq).distinct()
