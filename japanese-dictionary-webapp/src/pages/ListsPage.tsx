@@ -67,7 +67,7 @@ export function ListsPage() {
       <form onSubmit={(e) => void onCreate(e)}>
         <label htmlFor="new-list-name">{strings.newListName}</label>
         <input id="new-list-name" value={newName} onChange={(e) => setNewName(e.target.value)} />
-        <button type="submit">{strings.createList}</button>
+        <button className="btn" type="submit">{strings.createList}</button>
       </form>
       {message && <p role="alert">{message}</p>}
       <BackupPanel onChanged={() => void refresh()} />
@@ -84,15 +84,15 @@ export function ListsPage() {
                     value={renaming.name}
                     onChange={(e) => setRenaming({ id: l.id, name: e.target.value })}
                   />
-                  <button type="submit">{strings.saveListName}</button>
+                  <button className="btn" type="submit">{strings.saveListName}</button>
                 </form>
               ) : (
                 <>
                   <Link to={`/lists/${l.id}`}>{l.name}</Link> <span>{strings.entryCount(l.entries.length)}</span>{' '}
-                  <button type="button" aria-label={strings.renameList(l.name)} onClick={() => setRenaming({ id: l.id, name: l.name })}>
+                  <button className="btn-text" type="button" aria-label={strings.renameList(l.name)} onClick={() => setRenaming({ id: l.id, name: l.name })}>
                     {strings.rename}
                   </button>{' '}
-                  <button type="button" aria-label={strings.deleteList(l.name)} onClick={() => setDeleting(l)}>
+                  <button className="btn-text" type="button" aria-label={strings.deleteList(l.name)} onClick={() => setDeleting(l)}>
                     {strings.delete}
                   </button>
                 </>
@@ -104,10 +104,10 @@ export function ListsPage() {
       {deleting && (
         <div role="alertdialog" aria-labelledby="confirm-delete-text">
           <p id="confirm-delete-text">{strings.confirmDeleteText(deleting.name)}</p>
-          <button type="button" onClick={() => void onDelete()}>
+          <button className="btn" type="button" onClick={() => void onDelete()}>
             {strings.confirmDelete}
           </button>
-          <button type="button" onClick={() => setDeleting(null)}>
+          <button className="btn" type="button" onClick={() => setDeleting(null)}>
             {strings.cancel}
           </button>
         </div>

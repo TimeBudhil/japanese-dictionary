@@ -31,10 +31,10 @@ export function ThemeToggle() {
 
   return (
     <div role="group" aria-label={strings.themeGroup}>
-      <button type="button" aria-pressed={theme === 'dark'} onClick={toggleTheme}>
+      <button className="btn-text" type="button" aria-pressed={theme === 'dark'} onClick={toggleTheme}>
         {strings.themeToggle}
       </button>
-      <button type="button" aria-pressed={palette === 'burgundy'} onClick={togglePalette}>
+      <button className="btn-text" type="button" aria-pressed={palette === 'burgundy'} onClick={togglePalette}>
         {strings.paletteToggle}
       </button>
     </div>

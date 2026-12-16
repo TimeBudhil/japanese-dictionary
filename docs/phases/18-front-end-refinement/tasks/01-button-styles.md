@@ -8,8 +8,8 @@
 
 **Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t01`)
 
-- [ ] A component test over every page finds every `<button>` carrying one of `.btn`, `.btn-text` or `.btn-icon`.
+- [x] A component test over every page finds every `<button>` carrying one of `.btn`, `.btn-text` or `.btn-icon`.
 - [ ] R41.1's criterion holds: hovering a `.btn` turns its border and text accent.
-- [ ] `.btn-text` buttons look like links and `.btn-icon` buttons are quiet until hover or open.
+- [x] `.btn-text` buttons look like links and `.btn-icon` buttons are quiet until hover or open.
 - [ ] A tokens test passes: R41.2's criterion holds in the light and the dark theme, with paper `#fffafa`.
-- [ ] Both palette presets still apply (D167).
+- [x] Both palette presets still apply (D167).
