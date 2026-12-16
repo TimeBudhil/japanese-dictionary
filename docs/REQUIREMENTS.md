@@ -418,8 +418,8 @@ _Front-end · D182, [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md)_
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R41.1 | No button uses the browser's default look: action buttons (Undo, Clear, Export, Import, Copy to my lists and the like) use the prototype's bordered style (rule border, 3 px radius, accent on hover), text buttons look like links, and tool icons are quiet and turn accent on hover or when open (D182) | A component test over every page finds no `<button>` without one of the three styles. Hovering an action button turns its border and text accent | `✅` |
-| R41.2 | Colour tokens equal the focus prototype's, with paper `#fffafa` (D182) | Every colour in `tokens.css` equals VISUAL-IDENTITY's tokens for both themes | `✅` |
-| R41.3 | Tags (common, JLPT) and part-of-speech labels use `--tag`, as in the prototype (D182) | 食べる's result row shows its common tag and POS labels in `--tag` | `🔵` |
+| R41.2 | Colour tokens equal the focus prototype's, with paper `#fffcfb` (D182) | Every colour in `tokens.css` equals VISUAL-IDENTITY's tokens for both themes | `✅` |
+| R41.3 | Tags (the common tag) and part-of-speech labels use `--tag`, as in the prototype (D182) | 食べる's result row shows its common tag and POS labels in `--tag` | `🔵` |
 | R41.4 | Tool popovers use `--popover`, a rule border, a 4 px radius, the prototype's shadow and the 200 ms popover motion (D182) | An open popover's computed background is `--popover` and it has the border, radius and shadow. With reduced motion on, it opens with no animation | `🔵` |
 | R41.5 | Kanji characters are in `--accent` wherever the prototype shows them: the results' kanji side column, the kanji page's character, and the kanji list on word and name pages (D182) | Each of those kanji renders in `--accent` in both palette presets | `🔵` |
 
@@ -466,6 +466,7 @@ _Front-end · D188_
 - **S29: Word-level JLPT source**: add a word-level JLPT source, once the service decides which list (its O3). _Why stretch:_ blocked on the service's choice of list; nobody waits on it.
 - **S37: Normalization endpoints and a converter page** (`normalization`, front-end): public HTTP endpoints for the APIs in R5, and a front-end page that converts era years, kanji numerals and romaji with them (was part of S2). _Why stretch:_ `search` only needs the Java API and already applies the conversions.
 - **S38: Keyboard shortcuts for the search tools** (front-end): for example `/` focuses the search and `r` opens the radical picker. _Why stretch:_ the tools are already reachable by Tab (R38.5).
+- **S39: JLPT tag on results** (front-end): a JLPT level tag beside the common tag on a result row, in `--tag` (dropped from R41.3). _Why stretch:_ the vocab API carries no JLPT field to show.
 
 ## Out-of-Scope
 
@@ -662,7 +663,7 @@ _None._
 - **D179:** Device lists use the `idb` wrapper over IndexedDB; tokens live in one `tokens.css` of custom properties for both themes and both presets, an inline script in `index.html` applies the saved theme and palette before first paint, and a lint rule bans hex colours, font families and durations elsewhere (N4.6)
 - **D180:** The radical picker, drawing pad and search options open as tool popovers anchored below the search input, overlaying the page; one open at a time; a click outside, Esc or the icon closes it (amends D115's "beside the search box")
 - **D181:** The type selector and the Auto | Japanese | English toggle move from the search form's `<details>` into the options popover; `#tags` still work (R20.5, R20.7)
-- **D182:** Colours, buttons, tags and popover surfaces follow the focus prototype: paper back to `#fffafa` (reverts the neutral `#fafafa`), `--tag` on tags and POS, crimson kanji, and a shadow on tool popovers as the one exception to "no shadows"
+- **D182:** Colours, buttons, tags and popover surfaces follow the focus prototype: paper `#fffcfb` (the prototype's `#fffafa` read too pink on screen; replaces the neutral `#fafafa`), `--tag` on tags and POS, crimson kanji, and a shadow on tool popovers as the one exception to "no shadows"
 - **D183:** The radical picker loads matches 100 at a time with a More button, groups them by stroke count with headings that filter through `strokes=`, and greys out radicals that can't combine through `GET /api/v1/radicals?selected=` (S1 promoted to R40)
 - **D184:** The three tool icons show on home too, at the right end of the home search (amends R37.1)
 - **D185:** Picking a kanji in a tool popover appends it to the input and leaves the popover open; the drawing pad clears for the next kanji

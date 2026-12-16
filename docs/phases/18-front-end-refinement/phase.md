@@ -44,7 +44,7 @@ Three tool icons at the right of the search input, on home and in the top bar, o
 30. As a client of the API, I want an unknown `selected` radical to return a 400 ProblemDetail (R40.2).
 31. As a client of the API, I want bare rows and retired kanji to never count towards availability (R40.1, D84).
 32. As a learner, I want every button styled, with action buttons bordered and accented on hover, text buttons link-like, and tool icons quiet with an accent on hover or when open (R41.1, D193).
-33. As a learner, I want paper `#fffafa` and every colour token equal to VISUAL-IDENTITY in both themes, and both palette presets to still apply (R41.2, D182, D167).
+33. As a learner, I want paper `#fffcfb` and every colour token equal to VISUAL-IDENTITY in both themes, and both palette presets to still apply (R41.2, D182, D167).
 34. As a learner, I want tags and part-of-speech labels in `--tag` (R41.3).
 35. As a learner, I want popovers with the popover surface, a rule border, a 4 px radius, a shadow and 200 ms motion, and none under reduced motion (R41.4).
 36. As a learner, I want kanji in crimson in the results side column, on the kanji page, and in the kanji lists on word and name pages, in both presets (R41.5).
@@ -64,7 +64,7 @@ Three tool icons at the right of the search input, on home and in the top bar, o
 - **Grey-out (D183, D191):** After each selection change the picker fetches the radicals with `selected=` and disables radicals marked unavailable. On failure nothing is greyed.
 - **Backend R40 (D191, D84, D37):** In the `kanji` module, `KanjiApi` gains a selected-aware radical groups method. `RadicalController` takes an optional repeated `selected`. A radical is available when an active, non-bare kanji contains all the selected radicals plus that radical. An unknown radical raises a module exception rendered as a 400 ProblemDetail (D29). The response record gains `available`.
 - **Buttons (D193):** One base reset rule and the three classes `.btn`, `.btn-text` and `.btn-icon` live with the shared styles. Every existing button gets one class. There is no Button component.
-- **Colours and surfaces (D182, D167):** VISUAL-IDENTITY is the source of tokens and layout. Paper goes back to `#fffafa`. `--tag` is used on tags and part-of-speech labels. The popover surface uses `--popover`, a rule border, a 4 px radius, the prototype's shadow and `--dur-popover` motion. The shadow is the one exception to "no shadows"; this phase also updates VISUAL-IDENTITY's principle line and adds the shadow token. Every value stays in the token file (N4.6).
+- **Colours and surfaces (D182, D167):** VISUAL-IDENTITY is the source of tokens and layout. Paper becomes `#fffcfb`. `--tag` is used on tags and part-of-speech labels. The popover surface uses `--popover`, a rule border, a 4 px radius, the prototype's shadow and `--dur-popover` motion. The shadow is the one exception to "no shadows"; this phase also updates VISUAL-IDENTITY's principle line and adds the shadow token. Every value stays in the token file (N4.6).
 - **Stroke order (D186):** KanjiPage's dashoffset drawing stays as is. R37.8's wording now allows it.
 - **Leftovers (D188):** The lint covers inline `style` values in `.tsx` and lines inside `@media`. DrawingPad's border moves to CSS, and only `touchAction` stays inline. One per-type table in the list entries code holds route, fetch and key. One row component is shared by vocabulary and name rows. The drawing pad test asserts no search request through the mocked API, with no sleep.
 

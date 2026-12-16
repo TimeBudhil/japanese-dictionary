@@ -1837,3 +1837,16 @@ Sections of `docs/HISTORY.md` itself (already at a standard path) and `docs/PLAN
 - **D191:** An `available` boolean beside the unchanged `kanjiCount`. Enough to grey out radicals with one cheap query. Rejected: per-radical combined match counts (heavier query, not needed to grey out).
 - **D192:** Phosphor Light `PencilSimple`, `SquaresFour`, `SlidersHorizontal`. Light suits the serif type. Rejected: Thin (faint in the quiet colour at 18 px, contrast risk for N4.1), Regular (heavier than the type).
 - **D193:** A base button reset plus `.btn`, `.btn-text` and `.btn-icon` classes. Least churn; R41.1's test checks every button has one of the classes. Rejected: a `<Button variant>` component with a lint rule banning raw `<button>`.
+
+## 2026-12-16: Amended D182, R41.2 (D182, R41.2)
+
+- **D182:** now: Colours, buttons, tags and popover surfaces follow the focus prototype: paper `#fffcfb` (the prototype's `#fffafa` read too pink on screen; replaces the neutral `#fafafa`), `--tag` on tags and POS, crimson kanji, and a shadow on tool popovers as the one exception to "no shadows". The user found #fffafa too pink on screen when checking phase 18 on 2026-12-16. Rejected: keeping #fffafa.
+- **D182 old text:** Colours, buttons, tags and popover surfaces follow the focus prototype: paper back to `#fffafa` (reverts the neutral `#fafafa`), `--tag` on tags and POS, crimson kanji, and a shadow on tool popovers as the one exception to "no shadows"
+- **R41.2:** now: Colour tokens equal the focus prototype's, with paper `#fffcfb` (D182). The user found #fffafa too pink on screen when checking phase 18 on 2026-12-16. Rejected: keeping #fffafa.
+- **R41.2 old text:** Colour tokens equal the focus prototype's, with paper `#fffafa` (D182)
+
+## 2026-12-16: Amended R41.3 (R41.3)
+
+- **R41.3:** now: Tags (the common tag) and part-of-speech labels use `--tag`, as in the prototype (D182). The user deferred JLPT to Stretch on 2026-12-16, because the API has no JLPT field to show. Rejected: keeping a JLPT tag in scope.
+- **R41.3 old text:** Tags (common, JLPT) and part-of-speech labels use `--tag`, as in the prototype (D182)
+- **S39:** New Stretch item, JLPT tag on results (front-end), carrying the JLPT tag dropped from R41.3. Why stretch: the vocab API carries no JLPT field to show.
