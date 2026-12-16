@@ -48,6 +48,11 @@ public class SentencesService implements SentencesApi {
 	}
 
 	@Override
+	public List<SentenceDetail> findAllById(List<Long> ids) {
+		return reader.findAllById(ids);
+	}
+
+	@Override
 	public Optional<SentenceWithSegments> findWithSegmentsById(long id) {
 		return reader.findById(id).map(s -> new SentenceWithSegments(s.id(), s.japanese(), s.english(),
 				parsing.splitSentence(s.japanese()).stream().map(this::link).toList()));
