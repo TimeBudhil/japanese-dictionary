@@ -207,13 +207,13 @@ _All backend repos · hosting deferred until everything is containerized (O4)_
 
 _Retired 2026-11-23: moved to S22 (D94)._
 
-### R17: Lists on the device `⬜`
+### R17: Lists on the device `🟡`
 
 _Front-end · moved from the user service (D94)_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R17.1 | Create, rename and delete lists, stored in IndexedDB | A renamed list keeps its entries after a page reload | `⬜` |
+| R17.1 | Create, rename and delete lists, stored in IndexedDB | A renamed list keeps its entries after a page reload | `🟡` |
 | R17.2 | Add and remove vocabulary, kanji, example sentences and names, stored by dictionary id (`ent_seq`, character, or sentence id). One list can mix types | A list shows each added entry once, in the order added | `⬜` |
 | R17.3 | Lists are kept only on the device. The services receive a list's entry ids and field choices only to build or read an export file, and store none of them (D171) | Only export and import requests carry list contents, and the services keep no copy of them | `⬜` |
 | R17.4 | Entries that later retire still resolve (D76) | A retired entry in a list still opens its detail | `⬜` |
