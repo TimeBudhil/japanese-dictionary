@@ -6,7 +6,7 @@
 
 **Covers:** R25.1
 
-**Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t10`)
+**Status:** `✅` verified (branch `phase/10-front-end-history-about-lists-import-export`)
 
 - [x] R25.1's criterion holds: the page lists EDRDG (JMdict, JMnedict, KanjiDic2, RADKFILE), KanjiVG, Tatoeba, JmdictFurigana, OpenJLPT and KanjiCanvas, each with a licence link.
 - [x] Contact information is shown.
