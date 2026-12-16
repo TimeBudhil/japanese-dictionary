@@ -6,7 +6,7 @@
 
 **Covers:** R42.2
 
-**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t04`)
+**Status:** `✅` verified (branch `phase/18-front-end-refinement`)
 
 - [x] R42.2's criterion holds: one per-type table, no other switch on type strings.
 - [x] A test shows the table has an entry for every entry type.
