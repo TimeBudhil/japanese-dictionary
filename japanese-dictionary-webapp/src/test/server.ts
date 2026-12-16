@@ -47,7 +47,7 @@ export const searchRequests: URL[] = []
 export const parseRequests: string[] = []
 
 /** Every body posted to the export endpoint, parsed. */
-export const exportRequests: { format: string; entries: { type: string; id: string }[]; fields: Record<string, string[]> }[] = []
+export const exportRequests: { format: string; entries: { type: string; id: string }[]; fields: Record<string, string[]>; backFields?: Record<string, string[]> }[] = []
 
 /** The file names posted to the import endpoint. */
 export const importRequests: string[] = []
@@ -93,7 +93,14 @@ export const handlers = [
     const rows = body.entries.map((e) => `${e.type},${e.id},x`).join('\r\n')
     const text = body.entries.length > 4 ? `\uFEFFtype,id,word\r\n${rows}\r\n` : exportedCsv
     return new HttpResponse(text, {
-      headers: { 'Content-Type': body.format === 'tsv' ? 'text/tab-separated-values;charset=UTF-8' : 'text/csv;charset=UTF-8' },
+      headers: {
+        'Content-Type':
+          body.format === 'apkg'
+            ? 'application/apkg'
+            : body.format === 'tsv'
+              ? 'text/tab-separated-values;charset=UTF-8'
+              : 'text/csv;charset=UTF-8',
+      },
     })
   }),
   http.post(`${API_BASE}/api/v1/lists/import`, async ({ request }) => {

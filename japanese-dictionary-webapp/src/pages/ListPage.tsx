@@ -4,7 +4,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ImportRefusedError, exportList, readImportFile, getKanjiByChars, getNamesByIds, getSentencesByIds, getWordsByIds } from '../api'
 import type { ExportFormat } from '../api'
 import { importFileProblem, MAX_IMPORT_ROWS } from '../lists/importCheck'
-import { chosenFields, loadChoice, OFFERED_FIELDS, saveChoice, type FieldChoice, type Side } from '../lists/exportFields'
+import { backFields, chosenFields, loadChoice, OFFERED_FIELDS, saveChoice, type FieldChoice, type Side } from '../lists/exportFields'
 import { addEntry, EntryLimitError, getList, removeEntry, type DeviceList, type ListEntry } from '../lists/store'
 import { strings } from '../strings'
 
@@ -102,9 +102,9 @@ export function ListPage() {
     saveChoice(next)
   }
 
-  async function onExport(list: DeviceList, format: ExportFormat, fields: Record<string, string[]>) {
+  async function onExport(list: DeviceList, format: ExportFormat, fields: Record<string, string[]>, back?: Record<string, string[]>) {
     try {
-      const file = await exportList(list.entries, format, fields)
+      const file = await exportList(list.entries, format, fields, back)
       const link = document.createElement('a')
       link.href = URL.createObjectURL(file)
       link.download = `${list.name}.${format}`
@@ -145,6 +145,8 @@ export function ListPage() {
   const typesInList = Object.keys(OFFERED_FIELDS).filter((t) => list.entries.some((e) => e.type === t))
   const fields = chosenFields(choice, typesInList)
   const nothingPicked = typesInList.every((t) => fields[t].length === 0)
+  const back = backFields(choice, typesInList)
+  const noFront = !nothingPicked && typesInList.some((t) => fields[t].length === back[t].length)
   const go = (n: number) => setParams(n > 0 ? { page: String(n) } : {})
   return (
     <section aria-labelledby="list-heading">
@@ -196,12 +198,21 @@ export function ListPage() {
             ))}
           </fieldset>
           {nothingPicked && <p id="export-hint">{strings.exportNoFields}</p>}
+          {noFront && <p id="anki-hint">{strings.exportNoFront}</p>}
           <p>
             <button type="button" disabled={nothingPicked} aria-describedby={nothingPicked ? 'export-hint' : undefined} onClick={() => void onExport(list, 'csv', fields)}>
               {strings.exportCsv}
             </button>{' '}
             <button type="button" disabled={nothingPicked} aria-describedby={nothingPicked ? 'export-hint' : undefined} onClick={() => void onExport(list, 'tsv', fields)}>
               {strings.exportTsv}
+            </button>{' '}
+            <button
+              type="button"
+              disabled={nothingPicked || noFront}
+              aria-describedby={nothingPicked ? 'export-hint' : noFront ? 'anki-hint' : undefined}
+              onClick={() => void onExport(list, 'apkg', fields, back)}
+            >
+              {strings.exportAnki}
             </button>
           </p>
         </>
