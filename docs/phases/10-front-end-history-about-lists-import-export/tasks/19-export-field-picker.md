@@ -6,10 +6,10 @@
 
 **Covers:** R18.1, R18.2, [R17.3]
 
-**Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t19`)
+**Status:** `✅` verified (branch `phase/10-front-end-history-about-lists-import-export`)
 
-- [ ] The picker shows the fields per entry type for a mixed list.
-- [ ] The choice survives a reload.
-- [ ] R18.2's criterion holds: the file has one column per chosen field.
-- [ ] With no field picked, export is disabled and a hint explains why.
-- [ ] An empty list says there is nothing to export and downloads nothing.
+- [x] The picker shows the fields per entry type for a mixed list.
+- [x] The choice survives a reload.
+- [x] R18.2's criterion holds: the file has one column per chosen field.
+- [x] With no field picked, export is disabled and a hint explains why.
+- [x] An empty list says there is nothing to export and downloads nothing.
