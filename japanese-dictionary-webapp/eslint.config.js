@@ -31,6 +31,13 @@ const tokenRules = Object.values(tokenPatterns).flatMap((pattern) => [
   { selector: `TemplateElement[value.raw=/${pattern}/]`, message: tokenMessage },
 ]).concat([{ selector: 'Identifier[name=/^fontFamily$/]', message: tokenMessage }])
 
+// N4.6 for stylesheets: a px or rem size other than 0 and a 1px border belongs in src/tokens.css.
+// A line with @media is skipped, because a media query cannot read a custom property.
+const sizeRule = {
+  selector: 'Literal[value=/(?:^|\\n)(?![^\\n]*@media)[^\\n]*?(?<![\\w.-])(?:\\d*\\.\\d*[1-9]\\d*|[2-9]\\d*(?:\\.\\d+)?|1\\d+(?:\\.\\d+)?)(?:px|rem)\\b/]',
+  message: 'Spacing and size values belong in src/tokens.css (N4.6).',
+}
+
 // Lets ESLint read a stylesheet: the whole file becomes one string literal the token rules can match.
 const cssAsLiteral = {
   meta: { name: 'css-as-literal' },
@@ -66,6 +73,6 @@ export default tseslint.config(
   },
   {
     files: ['src/**/*.css/*.js'],
-    rules: { 'no-restricted-syntax': ['error', ...tokenRules] },
+    rules: { 'no-restricted-syntax': ['error', ...tokenRules, sizeRule] },
   },
 )

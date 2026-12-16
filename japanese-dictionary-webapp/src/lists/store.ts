@@ -100,7 +100,8 @@ export async function dismissImportReport(listId: string): Promise<void> {
   const tx = (await db()).transaction('lists', 'readwrite')
   const list = await tx.store.get(listId)
   if (list) {
-    const { importReport: _gone, ...rest } = list
+    const rest = { ...list }
+    delete rest.importReport
     await tx.store.put(rest)
   }
   await tx.done
