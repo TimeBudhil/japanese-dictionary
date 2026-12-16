@@ -429,9 +429,9 @@ _Front-end · D188_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R42.1 | The token lint (N4.6) also checks inline `style` values in `.tsx` and the lines inside `@media` blocks, and no component has an inline colour, border or size (DrawingPad's inline border moves to CSS) | Adding `style={{ border: '1px solid red' }}` to a component fails `npm run lint`. DrawingPad.tsx has no `style` prop except `touchAction` | `🟡` |
+| R42.1 | The token lint (N4.6) also checks inline `style` values in `.tsx` and the lines inside `@media` blocks, and no component has an inline colour, border or size (DrawingPad's inline border moves to CSS) | Adding `style={{ border: '1px solid red' }}` to a component fails `npm run lint`. DrawingPad.tsx has no `style` prop except `touchAction` | `✅` |
 | R42.2 | `src/lists/entries.ts` holds each entry type's route, fetch and key in one per-type table, with no other switch on type strings; VocabRow and NameRow share their row markup | Adding a fifth type needs one table entry in `entries.ts`. ResultRows.tsx has one row component used by both | `🟡` |
-| R42.3 | DrawingPad.test.tsx shows that no search ran without a fixed sleep | The test has no `setTimeout` or sleep, and 50 runs in a row are green | `🟡` |
+| R42.3 | DrawingPad.test.tsx shows that no search ran without a fixed sleep | The test has no `setTimeout` or sleep, and 50 runs in a row are green | `✅` |
 
 ## Stretch
 
@@ -523,7 +523,7 @@ _Retired 2026-11-23: N3.1, N3.2 and N3.4 moved into S22; N3.3 moved to the front
 | N4.3 | Fast first load | The search page is interactive in < 3 s on a throttled 4G profile | `✅` |
 | N4.4 | Exporting is quick (was N3.3) | A 1,000-entry list exports in < 10 s, from the click to the downloaded file | `✅` |
 | N4.5 | The UI is English only, with every string in one place | No UI string literal outside the strings file (lint rule) | `✅` |
-| N4.6 | Colour, type, spacing and motion values live only in one token file, so they can be tuned after implementation without touching components (D167) | No colour hex, font family or duration outside the token file (lint rule, like N4.5) | `🟡` |
+| N4.6 | Colour, type, spacing and motion values live only in one token file, so they can be tuned after implementation without touching components (D167) | No colour hex, font family or duration outside the token file (lint rule, like N4.5) | `✅` |
 
 ### N5: Whole application `🟡`
 
