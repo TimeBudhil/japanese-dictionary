@@ -13,7 +13,20 @@
 }
 
 .top form {
+  position: relative;
+  display: flex;
+  align-items: center;
   transform-origin: top left;
+}
+
+.top form .btn-icon svg {
+  width: var(--size-tool-icon);
+  height: var(--size-tool-icon);
+  display: block;
+}
+
+.drawing-canvas {
+  border: 1px solid var(--rule);
 }
 
 .top label {
@@ -61,8 +74,13 @@
   font-size: var(--size-result-headword);
 }
 
-.home input[type='search'] {
+.home form {
   width: min(var(--home-search-width), var(--home-search-max));
+}
+
+.home input[type='search'] {
+  flex: 1;
+  min-width: 0;
   font-size: var(--size-home-search);
 }
 
@@ -82,6 +100,8 @@
 }
 
 .bar input[type='search'] {
+  flex: 1;
+  min-width: 0;
   width: var(--bar-search-width);
   font-size: var(--size-bar-search);
 }
@@ -112,11 +132,6 @@
   gap: var(--space-5);
 }
 
-.options {
-  font-size: var(--size-quiet);
-  color: var(--quiet);
-}
-
 main {
   margin: var(--space-6) auto;
   max-width: var(--page-width);
@@ -138,10 +153,13 @@ main {
     height: auto;
     padding: var(--space-3) var(--space-5);
   }
+  .top.bar form {
+    flex: 1 1 0;
+    min-width: 0;
+  }
 }
 
-/* Home shows only the seal, the search and the word of the day (R37.1): Enter searches, and the
-   search options appear in the bar after the first search. */
+/* Home shows the seal, the search with its tool icons and the word of the day (R37.1): Enter searches. */
 .home button[type='submit'] {
   position: absolute;
   padding: 0;
@@ -150,8 +168,4 @@ main {
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
-}
-
-.home .options {
-  display: none;
 }

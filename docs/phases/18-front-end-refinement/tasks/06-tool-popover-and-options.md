@@ -8,9 +8,11 @@
 
 **Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t06`)
 
-- [ ] Home shows the three tool icons, and so does the top bar on every other page (so R37.1 can flip to `✅` when the phase closes).
-- [ ] R38.2's criterion holds: opening one popover closes another, a click on page text closes it, the icon again closes it, a click in the search input keeps it open, and Esc returns focus to the icon.
-- [ ] R38.4's criterion holds: Names in the options popover then Enter sends `types=names`, and the search form has no `<details>`.
-- [ ] R38.6's criterion holds: the About page links Phosphor's MIT licence and no icon request goes out.
-- [ ] R41.4's criterion holds, including no animation under reduced motion, and VISUAL-IDENTITY lists the popover shadow token and the exception to "no shadows".
+- [x] Home shows the three tool icons, and so does the top bar on every other page (so R37.1 can flip to `✅` when the phase closes).
+- [x] R38.2's criterion holds: opening one popover closes another, a click on page text closes it, the icon again closes it, a click in the search input keeps it open, and Esc returns focus to the icon.
+- [x] R38.4's criterion holds: Names in the options popover then Enter sends `types=names`, and the search form has no `<details>`.
+- [x] R38.6's criterion holds: the About page links Phosphor's MIT licence and no icon request goes out.
+- [x] R41.4's criterion holds, including no animation under reduced motion, and VISUAL-IDENTITY lists the popover shadow token and the exception to "no shadows".
 - [ ] N4.2: the user checks at 360 px that there is no horizontal scroll and the popover spans the width under the input (manual, D189).
+
+_Unverified:_ N4.2 (360 px, popover spans the width under the input) is the user's manual check (D189); jsdom has no layout. The existing e2e 360 px no-horizontal-scroll spec passes with the icons in place, but that does not cover the popover.
