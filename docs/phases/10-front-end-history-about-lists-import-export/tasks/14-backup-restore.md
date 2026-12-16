@@ -6,7 +6,7 @@
 
 **Covers:** [R17.6: backup and restore]
 
-**Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t14`)
+**Status:** `✅` verified (branch `phase/10-front-end-history-about-lists-import-export`)
 
 - [x] R17.6's criterion holds: back up, clear site data, restore, and the lists are identical (order included).
 - [x] The restore dialog shows the list count of the device and of the file.
