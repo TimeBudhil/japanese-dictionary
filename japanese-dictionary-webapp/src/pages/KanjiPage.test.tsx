@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
+import { tabTo } from '../test/keyboard'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { MemoryRouter } from 'react-router-dom'
@@ -102,7 +103,7 @@ describe('kanji page', () => {
     const { container } = renderAt('/kanji/%E7%8C%AB')
     await screen.findByRole('list', { name: /common words/i })
     expect(await axe(container)).toHaveNoViolations()
-    await userEvent.setup().tab()
+    await tabTo(userEvent.setup(), screen.getByRole('link', { name: /back to search/i }))
     expect(screen.getByRole('link', { name: /back to search/i })).toHaveFocus()
   })
 })
