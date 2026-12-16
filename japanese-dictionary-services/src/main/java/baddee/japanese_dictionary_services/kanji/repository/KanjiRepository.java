@@ -25,6 +25,9 @@ public interface KanjiRepository extends Repository<Kanji, String> {
 	/** Any row, retired or bare included (D85). */
 	Optional<Kanji> findByCharacter(String character);
 
+	/** Rows among {@code characters}, retired and bare included, in no particular order. */
+	List<Kanji> findByCharacterIn(Collection<String> characters);
+
 	/** Active kanji among {@code characters}, in no particular order. */
 	@Query("""
 			select k from Kanji k

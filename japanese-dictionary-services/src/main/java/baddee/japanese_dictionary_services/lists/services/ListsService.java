@@ -59,11 +59,20 @@ public class ListsService implements ListsApi {
 	private final VocabularyApi vocabulary;
 	private final KanjiApi kanji;
 	private final Clock clock;
+	private final ListExporter exporter;
+	private final ListImporter importer;
 
-	public ListsService(VocabularyApi vocabulary, KanjiApi kanji, Clock clock) {
+	public ListsService(VocabularyApi vocabulary, KanjiApi kanji, Clock clock, ListExporter exporter, ListImporter importer) {
 		this.vocabulary = vocabulary;
 		this.kanji = kanji;
 		this.clock = clock;
+		this.exporter = exporter;
+		this.importer = importer;
+	}
+
+	@Override
+	public byte[] export(baddee.japanese_dictionary_services.lists.ExportRequest request) {
+		return exporter.export(request);
 	}
 
 	/**
@@ -130,5 +139,10 @@ public class ListsService implements ListsApi {
 			// The code is not in the loaded data (for example no entry is an expression): an empty list.
 			return Page.empty(pageable);
 		}
+	}
+
+	@Override
+	public baddee.japanese_dictionary_services.lists.ImportedRows importFile(String filename, byte[] content) {
+		return importer.read(filename, content);
 	}
 }

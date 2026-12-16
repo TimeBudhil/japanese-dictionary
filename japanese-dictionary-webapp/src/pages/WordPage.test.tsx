@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import { tabTo } from '../test/keyboard'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { MemoryRouter } from 'react-router-dom'
@@ -58,7 +59,7 @@ describe('word page', () => {
     )
     renderAt('/word/2')
     await screen.findByRole('heading', { level: 2 })
-    expect(screen.getAllByRole('link')).toHaveLength(1)
+    expect(screen.getAllByRole('link').filter((l) => l.getAttribute('href')?.startsWith('/kanji/'))).toHaveLength(1)
     expect(screen.getByRole('link', { name: '食' })).toHaveAttribute('href', kanjiHref('食'))
   })
 
@@ -74,7 +75,7 @@ describe('word page', () => {
     expect(await axe(container)).toHaveNoViolations()
     expect(screen.getByRole('heading', { level: 2, name: '日本語' })).toHaveAttribute('lang', 'ja')
 
-    await user.tab()
+    await tabTo(user, screen.getByRole('button', { name: 'Furigana' }))
     expect(screen.getByRole('button', { name: 'Furigana' })).toHaveFocus()
     await user.tab()
     expect(screen.getByRole('link', { name: '日' })).toHaveFocus()

@@ -1,109 +1,99 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
-import { search, type SearchHit, type SearchResponse } from '../api'
-import { parseSearchInput, type Lang, type SearchParams, type SearchType } from '../searchQuery'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { parseText, search, type ParsedWord, type SearchResponse } from '../api'
+import './Results.css'
+import { FuriganaToggle } from './Furigana'
+import { NameRow, useResultFurigana, VocabRow } from './ResultRows'
+import { paramsFromUrl, searchUrl } from '../searchQuery'
 import { strings } from '../strings'
-import { DrawingPad } from './DrawingPad'
-import { SearchFilters } from './SearchFilters'
-import { RadicalPicker } from './RadicalPicker'
+import { RubyText, fitToSurface } from './Furigana'
 
 const LOADING_DELAY_MS = 1000
+/** A parse slower than this is dropped, so the row stays hidden (D174). */
+const PARSE_TIMEOUT_MS = 3000
 
-const groups: { type: SearchHit['type']; heading: string }[] = [
-  { type: 'vocabulary', heading: strings.groupVocabulary },
-  { type: 'kanji', heading: strings.groupKanji },
-  { type: 'names', heading: strings.groupNames },
-]
+type Breakdown = { key: string; words: ParsedWord[] }
 
-function hitText(hit: SearchHit): { headword: string; reading: string; gloss: string; to: string } {
-  switch (hit.type) {
-    case 'vocabulary': {
-      const r = hit.result
-      return { headword: r.kanji[0] ?? r.readings[0], reading: r.kanji.length ? r.readings[0] : '', gloss: r.senses[0]?.glosses.join(strings.glossSeparator) ?? '', to: `/word/${r.entSeq}` }
-    }
-    case 'kanji':
-      return { headword: hit.result.character, reading: '', gloss: hit.result.meanings.join(strings.glossSeparator), to: `/kanji/${encodeURIComponent(hit.result.character)}` }
-    case 'names': {
-      const r = hit.result
-      return { headword: r.kanji[0] ?? r.readings[0], reading: r.kanji.length ? r.readings[0] : '', gloss: '', to: `/name/${r.entSeq}` }
-    }
-  }
+/** The words of a Japanese search, each with furigana and linked to its word page (R35.2, D165, D174). */
+function BreakdownRow({ words }: { words: ParsedWord[] }) {
+  const { pathname, search } = useLocation()
+  return (
+    <ul aria-label={strings.breakdownLabel} lang="ja">
+      {words.map((w, i) => {
+        const text = <RubyText segments={fitToSurface(w.surface, w.furigana ?? [])} shown />
+        return <li key={i}>{w.entSeq === null ? text : (
+            <Link to={`/word/${w.entSeq}`} state={{ from: `${pathname}${search}` }}>
+              {text}
+            </Link>
+          )}</li>
+      })}
+    </ul>
+  )
 }
 
-type State =
-  | { kind: 'idle' }
-  | { kind: 'loading'; slow: boolean }
-  | { kind: 'error' }
-  | { kind: 'done'; response: SearchResponse }
+type Outcome = { key: string; response: SearchResponse } | { key: string; error: true }
 
+/** Results of the search held in the URL (D173); the input itself lives in the layout. */
 export function SearchPage() {
-  const [query, setQuery] = useState('')
-  const [state, setState] = useState<State>({ kind: 'idle' })
-  const latest = useRef(0)
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const [padOpen, setPadOpen] = useState(false)
-  const padButton = useRef<HTMLButtonElement>(null)
-  const [types, setTypes] = useState<SearchType[]>([])
-  const [lang, setLang] = useState<Lang>('auto')
-  const submitted = useRef<SearchParams>({ q: '', types: [], tags: [], lang: 'auto' })
+  const [urlParams] = useSearchParams()
+  const navigate = useNavigate()
+  const key = urlParams.toString()
+  const [outcome, setOutcome] = useState<Outcome | null>(null)
+  const [slowKey, setSlowKey] = useState('')
+  const [breakdown, setBreakdown] = useState<Breakdown | null>(null)
 
-  useEffect(() => () => clearTimeout(timer.current), [])
-
-  async function run(params: SearchParams, page: number) {
-    const id = ++latest.current
-    clearTimeout(timer.current)
-    setState({ kind: 'loading', slow: false })
-    timer.current = setTimeout(() => {
-      if (id === latest.current) setState({ kind: 'loading', slow: true })
-    }, LOADING_DELAY_MS)
-    try {
-      const response = await search(params, page)
-      if (id === latest.current) setState({ kind: 'done', response })
-    } catch {
-      if (id === latest.current) setState({ kind: 'error' })
-    } finally {
-      if (id === latest.current) clearTimeout(timer.current)
-    }
-  }
-
-  function onSubmit(e: FormEvent) {
-    e.preventDefault()
-    const params = parseSearchInput(query, types, lang)
+  useEffect(() => {
+    const { params, page } = paramsFromUrl(new URLSearchParams(key))
     if (!params.q && params.tags.length === 0) return
-    submitted.current = params
-    void run(params, 0)
-  }
+    let live = true
+    const timer = setTimeout(() => live && setSlowKey(key), LOADING_DELAY_MS)
+    search(params, page)
+      .then((response) => live && setOutcome({ key, response }))
+      .catch(() => live && setOutcome({ key, error: true }))
+      .finally(() => clearTimeout(timer))
+    return () => {
+      live = false
+      clearTimeout(timer)
+    }
+  }, [key])
 
-  function searchAsEnglish() {
-    setLang('en')
-    submitted.current = { ...submitted.current, lang: 'en' }
-    void run(submitted.current, 0)
+  // The parse starts once the search response reports Japanese input; a failed or slow parse just
+  // leaves the row out, and never touches the results (D174).
+  const japaneseQuery =
+    outcome?.key === key && 'response' in outcome && outcome.response.input.inputType === 'japanese'
+      ? paramsFromUrl(new URLSearchParams(key)).params.q
+      : ''
+  useEffect(() => {
+    if (!japaneseQuery) return
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), PARSE_TIMEOUT_MS)
+    parseText(japaneseQuery, controller.signal)
+      .then((words) => setBreakdown({ key, words }))
+      .catch(() => undefined)
+      .finally(() => clearTimeout(timer))
+    return () => {
+      controller.abort()
+      clearTimeout(timer)
+    }
+  }, [japaneseQuery, key])
+  const row = breakdown?.key === key && japaneseQuery && breakdown.words.length >= 2 ? breakdown.words : null
+
+  // A result belongs to the URL that asked for it; any other is stale and shows as loading.
+  const current = outcome?.key === key ? outcome : null
+
+  function go(page: number, lang?: 'en') {
+    const { params } = paramsFromUrl(urlParams)
+    void navigate(searchUrl(lang ? { ...params, lang } : params, page))
   }
 
   return (
     <>
-      <form onSubmit={onSubmit} role="search">
-        <label htmlFor="q">{strings.searchLabel}</label>
-        <input id="q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <button type="submit">{strings.searchButton}</button>
-        <button ref={padButton} type="button" aria-expanded={padOpen} onClick={() => setPadOpen((o) => !o)}>
-          {strings.drawButton}
-        </button>
-        <SearchFilters types={types} onTypes={setTypes} lang={lang} onLang={setLang} />
-        <RadicalPicker onPick={(c) => setQuery((q) => q + c)} />
-      </form>
-      {padOpen && (
-        <DrawingPad
-          onPick={(kanji) => setQuery((q) => q + kanji)}
-          onClose={() => {
-            setPadOpen(false)
-            padButton.current?.focus()
-          }}
-        />
+      {row && <BreakdownRow words={row} />}
+      <div role="status">{!current && slowKey === key ? strings.searching : ''}</div>
+      {current && 'error' in current && <p role="alert">{strings.error}</p>}
+      {current && 'response' in current && (
+        <Results response={current.response} onSearchAsEnglish={() => go(0, 'en')} onPage={(p) => go(p)} />
       )}
-      <div role="status">{state.kind === 'loading' && state.slow ? strings.searching : ''}</div>
-      {state.kind === 'error' && <p role="alert">{strings.error}</p>}
-      {state.kind === 'done' && <Results response={state.response} onSearchAsEnglish={searchAsEnglish} onPage={(p) => void run(submitted.current, p)} />}
     </>
   )
 }
@@ -117,7 +107,10 @@ function Results({
   onPage: (page: number) => void
   onSearchAsEnglish: () => void
 }) {
+  const { pathname, search: urlSearch } = useLocation()
   const { content, page, input } = response
+  const [furigana, setFurigana] = useState(true)
+  const segments = useResultFurigana(content.flatMap((h) => (h.type === 'vocabulary' ? [h.result] : [])))
   const asEnglish = input.englishAlternative ? (
     <button type="button" onClick={onSearchAsEnglish}>
       {strings.searchAsEnglish}
@@ -134,35 +127,51 @@ function Results({
       </section>
     )
   }
+  const vocab = content.filter((h) => h.type === 'vocabulary')
+  const names = content.filter((h) => h.type === 'names')
+  const kanji = content.filter((h) => h.type === 'kanji')
   return (
-    <section>
-      {asEnglish}
-      {groups.map(({ type, heading }) => {
-        const hits = content.filter((h) => h.type === type)
-        if (hits.length === 0) return null
-        return (
-          <div key={type}>
-            <h2>{heading}</h2>
-            <ul>
-              {hits.map((hit) => {
-                const { headword, reading, gloss, to } = hitText(hit)
-                const key = hit.type === 'kanji' ? hit.result.character : hit.result.entSeq
-                return (
-                  <li key={key}>
-                    <Link to={to} lang="ja">
-                      {headword}
-                    </Link>{' '}
-                    {reading && <span lang="ja">{reading}</span>}
-                    {reading && gloss && strings.readingSeparator}
-                    {gloss && <span>{gloss}</span>}
-                  </li>
-                )
-              })}
+    <section className="results">
+      <div className="results-main">
+        {asEnglish}
+        <FuriganaToggle shown={furigana} onToggle={() => setFurigana((v) => !v)} />
+        {vocab.length > 0 && (
+          <div>
+            <h2>{strings.groupVocabulary}</h2>
+            <ul className="entry-rows">
+              {vocab.map((hit, i) => (
+                <VocabRow key={hit.result.entSeq} entry={hit.result} segments={segments.get(hit.result.entSeq)} furigana={furigana} index={i} />
+              ))}
             </ul>
           </div>
-        )
-      })}
-      <nav>
+        )}
+        {names.length > 0 && (
+          <div>
+            <h2>{strings.groupNames}</h2>
+            <ul className="entry-rows">
+              {names.map((hit) => (
+                <NameRow key={hit.result.entSeq} entry={hit.result} />
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+      {kanji.length > 0 && (
+        <aside className="results-kanji" aria-labelledby="kanji-heading">
+          <h2 id="kanji-heading">{strings.groupKanji}</h2>
+          <ul>
+            {kanji.map((hit) => (
+              <li key={hit.result.character}>
+                <Link to={`/kanji/${encodeURIComponent(hit.result.character)}`} state={{ from: `${pathname}${urlSearch}` }} lang="ja" className="side-kanji">
+                  {hit.result.character}
+                </Link>{' '}
+                <span>{hit.result.meanings.join(strings.glossSeparator)}</span>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+      <nav className="results-pages">
         <button type="button" disabled={page.number <= 0} onClick={() => onPage(page.number - 1)}>
           {strings.previousPage}
         </button>

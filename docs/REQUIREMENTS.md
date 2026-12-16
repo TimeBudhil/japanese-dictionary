@@ -207,27 +207,27 @@ _All backend repos · hosting deferred until everything is containerized (O4)_
 
 _Retired 2026-11-23: moved to S22 (D94)._
 
-### R17: Lists on the device `⬜`
+### R17: Lists on the device `✅`
 
 _Front-end · moved from the user service (D94)_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R17.1 | Create, rename and delete lists, stored in IndexedDB | A renamed list keeps its entries after a page reload | `⬜` |
-| R17.2 | Add and remove vocabulary, kanji, example sentences and names, stored by dictionary id (`ent_seq`, character, or sentence id). One list can mix types | A list shows each added entry once, in the order added | `⬜` |
-| R17.3 | Lists are kept only on the device. The services receive a list's entry ids and field choices only to build or read an export file, and store none of them (D171) | Only export and import requests carry list contents, and the services keep no copy of them | `⬜` |
-| R17.4 | Entries that later retire still resolve (D76) | A retired entry in a list still opens its detail | `⬜` |
-| R17.5 | At most 100 lists of 50,000 entries each (D168) | Adding the 50,001st entry shows a message, and the list is unchanged | `⬜` |
-| R17.6 | Protection against data loss: request persistent storage, offer a one-click backup of all lists to a JSON file and a restore from it, and remind the learner when there has been no backup for 30 days | Back up, clear site data, restore: the lists are identical. The reminder appears after 30 days | `⬜` |
+| R17.1 | Create, rename and delete lists, stored in IndexedDB | A renamed list keeps its entries after a page reload | `✅` |
+| R17.2 | Add and remove vocabulary, kanji, example sentences and names, stored by dictionary id (`ent_seq`, character, or sentence id). One list can mix types | A list shows each added entry once, in the order added | `✅` |
+| R17.3 | Lists are kept only on the device. The services receive a list's entry ids and field choices only to build or read an export file, and store none of them (D171) | Only export and import requests carry list contents, and the services keep no copy of them | `✅` |
+| R17.4 | Entries that later retire still resolve (D76) | A retired entry in a list still opens its detail | `✅` |
+| R17.5 | At most 100 lists of 50,000 entries each (D168) | Adding the 50,001st entry shows a message, and the list is unchanged | `✅` |
+| R17.6 | Protection against data loss: request persistent storage, offer a one-click backup of all lists to a JSON file and a restore from it, and remind the learner when there has been no backup for 30 days | Back up, clear site data, restore: the lists are identical. The reminder appears after 30 days | `✅` |
 
-### R18: Export `⬜`
+### R18: Export `✅`
 
 _Front-end · moved from the user service_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R18.1 | Export a list as an Anki deck (`.apkg`), built by the services' `lists` module from the list's ids and chosen fields, storing nothing (D171). For each entry type, the learner picks which fields go on the front and the back. The choice is remembered on the device | A mixed list imports into Anki desktop with one note per entry, carrying exactly the chosen fields | `⬜` |
-| R18.2 | Export a list as CSV or TSV (UTF-8 with a BOM, header row), built by the services' `lists` module the same way, with the same field picker (D171) | It opens in a spreadsheet with Japanese text intact and one column per chosen field | `⬜` |
+| R18.1 | Export a list as an Anki deck (`.apkg`), built by the services' `lists` module from the list's ids and chosen fields, storing nothing (D171). For each entry type, the learner picks which fields go on the front and the back. The choice is remembered on the device | A mixed list imports into Anki desktop with one note per entry, carrying exactly the chosen fields | `✅` |
+| R18.2 | Export a list as CSV or TSV (UTF-8 with a BOM, header row), built by the services' `lists` module the same way, with the same field picker (D171) | It opens in a spreadsheet with Japanese text intact and one column per chosen field | `✅` |
 
 Fields offered per type:
 - **Vocabulary:** word, furigana, readings, meanings, POS, common, JLPT (once X6 lands).
@@ -235,15 +235,15 @@ Fields offered per type:
 - **Sentences:** Japanese, furigana, English.
 - **Names:** writing, reading, type, translation.
 
-### R19: Import `⬜`
+### R19: Import `✅`
 
 _Front-end · moved from the user service_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R19.1 | Import CSV, TSV or an Anki deck into a new list: the services' `lists` module reads the file and returns its rows, storing nothing, and the rows are matched to dictionary entries through the dictionary API (D171, D176) | A file of 100 known words gives a list of 100 entries | `⬜` |
-| R19.2 | Rows that match no entry, or more than one, are reported, not silently dropped | The import report lists each unmatched or ambiguous row with its line number | `⬜` |
-| R19.3 | Files over 50 MB or 50,000 rows, or of the wrong format, are rejected before any lookups (D168) | A 60 MB file shows a reason and makes no API calls | `⬜` |
+| R19.1 | Import CSV, TSV or an Anki deck into a new list: the services' `lists` module reads the file and returns its rows, storing nothing, and the rows are matched to dictionary entries through the dictionary API (D171, D176) | A file of 100 known words gives a list of 100 entries | `✅` |
+| R19.2 | Rows that match no entry, or more than one, are reported, not silently dropped | The import report lists each unmatched or ambiguous row with its line number | `✅` |
+| R19.3 | Files over 50 MB or 50,000 rows, or of the wrong format, are rejected before any lookups (D168) | A 60 MB file shows a reason and makes no API calls | `✅` |
 
 ### R20: Search and entry pages `✅`
 
@@ -269,23 +269,23 @@ _Front-end_
 | R21.2 | Kanji pages show the stroke order from the KanjiVG paths | The strokes draw in order | `✅` |
 | R21.3 | A drawing pad, opened from a button beside the search box, recognizes a drawn kanji in the browser with KanjiCanvas and lists candidates. Clicking one inserts it into the search box. No request is sent while drawing (was S3) (D114, D115) | Drawing 猫 lists 猫 among the first 10 candidates. Drawing makes no network request | `✅` |
 
-### R22: Search history on the device `⬜`
+### R22: Search history on the device `✅`
 
 _Front-end_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R22.1 | The newest searches are kept in browser storage, can be cleared, and can be turned off | No network request contains the history. "Clear" empties it | `⬜` |
+| R22.1 | The newest searches are kept in browser storage, can be cleared, and can be turned off | No network request contains the history. "Clear" empties it | `✅` |
 
-### R23: Lists UI `⬜`
+### R23: Lists UI `✅`
 
 _Front-end_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R23.1 | _Retired 2026-11-23: sign-in screens moved to Stretch (S22)._ | — | `⬜` |
-| R23.2 | Manage lists, and add an entry from any detail page (R17) | "Add to list" on a word, kanji, name or sentence page saves it | `⬜` |
-| R23.3 | Import and export from a list page (R18, R19), showing unmatched rows | The import report lists unmatched rows | `⬜` |
+| R23.2 | Manage lists, and add an entry from any detail page (R17) | "Add to list" on a word, kanji, name or sentence page saves it | `✅` |
+| R23.3 | Import and export from a list page (R18, R19), showing unmatched rows | The import report lists unmatched rows | `✅` |
 
 ### R24: Learning extras `✅`
 
@@ -296,13 +296,13 @@ _Front-end_
 | R24.1 | Furigana above kanji on word and sentence pages (R9), with an on/off toggle | Toggling hides and shows the readings | `✅` |
 | R24.2 | Word of the day on the home page (R10) | The home page shows the day's word | `✅` |
 
-### R25: About page `⬜`
+### R25: About page `✅`
 
 _Front-end_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R25.1 | An about page credits every data source with its licence, plus contact information | It lists EDRDG (JMdict, JMnedict, KanjiDic2, RADKFILE), KanjiVG, Tatoeba, JmdictFurigana, OpenJLPT and KanjiCanvas, with licence links | `⬜` |
+| R25.1 | An about page credits every data source with its licence, plus contact information | It lists EDRDG (JMdict, JMnedict, KanjiDic2, RADKFILE), KanjiVG, Tatoeba, JmdictFurigana, OpenJLPT and KanjiCanvas, with licence links | `✅` |
 
 ### R26: Cross-links between pages `✅`
 
@@ -345,39 +345,39 @@ _Front-end_
 | R29.2 | Parse and store JMdict `<field>` (subject) and `<dial>` (dialect) tags on `Sense`, like misc, with order columns; re-import. | _None stated._ | `✅` |
 | R29.3 | Index each vocab sense's POS and misc codes on the `vocab` ES document, for the service's `tags=` filter; re-import. Built in the service's phase 03 task 05. | _None stated._ | `✅` |
 
-### R35: Sentence breakdown `⬜`
+### R35: Sentence breakdown `✅`
 
 _Modules: `parsing` (endpoint) and front-end_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R35.1 | `POST /api/v1/parse` takes Japanese text in the request body and returns its words in order (R6.3, D118), each with its surface, dictionary form, reading and the vocab `ent_seq` when one matches (as R4.5). The app sets no length limit (D165) | 私は学生です returns 私 / は / 学生 / です, and 学生 carries an `ent_seq`. A 2,000-character text returns 200 | `⬜` |
-| R35.2 | When the search input is Japanese and splits into more than one word, the results open with a breakdown row: each word with furigana, linked to its word page (D165) | Searching 私は学生です shows the row, and clicking 学生 opens its word page. Searching 食べる shows no row | `⬜` |
+| R35.1 | `POST /api/v1/parse` takes Japanese text in the request body and returns its words in order (R6.3, D118), each with its surface, dictionary form, reading and the vocab `ent_seq` when one matches (as R4.5). The app sets no length limit (D165) | 私は学生です returns 私 / は / 学生 / です, and 学生 carries an `ent_seq`. A 2,000-character text returns 200 | `✅` |
+| R35.2 | When the search input is Japanese and splits into more than one word, the results open with a breakdown row: each word with furigana, linked to its word page (D165) | Searching 私は学生です shows the row, and clicking 学生 opens its word page. Searching 食べる shows no row | `✅` |
 
-### R36: Premade list pages `⬜`
+### R36: Premade list pages `✅`
 
 _Front-end_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R36.1 | A catalogue page lists every premade list (R8.1), grouped by kind (D166) | It shows JLPT N5 and jōyō grade 1, each linking to its list page | `⬜` |
-| R36.2 | A premade list page shows its entries paged, each linking to its detail page | Page 2 of `jlpt-n5` shows the next entries. Clicking one opens its word page | `⬜` |
-| R36.3 | "Copy to my lists" copies a premade list whole into a new device list (R17) | Copying `jlpt-n5` gives a device list with the same entries, in the same order | `⬜` |
+| R36.1 | A catalogue page lists every premade list (R8.1), grouped by kind (D166) | It shows JLPT N5 and jōyō grade 1, each linking to its list page | `✅` |
+| R36.2 | A premade list page shows its entries paged, each linking to its detail page | Page 2 of `jlpt-n5` shows the next entries. Clicking one opens its word page | `✅` |
+| R36.3 | "Copy to my lists" copies a premade list whole into a new device list (R17) | Copying `jlpt-n5` gives a device list with the same entries, in the same order | `✅` |
 
-### R37: Visual identity `⬜`
+### R37: Visual identity `✅`
 
 _Front-end · D164, [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md)_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R37.1 | The home page shows only the seal, one large centred search and the word of the day below it | At 1280 px the home page shows nothing else | `⬜` |
-| R37.2 | One search input moves between the home page and the top bar with the search glide, and is never remounted | Text typed on the home page is still in the top-bar input after searching, in the same DOM node | `⬜` |
-| R37.3 | Every page but home has the top bar: the seal (goes home), the compact search, and History, Lists, About, Dark and Palette links | Each link opens its page or toggle. The seal opens the home page | `⬜` |
-| R37.4 | Results show two-column rows (furigana headword, then numbered senses with part-of-speech labels) and a kanji side column; below 760 px they stack into one column | 食べる's row shows furigana and numbered senses. At 700 px wide there is one column | `⬜` |
-| R37.5 | Word, kanji, name and sentence pages follow the layouts in VISUAL-IDENTITY.md | A word page has a 680 px reading column with a breadcrumb back to the results. A kanji page puts the character beside its label/value table | `⬜` |
-| R37.6 | Dark mode follows `prefers-color-scheme` until the learner picks; the choice is kept on the device (D167) | A system set to dark opens dark. Picking light survives a reload | `⬜` |
-| R37.7 | Palette presets Crimson and Burgundy; the choice is kept on the device (D167) | Picking Burgundy recolours the seal, links and tags, and survives a reload | `⬜` |
-| R37.8 | Motion moves only `transform` and `opacity` and is off under `prefers-reduced-motion`; an Enter that confirms an IME composition never searches | With reduced motion on, no animation runs. Enter during IME composition makes no request | `⬜` |
+| R37.1 | The home page shows the seal, one large centred search, the word of the day below it and an About link, and nothing else | At 1280 px the home page shows the seal, the search, the word of the day and an About link, and nothing else | `✅` |
+| R37.2 | One search input moves between the home page and the top bar with the search glide, and is never remounted | Text typed on the home page is still in the top-bar input after searching, in the same DOM node | `✅` |
+| R37.3 | Every page but home has the top bar: the seal (goes home), the compact search, and History, Lists, About, Dark and Palette links | Each link opens its page or toggle. The seal opens the home page | `✅` |
+| R37.4 | Results show two-column rows (furigana headword, then numbered senses with part-of-speech labels) and a kanji side column; below 760 px they stack into one column | 食べる's row shows furigana and numbered senses. At 700 px wide there is one column | `✅` |
+| R37.5 | Word, kanji, name and sentence pages follow the layouts in VISUAL-IDENTITY.md | A word page has a 680 px reading column with a breadcrumb back to the results. A kanji page puts the character beside its label/value table | `✅` |
+| R37.6 | Dark mode follows `prefers-color-scheme` until the learner picks; the choice is kept on the device (D167) | A system set to dark opens dark. Picking light survives a reload | `✅` |
+| R37.7 | Palette presets Crimson and Burgundy; the choice is kept on the device (D167) | Picking Burgundy recolours the seal, links and tags, and survives a reload | `✅` |
+| R37.8 | Motion moves only `transform` and `opacity` and is off under `prefers-reduced-motion`; an Enter that confirms an IME composition never searches | With reduced motion on, no animation runs. Enter during IME composition makes no request | `✅` |
 
 ## Stretch
 
@@ -457,16 +457,16 @@ _None._
 
 _Retired 2026-11-23: N3.1, N3.2 and N3.4 moved into S22; N3.3 moved to the front-end as N4.4._
 
-### N4: Front-end `🟡`
+### N4: Front-end `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | N4.1 | WCAG 2.1 AA | Search, results and lists work keyboard-only. Contrast is ≥ 4.5:1. Japanese text has `lang="ja"`. No axe violations at AA | `✅` |
 | N4.2 | Works on the latest two versions of Chrome, Firefox, Safari and Edge, from 360 px wide | A manual check at 360 px shows no horizontal scroll | `✅` |
 | N4.3 | Fast first load | The search page is interactive in < 3 s on a throttled 4G profile | `✅` |
-| N4.4 | Exporting is quick (was N3.3) | A 1,000-entry list exports in < 10 s, from the click to the downloaded file | `⬜` |
+| N4.4 | Exporting is quick (was N3.3) | A 1,000-entry list exports in < 10 s, from the click to the downloaded file | `✅` |
 | N4.5 | The UI is English only, with every string in one place | No UI string literal outside the strings file (lint rule) | `✅` |
-| N4.6 | Colour, type, spacing and motion values live only in one token file, so they can be tuned after implementation without touching components (D167) | No colour hex, font family or duration outside the token file (lint rule, like N4.5) | `⬜` |
+| N4.6 | Colour, type, spacing and motion values live only in one token file, so they can be tuned after implementation without touching components (D167) | No colour hex, font family or duration outside the token file (lint rule, like N4.5) | `✅` |
 
 ### N5: Whole application `🟡`
 

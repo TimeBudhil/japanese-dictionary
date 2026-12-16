@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getName, type NameDetail } from '../api'
 import { strings } from '../strings'
+import { ReadingColumn } from './ReadingColumn'
 
 const HAN = /\p{Script=Han}/u
 
@@ -42,7 +43,7 @@ export function NamePage() {
 
   const heading = name.kanji[0] ?? name.readings[0] ?? ''
   return (
-    <article>
+    <ReadingColumn entry={{ type: 'name', id: String(name.entSeq) }}>
       <h2 lang="ja">{heading}</h2>
       {name.kanji.length > 0 && (
         <section>
@@ -82,6 +83,6 @@ export function NamePage() {
           ))}
         </ul>
       </section>
-    </article>
+    </ReadingColumn>
   )
 }

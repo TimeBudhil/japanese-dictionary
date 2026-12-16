@@ -42,8 +42,7 @@ describe('search page', () => {
     const groups = screen.getAllByRole('heading', { level: 2 }).filter((h) => h.textContent !== 'Word of the day')
     expect(groups.map((g) => g.textContent)).toEqual(['Vocabulary', 'Kanji'])
     const items = screen.getAllByRole('listitem')
-    expect(items[0]).toHaveTextContent('食べる')
-    expect(within(items[0]).getByText('食べる')).toHaveAttribute('lang', 'ja')
+    expect(within(items[0]).getByRole('link', { name: '食べる' })).toHaveAttribute('lang', 'ja')
   })
 
   it('links each result to its detail page', async () => {
@@ -116,6 +115,7 @@ describe('search page', () => {
   it('works by keyboard alone: tab to the button and press Enter', async () => {
     const user = userEvent.setup()
     renderApp()
+    await user.tab() // the seal comes first
     await user.tab()
     expect(screen.getByRole('searchbox')).toHaveFocus()
     await user.keyboard('taberu')

@@ -36,6 +36,9 @@ public class VocabularyController {
 	/** Longest accepted query. Dictionary lookups are short; this bounds the ES term/prefix work. */
 	static final int MAX_QUERY_LENGTH = 100;
 
+	/** Most ids one batch read takes (D177). */
+	static final int MAX_BATCH_IDS = 100;
+
 	private final VocabularyApi vocabulary;
 
 	public VocabularyController(VocabularyApi vocabulary) {
@@ -47,6 +50,15 @@ public class VocabularyController {
 	public VocabEntryDetail getEntry(@PathVariable long entSeq) {
 		return vocabulary.findByEntSeq(entSeq)
 				.orElseThrow(() -> new VocabEntryNotFoundException(entSeq));
+	}
+
+	/**
+	 * Entries by id, retired ones included, in the order asked (D177, D76). Unknown ids are left
+	 * out. More than {@link #MAX_BATCH_IDS} ids is a 400 (D28).
+	 */
+	@GetMapping(params = "ids")
+	public List<VocabEntryDetail> getEntries(@RequestParam @Size(max = MAX_BATCH_IDS) List<Long> ids) {
+		return vocabulary.findAllByEntSeq(ids);
 	}
 
 	/**

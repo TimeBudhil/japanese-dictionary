@@ -13,7 +13,7 @@ _Last updated: 2026-12-16_
 | 02 | Normalization and parsing | R5.1–R5.4, R6.1–R6.4 | none | none | `✅` |
 | 03 | Search and ranking | R7.1–R7.7, R1.5, R2.5, R14.6 | none | 02 | `✅` |
 | 06 | Containerized stack | R15.1 | N1.8, N1.1, N1.2 | 01, 10, 17 | `⬜` |
-| 10 | Front-end: history, about, lists, import, export | R22.1, R25.1, R17.1–R17.6, R18.1–R18.2, R19.1–R19.3, R23.2–R23.3, R35.1–R35.2, R36.1–R36.3, R37.1–R37.8 | N4.4, N4.6 | 17 | `⬜` |
+| 10 | Front-end: history, about, lists, import, export | R22.1, R25.1, R17.1–R17.6, R18.1–R18.2, R19.1–R19.3, R23.2–R23.3, R35.1–R35.2, R36.1–R36.3, R37.1–R37.8 | N4.4, N4.6 | 17 | `✅` |
 | 13 | Deployment | R15.2–R15.6, R13.2, R12.6 | N1.6, N1.7, N2.2, N2.3, N2.4, N2.6, N5.2 | 06 | `⬜` |
 | 14 | Production tuning | R12.7, R13.3 | N2.1, N5.1, N5.6 | 13 | `⬜` |
 | 17 | Sentences, lists, furigana, JLPT and basic web app | R4.1–R4.5, R8.1–R8.4, R9.1–R9.2, R10.1, R1.4, R14.2–R14.4, R14.7, R14.9, R20.1–R20.7, R21.1–R21.3, R24.1–R24.2, R26.1–R26.4, R27.1–R27.8, R28.1–R28.4, R29.1–R29.3 | N4.1, N4.2, N4.3, N4.5, N5.3, N5.4, N5.5 | none | `✅` |
@@ -25,13 +25,6 @@ _Last updated: 2026-12-16_
 - **Closes:** R15.1 (container images, CI runs `./mvnw verify` first); checks N1.8 (containerized e2e) and N1.1–N1.2 (timing on the full load).
 - **Why here:** The last build step (D101), widened to the whole app: it runs once every build phase is done, so the e2e run covers the dictionary service, the updater and the front-end. No R row asks for a front-end image yet (R15.1 says "each backend"). Deployment (13) waits for it.
 - **Done when:** the dictionary service, updater and front-end each run from their image, and the e2e suite passes against the composed stack on seed data.
-- **Phase doc:** not written yet
-
-## 10: Front-end: history, about, lists, import, export
-
-- **Closes:** R22.1 (search history on the device), R25.1 (about page), R17.1–R17.6 (device lists in IndexedDB), R18.1–R18.2 (Anki, CSV, TSV export), R19.1–R19.3 (import), R23.2–R23.3 (lists UI), R35.1–R35.2 (sentence breakdown), R36.1–R36.3 (premade list pages), R37.1–R37.8 (visual identity); checks N4.4 and N4.6.
-- **Why here:** Adds to 17's web app pages and needs only the dictionary API it already uses (D94). Old phases 10 and 11 merged here (2026-12-15); 11 is not reused. The user also wants this phase to deliver the whole working front-end and a visual identity found by prototyping; those are R35–R37 and N4.6 (added 2026-12-16).
-- **Done when:** past searches show on the device, the about page opens from the home page, and a list built from detail pages exports as `.apkg` and CSV and imports back with unmatched rows reported.
 - **Phase doc:** not written yet
 
 ## 13: Deployment

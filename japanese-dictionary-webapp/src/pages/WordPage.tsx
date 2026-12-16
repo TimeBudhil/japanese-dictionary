@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { getSentencesForWord, getWord, type SentenceSummary, type VocabEntryDetail } from '../api'
 import { strings } from '../strings'
 import { FuriganaToggle, RubyText } from './Furigana'
+import { ReadingColumn } from './ReadingColumn'
 
 const KANJI = /[㐀-䶿一-鿿豈-﫿々]/u
 
@@ -99,7 +100,7 @@ export function WordPage() {
   const { word } = state
   const headings = word.kanji.length > 0 ? word.kanji : word.readings
   return (
-    <article>
+    <ReadingColumn entry={{ type: 'vocabulary', id: String(word.entSeq) }}>
       <FuriganaToggle shown={furigana} onToggle={() => setFurigana((v) => !v)} />
       {headings.map((w) => (
         <h2 key={w} lang="ja">
@@ -117,6 +118,6 @@ export function WordPage() {
         ))}
       </ol>
       <ExampleSentences word={word} />
-    </article>
+    </ReadingColumn>
   )
 }

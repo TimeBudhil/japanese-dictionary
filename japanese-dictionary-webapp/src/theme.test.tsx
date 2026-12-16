@@ -1,0 +1,131 @@
+import { readFileSync } from 'node:fs'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
+import { axe } from 'vitest-axe'
+import { App } from './App'
+import { strings } from './strings'
+
+const indexHtml = readFileSync('index.html', 'utf8')
+const tokensCss = readFileSync('src/tokens.css', 'utf8')
+
+// Runs the inline script of the HTML shell, as the browser does before first paint.
+function runPrePaintScript(systemDark: boolean) {
+  const script = indexHtml.match(/<script>([\s\S]*?)<\/script>/)?.[1]
+  if (!script) throw new Error('index.html has no inline script')
+  vi.stubGlobal('matchMedia', (q: string) => ({ matches: systemDark && q.includes('dark') }))
+  new Function(script)()
+}
+
+// The CSS declarations of the first rule whose selector contains `selector`, inside `container` if given.
+function block(css: string, selector: string) {
+  const i = css.indexOf(selector)
+  expect(i, `${selector} in tokens.css`).toBeGreaterThanOrEqual(0)
+  return css.slice(css.indexOf('{', i) + 1, css.indexOf('}', i))
+}
+
+beforeEach(() => {
+  localStorage.clear()
+  document.documentElement.removeAttribute('data-theme')
+  document.documentElement.removeAttribute('data-palette')
+})
+afterEach(() => vi.unstubAllGlobals())
+
+describe('theme before first paint (R37.6, D179)', () => {
+  it('opens dark when the system is dark and nothing was picked', () => {
+    runPrePaintScript(true)
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
+  })
+
+  it('opens light when the system is light and nothing was picked', () => {
+    runPrePaintScript(false)
+    expect(document.documentElement).toHaveAttribute('data-theme', 'light')
+  })
+
+  it('applies a saved light pick over a dark system', () => {
+    localStorage.setItem('theme', 'light')
+    runPrePaintScript(true)
+    expect(document.documentElement).toHaveAttribute('data-theme', 'light')
+  })
+
+  it('applies a saved palette', () => {
+    localStorage.setItem('palette', 'burgundy')
+    runPrePaintScript(false)
+    expect(document.documentElement).toHaveAttribute('data-palette', 'burgundy')
+  })
+
+  it('falls back to crimson for an unknown saved palette', () => {
+    localStorage.setItem('palette', 'nope')
+    runPrePaintScript(false)
+    expect(document.documentElement).toHaveAttribute('data-palette', 'crimson')
+  })
+})
+
+describe('Dark and Palette toggles', () => {
+  function renderApp() {
+    return render(
+      <MemoryRouter initialEntries={['/about']}>
+        <App />
+      </MemoryRouter>,
+    )
+  }
+
+  it('picking light on a dark system survives a reload', async () => {
+    runPrePaintScript(true)
+    renderApp()
+    await userEvent.click(screen.getByRole('button', { name: strings.themeToggle }))
+    expect(document.documentElement).toHaveAttribute('data-theme', 'light')
+    document.documentElement.removeAttribute('data-theme')
+    runPrePaintScript(true) // the reload
+    expect(document.documentElement).toHaveAttribute('data-theme', 'light')
+  })
+
+  it('picking Burgundy survives a reload', async () => {
+    runPrePaintScript(false)
+    renderApp()
+    await userEvent.click(screen.getByRole('button', { name: strings.paletteToggle }))
+    expect(document.documentElement).toHaveAttribute('data-palette', 'burgundy')
+    document.documentElement.removeAttribute('data-palette')
+    runPrePaintScript(false)
+    expect(document.documentElement).toHaveAttribute('data-palette', 'burgundy')
+  })
+
+  it('has no axe violations', async () => {
+    runPrePaintScript(false)
+    const { container } = renderApp()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+})
+
+describe('token file (D167, R37.7, R37.8)', () => {
+  it('holds the light colours of the visual identity', () => {
+    const root = block(tokensCss, ':root')
+    for (const v of ['#c8203c', '#a3182f', '#fffafa', '#3a2a2a', '#8a7c7c', '#ecdede', '#ffffff']) expect(root).toContain(v)
+  })
+
+  it('holds the dark colours', () => {
+    const dark = block(tokensCss, '[data-theme="dark"]')
+    for (const v of ['#1b1617', '#e6dcdc', '#9a8d8d', '#3a2f30', '#252021']) expect(dark).toContain(v)
+  })
+
+  it('has a Burgundy preset that replaces the accent and the tag colour', () => {
+    const burgundy = block(tokensCss, '[data-palette="burgundy"]')
+    expect(burgundy).toMatch(/--accent:\s*#a3182f/)
+    expect(burgundy).toMatch(/--tag:/)
+  })
+
+  it('holds type, spacing and motion values', () => {
+    const root = block(tokensCss, ':root')
+    expect(root).toContain('Hiragino Mincho ProN')
+    expect(root).toMatch(/--space-1:\s*4px/)
+    expect(root).toMatch(/--ease:\s*cubic-bezier\(\.2,\s*\.8,\s*\.2,\s*1\)/)
+    expect(root).toMatch(/--dur-glide:\s*420ms/)
+  })
+
+  it('resolves every motion token to no animation under prefers-reduced-motion', () => {
+    const rootMotion = [...block(tokensCss, ':root').matchAll(/(--dur-[\w-]+):/g)].map((m) => m[1])
+    expect(rootMotion.length).toBeGreaterThan(0)
+    const reduced = block(tokensCss.slice(tokensCss.indexOf('prefers-reduced-motion')), ':root')
+    for (const name of rootMotion) expect(reduced).toMatch(new RegExp(`${name}:\\s*0ms`))
+  })
+})

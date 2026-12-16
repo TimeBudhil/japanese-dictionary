@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import { tabTo } from '../test/keyboard'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { MemoryRouter } from 'react-router-dom'
@@ -59,7 +60,7 @@ describe('sentence page', () => {
     const { container } = renderAt('/sentence/170682')
     await screen.findByRole('link', { name: '猫' })
     expect(await axe(container)).toHaveNoViolations()
-    await user.tab()
+    await tabTo(user, screen.getByRole('button', { name: 'Furigana' }))
     expect(screen.getByRole('button', { name: 'Furigana' })).toHaveFocus()
     await user.tab()
     expect(screen.getByRole('link', { name: '猫' })).toHaveFocus()

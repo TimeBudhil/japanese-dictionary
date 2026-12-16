@@ -28,7 +28,7 @@ class WordOfTheDayPickTests {
 		when(vocabulary.findCommonAt(14_394L)).thenReturn(Optional.of(new VocabCandidate(777, MatchTier.EXACT, true)));
 		Clock clock = Clock.fixed(Instant.parse("2026-12-19T08:00:00Z"), ZoneOffset.UTC);
 
-		Optional<VocabCandidate> word = new ListsService(vocabulary, mock(KanjiApi.class), clock).wordOfTheDay();
+		Optional<VocabCandidate> word = new ListsService(vocabulary, mock(KanjiApi.class), clock, mock(baddee.japanese_dictionary_services.lists.services.ListExporter.class), mock(baddee.japanese_dictionary_services.lists.services.ListImporter.class)).wordOfTheDay();
 
 		assertThat(word).map(VocabCandidate::entSeq).contains(777L);
 	}

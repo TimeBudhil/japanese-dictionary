@@ -1,0 +1,77 @@
+/* Results: two-column rows and a kanji side column; one column below the narrow breakpoint (R37.4, VISUAL-IDENTITY). */
+.results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--side-column);
+  gap: var(--space-7);
+  max-width: var(--page-width);
+}
+
+.results-pages {
+  grid-column: 1 / -1;
+}
+
+.entry-rows,
+.results-kanji ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.entry-row {
+  display: grid;
+  grid-template-columns: var(--headword-column) minmax(0, 1fr);
+  gap: var(--space-5);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--rule);
+  animation: row-in var(--dur-row) var(--ease) both;
+  animation-delay: calc(var(--row-index, 0) * var(--dur-row-stagger));
+}
+
+.entry-headword a {
+  font-size: var(--size-result-headword);
+}
+
+.entry-reading {
+  display: block;
+  color: var(--quiet);
+  font-size: var(--size-quiet);
+}
+
+.entry-headword rt {
+  font-size: var(--size-ruby);
+}
+
+.entry-senses {
+  margin: 0;
+  padding-left: var(--space-6);
+  font-size: var(--size-sense);
+}
+
+.pos {
+  display: block;
+  color: var(--quiet);
+  font-size: var(--size-label);
+  font-weight: var(--weight-label);
+}
+
+.side-kanji {
+  font-size: var(--size-side-kanji);
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-3));
+  }
+}
+
+/* One less than --breakpoint-narrow in tokens.css: one column below it. */
+@media (max-width: 759px) {
+  .results {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .entry-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

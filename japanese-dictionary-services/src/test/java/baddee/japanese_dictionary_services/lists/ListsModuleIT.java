@@ -16,13 +16,23 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.nio.charset.StandardCharsets;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.Statement;
+import java.time.Duration;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
 
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
 import baddee.japanese_dictionary_services.support.IntegrationTest;
 
-/** Checks the word-list part of R8.1 and R8.2 over HTTP against the seed data (D99, D160). */
+/** Checks the word-list part of R8.1 and R8.2, over MockMvc against the seed data (D99, D160). */
 class ListsModuleIT extends IntegrationTest {
 
 	private static final String BASE = "/api/v1/lists";
@@ -193,9 +203,9 @@ class ListsModuleIT extends IntegrationTest {
 	void jlptN5ListIsNonEmptyAndHoldsOnlyLevel5Words() throws Exception {
 		mockMvc.perform(get(BASE + "/jlpt-n5"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.page.totalElements").value(7))
+				.andExpect(jsonPath("$.page.totalElements").value(8))
 				.andExpect(jsonPath("$.content[*].entSeq",
-						contains(1000420, 1158880, 1206730, 1343950, 1358280, 1467640, 1579110)))
+						contains(1000420, 1158880, 1206730, 1206900, 1343950, 1358280, 1467640, 1579110)))
 				.andExpect(jsonPath("$.content[0].tier").isString())
 				.andExpect(jsonPath("$.content[0].common").isBoolean());
 	}
@@ -222,8 +232,166 @@ class ListsModuleIT extends IntegrationTest {
 	void jlptListPagesWithPageAndSize() throws Exception {
 		mockMvc.perform(get(BASE + "/jlpt-n5").param("size", "4").param("page", "1"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.content", hasSize(3)))
+				.andExpect(jsonPath("$.content", hasSize(4)))
 				.andExpect(jsonPath("$.page.number").value(1));
 		mockMvc.perform(get(BASE + "/jlpt-n5").param("size", "101")).andExpect(status().isBadRequest());
+	}
+
+	// Export (R18.2, D171): POST /api/v1/lists/export, stateless, UTF-8 with a BOM.
+
+	private static final String MIXED_EXPORT = """
+			{"format":"%s","entries":[
+			  {"type":"kanji","id":"猫"},
+			  {"type":"name","id":"5543705"},
+			  {"type":"vocabulary","id":"1358280"},
+			  {"type":"sentence","id":"170682"}],
+			 "fields":{"vocabulary":["word","furigana","meanings"],"kanji":["character","on","meanings"],
+			  "name":["writing","translation"],"sentence":["japanese","english"]}}""";
+
+	@Test
+	void aMixedListExportsAsCsvWithABomAHeaderAndJapaneseIntact() throws Exception {
+		byte[] file = mockMvc.perform(post(BASE + "/export").contentType(MediaType.APPLICATION_JSON)
+				.content(MIXED_EXPORT.formatted("csv")))
+				.andExpect(status().isOk())
+				.andExpect(content().contentTypeCompatibleWith("text/csv"))
+				.andReturn().getResponse().getContentAsByteArray();
+
+		assertThat(file).startsWith(0xEF, 0xBB, 0xBF);
+		String[] lines = new String(file, StandardCharsets.UTF_8).split("\r\n");
+		assertThat(lines[0]).isEqualTo("\uFEFFtype,id,word,furigana,meanings,character,on,writing,translation,japanese,english");
+		assertThat(lines).hasSize(5);
+		assertThat(lines[1]).startsWith("kanji,猫,,,cat,猫,ビョウ");
+		assertThat(lines[2]).startsWith("name,5543705,,,,,,田中,Tanaka");
+		assertThat(lines[3]).startsWith("vocabulary,1358280,食べる,食[た]べる,to eat");
+		assertThat(lines[4]).contains("最近の猫はネズミを食べない。");
+	}
+
+	@Test
+	void theTsvMatchesTheCsvWithTabs() throws Exception {
+		String tsv = mockMvc.perform(post(BASE + "/export").contentType(MediaType.APPLICATION_JSON)
+				.content(MIXED_EXPORT.formatted("tsv")))
+				.andExpect(status().isOk())
+				.andExpect(content().contentTypeCompatibleWith("text/tab-separated-values"))
+				.andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+
+		assertThat(tsv).startsWith("\uFEFFtype\tid\tword\tfurigana\tmeanings\tcharacter\ton\twriting\ttranslation\tjapanese\tenglish\r\n");
+		assertThat(tsv).contains("vocabulary\t1358280\t食べる\t食[た]べる\tto eat");
+	}
+
+	@Test
+	void anUnknownFieldIsA400ProblemDetail() throws Exception {
+		mockMvc.perform(post(BASE + "/export").contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"format":"csv","entries":[{"type":"vocabulary","id":"1358280"}],"fields":{"vocabulary":["word","bogus"]}}"""))
+				.andExpect(status().isBadRequest())
+				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+				.andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("bogus")));
+	}
+
+	@Test
+	void aBrowserPostFromTheAppOriginPassesCorsWithoutACsrfToken() throws Exception {
+		mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options(BASE + "/export")
+				.header("Origin", "http://localhost:5173").header("Access-Control-Request-Method", "POST")
+				.header("Access-Control-Request-Headers", "content-type"))
+				.andExpect(status().isOk());
+		mockMvc.perform(post(BASE + "/export").header("Origin", "http://localhost:5173")
+				.contentType(MediaType.APPLICATION_JSON).content(MIXED_EXPORT.formatted("csv")))
+				.andExpect(status().isOk())
+				.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+						.string("Access-Control-Allow-Origin", "http://localhost:5173"));
+	}
+
+	/** N4.4: 1,000 entries with every name field, built from the database, in under 10 s (the browser adds the download). */
+	@Test
+	void aThousandEntryListExportsInUnderTenSeconds() throws Exception {
+		try (Connection c = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(),
+				postgres.getPassword()); Statement st = c.createStatement()) {
+			st.execute("insert into name_entry (ent_seq, kanji, readings, name_types, translations, retired_at)"
+					+ " select 9100000 + g, array['名前' || g], array['なまえ'], array['given name or forename, gender not specified'],"
+					+ " array['Name ' || g], now() from generate_series(1, 1000) g on conflict do nothing");
+		}
+		String entries = IntStream.rangeClosed(1, 1000).mapToObj(i -> "{\"type\":\"name\",\"id\":\"" + (9100000 + i) + "\"}")
+				.collect(Collectors.joining(","));
+		String body = "{\"format\":\"csv\",\"entries\":[" + entries
+				+ "],\"fields\":{\"name\":[\"writing\",\"reading\",\"nameType\",\"translation\"]}}";
+
+		long start = System.nanoTime();
+		byte[] file = mockMvc.perform(post(BASE + "/export").contentType(MediaType.APPLICATION_JSON).content(body))
+				.andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+		Duration took = Duration.ofNanos(System.nanoTime() - start);
+
+		assertThat(new String(file, StandardCharsets.UTF_8).split("\r\n")).hasSize(1001);
+		assertThat(took).isLessThan(Duration.ofSeconds(10));
+	}
+
+	/** R18.1 over HTTP on seed data: a mixed four-type list becomes a deck of four notes with the chosen fields. */
+	@Test
+	void aMixedListExportsAsAnApkgWithOneNotePerEntry() throws Exception {
+		byte[] file = mockMvc.perform(post(BASE + "/export").contentType(MediaType.APPLICATION_JSON).content("""
+				{"format":"apkg","entries":[{"type":"kanji","id":"猫"},{"type":"name","id":"5543705"},
+				 {"type":"vocabulary","id":"1358280"},{"type":"sentence","id":"170682"}],
+				 "fields":{"vocabulary":["word","meanings"],"kanji":["character","on","meanings"],
+				 "name":["writing","translation"],"sentence":["japanese","english"]},
+				 "backFields":{"vocabulary":["meanings"],"kanji":["on","meanings"],"name":["translation"],"sentence":["english"]}}"""))
+				.andExpect(status().isOk())
+				.andExpect(content().contentTypeCompatibleWith("application/apkg"))
+				.andReturn().getResponse().getContentAsByteArray();
+
+		java.nio.file.Path db = java.nio.file.Files.createTempFile("it", ".anki2");
+		try (java.util.zip.ZipInputStream zip = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(file))) {
+			for (java.util.zip.ZipEntry e = zip.getNextEntry(); e != null; e = zip.getNextEntry()) {
+				if (e.getName().equals("collection.anki2")) {
+					java.nio.file.Files.write(db, zip.readAllBytes());
+				}
+			}
+		}
+		try (Connection c = DriverManager.getConnection("jdbc:sqlite:" + db); Statement st = c.createStatement();
+				java.sql.ResultSet rs = st.executeQuery("select flds from notes order by id")) {
+			java.util.List<String> notes = new java.util.ArrayList<>();
+			while (rs.next()) {
+				notes.add(rs.getString(1));
+			}
+			assertThat(notes).hasSize(4);
+			assertThat(notes.get(0)).startsWith("猫\u001fビョウ");
+			assertThat(notes.get(2)).startsWith("食べる\u001fto eat");
+			assertThat(notes.get(3)).startsWith("最近の猫はネズミを食べない。\u001fModern cats");
+		} finally {
+			java.nio.file.Files.deleteIfExists(db);
+		}
+	}
+
+	@Test
+	void anApkgWithNoFrontFieldIsA400ProblemDetail() throws Exception {
+		mockMvc.perform(post(BASE + "/export").contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"format":"apkg","entries":[{"type":"vocabulary","id":"1358280"}],
+						 "fields":{"vocabulary":["word"]},"backFields":{"vocabulary":["word"]}}"""))
+				.andExpect(status().isBadRequest())
+				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+				.andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("front")));
+	}
+
+	/** N4.4 for the deck: 1,000 name entries, front and back, built from the database in under 10 s. */
+	@Test
+	void aThousandEntryAnkiDeckExportsInUnderTenSeconds() throws Exception {
+		try (Connection c = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(),
+				postgres.getPassword()); Statement st = c.createStatement()) {
+			st.execute("insert into name_entry (ent_seq, kanji, readings, name_types, translations, retired_at)"
+					+ " select 9100000 + g, array['名前' || g], array['なまえ'], array['given name or forename, gender not specified'],"
+					+ " array['Name ' || g], now() from generate_series(1, 1000) g on conflict do nothing");
+		}
+		String entries = IntStream.rangeClosed(1, 1000).mapToObj(i -> "{\"type\":\"name\",\"id\":\"" + (9100000 + i) + "\"}")
+				.collect(Collectors.joining(","));
+		String body = "{\"format\":\"apkg\",\"entries\":[" + entries
+				+ "],\"fields\":{\"name\":[\"writing\",\"reading\",\"nameType\",\"translation\"]},"
+				+ "\"backFields\":{\"name\":[\"reading\",\"nameType\",\"translation\"]}}";
+
+		long start = System.nanoTime();
+		byte[] file = mockMvc.perform(post(BASE + "/export").contentType(MediaType.APPLICATION_JSON).content(body))
+				.andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+		Duration took = Duration.ofNanos(System.nanoTime() - start);
+
+		assertThat(file).startsWith('P', 'K');
+		assertThat(took).isLessThan(Duration.ofSeconds(10));
 	}
 }

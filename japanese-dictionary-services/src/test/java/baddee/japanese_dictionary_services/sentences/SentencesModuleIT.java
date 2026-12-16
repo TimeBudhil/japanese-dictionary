@@ -241,4 +241,43 @@ class SentencesModuleIT extends IntegrationTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.content[*].id", org.hamcrest.Matchers.hasItem(170682)));
 	}
+
+	// Batch id reads (D177): GET /api/v1/sentences?ids=, up to 100, in the requested order, retired included (D98).
+
+	@Test
+	void batchReadReturnsTheSentencesInTheRequestedOrderAndOmitsUnknownIds() throws Exception {
+		mockMvc.perform(get(BASE).param("ids", "193344,999999999,170682"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[*].id", contains(193344, 170682)))
+				.andExpect(jsonPath("$[1].japanese").value("最近の猫はネズミを食べない。"))
+				.andExpect(jsonPath("$[0]", not(hasKey("indexWords"))));
+	}
+
+	@Test
+	void batchReadReturnsARetiredSentence() throws Exception {
+		try (Connection c = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(),
+				postgres.getPassword()); Statement st = c.createStatement()) {
+			st.execute("insert into example_sentence (id, source, japanese, english, index_words, retired_at)"
+					+ " values (9999001, 'tanaka-corpus', '消えた文。', 'A retired sentence.', '消える{消えた}', now())"
+					+ " on conflict do nothing");
+		}
+		mockMvc.perform(get(BASE).param("ids", "9999001"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[0].id").value(9999001))
+				.andExpect(jsonPath("$[0].english").value("A retired sentence."));
+	}
+
+	@Test
+	void batchReadAcceptsOneHundredIdsAndRejectsOneHundredAndOne() throws Exception {
+		mockMvc.perform(get(BASE).param("ids", ids(100))).andExpect(status().isOk());
+		mockMvc.perform(get(BASE).param("ids", ids(101)))
+				.andExpect(status().isBadRequest())
+				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+				.andExpect(jsonPath("$.status").value(400));
+	}
+
+	private static String ids(int n) {
+		return java.util.stream.LongStream.rangeClosed(1, n).mapToObj(Long::toString)
+				.collect(java.util.stream.Collectors.joining(","));
+	}
 }
