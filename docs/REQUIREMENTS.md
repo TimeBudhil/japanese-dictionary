@@ -1,6 +1,6 @@
 # japanese-dictionary-services: Requirements
 
-_Last updated: 2026-12-15_
+_Last updated: 2026-12-16_
 
 ## Summary
 
@@ -551,6 +551,7 @@ _None._
 - **D161:** The web app is built with Vite + React Router; its API base is `VITE_API_BASE` (default `http://localhost:8080`; the services' CORS default already allows :5173); routes are client-side, such as `/word/:id`; KanjiVG strokes render as SVG and KanjiCanvas is vendored (MIT) (extends D108, D114)
 - **D162:** Web app tests: component tests with Vitest + React Testing Library + MSW, axe for N4.1, plus one Playwright smoke test (`npm run test:smoke`) that runs unmocked against the services over a full-load stack and checks only that a word of the day shows; N4.2 and N4.3 are manual checks
 - **D163:** Phase 17 verifies R27 and R28 by adding integration tests for the rows with no test (R27.3, R27.5, R27.6, R28.1 to R28.3); every other R27/R28 row is verified by a Docker run (D100)
+- **D164:** The web app's visual identity is "Focus": minimal when idle (a near-empty paper page with one large centred underlined search), dense when searching (the same input moves to a compact top bar; results in two-column rows of furigana headword and numbered senses with part-of-speech labels, plus a kanji side column), and calm reading pages for words; a crimson accent (#c8203c) with palette presets and a dark mode; a crimson 辞 hanko seal as the logo; a serif font stack (Hiragino Mincho ProN, Noto Serif JP) for Japanese and English (phase 10)
 
 ## Open Questions
 
