@@ -1,10 +1,10 @@
 # 08: Radical picker paging and stroke groups
 
-**What to build:** The radical picker loads matches 100 at a time (`size=100`); More appends the next page and is gone on the last page. Matches sit under stroke-count headings that are `.btn-text` buttons: a click sets `strokes=` and resets paging, a second click clears it. A new selection resets paging and the stroke filter. With nothing selected there is no matches area, and a selection matching nothing shows a "no matches" message.
+**What to build:** The radical picker loads matches 100 at a time (`size=100`); More appends the next page and is gone on the last page. Matches sit under stroke-count headings that are `.btn-text` buttons: a click sets `strokes=` and resets paging, a second click clears it. A new selection resets paging and the stroke filter. With nothing selected there is no matches area, and a selection matching nothing shows a "no matches" message. The match buttons are spaced with a gap from the spacing tokens (D200).
 
 **Blocked by:** 07
 
-**Covers:** R39.1, R39.2
+**Covers:** R39.1, R39.2, R38.7 [picker match buttons]
 
 **Status:** `⬜` ready
 
@@ -13,3 +13,4 @@
 - [ ] Clicking the active heading again clears the stroke filter.
 - [ ] Changing the selection resets paging to the first page and clears the stroke filter.
 - [ ] Nothing selected shows no matches area, and an empty result shows "no matches".
+- [ ] R38.7's criterion holds for the picker: no two match buttons touch.

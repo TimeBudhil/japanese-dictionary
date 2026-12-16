@@ -372,7 +372,7 @@ _Front-end · D164, [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md)_
 |----|-------------|----------------------|--------|
 | R37.1 | The home page shows the seal, one large centred search with its three tool icons (R38.1), the word of the day below it and an About link, and nothing else (D184) | At 1280 px the home page shows the seal, the search with its tool icons, the word of the day and an About link, and nothing else | `🟡` the tool icons aren't on home yet (R38.1) |
 | R37.2 | One search input moves between the home page and the top bar with the search glide, and is never remounted | Text typed on the home page is still in the top-bar input after searching, in the same DOM node | `✅` |
-| R37.3 | Every page but home has the top bar: the seal (goes home), the compact search, and History, Lists, About, Dark and Palette links | Each link opens its page or toggle. The seal opens the home page | `✅` |
+| R37.3 | Every page but home has the top bar, laid out as in R43: the seal (goes home), the compact search with its tool icons, History, Lists and About links, and the Dark and Palette toggles (R43.2) | Each link opens its page and each toggle switches. The seal opens the home page | `🟡` the R43 layout isn't built yet |
 | R37.4 | Results show two-column rows (furigana headword, then numbered senses with part-of-speech labels) and a kanji side column; below 760 px they stack into one column | 食べる's row shows furigana and numbered senses. At 700 px wide there is one column | `✅` |
 | R37.5 | Word, kanji, name and sentence pages follow the layouts in VISUAL-IDENTITY.md | A word page has a 680 px reading column with a breadcrumb back to the results. A kanji page puts the character beside its label/value table | `✅` |
 | R37.6 | Dark mode follows `prefers-color-scheme` until the learner picks; the choice is kept on the device (D167) | A system set to dark opens dark. Picking light survives a reload | `✅` |
@@ -381,7 +381,7 @@ _Front-end · D164, [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md)_
 
 ### R38: Search tool popovers `🟡`
 
-_Front-end · D180, D181, D184, D185, D187_
+_Front-end · D180, D181, D184, D185, D187, D200_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -391,6 +391,7 @@ _Front-end · D180, D181, D184, D185, D187_
 | R38.4 | The options popover holds the type selector and the Auto \| Japanese \| English toggle (R20.7); the `<details>` in the search form is gone (D181) | Picking Names in the options popover then pressing Enter sends `types=names`. The search form has no `<details>` | `🔵` |
 | R38.5 | Each tool icon is a button with an accessible name from `strings.ts` and `aria-expanded`; opening a popover moves focus into it; the radical picker stays the keyboard path (D115) | Keyboard only: open the radical picker, select 化 and 木, pick 休, press Esc. axe reports no violations with each popover open | `⬜` |
 | R38.6 | The tool icons are Phosphor SVGs (MIT) copied inline, and the about page credits Phosphor with its licence (D187, R25.1) | The about page lists Phosphor with a link to its MIT licence. No icon is fetched over the network | `🔵` |
+| R38.7 | Candidate and match buttons in the drawing pad and the radical picker are spaced with a gap from the spacing tokens, and the drawing pad's candidates wrap into a grid of rows and columns that fills the popover width (D200) | No two kanji buttons touch; at 360 px, 10 drawing-pad candidates show in at least 2 rows | `⬜` |
 
 ### R39: Radical picker matches `⬜`
 
@@ -432,6 +433,26 @@ _Front-end · D188_
 | R42.1 | The token lint (N4.6) also checks inline `style` values in `.tsx` and the lines inside `@media` blocks, and no component has an inline colour, border or size (DrawingPad's inline border moves to CSS) | Adding `style={{ border: '1px solid red' }}` to a component fails `npm run lint`. DrawingPad.tsx has no `style` prop except `touchAction` | `✅` |
 | R42.2 | `src/lists/entries.ts` holds each entry type's route, fetch and key in one per-type table, with no other switch on type strings; VocabRow and NameRow share their row markup | Adding a fifth type needs one table entry in `entries.ts`. ResultRows.tsx has one row component used by both | `✅` |
 | R42.3 | DrawingPad.test.tsx shows that no search ran without a fixed sleep | The test has no `setTimeout` or sleep, and 50 runs in a row are green | `✅` |
+
+### R43: Top bar and navigation `⬜`
+
+_Front-end · D194, D195, D196, D197, D198_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R43.1 | At 960 px and wider, inner pages show the seal on the left, the search with its tool icons centred at a capped width (about 560 px), and History, Lists, About and the two toggles on the right (D194) | At 1280 px the search's centre is within 8 px of the viewport's centre, and the links and toggles sit right of it on one row | `⬜` |
+| R43.2 | Dark and Palette are Phosphor icon toggle buttons, each with `aria-pressed` and an accessible name from `strings.ts`: Dark switches light and dark, Palette switches Crimson and Burgundy; the choice is kept on the device (R37.6, R37.7) (D195) | Pressing Dark flips its `aria-pressed` and the theme, and the choice survives a reload; pressing Palette recolours the seal and links to Burgundy | `⬜` |
+| R43.3 | Below 960 px, History, Lists, About and the toggles collapse into a menu icon whose panel behaves like a tool popover (R38.2): opening it closes any open tool popover, it has `aria-expanded` and moves focus inside, and Esc, a click outside or choosing a link closes it with focus back on the icon (D196, D198) | At 800 px the links are hidden; the menu opens with all five; Esc returns focus to the menu icon; opening it while the radical picker is open closes the picker | `⬜` |
+| R43.4 | In a mobile browser at 360 px the top bar is one row: the seal, a full-width search with its tool icons, and the menu icon (D197) | At 360 px the bar is a single row and the page has no horizontal scroll | `⬜` |
+
+### R44: Results type filter `⬜`
+
+_Front-end · D199_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R44.1 | Filter chips for Vocabulary, Kanji, Names and Sentences above the results share state with the options popover's type selector (R20.7, R38.4): a chip sets `types=` and reruns the search; no chip picked means vocabulary + kanji (D199) | Clicking Kanji sends `types=kanji`, the options popover shows Kanji selected, and reloading the URL shows the same view | `⬜` |
+| R44.2 | Below 760 px the kanji show as a compact strip above the vocabulary rows instead of a column below them | At 360 px, searching 食べる shows the kanji strip above the first vocabulary row | `⬜` |
 
 ## Stretch
 
@@ -675,6 +696,16 @@ _None._
 - **D191:** `GET /api/v1/radicals?selected=` keeps each radical's `kanjiCount` (alone) and adds an always-present `available` boolean; with no `selected`, `available` is `kanjiCount > 0`; selected radicals are available; same groups and order as R2.4
 - **D192:** Tool icons are Phosphor Light `PencilSimple` (drawing pad), `SquaresFour` (radical picker) and `SlidersHorizontal` (options), inline SVG coloured by `currentColor`
 - **D193:** Buttons: one base rule resets every `<button>` to inherit font and colour and drop the browser look; `.btn` (bordered action), `.btn-text` (link-like) and `.btn-icon` (tool icon) add the three styles; no Button component
+- **D194:** The top bar on inner pages is seal | centred search | links and toggles
+- **D195:** Dark and Palette are Phosphor icon toggle buttons with `aria-pressed`
+- **D196:** The top bar's links and toggles collapse into the menu below 960 px, not 760 px; page layout still switches at 760 px
+- **D197:** On mobile browsers, navigation is a menu icon with a collapsible panel (the mobile web only, not a native mobile front end)
+- **D198:** The menu panel behaves like a tool popover: one open at a time, Esc and outside click close it, focus returns to its icon
+- **D199:** The results filter chips are the type selector's state: they set `types=` and rerun the search
+- **D200:** The four changes and the drawing-pad and picker spacing land in phase 18 as new tasks, not as a new phase
+- **D201:** The results filter chips are multi-select toggles, like the type selector's checkboxes; clicking an active chip turns it off, and no chip on means vocabulary + kanji
+- **D202:** The filter chips show on a search with no results, above the empty-state message (R20.6)
+- **D203:** The mobile kanji strip is one row of kanji characters, each a link to its kanji page, that scrolls sideways inside the strip, never the page
 
 ## Open Questions
 

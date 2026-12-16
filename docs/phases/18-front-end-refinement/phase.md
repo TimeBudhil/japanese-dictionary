@@ -1,14 +1,16 @@
 # Phase 18: Front-end refinement
 
-_Written 2026-12-16 · closes R38–R42 · checks N4.1, N4.2, N4.6 · decisions D84, D115, D162, D167, D170, D180, D181, D182, D183, D184, D185, D186, D187, D188, D189, D190, D191, D192, D193 · blocked by: 10 · status `🟡`_
+_Written 2026-12-16 · closes R38–R44 · checks N4.1, N4.2, N4.6 · decisions D84, D115, D162, D167, D170, D180, D181, D182, D183, D184, D185, D186, D187, D188, D189, D190, D191, D192, D193, D194, D195, D196, D197, D198, D199, D200, D201, D202, D203 · blocked by: 10 · status `🟡`_
 
 ## Problem Statement
 
-Buttons render in the browser's default look. The options, the radical picker and the drawing pad open inside a `<details>` in the search form or inline below the header, in normal flow, so they push into and overlap page text. The radical picker shows only the first 20 matches because the client sends no size, and it can't narrow by stroke count or grey out radicals that can't combine. Colours have drifted from the picked focus prototype: paper changed to a neutral grey, `--tag` is unused, popovers are unstyled and kanji are not all crimson. Phase 10 also left open issues: gaps in the token lint and an inline border in DrawingPad, bare type strings in the list entries code, duplicated VocabRow and NameRow markup, and a fixed sleep in the drawing pad test.
+Buttons render in the browser's default look. The options, the radical picker and the drawing pad open inside a `<details>` in the search form or inline below the header, in normal flow, so they push into and overlap page text. The radical picker shows only the first 20 matches because the client sends no size, and it can't narrow by stroke count or grey out radicals that can't combine. Colours have drifted from the picked focus prototype: paper changed to a neutral grey, `--tag` is unused, popovers are unstyled and kanji are not all crimson. Phase 10 also left open issues: gaps in the token lint and an inline border in DrawingPad, bare type strings in the list entries code, duplicated VocabRow and NameRow markup, and a fixed sleep in the drawing pad test. The top bar is a plain row with text links and text Dark and Palette buttons: the search sits left, not centred, and nothing collapses on a phone, so the bar crowds at 360 px. The results page has no type filter above the results (the type selector is only inside the options popover), and the kanji sit in a column that falls below the vocabulary rows on a phone. Candidate and match buttons in the drawing pad and the radical picker touch each other, and the drawing pad's candidates run in one list rather than a grid.
 
 ## Solution
 
 Three tool icons at the right of the search input, on home and in the top bar, open tool popovers anchored under the input that overlay the page without moving it. The radical picker gets paging, stroke-count groups and grey-out of unavailable radicals, backed by a new `selected` parameter on `GET /api/v1/radicals`. Buttons, colours, tags and popover surfaces follow the focus prototype recorded in VISUAL-IDENTITY. Phase 10's leftovers are fixed.
+
+On inner pages at 960 px and wider the top bar becomes seal | centred search with its tool icons | links and icon toggles; Dark and Palette are Phosphor icon toggle buttons. Below 960 px the links and toggles collapse behind a menu icon whose panel behaves like a tool popover, so at 360 px the bar is one row. Filter chips above the results share state with the options popover's type selector, and below 760 px the kanji show as a strip above the vocabulary rows. Candidate and match buttons get a gap from the spacing tokens, and the drawing pad's candidates wrap into a grid. This re-checks R37.3, which waits on the new layout.
 
 ## User Stories
 
@@ -53,6 +55,23 @@ Three tool icons at the right of the search input, on home and in the top bar, o
 39. As a developer, I want adding an entry type to need one table entry, so that no switch on type strings is left (R42.2).
 40. As a developer, I want one row component shared by vocabulary and name rows (R42.2).
 41. As a developer, I want the drawing pad test to prove no search ran without a fixed sleep, so that it is not flaky (R42.3).
+42. As a learner at 960 px and wider, I want the seal on the left, the search with its tool icons centred at a capped width and History, Lists, About and the two toggles on the right, all on one row, so that the bar reads as one balanced line (R43.1, D194).
+43. As a learner, I want Dark and Palette as icon buttons that show `aria-pressed`, so that I can see and flip each state without text labels (R43.2, D195).
+44. As a learner, I want the Dark choice to flip the theme and the Palette choice to switch Crimson and Burgundy, and both to survive a reload, so that the toggles keep working as they do now (R43.2, R37.6, R37.7).
+45. As a user of assistive tech, I want each icon toggle to have an accessible name from the strings file, so that an icon alone is never its only label (R43.2, N4.5).
+46. As a learner below 960 px, I want History, Lists, About and the toggles behind a menu icon, so that the bar still fits (R43.3, D196).
+47. As a learner, I want opening the menu to close any open tool popover and opening a tool popover to close the menu, so that only one panel is open (R43.3, D198).
+48. As a keyboard user, I want the menu icon to have `aria-expanded`, focus to move into the panel on open, and Esc, an outside click or choosing a link to close it with focus back on the icon (R43.3, D198).
+49. As a learner on a phone, I want the top bar on one row, with the seal, a full-width search with its tool icons and the menu icon, and no horizontal scroll at 360 px (R43.4, D197, N4.2).
+50. As a learner, I want the top bar's links and toggles to still open their pages and switch their state on every page but home, so that R37.3 holds with the new layout (R37.3).
+51. As a learner, I want Vocabulary, Kanji, Names and Sentences chips above the results, so that I can narrow a search without opening the options popover (R44.1, D199).
+52. As a learner, I want a chip to set `types=` and rerun the search, and the options popover's type selector to show the same choice, so that the two never disagree (R44.1, D199, R38.4).
+53. As a learner, I want a reload or a shared results URL to show the same chips as the type selector, so that the view is in the URL (R44.1).
+54. As a learner, I want no chip picked to mean vocabulary + kanji, so that the default search is unchanged (R44.1, R20.7).
+55. As a learner on a phone, I want the kanji as a compact strip above the first vocabulary row, so that I see them without scrolling past every row (R44.2).
+56. As a learner, I want the kanji column at the side on wider screens to stay as it is (R44.2, R37.4).
+57. As a learner, I want a gap between the candidate buttons in the drawing pad and the match buttons in the radical picker, so that I never hit the wrong kanji (R38.7, D200).
+58. As a learner at 360 px, I want the drawing pad's candidates to wrap into rows and columns that fill the popover width, so that ten candidates show in at least two rows (R38.7).
 
 ## Implementation Decisions
 
@@ -67,11 +86,19 @@ Three tool icons at the right of the search input, on home and in the top bar, o
 - **Colours and surfaces (D182, D167):** VISUAL-IDENTITY is the source of tokens and layout. Paper becomes `#fffcfb`. `--tag` is used on tags and part-of-speech labels. The popover surface uses `--popover`, a rule border, a 4 px radius, the prototype's shadow and `--dur-popover` motion. The shadow is the one exception to "no shadows"; this phase also updates VISUAL-IDENTITY's principle line and adds the shadow token. Every value stays in the token file (N4.6).
 - **Stroke order (D186):** KanjiPage's dashoffset drawing stays as is. R37.8's wording now allows it.
 - **Leftovers (D188):** The lint covers inline `style` values in `.tsx` and lines inside `@media`. DrawingPad's border moves to CSS, and only `touchAction` stays inline. One per-type table in the list entries code holds route, fetch and key. One row component is shared by vocabulary and name rows. The drawing pad test asserts no search request through the mocked API, with no sleep.
+- **Top bar layout (D194, D196, R43.1):** The top bar is a three-part row: the seal, the search form with its tool icons, and a nav group. At 960 px and wider the search is centred in the bar at a capped width (about 560 px, a token) and the nav group sits right of it; the seal and nav group balance the search's centring. The bar's own search width token (`--bar-search-width`) is replaced by the capped centre width. Home is unchanged. A new 960 px breakpoint token mirrors the CSS `@media` value, as `--breakpoint-narrow` does for 760 px (D196); page layout keeps switching at 760 px. VISUAL-IDENTITY's top bar line (compact search, text links) is updated.
+- **Icon toggles (D195, R43.2):** ThemeToggle's two text buttons become `.btn-icon` buttons with Phosphor icons added to the same inline icon file, each with `aria-pressed` and a name from the strings file. The theme and palette storage and the `<html>` attributes stay as they are (D167, D179). The menu panel shows the same two toggles.
+- **Menu icon (D196, D197, D198, R43.3, R43.4):** Below 960 px the nav group is replaced by a menu icon button inside the layout. The layout's one-open state gains a menu value beside none, drawing, radicals and options, so opening it closes any tool popover and the reverse. The panel reuses ToolPopover's overlay, focus-in and Esc handling; the outside-click rule is the same except that the menu icon and its panel count as inside. Choosing a link closes it with focus back on the icon. The bar stays one row at 360 px: the seal, the search shrinks to fill, the menu icon; the tool popover keeps spanning the header width below 760 px.
+- **Results filter chips (D199, R44.1):** A chips row sits above the results and below the top bar, in the results page. A chip rebuilds the search URL from the current one with `types=` changed and navigates, so the layout's existing URL sync (keyed on the URL) updates the options popover's type selector with no second state. The row is built from the same list of types the selector uses. No chip picked sends no `types=`, which is vocabulary + kanji (R20.7). Chips are multi-select toggles like the selector's checkboxes: clicking an active chip turns it off, and none on means the default (D201). Chips are `.btn` buttons with `aria-pressed` (D193). They show on a search with no results, above the empty-state message (D202); the empty state no longer returns before them.
+- **Mobile kanji strip (R44.2, R37.4):** Below the 760 px breakpoint the results page orders the kanji list ahead of the vocabulary rows and lays it out as a compact horizontal strip. The side column at 760 px and wider is unchanged. It is one row of kanji characters, each a link to its kanji page, with no meanings, scrolling sideways inside the strip and never the page (D203). Same markup as the side column minus the meanings; the change is CSS and order.
+- **Button spacing (D200, R38.7):** Candidate buttons in the drawing pad and match buttons in the radical picker are spaced with a gap from the spacing tokens (no values outside the token file, N4.6). The drawing pad's candidates become a wrapping grid that fills the popover width. These land in the existing tasks for the drawing pad and the radical picker, not a new one.
+- **Top bar re-check (R37.3):** R37.3 stays `🟡` until the R43 layout is built; it flips to `✅` once R43.1–R43.4 are verified.
+- **Flows:** the only flow step touching these requirements is F-step about opening Lists from the top bar (`user-build-and-export-a-list`, R37.3), which keeps holding with the links behind the menu icon below 960 px.
 
 ## Testing Decisions
 
 - **Seam:** (D189) App-level component tests with Vitest + RTL + MSW (D162, D170) and axe; `@WebMvcTest` on `RadicalController` plus `KanjiModuleIT` on seed data; the lint test. No Playwright. A good test drives the app as a learner would and asserts what shows and which requests go out. jsdom can't measure layout, so R38.1's "page doesn't move" at 1280 and 360 px and N4.2 are the user's manual check.
-- **Fixtures:** Existing MSW handlers and fixtures extended with radicals carrying `available`, a radical page of 100+ matches and a second page; seed data's 化, 木, 休 and 体; fake-indexeddb as before.
+- **Fixtures:** Existing MSW handlers and fixtures extended with radicals carrying `available`, a radical page of 100+ matches and a second page; seed data's 化, 木, 休 and 体; fake-indexeddb as before; a search response with vocabulary and kanji hits (for 食べる) for the chips and the kanji strip; a stubbed `matchMedia` and viewport width for the 960 px and 760 px states.
 - **Checks:**
   - R38.1: component test that icons show in the bar and on home and the popover renders in its overlay container; manual check of layout at 1280 and 360 px.
   - R38.2: opening one closes another, outside click, icon again, Esc with focus return, and a click in the input keeps it open (D190).
@@ -92,7 +119,15 @@ Three tool icons at the right of the search input, on home and in the top bar, o
   - R42.3: no sleep in the test; 50 runs in a row green.
   - N4.2: manual check at 360 px shows no horizontal scroll.
   - R37.1: home shows the tool icons.
-- **Acceptance for the phase:** On home and in the top bar, at 1280 px and 360 px, each tool popover overlays the page without moving it; picking 化 + 木 shows 休 under 6 and 体 under 7 with non-combining radicals greyed; no page shows a browser-default button; and the token lint fails on an inline style. The layout part is checked by hand (D189).
+  - R37.3: each top bar link opens its page, each toggle switches, and the seal goes home, at a wide and a narrow viewport.
+  - R38.7: no two kanji buttons touch (a gap class from the token file is present); at 360 px, 10 drawing pad candidates show in at least 2 rows (manual, jsdom can't measure layout, D189).
+  - R43.1: at 1280 px the search's centre is within 8 px of the viewport's centre, links and toggles right of it on one row (manual; jsdom can't measure); a component test checks the DOM order and the nav group.
+  - R43.2: pressing Dark flips `aria-pressed` and the theme attribute and survives a reload; pressing Palette recolours to Burgundy; names come from the strings file.
+  - R43.3: at 800 px the links are hidden and the menu opens with all five; Esc returns focus to the menu icon; opening it with the radical picker open closes the picker; axe clean with the menu open.
+  - R43.4: at 360 px the bar is one row and the page doesn't scroll sideways (manual, plus the 360 px e2e spec that exists).
+  - R44.1: clicking Kanji sends `types=kanji`, the options popover shows Kanji selected, and loading the URL again shows the same view; no chip sends no `types=`.
+  - R44.2: at 360 px searching 食べる puts the kanji strip above the first vocabulary row (order checked in the DOM; layout by hand).
+- **Acceptance for the phase:** On home and in the top bar, at 1280 px and 360 px, each tool popover overlays the page without moving it; picking 化 + 木 shows 休 under 6 and 体 under 7 with non-combining radicals greyed; no page shows a browser-default button; and the token lint fails on an inline style; at 960 px and wider the search is centred in the top bar; below 960 px the links sit behind the menu icon; and the filter chips and the type selector stay in sync. The layout part is checked by hand (D189).
 - **Prior art:** `RadicalPicker.test`, `DrawingPad.test`, `SearchFilters.test`, `topBar.test`, `theme.test` and `lint.test`; `KanjiModuleIT` and the kanji controller tests; axe usage from phase 10's page tests.
 
 ## Out of Scope
@@ -103,9 +138,13 @@ Three tool icons at the right of the search input, on home and in the top bar, o
 - Containerizing the front-end (phase 06).
 - A Playwright layout spec (D189).
 - Any change to radical search order or filters beyond using `strokes=` (R2.2 and R2.3 stay).
+- A native mobile front end: the menu icon is for the mobile web only (D197).
+- Changing search results ordering or the chips' counts: the chips only set `types=`.
 
 ## Further Notes
 
 - R37.1 belongs to archived phase 10 but this phase builds it: set it `✅` when R38.1 is verified.
 - VISUAL-IDENTITY needs the popover shadow exception and token.
+- VISUAL-IDENTITY's top bar line (compact search at 288 px, text links) needs updating for the R43 layout; the new 960 px breakpoint and the capped search width are new tokens.
+- R43.1's "about 560 px" cap and the 960 px breakpoint go in the token file; do not hard-code them.
 - Manual UI review by the user may bring behaviour changes mid-phase; record them with amend.
