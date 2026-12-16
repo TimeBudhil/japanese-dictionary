@@ -6,7 +6,7 @@
 
 **Covers:** R18.1, N4.4
 
-**Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t20`)
+**Status:** `✅` verified (branch `phase/10-front-end-history-about-lists-import-export`)
 
 - [x] R18.1's criterion holds: a mixed list imports into Anki desktop with one note per entry carrying exactly the chosen fields (manual check).
 - [x] The deck file opens as a valid deck, tested in the services against the file structure.
