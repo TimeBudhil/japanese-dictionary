@@ -6,7 +6,7 @@
 
 **Covers:** R42.1, R42.3, N4.6
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t03`)
 
 - [ ] A lint test case with an inline colour, border or size in a component fails `npm run lint`.
 - [ ] A lint test case with a hard-coded value inside `@media` fails `npm run lint`, and `npm run lint` passes on the real code.

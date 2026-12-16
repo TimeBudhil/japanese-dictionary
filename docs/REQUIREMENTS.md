@@ -423,15 +423,15 @@ _Front-end · D182, [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md)_
 | R41.4 | Tool popovers use `--popover`, a rule border, a 4 px radius, the prototype's shadow and the 200 ms popover motion (D182) | An open popover's computed background is `--popover` and it has the border, radius and shadow. With reduced motion on, it opens with no animation | `⬜` |
 | R41.5 | Kanji characters are in `--accent` wherever the prototype shows them: the results' kanji side column, the kanji page's character, and the kanji list on word and name pages (D182) | Each of those kanji renders in `--accent` in both palette presets | `🟡` |
 
-### R42: Phase-10 leftovers `⬜`
+### R42: Phase-10 leftovers `🟡`
 
 _Front-end · D188_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R42.1 | The token lint (N4.6) also checks inline `style` values in `.tsx` and the lines inside `@media` blocks, and no component has an inline colour, border or size (DrawingPad's inline border moves to CSS) | Adding `style={{ border: '1px solid red' }}` to a component fails `npm run lint`. DrawingPad.tsx has no `style` prop except `touchAction` | `⬜` |
+| R42.1 | The token lint (N4.6) also checks inline `style` values in `.tsx` and the lines inside `@media` blocks, and no component has an inline colour, border or size (DrawingPad's inline border moves to CSS) | Adding `style={{ border: '1px solid red' }}` to a component fails `npm run lint`. DrawingPad.tsx has no `style` prop except `touchAction` | `🟡` |
 | R42.2 | `src/lists/entries.ts` holds each entry type's route, fetch and key in one per-type table, with no other switch on type strings; VocabRow and NameRow share their row markup | Adding a fifth type needs one table entry in `entries.ts`. ResultRows.tsx has one row component used by both | `⬜` |
-| R42.3 | DrawingPad.test.tsx shows that no search ran without a fixed sleep | The test has no `setTimeout` or sleep, and 50 runs in a row are green | `⬜` |
+| R42.3 | DrawingPad.test.tsx shows that no search ran without a fixed sleep | The test has no `setTimeout` or sleep, and 50 runs in a row are green | `🟡` |
 
 ## Stretch
 
@@ -514,7 +514,7 @@ _None._
 
 _Retired 2026-11-23: N3.1, N3.2 and N3.4 moved into S22; N3.3 moved to the front-end as N4.4._
 
-### N4: Front-end `✅`
+### N4: Front-end `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -523,7 +523,7 @@ _Retired 2026-11-23: N3.1, N3.2 and N3.4 moved into S22; N3.3 moved to the front
 | N4.3 | Fast first load | The search page is interactive in < 3 s on a throttled 4G profile | `✅` |
 | N4.4 | Exporting is quick (was N3.3) | A 1,000-entry list exports in < 10 s, from the click to the downloaded file | `✅` |
 | N4.5 | The UI is English only, with every string in one place | No UI string literal outside the strings file (lint rule) | `✅` |
-| N4.6 | Colour, type, spacing and motion values live only in one token file, so they can be tuned after implementation without touching components (D167) | No colour hex, font family or duration outside the token file (lint rule, like N4.5) | `✅` |
+| N4.6 | Colour, type, spacing and motion values live only in one token file, so they can be tuned after implementation without touching components (D167) | No colour hex, font family or duration outside the token file (lint rule, like N4.5) | `🟡` |
 
 ### N5: Whole application `🟡`
 
