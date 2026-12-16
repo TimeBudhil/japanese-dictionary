@@ -6,7 +6,7 @@
 
 **Covers:** [R19.1: reading the file], R19.3, [R23.3: import from a list page]
 
-**Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t21`)
+**Status:** `✅` verified (branch `phase/10-front-end-history-about-lists-import-export`)
 
 - [x] The endpoint returns the rows of a CSV, a TSV and an Anki deck, and stores nothing.
 - [x] A malformed file returns a 400 problem detail.
