@@ -13,3 +13,5 @@
 - [ ] The name and sentence pages use the same column and breadcrumb.
 - [ ] The breadcrumb returns to the same search, with the query intact.
 - [ ] axe passes on all four pages.
+
+_Unverified:_ the 680 px column (items 1 and 3): the one headless run measured 712 px (680 plus padding), I set `box-sizing: border-box` to fix it, and the cap on headless runs stopped a re-run. Run `npx playwright test e2e/quality.spec.ts -g R37.5` to confirm. The breadcrumb on the name and sentence pages is covered by tests.
