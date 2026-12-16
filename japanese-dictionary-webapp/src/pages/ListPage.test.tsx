@@ -8,7 +8,7 @@ import { axe } from 'vitest-axe'
 import { App } from '../App'
 import { API_BASE } from '../config'
 import { strings } from '../strings'
-import { DEFAULT_EXPORT_FIELDS } from '../lists/exportFields'
+import { OFFERED_FIELDS } from '../lists/exportFields'
 import { exportRequests, server } from '../test/server'
 
 type Entry = { type: string; id: string }
@@ -153,6 +153,63 @@ describe('list page', () => {
       })
     })
     afterEach(() => vi.restoreAllMocks())
+    beforeEach(() => localStorage.clear())
+
+    const pick = (user: ReturnType<typeof userEvent.setup>, type: string, field: string, side: string) =>
+      user.selectOptions(screen.getByLabelText(strings.fieldSide(strings.entryTypes[type as keyof typeof strings.entryTypes], strings.exportFields[field])), side)
+
+    it('shows the offered fields for each entry type of a mixed list (R18.1, F2.3)', async () => {
+      await seed('a', mixed)
+      const { container } = renderAt('/lists/a')
+      await screen.findAllByRole('listitem')
+      for (const [type, offered] of Object.entries(OFFERED_FIELDS)) {
+        const group = screen.getByRole('group', { name: strings.exportFieldsFor(strings.entryTypes[type as keyof typeof strings.entryTypes]) })
+        expect(within(group).getAllByRole('combobox')).toHaveLength(offered.length)
+      }
+      expect(await axe(container)).toHaveNoViolations()
+    })
+
+    it('the chosen fields are what is exported, front before back, and survive a reload (R18.1, R18.2)', async () => {
+      await seed('a', mixed)
+      const user = userEvent.setup()
+      const first = renderAt('/lists/a')
+      await screen.findAllByRole('listitem')
+      for (const f of ['furigana', 'readings', 'pos', 'common']) await pick(user, 'vocabulary', f, 'off')
+      await pick(user, 'vocabulary', 'meanings', 'front')
+      await pick(user, 'vocabulary', 'word', 'back')
+      first.unmount()
+
+      renderAt('/lists/a')
+      await screen.findAllByRole('listitem')
+      expect(screen.getByLabelText('Word: Meanings')).toHaveValue('front')
+      expect(screen.getByLabelText('Word: Furigana')).toHaveValue('off')
+      await user.click(screen.getByRole('button', { name: strings.exportCsv }))
+      await waitFor(() => expect(saved).toHaveLength(1))
+      expect(exportRequests[0].fields.vocabulary).toEqual(['meanings', 'word'])
+      expect(exportRequests[0].fields.kanji).toHaveLength(OFFERED_FIELDS.kanji.length)
+    })
+
+    it('with no field picked, export is disabled and a hint says why', async () => {
+      await seed('a', [{ type: 'sentence', id: '193344' }])
+      const user = userEvent.setup()
+      renderAt('/lists/a')
+      await screen.findAllByRole('listitem')
+      for (const f of OFFERED_FIELDS.sentence) await pick(user, 'sentence', f, 'off')
+      expect(screen.getByText(strings.exportNoFields)).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: strings.exportCsv })).toBeDisabled()
+      expect(screen.getByRole('button', { name: strings.exportTsv })).toBeDisabled()
+      await pick(user, 'sentence', 'english', 'back')
+      expect(screen.queryByText(strings.exportNoFields)).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: strings.exportCsv })).toBeEnabled()
+    })
+
+    it('an empty list says there is nothing to export and offers no download', async () => {
+      await seed('a', [])
+      renderAt('/lists/a')
+      expect(await screen.findByText(strings.exportEmpty)).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: strings.exportCsv })).not.toBeInTheDocument()
+      expect(exportRequests).toHaveLength(0)
+    })
 
     it('the Export button posts the list and every offered field per type, and saves the returned CSV (F2.4)', async () => {
       await seed('a', mixed)
@@ -161,8 +218,11 @@ describe('list page', () => {
       await screen.findAllByRole('listitem')
       await user.click(screen.getByRole('button', { name: strings.exportCsv }))
       await waitFor(() => expect(saved).toHaveLength(1))
-      expect(exportRequests).toEqual([{ format: 'csv', entries: mixed, fields: DEFAULT_EXPORT_FIELDS }])
-      expect(Object.keys(DEFAULT_EXPORT_FIELDS).sort()).toEqual(['kanji', 'name', 'sentence', 'vocabulary'])
+      expect(exportRequests).toHaveLength(1)
+      expect(exportRequests[0].entries).toEqual(mixed)
+      for (const [type, offered] of Object.entries(OFFERED_FIELDS)) {
+        expect([...exportRequests[0].fields[type]].sort()).toEqual([...offered].sort())
+      }
       expect(saved[0].name).toBe('Study.csv')
       const bytes = new Uint8Array(await saved[0].blob.arrayBuffer())
       expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf])
