@@ -354,14 +354,14 @@ _Modules: `parsing` (endpoint) and front-end_
 | R35.1 | `POST /api/v1/parse` takes Japanese text in the request body and returns its words in order (R6.3, D118), each with its surface, dictionary form, reading and the vocab `ent_seq` when one matches (as R4.5). The app sets no length limit (D165) | 私は学生です returns 私 / は / 学生 / です, and 学生 carries an `ent_seq`. A 2,000-character text returns 200 | `⬜` |
 | R35.2 | When the search input is Japanese and splits into more than one word, the results open with a breakdown row: each word with furigana, linked to its word page (D165) | Searching 私は学生です shows the row, and clicking 学生 opens its word page. Searching 食べる shows no row | `⬜` |
 
-### R36: Premade list pages `⬜`
+### R36: Premade list pages `🟡`
 
 _Front-end_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R36.1 | A catalogue page lists every premade list (R8.1), grouped by kind (D166) | It shows JLPT N5 and jōyō grade 1, each linking to its list page | `⬜` |
-| R36.2 | A premade list page shows its entries paged, each linking to its detail page | Page 2 of `jlpt-n5` shows the next entries. Clicking one opens its word page | `⬜` |
+| R36.1 | A catalogue page lists every premade list (R8.1), grouped by kind (D166) | It shows JLPT N5 and jōyō grade 1, each linking to its list page | `🟡` |
+| R36.2 | A premade list page shows its entries paged, each linking to its detail page | Page 2 of `jlpt-n5` shows the next entries. Clicking one opens its word page | `🟡` |
 | R36.3 | "Copy to my lists" copies a premade list whole into a new device list (R17) | Copying `jlpt-n5` gives a device list with the same entries, in the same order | `⬜` |
 
 ### R37: Visual identity `🟡`
