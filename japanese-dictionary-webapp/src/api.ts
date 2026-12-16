@@ -233,10 +233,10 @@ export async function parseText(text: string, signal?: AbortSignal): Promise<Par
   return (await res.json()) as ParsedWord[]
 }
 
-async function getBatch<T>(path: string, param: string, value: string): Promise<T[]> {
+async function getBatch<T>(path: string, param: string, value: string, signal?: AbortSignal): Promise<T[]> {
   const url = new URL(path, API_BASE)
   url.searchParams.set(param, value)
-  const res = await fetch(url)
+  const res = await fetch(url, { signal })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return (await res.json()) as T[]
 }
@@ -245,20 +245,35 @@ async function getBatch<T>(path: string, param: string, value: string): Promise<
  * The batch id reads (D177): up to 100 ids a call, in the requested order, retired entries
  * included (D76), unknown ids left out. Callers send at most 100; a 101st is a 400.
  */
-export async function getWordsByIds(ids: number[]): Promise<VocabEntryDetail[]> {
-  return ids.length === 0 ? [] : getBatch('/api/v1/vocabulary', 'ids', ids.join(','))
+export async function getWordsByIds(ids: number[], signal?: AbortSignal): Promise<VocabEntryDetail[]> {
+  return ids.length === 0 ? [] : getBatch('/api/v1/vocabulary', 'ids', ids.join(','), signal)
 }
 
-export async function getNamesByIds(ids: number[]): Promise<NameDetail[]> {
-  return ids.length === 0 ? [] : getBatch('/api/v1/names', 'ids', ids.join(','))
+export async function getNamesByIds(ids: number[], signal?: AbortSignal): Promise<NameDetail[]> {
+  return ids.length === 0 ? [] : getBatch('/api/v1/names', 'ids', ids.join(','), signal)
 }
 
-export async function getSentencesByIds(ids: number[]): Promise<SentenceSummary[]> {
-  return ids.length === 0 ? [] : getBatch('/api/v1/sentences', 'ids', ids.join(','))
+export async function getSentencesByIds(ids: number[], signal?: AbortSignal): Promise<SentenceSummary[]> {
+  return ids.length === 0 ? [] : getBatch('/api/v1/sentences', 'ids', ids.join(','), signal)
 }
 
-export async function getKanjiByChars(chars: string[]): Promise<KanjiDetail[]> {
-  return chars.length === 0 ? [] : getBatch('/api/v1/kanji', 'chars', chars.join(''))
+export async function getKanjiByChars(chars: string[], signal?: AbortSignal): Promise<KanjiDetail[]> {
+  return chars.length === 0 ? [] : getBatch('/api/v1/kanji', 'chars', chars.join(''), signal)
+}
+
+/**
+ * Vocabulary entries whose writing or reading is exactly `text` (D176). The services' text read
+ * answers exact hits first, then prefix and gloss hits, so this asks for the largest page and
+ * keeps only the exact ones.
+ */
+export async function findWordsExact(text: string, signal?: AbortSignal): Promise<VocabEntryDetail[]> {
+  const url = new URL('/api/v1/vocabulary', API_BASE)
+  url.searchParams.set('q', text)
+  url.searchParams.set('size', '100')
+  const res = await fetch(url, { signal })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  const { content } = (await res.json()) as { content: VocabEntryDetail[] }
+  return content.filter((w) => w.kanji.includes(text) || w.readings.includes(text))
 }
 
 export type PremadeKind = 'WORDS' | 'KANJI'

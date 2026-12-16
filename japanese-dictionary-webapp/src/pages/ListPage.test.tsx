@@ -330,10 +330,10 @@ describe('import file read and pre-checks (R19.1, R19.3, R23.3, D168, D171)', ()
     expect(click.mock.contexts.some((el) => (el as HTMLInputElement).type === 'file')).toBe(true)
   })
 
-  it('reads a CSV through the import endpoint and says how many rows it holds', async () => {
+  it('reads a CSV through the import endpoint, then matches its rows', async () => {
     const { container } = await pick(new File(['食べる,to eat\n飲む,to drink\n'], 'words.csv', { type: 'text/csv' }))
-    expect(await screen.findByRole('status')).toHaveTextContent(strings.importRead(2))
-    expect(requests).toEqual(['POST /api/v1/lists/import'])
+    expect(await screen.findByText(strings.importDone(1, 1))).toBeInTheDocument()
+    expect(requests[0]).toBe('POST /api/v1/lists/import')
     expect(importRequests).toEqual(['words.csv'])
     expect(await axe(container)).toHaveNoViolations()
   })
