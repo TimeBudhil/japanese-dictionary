@@ -27,13 +27,6 @@ _Last updated: 2026-12-16_
 - **Done when:** the dictionary service, updater and front-end each run from their image, and the e2e suite passes against the composed stack on seed data.
 - **Phase doc:** not written yet
 
-## 10: Front-end: history, about, lists, import, export
-
-- **Closes:** R22.1 (search history on the device), R25.1 (about page), R17.1–R17.6 (device lists in IndexedDB), R18.1–R18.2 (Anki, CSV, TSV export), R19.1–R19.3 (import), R23.2–R23.3 (lists UI), R35.1–R35.2 (sentence breakdown), R36.1–R36.3 (premade list pages), R37.1–R37.8 (visual identity); checks N4.4 and N4.6.
-- **Why here:** Adds to 17's web app pages and needs only the dictionary API it already uses (D94). Old phases 10 and 11 merged here (2026-12-15); 11 is not reused. The user also wants this phase to deliver the whole working front-end and a visual identity found by prototyping; those are R35–R37 and N4.6 (added 2026-12-16).
-- **Done when:** past searches show on the device, the about page opens from the home page, and a list built from detail pages exports as `.apkg` and CSV and imports back with unmatched rows reported.
-- **Phase doc:** not written yet
-
 ## 13: Deployment
 
 - **Closes:** R15.2–R15.6 (one updater instance, secrets, read-only DB and ES keys, memory sizing, network rules), R13.2 (Cognito admin tokens), R12.6 (a feed never runs twice at once).
