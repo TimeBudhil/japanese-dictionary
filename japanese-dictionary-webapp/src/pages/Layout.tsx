@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Link, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { paramsFromUrl, parseSearchInput, searchUrl, type Lang, type SearchType } from '../searchQuery'
+import { recordSearch } from '../searchHistory'
 import { strings } from '../strings'
 import { ThemeToggle } from '../ThemeToggle'
 import './Layout.css'
@@ -55,6 +56,7 @@ export function Layout() {
     if (composing.current) return // Enter that confirms an IME composition never searches (R37.8)
     const params = parseSearchInput(query, types, lang)
     if (!params.q && params.tags.length === 0) return
+    recordSearch(query)
     void navigate(searchUrl(params))
   }
 
