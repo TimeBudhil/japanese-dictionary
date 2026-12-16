@@ -419,9 +419,9 @@ _Front-end · D182, [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md)_
 |----|-------------|----------------------|--------|
 | R41.1 | No button uses the browser's default look: action buttons (Undo, Clear, Export, Import, Copy to my lists and the like) use the prototype's bordered style (rule border, 3 px radius, accent on hover), text buttons look like links, and tool icons are quiet and turn accent on hover or when open (D182) | A component test over every page finds no `<button>` without one of the three styles. Hovering an action button turns its border and text accent | `✅` |
 | R41.2 | Colour tokens equal the focus prototype's, with paper `#fffafa` (D182) | Every colour in `tokens.css` equals VISUAL-IDENTITY's tokens for both themes | `✅` |
-| R41.3 | Tags (common, JLPT) and part-of-speech labels use `--tag`, as in the prototype (D182) | 食べる's result row shows its common tag and POS labels in `--tag` | `🟡` |
+| R41.3 | Tags (common, JLPT) and part-of-speech labels use `--tag`, as in the prototype (D182) | 食べる's result row shows its common tag and POS labels in `--tag` | `🔵` |
 | R41.4 | Tool popovers use `--popover`, a rule border, a 4 px radius, the prototype's shadow and the 200 ms popover motion (D182) | An open popover's computed background is `--popover` and it has the border, radius and shadow. With reduced motion on, it opens with no animation | `🟡` |
-| R41.5 | Kanji characters are in `--accent` wherever the prototype shows them: the results' kanji side column, the kanji page's character, and the kanji list on word and name pages (D182) | Each of those kanji renders in `--accent` in both palette presets | `🟡` |
+| R41.5 | Kanji characters are in `--accent` wherever the prototype shows them: the results' kanji side column, the kanji page's character, and the kanji list on word and name pages (D182) | Each of those kanji renders in `--accent` in both palette presets | `🔵` |
 
 ### R42: Phase-10 leftovers `🟡`
 
