@@ -50,7 +50,7 @@ export function RadicalPicker({ onPick }: { onPick: (kanji: string) => void }) {
         ))}
         {selected.length > 0 &&
           (results.length > 0 ? (
-            <ul aria-label={strings.radicalResultsLabel}>
+            <ul className="kanji-grid" aria-label={strings.radicalResultsLabel}>
               {results.map((k) => (
                 <li key={k.character}>
                   <button className="btn" type="button" lang="ja" onClick={() => onPick(k.character)}>

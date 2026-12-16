@@ -77,10 +77,13 @@ export function DrawingPad({ onPick, onClose }: { onPick: (kanji: string) => voi
         </button>
       </div>
       {candidates.length > 0 ? (
-        <ul aria-label={strings.drawCandidates}>
+        <ul className="kanji-grid" aria-label={strings.drawCandidates}>
           {candidates.map((c) => (
             <li key={c}>
-              <button className="btn" type="button" lang="ja" onClick={() => onPick(c)}>
+              <button className="btn" type="button" lang="ja" onClick={() => {
+                  onPick(c)
+                  clear()
+                }}>
                 {c}
               </button>
             </li>

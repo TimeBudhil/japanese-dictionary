@@ -8,10 +8,10 @@
 
 **Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t07`)
 
-- [ ] Opening the drawing pad while the radical picker is open closes the picker, and each opens in the popover under the input.
-- [ ] R38.3's criterion holds: picking 休 then 体 leaves 休体 in the input, the popover open, the drawing pad cleared and no request to `/api/v1/search`.
-- [ ] R38.5's criterion holds: keyboard only, the radical picker takes 化 and 木, picks 休, and Esc returns focus to its icon.
-- [ ] Each tool icon has an accessible name and `aria-expanded`, and focus moves into the popover on open.
-- [ ] axe reports no violations with each popover open (N4.1).
-- [ ] A failed radicals load shows an error message inside the popover.
-- [ ] R38.7's criterion holds for the drawing pad: no two candidate buttons touch, and at 360 px 10 candidates show in at least 2 rows.
+- [x] Opening the drawing pad while the radical picker is open closes the picker, and each opens in the popover under the input.
+- [x] R38.3's criterion holds: picking 休 then 体 leaves 休体 in the input, the popover open, the drawing pad cleared and no request to `/api/v1/search`.
+- [x] R38.5's criterion holds: keyboard only, the radical picker takes 化 and 木, picks 休, and Esc returns focus to its icon.
+- [x] Each tool icon has an accessible name and `aria-expanded`, and focus moves into the popover on open.
+- [x] axe reports no violations with each popover open (N4.1).
+- [x] A failed radicals load shows an error message inside the popover.
+- [x] R38.7's criterion holds for the drawing pad: no two candidate buttons touch, and at 360 px 10 candidates show in at least 2 rows.

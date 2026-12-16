@@ -175,3 +175,18 @@ main {
 .drawing-pad-canvas {
   border: 1px solid currentColor;
 }
+
+/* Candidate and match buttons: a gap from the spacing tokens, wrapping into a grid that fills the
+   popover width (R38.7, D200). */
+.kanji-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--space-7), 1fr));
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kanji-grid button {
+  width: 100%;
+}
