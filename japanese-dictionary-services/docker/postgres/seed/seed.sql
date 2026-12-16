@@ -17,6 +17,7 @@
 --   vocab 1579110: 今日: jukujikun, one furigana segment きょう (R9.1)
 --   vocab 1293780: 最近: kanji run in sentence 170682 (R9.2), common
 --   vocab 2561870: a gloss longer than 255 characters (text column)
+--   vocab 1206900: 学生: kanji writing, common, in 私は学生です (R35.1)
 --   kanji 日: every field filled
 --   kanji 本: common kanji
 --   kanji 語: common kanji
@@ -37,13 +38,14 @@
 
 begin;
 
--- vocab_entry: 15 rows
+-- vocab_entry: 16 rows
 insert into vocab_entry (ent_seq, common, jlpt) values (1000420, true, 5);
 insert into vocab_entry (ent_seq, common, jlpt) values (1000430, true, null);
 insert into vocab_entry (ent_seq, common, jlpt) values (1012840, true, null);
 insert into vocab_entry (ent_seq, common, jlpt) values (1016840, true, null);
 insert into vocab_entry (ent_seq, common, jlpt) values (1158880, true, 5);
 insert into vocab_entry (ent_seq, common, jlpt) values (1206730, true, 5);
+insert into vocab_entry (ent_seq, common, jlpt) values (1206900, true, 5);
 insert into vocab_entry (ent_seq, common, jlpt) values (1293780, true, 4);
 insert into vocab_entry (ent_seq, common, jlpt) values (1343950, true, 5);
 insert into vocab_entry (ent_seq, common, jlpt) values (1358280, true, 5);
@@ -54,7 +56,7 @@ insert into vocab_entry (ent_seq, common, jlpt) values (1582710, true, 3);
 insert into vocab_entry (ent_seq, common, jlpt) values (2561870, false, null);
 insert into vocab_entry (ent_seq, common, jlpt) values (2839132, false, null);
 
--- reading: 43 rows
+-- reading: 46 rows
 insert into reading (id, ent_seq, text, kanji) values (77, 1000420, '彼の', true);
 insert into reading (id, ent_seq, text, kanji) values (78, 1000420, 'あの', false);
 insert into reading (id, ent_seq, text, kanji) values (79, 1000420, 'あん', false);
@@ -70,6 +72,9 @@ insert into reading (id, ent_seq, text, kanji) values (25662, 1158880, 'ちが�
 insert into reading (id, ent_seq, text, kanji) values (36775, 1206730, '学校', true);
 insert into reading (id, ent_seq, text, kanji) values (36776, 1206730, '學校', true);
 insert into reading (id, ent_seq, text, kanji) values (36777, 1206730, 'がっこう', false);
+insert into reading (id, ent_seq, text, kanji) values (36810, 1206900, '学生', true);
+insert into reading (id, ent_seq, text, kanji) values (36811, 1206900, '學生', true);
+insert into reading (id, ent_seq, text, kanji) values (36812, 1206900, 'がくせい', false);
 insert into reading (id, ent_seq, text, kanji) values (56792, 1293780, '最近', true);
 insert into reading (id, ent_seq, text, kanji) values (56793, 1293780, 'さいきん', false);
 insert into reading (id, ent_seq, text, kanji) values (68534, 1343950, '書く', true);
@@ -99,7 +104,7 @@ insert into reading (id, ent_seq, text, kanji) values (415087, 2839132, '猫タ�
 insert into reading (id, ent_seq, text, kanji) values (415088, 2839132, 'ねこタワー', false);
 insert into reading (id, ent_seq, text, kanji) values (415089, 2839132, 'ネコタワー', false);
 
--- sense: 31 rows
+-- sense: 32 rows
 insert into sense (id, ent_seq) values (42, 1000420);
 insert into sense (id, ent_seq) values (43, 1000430);
 insert into sense (id, ent_seq) values (2005, 1012840);
@@ -113,6 +118,7 @@ insert into sense (id, ent_seq) values (17900, 1158880);
 insert into sense (id, ent_seq) values (17901, 1158880);
 insert into sense (id, ent_seq) values (17902, 1158880);
 insert into sense (id, ent_seq) values (24043, 1206730);
+insert into sense (id, ent_seq) values (24061, 1206900);
 insert into sense (id, ent_seq) values (35179, 1293780);
 insert into sense (id, ent_seq) values (35180, 1293780);
 insert into sense (id, ent_seq) values (41665, 1343950);
@@ -132,7 +138,7 @@ insert into sense (id, ent_seq) values (72818, 1582710);
 insert into sense (id, ent_seq) values (171511, 2561870);
 insert into sense (id, ent_seq) values (212318, 2839132);
 
--- sense_gloss: 73 rows
+-- sense_gloss: 74 rows
 insert into sense_gloss (sense_id, gloss_order, gloss) values (42, 0, 'that');
 insert into sense_gloss (sense_id, gloss_order, gloss) values (42, 1, 'those');
 insert into sense_gloss (sense_id, gloss_order, gloss) values (42, 2, 'the');
@@ -170,6 +176,7 @@ insert into sense_gloss (sense_id, gloss_order, gloss) values (17901, 1, 'to go 
 insert into sense_gloss (sense_id, gloss_order, gloss) values (17902, 0, 'isn''t it?');
 insert into sense_gloss (sense_id, gloss_order, gloss) values (17902, 1, 'wasn''t it?');
 insert into sense_gloss (sense_id, gloss_order, gloss) values (24043, 0, 'school');
+insert into sense_gloss (sense_id, gloss_order, gloss) values (24061, 0, 'student (esp. a university student)');
 insert into sense_gloss (sense_id, gloss_order, gloss) values (35179, 0, 'recently');
 insert into sense_gloss (sense_id, gloss_order, gloss) values (35179, 1, 'lately');
 insert into sense_gloss (sense_id, gloss_order, gloss) values (35179, 2, 'these days');
@@ -207,7 +214,7 @@ insert into sense_gloss (sense_id, gloss_order, gloss) values (212318, 0, 'cat t
 insert into sense_gloss (sense_id, gloss_order, gloss) values (212318, 1, 'cat tower');
 insert into sense_gloss (sense_id, gloss_order, gloss) values (212318, 2, 'cat condo');
 
--- sense_pos: 43 rows
+-- sense_pos: 44 rows
 insert into sense_pos (sense_id, pos_order, pos) values (42, 0, 'adj-pn');
 insert into sense_pos (sense_id, pos_order, pos) values (43, 0, 'int');
 insert into sense_pos (sense_id, pos_order, pos) values (2005, 0, 'adj-i');
@@ -225,6 +232,7 @@ insert into sense_pos (sense_id, pos_order, pos) values (17901, 0, 'v5u');
 insert into sense_pos (sense_id, pos_order, pos) values (17901, 1, 'vi');
 insert into sense_pos (sense_id, pos_order, pos) values (17902, 0, 'exp');
 insert into sense_pos (sense_id, pos_order, pos) values (24043, 0, 'n');
+insert into sense_pos (sense_id, pos_order, pos) values (24061, 0, 'n');
 insert into sense_pos (sense_id, pos_order, pos) values (35179, 0, 'n');
 insert into sense_pos (sense_id, pos_order, pos) values (35179, 1, 'adj-no');
 insert into sense_pos (sense_id, pos_order, pos) values (35179, 2, 'adv');
@@ -271,7 +279,7 @@ insert into sense_field (sense_id, field_order, field) values (2467, 0, 'med');
 -- sense_dial: 1 rows
 insert into sense_dial (sense_id, dial_order, dial) values (17902, 0, 'ksb');
 
--- furigana: 21 rows
+-- furigana: 23 rows
 insert into furigana (writing, reading) values ('中神', 'なかがみ');
 insert into furigana (writing, reading) values ('今日', 'きょう');
 insert into furigana (writing, reading) values ('今日', 'こんじつ');
@@ -281,7 +289,9 @@ insert into furigana (writing, reading) values ('喰べる', 'たべる');
 insert into furigana (writing, reading) values ('天一神', 'てんいちじん');
 insert into furigana (writing, reading) values ('天一神', 'なかがみ');
 insert into furigana (writing, reading) values ('学校', 'がっこう');
+insert into furigana (writing, reading) values ('学生', 'がくせい');
 insert into furigana (writing, reading) values ('學校', 'がっこう');
+insert into furigana (writing, reading) values ('學生', 'がくせい');
 insert into furigana (writing, reading) values ('彼の', 'あの');
 insert into furigana (writing, reading) values ('日本', 'にっぽん');
 insert into furigana (writing, reading) values ('日本', 'にほん');
@@ -294,7 +304,7 @@ insert into furigana (writing, reading) values ('猫タワー', 'ねこタワー
 insert into furigana (writing, reading) values ('違う', 'ちがう');
 insert into furigana (writing, reading) values ('食べる', 'たべる');
 
--- furigana_segment: 38 rows
+-- furigana_segment: 42 rows
 insert into furigana_segment (writing, reading, position, text, segment_reading) values ('中神', 'なかがみ', 0, '中', 'なか');
 insert into furigana_segment (writing, reading, position, text, segment_reading) values ('中神', 'なかがみ', 1, '神', 'がみ');
 insert into furigana_segment (writing, reading, position, text, segment_reading) values ('今日', 'きょう', 0, '今日', 'きょう');
@@ -312,8 +322,12 @@ insert into furigana_segment (writing, reading, position, text, segment_reading)
 insert into furigana_segment (writing, reading, position, text, segment_reading) values ('天一神', 'なかがみ', 0, '天一神', 'なかがみ');
 insert into furigana_segment (writing, reading, position, text, segment_reading) values ('学校', 'がっこう', 0, '学', 'がっ');
 insert into furigana_segment (writing, reading, position, text, segment_reading) values ('学校', 'がっこう', 1, '校', 'こう');
+insert into furigana_segment (writing, reading, position, text, segment_reading) values ('学生', 'がくせい', 0, '学', 'がく');
+insert into furigana_segment (writing, reading, position, text, segment_reading) values ('学生', 'がくせい', 1, '生', 'せい');
 insert into furigana_segment (writing, reading, position, text, segment_reading) values ('學校', 'がっこう', 0, '學', 'がっ');
 insert into furigana_segment (writing, reading, position, text, segment_reading) values ('學校', 'がっこう', 1, '校', 'こう');
+insert into furigana_segment (writing, reading, position, text, segment_reading) values ('學生', 'がくせい', 0, '學', 'がく');
+insert into furigana_segment (writing, reading, position, text, segment_reading) values ('學生', 'がくせい', 1, '生', 'せい');
 insert into furigana_segment (writing, reading, position, text, segment_reading) values ('彼の', 'あの', 0, '彼', 'あ');
 insert into furigana_segment (writing, reading, position, text, segment_reading) values ('彼の', 'あの', 1, 'の', null);
 insert into furigana_segment (writing, reading, position, text, segment_reading) values ('日本', 'にっぽん', 0, '日本', 'にっぽん');

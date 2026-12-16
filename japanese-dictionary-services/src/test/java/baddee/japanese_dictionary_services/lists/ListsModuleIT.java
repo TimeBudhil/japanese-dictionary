@@ -193,9 +193,9 @@ class ListsModuleIT extends IntegrationTest {
 	void jlptN5ListIsNonEmptyAndHoldsOnlyLevel5Words() throws Exception {
 		mockMvc.perform(get(BASE + "/jlpt-n5"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.page.totalElements").value(7))
+				.andExpect(jsonPath("$.page.totalElements").value(8))
 				.andExpect(jsonPath("$.content[*].entSeq",
-						contains(1000420, 1158880, 1206730, 1343950, 1358280, 1467640, 1579110)))
+						contains(1000420, 1158880, 1206730, 1206900, 1343950, 1358280, 1467640, 1579110)))
 				.andExpect(jsonPath("$.content[0].tier").isString())
 				.andExpect(jsonPath("$.content[0].common").isBoolean());
 	}
@@ -222,7 +222,7 @@ class ListsModuleIT extends IntegrationTest {
 	void jlptListPagesWithPageAndSize() throws Exception {
 		mockMvc.perform(get(BASE + "/jlpt-n5").param("size", "4").param("page", "1"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.content", hasSize(3)))
+				.andExpect(jsonPath("$.content", hasSize(4)))
 				.andExpect(jsonPath("$.page.number").value(1));
 		mockMvc.perform(get(BASE + "/jlpt-n5").param("size", "101")).andExpect(status().isBadRequest());
 	}
