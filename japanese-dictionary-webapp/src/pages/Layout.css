@@ -162,3 +162,7 @@ main {
 .home .options {
   display: none;
 }
+
+.drawing-pad-canvas {
+  border: 1px solid currentColor;
+}
