@@ -113,9 +113,52 @@ class ListImporterTests {
 				.isInstanceOf(InvalidImportException.class);
 	}
 
+	@Test
+	void readsTheZstdCompressedCollectionOfACurrentAnkiDeck(@TempDir Path dir) throws Exception {
+		byte[] sqlite = collection(dir.resolve("collection.anki21b"), "食べる\u001fto eat", "飲む\u001fto drink");
+		ByteArrayOutputStream out = new ByteArrayOutputStream();
+		try (ZipOutputStream zip = new ZipOutputStream(out)) {
+			// Current Anki leaves a stub .anki2 beside the real collection; it must not be read.
+			zip.putNextEntry(new ZipEntry("collection.anki2"));
+			zip.write(utf8("stub"));
+			zip.closeEntry();
+			zip.putNextEntry(new ZipEntry("collection.anki21b"));
+			zip.write(com.github.luben.zstd.Zstd.compress(sqlite));
+			zip.closeEntry();
+		}
+		ImportedRows rows = importer.read("deck.apkg", out.toByteArray());
+		assertThat(rows.rows()).containsExactly(
+				new ImportedRow(1, List.of("食べる", "to eat")),
+				new ImportedRow(2, List.of("飲む", "to drink")));
+	}
+
+	@Test
+	void aCollectionTooNewToDecompressIsA400SayingSo() throws Exception {
+		ByteArrayOutputStream out = new ByteArrayOutputStream();
+		try (ZipOutputStream zip = new ZipOutputStream(out)) {
+			zip.putNextEntry(new ZipEntry("collection.anki21b"));
+			zip.write(utf8("not zstd at all"));
+			zip.closeEntry();
+		}
+		assertThatThrownBy(() -> importer.read("deck.apkg", out.toByteArray()))
+				.isInstanceOf(InvalidImportException.class)
+				.hasMessageContaining("newer");
+	}
+
 	/** Builds a small deck: a zip holding a SQLite collection with a notes table. */
 	static byte[] deck(Path dir, String... flds) throws Exception {
-		Path db = dir.resolve("collection.anki2");
+		byte[] sqlite = collection(dir.resolve("collection.anki2"), flds);
+		ByteArrayOutputStream out = new ByteArrayOutputStream();
+		try (ZipOutputStream zip = new ZipOutputStream(out)) {
+			zip.putNextEntry(new ZipEntry("collection.anki2"));
+			zip.write(sqlite);
+			zip.closeEntry();
+		}
+		return out.toByteArray();
+	}
+
+	/** Writes a SQLite collection with a notes table at {@code db} and returns its bytes. */
+	static byte[] collection(Path db, String... flds) throws Exception {
 		try (Connection c = DriverManager.getConnection("jdbc:sqlite:" + db); Statement s = c.createStatement()) {
 			s.execute("create table notes (id integer primary key, flds text not null)");
 			int id = 1;
@@ -127,12 +170,6 @@ class ListImporterTests {
 				}
 			}
 		}
-		ByteArrayOutputStream out = new ByteArrayOutputStream();
-		try (ZipOutputStream zip = new ZipOutputStream(out)) {
-			zip.putNextEntry(new ZipEntry("collection.anki2"));
-			zip.write(Files.readAllBytes(db));
-			zip.closeEntry();
-		}
-		return out.toByteArray();
+		return Files.readAllBytes(db);
 	}
 }

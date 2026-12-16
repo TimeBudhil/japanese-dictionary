@@ -16,11 +16,16 @@ type Breakdown = { key: string; words: ParsedWord[] }
 
 /** The words of a Japanese search, each with furigana and linked to its word page (R35.2, D165, D174). */
 function BreakdownRow({ words }: { words: ParsedWord[] }) {
+  const { pathname, search } = useLocation()
   return (
     <ul aria-label={strings.breakdownLabel} lang="ja">
       {words.map((w, i) => {
         const text = <RubyText segments={fitToSurface(w.surface, w.furigana ?? [])} shown />
-        return <li key={i}>{w.entSeq === null ? text : <Link to={`/word/${w.entSeq}`}>{text}</Link>}</li>
+        return <li key={i}>{w.entSeq === null ? text : (
+            <Link to={`/word/${w.entSeq}`} state={{ from: `${pathname}${search}` }}>
+              {text}
+            </Link>
+          )}</li>
       })}
     </ul>
   )

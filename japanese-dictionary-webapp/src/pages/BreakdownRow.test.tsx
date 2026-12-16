@@ -39,6 +39,22 @@ describe('breakdown row (R35.2, D165, D174)', () => {
     expect(await screen.findByText('student')).toBeInTheDocument()
   })
 
+  it('opens a word from the row with a breadcrumb that returns to the search (R37.5)', async () => {
+    const user = userEvent.setup()
+    server.use(
+      http.get(`${API_BASE}/api/v1/vocabulary/1206900`, () =>
+        HttpResponse.json({ entSeq: 1206900, common: true, kanji: ['学生'], readings: ['がくせい'], senses: [{ glosses: ['student'], partsOfSpeech: ['n'], miscTags: [] }] }),
+      ),
+    )
+    const search = '/search?q=%E7%A7%81%E3%81%AF%E5%AD%A6%E7%94%9F%E3%81%A7%E3%81%99'
+    renderApp(search)
+    const row = await screen.findByRole('list', { name: 'Words in your search' })
+    await user.click(within(row).getByRole('link', { name: '学生' }))
+    await screen.findByText('student')
+    const crumb = screen.getByRole('navigation', { name: 'Breadcrumb' })
+    expect(within(crumb).getByRole('link', { name: 'Search results' })).toHaveAttribute('href', search)
+  })
+
   it('has no accessibility violations', async () => {
     const { container } = renderApp('/search?q=%E7%A7%81%E3%81%AF%E5%AD%A6%E7%94%9F%E3%81%A7%E3%81%99')
     await screen.findByRole('list', { name: 'Words in your search' })

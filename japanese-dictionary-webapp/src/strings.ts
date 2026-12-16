@@ -125,7 +125,7 @@ export const strings = {
   exportCsv: 'Export CSV',
   exportTsv: 'Export TSV',
   exportAnki: 'Export Anki deck',
-  exportNoFront: 'An Anki card needs a front: put at least one field on the front for each type in the list.',
+  exportNoFront: 'An Anki card needs a front: put at least one field on the front for at least one type in the list. Types with no front field are left out.',
   importButton: 'Import',
   importFileLabel: 'Choose a file to import',
   importTooBig: 'This file is over 50 MB, so it cannot be imported.',

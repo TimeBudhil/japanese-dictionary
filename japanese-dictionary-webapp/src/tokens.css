@@ -67,6 +67,7 @@
   --dur-popover: 200ms;
   --dur-theme: 350ms;
   --dur-first-load: 600ms;
+  --dur-stroke: 600ms;
 }
 
 :root[data-theme="dark"] {
@@ -103,6 +104,7 @@
     --dur-popover: 0ms;
     --dur-theme: 0ms;
     --dur-first-load: 0ms;
+    --dur-stroke: 0ms;
   }
 }
 
