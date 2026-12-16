@@ -8,7 +8,7 @@
 
 **Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t23`)
 
-- [ ] R19.2's criterion holds: the report lists each unmatched or ambiguous row with its line number.
-- [ ] Ambiguous rows are marked as ambiguous, and unmatched ones as unmatched.
-- [ ] R23.3's criterion holds: the report is shown on the list page after the import.
-- [ ] A fully matched import shows no report.
+- [x] R19.2's criterion holds: the report lists each unmatched or ambiguous row with its line number.
+- [x] Ambiguous rows are marked as ambiguous, and unmatched ones as unmatched.
+- [x] R23.3's criterion holds: the report is shown on the list page after the import.
+- [x] A fully matched import shows no report.
