@@ -47,6 +47,7 @@ export function VocabRow({ entry, segments, furigana, index }: { entry: VocabEnt
         <Link to={`/word/${entry.entSeq}`} state={{ from: `${pathname}${search}` }} lang="ja">
           {segments ? <RubyText segments={segments} shown={furigana} /> : headword}
         </Link>
+        {entry.common && <span className="tag">{strings.commonTag}</span>}
         {entry.kanji.length > 0 && !showRuby && (
           <span lang="ja" className="entry-reading">
             {entry.readings[0]}
