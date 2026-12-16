@@ -20,6 +20,15 @@ interface ListsDb extends DBSchema {
 /** At most 100 lists (D168, R17.5). */
 export const MAX_LISTS = 100
 
+/** At most 50,000 entries a list (D168, R17.5). */
+export const MAX_ENTRIES = 50_000
+
+export class EntryLimitError extends Error {
+  constructor() {
+    super('entry limit reached')
+  }
+}
+
 export class ListLimitError extends Error {
   constructor() {
     super('list limit reached')
@@ -62,6 +71,31 @@ export async function renameList(id: string, name: string): Promise<void> {
 
 export async function deleteList(id: string): Promise<void> {
   await (await db()).delete('lists', id)
+}
+
+export async function getList(id: string): Promise<DeviceList | null> {
+  return (await (await db()).get('lists', id)) ?? null
+}
+
+/** Appends an entry in order; an entry already there changes nothing; the 50,001st is refused (R17.2, R17.5). */
+export async function addEntry(listId: string, entry: ListEntry): Promise<'added' | 'exists'> {
+  const tx = (await db()).transaction('lists', 'readwrite')
+  const list = await tx.store.get(listId)
+  if (!list) throw new Error('no such list')
+  if (list.entries.some((e) => e.type === entry.type && e.id === entry.id)) return 'exists'
+  if (list.entries.length >= MAX_ENTRIES) throw new EntryLimitError()
+  await tx.store.put({ ...list, entries: [...list.entries, entry] })
+  await tx.done
+  return 'added'
+}
+
+export async function removeEntry(listId: string, entry: ListEntry): Promise<void> {
+  const tx = (await db()).transaction('lists', 'readwrite')
+  const list = await tx.store.get(listId)
+  if (list) {
+    await tx.store.put({ ...list, entries: list.entries.filter((e) => !(e.type === entry.type && e.id === entry.id)) })
+  }
+  await tx.done
 }
 
 /** Test hook: drop the cached connection so a deleted database is reopened. */
