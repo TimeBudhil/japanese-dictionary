@@ -6,7 +6,7 @@
 
 **Covers:** R44.1
 
-**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t12`)
+**Status:** `✅` verified (branch `phase/18-front-end-refinement`)
 
 - [x] R44.1's criterion holds: clicking Kanji sends `types=kanji`, the options popover shows Kanji selected, and reloading the URL shows the same view.
 - [x] Clicking a second chip adds its type, and clicking an active chip removes it.
