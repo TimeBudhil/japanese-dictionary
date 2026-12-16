@@ -34,13 +34,6 @@ const mixed: Entry[] = [
   { type: 'sentence', id: '193344' },
 ]
 
-async function addEntry(user: ReturnType<typeof userEvent.setup>, type: string, id: string) {
-  await user.selectOptions(screen.getByLabelText(strings.entryTypeLabel), type)
-  await user.clear(screen.getByLabelText(strings.entryIdLabel))
-  await user.type(screen.getByLabelText(strings.entryIdLabel), id)
-  await user.click(screen.getByRole('button', { name: strings.addEntry }))
-}
-
 describe('list page', () => {
   it('shows a mixed list in the order added, each entry once, with no axe violations (R17.2)', async () => {
     await seed('a', mixed)
@@ -56,30 +49,24 @@ describe('list page', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
-  it('removing an entry removes it, and re-adding an existing entry changes nothing', async () => {
+  it('has no add-entry form: entries are added from the detail pages', async () => {
+    await seed('a', mixed)
+    renderAt('/lists/a')
+    await screen.findAllByRole('listitem')
+    expect(screen.queryByRole('button', { name: 'Add entry' })).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Entry id')).not.toBeInTheDocument()
+  })
+
+  it('removing an entry removes it', async () => {
     await seed('a', mixed)
     const user = userEvent.setup()
     renderAt('/lists/a')
     await screen.findAllByRole('listitem')
-    await addEntry(user, 'kanji', '猫')
-    expect(await screen.findByText(strings.entryAlreadyInList)).toBeInTheDocument()
-    expect(screen.getAllByRole('listitem')).toHaveLength(4)
     await user.click(screen.getByRole('button', { name: strings.removeEntry('猫') }))
     await screen.findByText(strings.entryCount(3))
     expect(screen.getAllByRole('listitem')).toHaveLength(3)
     expect(screen.queryByText('cat')).not.toBeInTheDocument()
   })
-
-  it('adding the 50,001st entry shows a message and leaves the list unchanged (R17.5)', async () => {
-    const entries = Array.from({ length: 50_000 }, (_, i) => ({ type: 'vocabulary', id: String(2_000_000 + i) }))
-    await seed('a', entries)
-    const user = userEvent.setup()
-    renderAt('/lists/a')
-    await screen.findByText(strings.entryCount(50_000))
-    await addEntry(user, 'vocabulary', '1358280')
-    expect(await screen.findByRole('alert')).toHaveTextContent(strings.entryLimitReached)
-    expect(screen.getByText(strings.entryCount(50_000))).toBeInTheDocument()
-  }, 60_000)
 
   it('shows 50 entries a page and the next page continues in order', async () => {
     server.use(

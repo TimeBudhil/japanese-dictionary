@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ImportRefusedError, exportList, readImportFile, getKanjiByChars, getNamesByIds, getSentencesByIds, getWordsByIds } from '../api'
@@ -6,7 +6,7 @@ import type { ExportFormat } from '../api'
 import { importFileProblem, MAX_IMPORT_ROWS } from '../lists/importCheck'
 import { matchRows, type RowIssue } from '../lists/importMatch'
 import { backFields, chosenFields, loadChoice, OFFERED_FIELDS, saveChoice, type FieldChoice, type Side } from '../lists/exportFields'
-import { addEntry, createListWithEntries, EntryLimitError, getList, ListLimitError, removeEntry, type DeviceList, type ListEntry } from '../lists/store'
+import { createListWithEntries, EntryLimitError, getList, ListLimitError, removeEntry, type DeviceList, type ListEntry } from '../lists/store'
 import { strings } from '../strings'
 
 /** What a finished import leaves for the list it made: the rows task 23's report shows (R19.2, R23.3). */
@@ -60,8 +60,6 @@ export function ListPage() {
   const pageNumber = Math.max(0, Number(params.get('page')) || 0)
   const [state, setState] = useState<State>({ kind: 'loading' })
   const [message, setMessage] = useState<string | null>(null)
-  const [type, setType] = useState('vocabulary')
-  const [entryId, setEntryId] = useState('')
   const [importNote, setImportNote] = useState<{ role: 'status' | 'alert'; text: string } | null>(null)
   const picker = useRef<HTMLInputElement>(null)
   const navigate = useNavigate()
@@ -90,21 +88,6 @@ export function ListPage() {
 
   async function reload() {
     setState(await load())
-  }
-
-  async function onAdd(e: FormEvent) {
-    e.preventDefault()
-    const value = entryId.trim()
-    if (!value) return
-    try {
-      const result = await addEntry(id, { type, id: value })
-      setMessage(result === 'exists' ? strings.entryAlreadyInList : null)
-      if (result === 'added') setEntryId('')
-    } catch (err) {
-      if (!(err instanceof EntryLimitError)) throw err
-      setMessage(strings.entryLimitReached)
-    }
-    await reload()
   }
 
   function onSide(type: string, field: string, side: Side) {
@@ -182,19 +165,6 @@ export function ListPage() {
       </p>
       <h2 id="list-heading">{list.name}</h2>
       <p>{strings.entryCount(list.entries.length)}</p>
-      <form onSubmit={(e) => void onAdd(e)}>
-        <label htmlFor="entry-type">{strings.entryTypeLabel}</label>
-        <select id="entry-type" value={type} onChange={(e) => setType(e.target.value)}>
-          {Object.entries(strings.entryTypes).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-        <label htmlFor="entry-id">{strings.entryIdLabel}</label>
-        <input id="entry-id" value={entryId} onChange={(e) => setEntryId(e.target.value)} />
-        <button type="submit">{strings.addEntry}</button>
-      </form>
       {list.entries.length === 0 ? (
         <p>{strings.exportEmpty}</p>
       ) : (
