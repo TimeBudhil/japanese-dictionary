@@ -19,7 +19,7 @@ class SentenceSplittingTests {
 
 	// The concrete service is built directly because tests run without Spring (D121); the field type stays the API.
 	private final NormalizationApi normalization = new NormalizationService();
-	private final ParsingApi api = new ParsingService(normalization);
+	private final ParsingApi api = new ParsingService(normalization, org.mockito.Mockito.mock(baddee.japanese_dictionary_services.vocabulary.VocabularyApi.class));
 
 	@ParameterizedTest
 	@CsvSource(delimiter = '|', value = {
