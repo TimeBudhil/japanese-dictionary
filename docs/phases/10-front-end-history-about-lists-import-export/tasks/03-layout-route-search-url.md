@@ -6,7 +6,7 @@
 
 **Covers:** [R37.2: one search input in a layout route, URL-held state]
 
-**Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t03`)
+**Status:** `✅` verified (branch `phase/10-front-end-history-about-lists-import-export`)
 
 - [x] A reload of a search results URL shows the same results.
 - [x] Browser back and forward restore the earlier search.
