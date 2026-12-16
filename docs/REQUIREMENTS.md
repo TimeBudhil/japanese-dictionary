@@ -215,9 +215,9 @@ _Front-end · moved from the user service (D94)_
 |----|-------------|----------------------|--------|
 | R17.1 | Create, rename and delete lists, stored in IndexedDB | A renamed list keeps its entries after a page reload | `⬜` |
 | R17.2 | Add and remove vocabulary, kanji, example sentences and names, stored by dictionary id (`ent_seq`, character, or sentence id). One list can mix types | A list shows each added entry once, in the order added | `⬜` |
-| R17.3 | Lists never leave the device, except as the learner's own export or backup file | No network request carries list contents. Lookups send only dictionary ids | `⬜` |
+| R17.3 | Lists are kept only on the device. The services receive a list's entry ids and field choices only to build or read an export file, and store none of them (D171) | Only export and import requests carry list contents, and the services keep no copy of them | `⬜` |
 | R17.4 | Entries that later retire still resolve (D76) | A retired entry in a list still opens its detail | `⬜` |
-| R17.5 | At most 100 lists of 5,000 entries each | Adding the 5,001st entry shows a message, and the list is unchanged | `⬜` |
+| R17.5 | At most 100 lists of 50,000 entries each (D168) | Adding the 50,001st entry shows a message, and the list is unchanged | `⬜` |
 | R17.6 | Protection against data loss: request persistent storage, offer a one-click backup of all lists to a JSON file and a restore from it, and remind the learner when there has been no backup for 30 days | Back up, clear site data, restore: the lists are identical. The reminder appears after 30 days | `⬜` |
 
 ### R18: Export `⬜`
@@ -226,8 +226,8 @@ _Front-end · moved from the user service_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R18.1 | Export a list as an Anki deck (`.apkg`), built in the browser. For each entry type, the learner picks which fields go on the front and the back. The choice is remembered on the device | A mixed list imports into Anki desktop with one note per entry, carrying exactly the chosen fields | `⬜` |
-| R18.2 | Export a list as CSV or TSV (UTF-8, header row), with the same field picker | It opens in a spreadsheet with Japanese text intact and one column per chosen field | `⬜` |
+| R18.1 | Export a list as an Anki deck (`.apkg`), built by the services' `lists` module from the list's ids and chosen fields, storing nothing (D171). For each entry type, the learner picks which fields go on the front and the back. The choice is remembered on the device | A mixed list imports into Anki desktop with one note per entry, carrying exactly the chosen fields | `⬜` |
+| R18.2 | Export a list as CSV or TSV (UTF-8 with a BOM, header row), built by the services' `lists` module the same way, with the same field picker (D171) | It opens in a spreadsheet with Japanese text intact and one column per chosen field | `⬜` |
 
 Fields offered per type:
 - **Vocabulary:** word, furigana, readings, meanings, POS, common, JLPT (once X6 lands).
@@ -241,9 +241,9 @@ _Front-end · moved from the user service_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R19.1 | Import CSV, TSV or an Anki deck into a new list, in the browser, matching rows to dictionary entries through the dictionary API | A file of 100 known words gives a list of 100 entries | `⬜` |
+| R19.1 | Import CSV, TSV or an Anki deck into a new list: the services' `lists` module reads the file and returns its rows, storing nothing, and the rows are matched to dictionary entries through the dictionary API (D171, D176) | A file of 100 known words gives a list of 100 entries | `⬜` |
 | R19.2 | Rows that match no entry, or more than one, are reported, not silently dropped | The import report lists each unmatched or ambiguous row with its line number | `⬜` |
-| R19.3 | Files over 5 MB or 5,000 rows, or of the wrong format, are rejected before any lookups | A 6 MB file shows a reason and makes no API calls | `⬜` |
+| R19.3 | Files over 50 MB or 50,000 rows, or of the wrong format, are rejected before any lookups (D168) | A 60 MB file shows a reason and makes no API calls | `⬜` |
 
 ### R20: Search and entry pages `✅`
 
@@ -345,10 +345,44 @@ _Front-end_
 | R29.2 | Parse and store JMdict `<field>` (subject) and `<dial>` (dialect) tags on `Sense`, like misc, with order columns; re-import. | _None stated._ | `✅` |
 | R29.3 | Index each vocab sense's POS and misc codes on the `vocab` ES document, for the service's `tags=` filter; re-import. Built in the service's phase 03 task 05. | _None stated._ | `✅` |
 
+### R35: Sentence breakdown `⬜`
+
+_Modules: `parsing` (endpoint) and front-end_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R35.1 | `POST /api/v1/parse` takes Japanese text in the request body and returns its words in order (R6.3, D118), each with its surface, dictionary form, reading and the vocab `ent_seq` when one matches (as R4.5). The app sets no length limit (D165) | 私は学生です returns 私 / は / 学生 / です, and 学生 carries an `ent_seq`. A 2,000-character text returns 200 | `⬜` |
+| R35.2 | When the search input is Japanese and splits into more than one word, the results open with a breakdown row: each word with furigana, linked to its word page (D165) | Searching 私は学生です shows the row, and clicking 学生 opens its word page. Searching 食べる shows no row | `⬜` |
+
+### R36: Premade list pages `⬜`
+
+_Front-end_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R36.1 | A catalogue page lists every premade list (R8.1), grouped by kind (D166) | It shows JLPT N5 and jōyō grade 1, each linking to its list page | `⬜` |
+| R36.2 | A premade list page shows its entries paged, each linking to its detail page | Page 2 of `jlpt-n5` shows the next entries. Clicking one opens its word page | `⬜` |
+| R36.3 | "Copy to my lists" copies a premade list whole into a new device list (R17) | Copying `jlpt-n5` gives a device list with the same entries, in the same order | `⬜` |
+
+### R37: Visual identity `⬜`
+
+_Front-end · D164, [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md)_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R37.1 | The home page shows only the seal, one large centred search and the word of the day below it | At 1280 px the home page shows nothing else | `⬜` |
+| R37.2 | One search input moves between the home page and the top bar with the search glide, and is never remounted | Text typed on the home page is still in the top-bar input after searching, in the same DOM node | `⬜` |
+| R37.3 | Every page but home has the top bar: the seal (goes home), the compact search, and History, Lists, About, Dark and Palette links | Each link opens its page or toggle. The seal opens the home page | `⬜` |
+| R37.4 | Results show two-column rows (furigana headword, then numbered senses with part-of-speech labels) and a kanji side column; below 760 px they stack into one column | 食べる's row shows furigana and numbered senses. At 700 px wide there is one column | `⬜` |
+| R37.5 | Word, kanji, name and sentence pages follow the layouts in VISUAL-IDENTITY.md | A word page has a 680 px reading column with a breadcrumb back to the results. A kanji page puts the character beside its label/value table | `⬜` |
+| R37.6 | Dark mode follows `prefers-color-scheme` until the learner picks; the choice is kept on the device (D167) | A system set to dark opens dark. Picking light survives a reload | `⬜` |
+| R37.7 | Palette presets Crimson and Burgundy; the choice is kept on the device (D167) | Picking Burgundy recolours the seal, links and tags, and survives a reload | `⬜` |
+| R37.8 | Motion moves only `transform` and `opacity` and is off under `prefers-reduced-motion`; an Enter that confirms an IME composition never searches | With reduced motion on, no animation runs. Enter during IME composition makes no request | `⬜` |
+
 ## Stretch
 
 - **S1: Radical picker grey-out** (`kanji`): `GET /api/v1/radicals?selected=…` marks radicals that can't combine with the selection. _Why stretch:_ the picker works without it.
-- **S2: Normalization and parsing endpoints, and a converter page** (`normalization`, `parsing`, front-end): public HTTP endpoints for the APIs in R5 and R6, and a front-end page that converts era years, kanji numerals and romaji with them. _Why stretch:_ `search` only needs the Java APIs and already applies the conversions.
+- **S2:** _Retired 2026-12-16: parsing endpoint moved to In-Scope as R35 (D165); converter page moved to S37._
 - **S3:** _Retired 2026-12-05: moved to In-Scope as R21.3 (D114)._
 - **S4: OCR from image** (new module `ocr`): photo → text → `search`. _Why stretch:_ it needs an OCR engine or a paid service.
 - **S5: Slang dataset** (`lists`, plus a new updater spoke). _Why stretch:_ there is no openly licensed source yet (U12).
@@ -376,6 +410,7 @@ _Front-end_
 - **S27: Update container diagram V03**: Postgres (not MySQL), the local stacks, and the separate observability ES. _Why stretch:_ the docs already say this in words.
 - **S28: Updater housekeeping**: remove `hibernate.dialect` (detected automatically) and upgrade to Boot 4.1.2. _Why stretch:_ nothing is broken.
 - **S29: Word-level JLPT source**: add a word-level JLPT source, once the service decides which list (its O3). _Why stretch:_ blocked on the service's choice of list; nobody waits on it.
+- **S37: Normalization endpoints and a converter page** (`normalization`, front-end): public HTTP endpoints for the APIs in R5, and a front-end page that converts era years, kanji numerals and romaji with them (was part of S2). _Why stretch:_ `search` only needs the Java API and already applies the conversions.
 
 ## Out-of-Scope
 
@@ -429,8 +464,9 @@ _Retired 2026-11-23: N3.1, N3.2 and N3.4 moved into S22; N3.3 moved to the front
 | N4.1 | WCAG 2.1 AA | Search, results and lists work keyboard-only. Contrast is ≥ 4.5:1. Japanese text has `lang="ja"`. No axe violations at AA | `✅` |
 | N4.2 | Works on the latest two versions of Chrome, Firefox, Safari and Edge, from 360 px wide | A manual check at 360 px shows no horizontal scroll | `✅` |
 | N4.3 | Fast first load | The search page is interactive in < 3 s on a throttled 4G profile | `✅` |
-| N4.4 | Exporting is quick (was N3.3) | A 1,000-entry list exports in < 10 s in the browser | `⬜` |
+| N4.4 | Exporting is quick (was N3.3) | A 1,000-entry list exports in < 10 s, from the click to the downloaded file | `⬜` |
 | N4.5 | The UI is English only, with every string in one place | No UI string literal outside the strings file (lint rule) | `✅` |
+| N4.6 | Colour, type, spacing and motion values live only in one token file, so they can be tuned after implementation without touching components (D167) | No colour hex, font family or duration outside the token file (lint rule, like N4.5) | `⬜` |
 
 ### N5: Whole application `🟡`
 
@@ -459,7 +495,7 @@ _None._
 - **D8:** Public reads, no auth. Rate limiting later, at the edge
 - **D9:** Spring Modulith; `verify()` runs in the tests
 - **D10:** `search` orchestrates; modules expose an API and never read each other's tables
-- **D11:** `lists` serves premade read-only lists only
+- **D11:** `lists` serves premade read-only lists, and stateless export and import file conversion that stores nothing (D171)
 - **D14:** Japanese match quality comes from analyzers in the updater (X2)
 - **D17:** `search` ranks with its own tier rules; ES scores aren't comparable across indexes
 - **D18:** Names stay in Postgres only
@@ -497,7 +533,7 @@ _None._
 - **D91:** Name search queries call the updater's X5 functions; the updater adds them first, this service never creates database objects
 - **D92:** This repo holds the app-wide docs: `docs/REQUIREMENTS.md` and the diagrams (`written_reports/Architectures/`), for all four applications. Per-repo decisions stay in each repo; the updater links here
 - **D93:** Tests: controller tests + Modulith, and an integration test per module against seed data (Testcontainers), run by CI (replaces D22; requirement N1.5)
-- **D94:** User lists, search history and Anki/CSV/TSV import and export live in the front-end, on the device. The user service (accounts, sync) is Stretch
+- **D94:** User lists and search history live in the front-end, on the device; Anki, CSV and TSV files are built and read by stateless `lists` endpoints from the ids the device sends (D171). The user service (accounts, sync) is Stretch
 - **D95:** _Retired 2026-11-26: replaced by D103._
 - **D96:** Updater code may change when an R row here needs it: tracked by its `X<n>`, committed in the updater first, D3 and D91 still hold. Its mirror is the updater's U18
 - **D97:** `sentences?word=` matches the headword only, through X12's ES arrays; order: `exampleFor` first, then shorter sentence, then id. Callers try a word's writings, then readings
@@ -552,6 +588,21 @@ _None._
 - **D162:** Web app tests: component tests with Vitest + React Testing Library + MSW, axe for N4.1, plus one Playwright smoke test (`npm run test:smoke`) that runs unmocked against the services over a full-load stack and checks only that a word of the day shows; N4.2 and N4.3 are manual checks
 - **D163:** Phase 17 verifies R27 and R28 by adding integration tests for the rows with no test (R27.3, R27.5, R27.6, R28.1 to R28.3); every other R27/R28 row is verified by a Docker run (D100)
 - **D164:** The web app's visual identity is "Focus": minimal when idle (a near-empty paper page with one large centred underlined search), dense when searching (the same input moves to a compact top bar; results in two-column rows of furigana headword and numbered senses with part-of-speech labels, plus a kanji side column), and calm reading pages for words; a crimson accent (#c8203c) with palette presets and a dark mode; a crimson 辞 hanko seal as the logo; a serif font stack (Hiragino Mincho ProN, Noto Serif JP) for Japanese and English (phase 10)
+- **D165:** Sentence breakdown is In-Scope in phase 10 (from S2): `POST /api/v1/parse` with the text in the body, so no URL limit applies and the app sets no length limit; the breakdown row shows automatically in search results when Japanese input splits into more than one word
+- **D166:** Premade lists get a catalogue page, paged list pages and "Copy to my lists" into a device list, in phase 10
+- **D167:** Theme: dark mode follows the system until the learner picks; dark mode and palette are kept in `localStorage` on the device (synced settings stay S16); presets are Crimson (`#c8203c`) and Burgundy (`#a3182f`) only (Vermilion, Plum and Ink only dropped); every token lives in one file and its values are tuned after implementation to pass N4.1 (amends D164's presets)
+- **D168:** Device lists hold up to 50,000 entries (was 5,000), and import accepts files up to 50 MB or 50,000 rows (was 5 MB or 5,000), so a copied premade list fits and any list round-trips
+- **D169:** Merge mode: push + PR
+- **D170:** Phase 10 test seams: web app page and App-level component tests (Vitest + RTL + MSW, D162) with fake-indexeddb and axe on every new page; services `@WebMvcTest` controller tests plus module ITs on seed data; the Playwright smoke test gains one path (search 私は学生です, see the breakdown, add 学生 to a list, export CSV); `.apkg` is checked by a manual import into Anki desktop (extends D162)
+- **D171:** Anki, CSV and TSV files are built and read by the services' `lists` module through stateless POST endpoints: export takes a list's entry ids and field choices and returns the file; import takes the file and returns its rows; nothing is stored
+- **D172:** `POST /api/v1/parse` lives in the `parsing` module, which now depends on `vocabulary`; the word-to-`ent_seq` and furigana linking moves from `sentences` into `parsing`, and `sentences` reuses it; each distinct dictionary form is looked up once, in one batch exact-match call added to `VocabularyApi`
+- **D173:** One layout route holds the single search input for every page (R37.2); results live at `/search?q=&types=&lang=&page=`, so reload, back and shared links work
+- **D174:** The breakdown row sits directly below the search input, above the results; `/parse` runs after the search response reports Japanese input, the row shows at 2+ words, and a failed or slow parse hides the row without blocking results
+- **D175:** Search history is the newest 50 searches in `localStorage`, a repeat moves to the top, on by default; the History page lists them with Clear and an off switch
+- **D176:** Import matching: rows with type and id columns (this app's own exports) match exactly; otherwise the first column is looked up, a single kanji as kanji, else an exact vocabulary writing or reading match; 0 or 2+ matches go to the import report; 4 requests at a time, with progress and cancel
+- **D177:** Batch id reads, up to 100 ids each and returning retired entries (D76): `GET /api/v1/vocabulary?ids=`, `/kanji?chars=`, `/names?ids=`, `/sentences?ids=`; device list pages show 50 entries a page, and import and copy reuse them
+- **D178:** Backup JSON carries a version number; restore shows how many lists the device and the file each hold, then the learner picks Replace all or Merge (a name clash gets " (restored)")
+- **D179:** Device lists use the `idb` wrapper over IndexedDB; tokens live in one `tokens.css` of custom properties for both themes and both presets, an inline script in `index.html` applies the saved theme and palette before first paint, and a lint rule bans hex colours, font families and durations elsewhere (N4.6)
 
 ## Open Questions
 

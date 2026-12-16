@@ -1,6 +1,6 @@
 # japanese-dictionary-services: Glossary
 
-_Last updated: 2026-12-15_
+_Last updated: 2026-12-16_
 
 ## Terms
 
@@ -8,8 +8,10 @@ _Last updated: 2026-12-15_
 |---|---|---|
 | assumed word class | The word class a deinflection candidate is taken to have (`WordClass`, carrying its JMdict POS tag), so `search` can match it to vocabulary (D119) | |
 | bare row | A `kanji` row with only KanjiVG stroke paths (radical forms such as ⺉); `codepoint IS NULL` identifies them | |
+| breakdown row | The first row of search results for Japanese input that splits into several words: each word with furigana, linked to its word page (R35.2) | |
 | candidate | A hit a module returns to `search` before ranking | |
 | deinflection chain | The named steps from an inflected form back to its dictionary form (potential + negative + past) (D110) | |
+| device list | A learner's own list, kept in the browser (IndexedDB) on the device; a premade list is copied into one (R17, R36.3) | |
 | Dictionary service | This repo: the read-only dictionary API, a Spring Modulith monolith; writes nothing, reads Postgres + ES | |
 | drawing pad | Front-end tool: draw a kanji, KanjiCanvas lists candidates in the browser (R21.3) | handwriting search |
 | ent_seq | JMdict / JMnedict entry id; primary key of vocab and names | |
@@ -29,15 +31,21 @@ _Last updated: 2026-12-15_
 | `normalization` (module) | Romaji → kana, era years, numerals; public API `NormalizationApi` | |
 | old JLPT | `kanji.jlpt`: the old 1–4 scale, `oldJlpt` in the API | |
 | OpenJLPT | Word-level JLPT source (CC BY-SA 4.0), each word carries a `jmdict_id` (D111) | |
+| palette preset | One of the accent colour choices, Crimson or Burgundy, kept on the device (R37.7, D167) | |
 | `parsing` (module) | Input type, deinflection, sentence splitting; public API `ParsingApi` | |
+| premade list | A read-only list the dictionary service serves by slug, such as JLPT N5 or jōyō grade 1 (R8.1) | |
 | quoted input | ASCII in double quotes (`"date"`): always searched as English, never converted to kana (D116) | ambiguous input |
 | RADKFILE stand-in | A radical written as a kanji containing it (犯 for 犭); returned as stored | |
 | retired entry | An entry whose key left upstream: its row is kept (with `retired_at`), its ES document deleted, so it is gone from search but still returned by id (D131) | deleted, archived |
+| seal | The crimson 辞 square that is the app's logo; it goes home (R37.3, D164) | hanko, logo |
 | `search` (module) | Orchestrator: normalize, parse, call modules, rank | |
 | seed / empty mode | How the dev stack starts: small seed data, or empty for a full load | |
 | sense / gloss | One meaning of an entry / one English translation in it | |
+| sentence breakdown | Splitting Japanese text into its words, each with dictionary form, reading and `ent_seq`, by `POST /api/v1/parse` (R35, D165) | |
 | `sentences` (module) | Example sentences (Postgres + ES) | |
 | ~~shell page~~ | _Retired 2026-12-15: the CloudFront rewrite is gone with D108 and X109._ | |
+| token file | The one front-end file holding every colour, font, spacing and motion value, tuned after implementation (N4.6, D167) | |
+| top bar | The bar on every page but home: seal, compact search, and History, Lists, About, Dark, Palette links (R37.3) | |
 | type #tag / filter #tag | `#words`, `#kanji`, `#names`, `#sentences` pick the search type; any other `#tag` filters by POS or misc code (D112) | |
 | Updater | `japanese-dictionary-updater-component`: scheduled import of upstream dictionary files; the only writer of Postgres + ES | |
 | User service | Future, Stretch: learner accounts (Cognito) and syncing lists across devices (D94) | |
