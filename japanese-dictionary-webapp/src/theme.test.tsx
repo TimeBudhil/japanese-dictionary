@@ -98,9 +98,9 @@ describe('Dark and Palette toggles', () => {
 })
 
 describe('token file (D167, R37.7, R37.8)', () => {
-  it('holds the light colours of the visual identity, paper #fffafa (R41.2, D182)', () => {
+  it('holds the light colours of the visual identity, paper #fffcfb (R41.2, D182)', () => {
     const root = block(tokensCss, ':root')
-    const light = { accent: '#c8203c', tag: '#a3182f', paper: '#fffafa', ink: '#3a2a2a', quiet: '#8a7c7c', rule: '#ecdede', popover: '#ffffff' }
+    const light = { accent: '#c8203c', tag: '#a3182f', paper: '#fffcfb', ink: '#3a2a2a', quiet: '#8a7c7c', rule: '#ecdede', popover: '#ffffff' }
     for (const [name, v] of Object.entries(light)) expect(root).toMatch(new RegExp(`--${name}:\\s*${v}\\b`))
   })
 

@@ -12,7 +12,7 @@ _Last updated: 2026-12-16_
 
 ## Tokens
 
-- **Colour:** accent `#c8203c`, tag `#a3182f`, paper `#fffafa`, ink `#3a2a2a`, quiet `#8a7c7c`, rule `#ecdede`, popover `#ffffff`; dark: paper `#1b1617`, ink `#e6dcdc`, quiet `#9a8d8d`, rule `#3a2f30`, popover `#252021`; accent presets Crimson `#c8203c` (default), Burgundy `#a3182f`; values are tuned after implementation to pass N4.1 (D167)
+- **Colour:** accent `#c8203c`, tag `#a3182f`, paper `#fffcfb`, ink `#3a2a2a`, quiet `#8a7c7c`, rule `#ecdede`, popover `#ffffff`; dark: paper `#1b1617`, ink `#e6dcdc`, quiet `#9a8d8d`, rule `#3a2f30`, popover `#252021`; accent presets Crimson `#c8203c` (default), Burgundy `#a3182f`; values are tuned after implementation to pass N4.1 (D167)
 - **Type:** "Hiragino Mincho ProN", "Noto Serif JP", "Yu Mincho", Georgia, serif for Japanese and English; sizes home search `40px`, bar search `18px`, word headword `64px`, kanji `150px`, result headword `28px`, side kanji `40px`, sense `16px`, reading sense `18px`, sentence `17px`, links `14px`, quiet `13.5px`, part of speech and section label `12.5px`, tag `11.5px`; ruby `16px` on headwords; weights 400, 500 (labels), 600 (tags); section labels uppercase, letter-spacing `.18em`
 - **Spacing:** base `4px`; scale 6, 8, 12, 16, 24, 32px; radius `2px` tags, `3px` seal in the bar, `4px` seal on home
 - **Shadow:** the only one, on tool popovers: `--shadow-popover` `0 4px 16px rgba(58,42,42,.14)`; popover radius `4px` (`--radius-popover`)
