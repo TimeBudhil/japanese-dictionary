@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom'
 import { HistoryPage } from './pages/HistoryPage'
 import { KanjiPage } from './pages/KanjiPage'
+import { ListsPage } from './pages/ListsPage'
 import { Layout } from './pages/Layout'
 import { Placeholder } from './pages/Placeholder'
 import { NamePage } from './pages/NamePage'
@@ -25,7 +26,7 @@ export function App() {
         <Route path="kanji/:char" element={<KanjiPage />} />
         <Route path="word/:id" element={<WordPage />} />
         <Route path="name/:id" element={<NamePage />} />
-        <Route path="lists" element={<Placeholder heading={strings.listsHeading} />} />
+        <Route path="lists" element={<ListsPage />} />
         <Route path="about" element={<Placeholder heading={strings.aboutHeading} />} />
         <Route path="*" element={<p>{strings.notFound}</p>} />
       </Route>

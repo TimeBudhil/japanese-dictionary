@@ -213,10 +213,10 @@ _Front-end · moved from the user service (D94)_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R17.1 | Create, rename and delete lists, stored in IndexedDB | A renamed list keeps its entries after a page reload | `🟡` |
+| R17.1 | Create, rename and delete lists, stored in IndexedDB | A renamed list keeps its entries after a page reload | `✅` |
 | R17.2 | Add and remove vocabulary, kanji, example sentences and names, stored by dictionary id (`ent_seq`, character, or sentence id). One list can mix types | A list shows each added entry once, in the order added | `⬜` |
 | R17.3 | Lists are kept only on the device. The services receive a list's entry ids and field choices only to build or read an export file, and store none of them (D171) | Only export and import requests carry list contents, and the services keep no copy of them | `⬜` |
-| R17.4 | Entries that later retire still resolve (D76) | A retired entry in a list still opens its detail | `⬜` |
+| R17.4 | Entries that later retire still resolve (D76) | A retired entry in a list still opens its detail | `🟡` |
 | R17.5 | At most 100 lists of 50,000 entries each (D168) | Adding the 50,001st entry shows a message, and the list is unchanged | `⬜` |
 | R17.6 | Protection against data loss: request persistent storage, offer a one-click backup of all lists to a JSON file and a restore from it, and remind the learner when there has been no backup for 30 days | Back up, clear site data, restore: the lists are identical. The reminder appears after 30 days | `⬜` |
 
@@ -374,7 +374,7 @@ _Front-end · D164, [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md)_
 | R37.2 | One search input moves between the home page and the top bar with the search glide, and is never remounted | Text typed on the home page is still in the top-bar input after searching, in the same DOM node | `🟡` |
 | R37.3 | Every page but home has the top bar: the seal (goes home), the compact search, and History, Lists, About, Dark and Palette links | Each link opens its page or toggle. The seal opens the home page | `🟡` |
 | R37.4 | Results show two-column rows (furigana headword, then numbered senses with part-of-speech labels) and a kanji side column; below 760 px they stack into one column | 食べる's row shows furigana and numbered senses. At 700 px wide there is one column | `✅` |
-| R37.5 | Word, kanji, name and sentence pages follow the layouts in VISUAL-IDENTITY.md | A word page has a 680 px reading column with a breadcrumb back to the results. A kanji page puts the character beside its label/value table | `🟡` |
+| R37.5 | Word, kanji, name and sentence pages follow the layouts in VISUAL-IDENTITY.md | A word page has a 680 px reading column with a breadcrumb back to the results. A kanji page puts the character beside its label/value table | `✅` |
 | R37.6 | Dark mode follows `prefers-color-scheme` until the learner picks; the choice is kept on the device (D167) | A system set to dark opens dark. Picking light survives a reload | `✅` |
 | R37.7 | Palette presets Crimson and Burgundy; the choice is kept on the device (D167) | Picking Burgundy recolours the seal, links and tags, and survives a reload | `✅` |
 | R37.8 | Motion moves only `transform` and `opacity` and is off under `prefers-reduced-motion`; an Enter that confirms an IME composition never searches | With reduced motion on, no animation runs. Enter during IME composition makes no request | `🟡` |

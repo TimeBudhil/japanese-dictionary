@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { tabTo } from '../test/keyboard'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -59,9 +59,8 @@ describe('word page', () => {
     )
     renderAt('/word/2')
     await screen.findByRole('heading', { level: 2 })
-    const page = within(screen.getByRole('main'))
-    expect(page.getAllByRole('link')).toHaveLength(1)
-    expect(page.getByRole('link', { name: '食' })).toHaveAttribute('href', kanjiHref('食'))
+    expect(screen.getAllByRole('link').filter((l) => l.getAttribute('href')?.startsWith('/kanji/'))).toHaveLength(1)
+    expect(screen.getByRole('link', { name: '食' })).toHaveAttribute('href', kanjiHref('食'))
   })
 
   it('shows an error message for an unknown word', async () => {

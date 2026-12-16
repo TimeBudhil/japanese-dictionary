@@ -144,6 +144,8 @@ export interface KanjiDetail {
   meanings: string[]
   onyomi: string[]
   kunyomi: string[]
+  strokeCount?: number
+  grade?: number | null
   strokePaths: string[]
 }
 
@@ -214,6 +216,34 @@ export async function getWordOfTheDay(): Promise<VocabCandidate> {
   const res = await fetch(new URL('/api/v1/lists/word-of-the-day', API_BASE))
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return (await res.json()) as VocabCandidate
+}
+
+async function getBatch<T>(path: string, param: string, value: string): Promise<T[]> {
+  const url = new URL(path, API_BASE)
+  url.searchParams.set(param, value)
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return (await res.json()) as T[]
+}
+
+/**
+ * The batch id reads (D177): up to 100 ids a call, in the requested order, retired entries
+ * included (D76), unknown ids left out. Callers send at most 100; a 101st is a 400.
+ */
+export async function getWordsByIds(ids: number[]): Promise<VocabEntryDetail[]> {
+  return ids.length === 0 ? [] : getBatch('/api/v1/vocabulary', 'ids', ids.join(','))
+}
+
+export async function getNamesByIds(ids: number[]): Promise<NameDetail[]> {
+  return ids.length === 0 ? [] : getBatch('/api/v1/names', 'ids', ids.join(','))
+}
+
+export async function getSentencesByIds(ids: number[]): Promise<SentenceSummary[]> {
+  return ids.length === 0 ? [] : getBatch('/api/v1/sentences', 'ids', ids.join(','))
+}
+
+export async function getKanjiByChars(chars: string[]): Promise<KanjiDetail[]> {
+  return chars.length === 0 ? [] : getBatch('/api/v1/kanji', 'chars', chars.join(''))
 }
 
 export type PremadeKind = 'WORDS' | 'KANJI'

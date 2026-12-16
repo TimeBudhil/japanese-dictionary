@@ -1,4 +1,4 @@
-import type { Sentence, VocabEntryDetail } from '../api'
+import type { KanjiDetail, NameDetail, Sentence, SentenceSummary, VocabEntryDetail } from '../api'
 import type { SearchResponse } from '../api'
 
 const emptyInput = { typed: '', inputType: 'english', normalized: '', alternativesTried: [], englishAlternative: null, deinflected: [] }
@@ -107,6 +107,51 @@ export const sentence170682: Sentence = {
     },
   ],
 }
+
+/** A retired word: the batch read returns it unchanged (D76). */
+export const retiredWord: VocabEntryDetail = {
+  entSeq: 1000030,
+  common: false,
+  kanji: ['廃語'],
+  readings: ['はいご'],
+  senses: [{ glosses: ['obsolete word'], partsOfSpeech: ['n'], miscTags: ['obs'] }],
+  furigana: [],
+}
+
+export const nekoKanji: KanjiDetail = {
+  character: '猫',
+  meanings: ['cat'],
+  onyomi: ['ビョウ'],
+  kunyomi: ['ねこ'],
+  strokePaths: [],
+}
+
+export const shokuKanji: KanjiDetail = {
+  character: '食',
+  meanings: ['eat', 'food'],
+  onyomi: ['ショク', 'ジキ'],
+  kunyomi: ['く.う', 'た.べる'],
+  strokePaths: [],
+}
+
+export const sakuraName: NameDetail = {
+  entSeq: 5002725,
+  kanji: [],
+  readings: ['さくら'],
+  nameTypes: ['female given name or forename'],
+  translations: ['Sakura'],
+}
+
+export const tanakaName: NameDetail = {
+  entSeq: 5543705,
+  kanji: ['田中'],
+  readings: ['たなか'],
+  nameTypes: ['family or surname', 'place name'],
+  translations: ['Tanaka'],
+}
+
+export const sentence193344: SentenceSummary = { id: 193344, japanese: 'もっと果物を食べるべきです。', english: 'You should eat more fruit.' }
+export const sentence170682Summary: SentenceSummary = { id: 170682, japanese: '最近の猫はネズミを食べない。', english: "Modern cats don't eat rats." }
 
 export const premadeCatalogue = [
   { slug: 'common-words', title: 'Common words', kind: 'WORDS' },

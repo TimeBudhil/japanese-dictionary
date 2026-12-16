@@ -236,6 +236,50 @@ class VocabularyModuleIT extends IntegrationTest {
 				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
 	}
 
+	// Batch id reads (D177): GET /api/v1/vocabulary?ids=, up to 100, in the requested order, retired included (D76).
+
+	@Test
+	void batchReadReturnsTheEntriesInTheRequestedOrderAndOmitsUnknownIds() throws Exception {
+		mockMvc.perform(get(BASE).param("ids", "1467640,999999999,1358280"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[*].entSeq", contains(1467640, 1358280)))
+				.andExpect(jsonPath("$[1].senses[0].glosses", contains("to eat")));
+	}
+
+	@Test
+	void batchReadReturnsARetiredEntry() throws Exception {
+		try (Connection c = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(),
+				postgres.getPassword()); Statement st = c.createStatement()) {
+			st.execute("insert into vocab_entry (ent_seq, common, retired_at) values (9999101, false, now())"
+					+ " on conflict do nothing");
+			st.execute("insert into reading (kanji, text, ent_seq) select true, '消えた語', 9999101"
+					+ " where not exists (select 1 from reading where ent_seq = 9999101)");
+		}
+		mockMvc.perform(get(BASE).param("ids", "9999101"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[0].entSeq").value(9999101))
+				.andExpect(jsonPath("$[0].kanji", contains("消えた語")));
+	}
+
+	@Test
+	void batchReadAcceptsOneHundredIdsAndRejectsOneHundredAndOne() throws Exception {
+		mockMvc.perform(get(BASE).param("ids", ids(100))).andExpect(status().isOk());
+		mockMvc.perform(get(BASE).param("ids", ids(101)))
+				.andExpect(status().isBadRequest())
+				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+				.andExpect(jsonPath("$.status").value(400));
+	}
+
+	@Test
+	void batchReadWithANonNumericIdIsA400() throws Exception {
+		mockMvc.perform(get(BASE).param("ids", "abc")).andExpect(status().isBadRequest());
+	}
+
+	private static String ids(int n) {
+		return java.util.stream.LongStream.rangeClosed(1, n).mapToObj(Long::toString)
+				.collect(java.util.stream.Collectors.joining(","));
+	}
+
 	/** D172: one call exact-matches a set of forms; unknown forms are absent, retired/unknown never throw. */
 	@Test
 	void findExactEntSeqsMatchesEachFormInOneCall() {
