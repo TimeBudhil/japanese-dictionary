@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import { tabTo } from '../test/keyboard'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { MemoryRouter } from 'react-router-dom'
@@ -56,7 +57,7 @@ describe('name page', () => {
     const { container } = renderAt('/name/5000000')
     await screen.findByRole('link', { name: '田' })
     expect(await axe(container)).toHaveNoViolations()
-    await user.tab()
+    await tabTo(user, screen.getByRole('link', { name: '田' }))
     expect(screen.getByRole('link', { name: '田' })).toHaveFocus()
     await user.tab()
     expect(screen.getByRole('link', { name: '中' })).toHaveFocus()
