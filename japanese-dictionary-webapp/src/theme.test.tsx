@@ -100,7 +100,7 @@ describe('Dark and Palette toggles', () => {
 describe('token file (D167, R37.7, R37.8)', () => {
   it('holds the light colours of the visual identity', () => {
     const root = block(tokensCss, ':root')
-    for (const v of ['#c8203c', '#a3182f', '#fffafa', '#3a2a2a', '#8a7c7c', '#ecdede', '#ffffff']) expect(root).toContain(v)
+    for (const v of ['#c8203c', '#a3182f', '#fafafa', '#3a2a2a', '#8a7c7c', '#ecdede', '#ffffff']) expect(root).toContain(v)
   })
 
   it('holds the dark colours', () => {
