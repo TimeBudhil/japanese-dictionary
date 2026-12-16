@@ -1,0 +1,58 @@
+/* One base reset and three button classes (D193). Every button carries one of .btn, .btn-text or
+   .btn-icon; values come from tokens.css (N4.6). */
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button:focus-visible {
+  outline: var(--rule-strong) solid var(--accent);
+  outline-offset: var(--space-1);
+}
+
+/* Action button: bordered, accent on hover. */
+.btn {
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-button);
+  padding: var(--space-2) var(--space-4);
+  transition: border-color var(--dur-popover), color var(--dur-popover);
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Text button: reads as a link. */
+.btn-text {
+  color: var(--accent);
+  border: 0;
+}
+
+.btn-text:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+/* Tool icon: quiet until hover or open. */
+.btn-icon {
+  color: var(--quiet);
+  border: 0;
+  padding: var(--space-2);
+  line-height: 1;
+}
+
+.btn-icon:hover,
+.btn-icon[aria-expanded='true'] {
+  color: var(--accent);
+}

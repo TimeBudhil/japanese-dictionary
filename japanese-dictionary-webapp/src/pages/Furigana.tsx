@@ -5,7 +5,7 @@ import { strings } from '../strings'
 /** The button that shows or hides the readings on word and sentence pages (R24.1). */
 export function FuriganaToggle({ shown, onToggle }: { shown: boolean; onToggle: () => void }) {
   return (
-    <button type="button" aria-pressed={shown} onClick={onToggle}>
+    <button className="btn-text" type="button" aria-pressed={shown} onClick={onToggle}>
       {strings.furigana}
     </button>
   )
