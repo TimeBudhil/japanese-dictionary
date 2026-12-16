@@ -217,7 +217,7 @@ _Front-end · moved from the user service (D94)_
 | R17.2 | Add and remove vocabulary, kanji, example sentences and names, stored by dictionary id (`ent_seq`, character, or sentence id). One list can mix types | A list shows each added entry once, in the order added | `🟡` |
 | R17.3 | Lists are kept only on the device. The services receive a list's entry ids and field choices only to build or read an export file, and store none of them (D171) | Only export and import requests carry list contents, and the services keep no copy of them | `⬜` |
 | R17.4 | Entries that later retire still resolve (D76) | A retired entry in a list still opens its detail | `✅` |
-| R17.5 | At most 100 lists of 50,000 entries each (D168) | Adding the 50,001st entry shows a message, and the list is unchanged | `⬜` |
+| R17.5 | At most 100 lists of 50,000 entries each (D168) | Adding the 50,001st entry shows a message, and the list is unchanged | `🟡` |
 | R17.6 | Protection against data loss: request persistent storage, offer a one-click backup of all lists to a JSON file and a restore from it, and remind the learner when there has been no backup for 30 days | Back up, clear site data, restore: the lists are identical. The reminder appears after 30 days | `⬜` |
 
 ### R18: Export `⬜`
@@ -362,7 +362,7 @@ _Front-end_
 |----|-------------|----------------------|--------|
 | R36.1 | A catalogue page lists every premade list (R8.1), grouped by kind (D166) | It shows JLPT N5 and jōyō grade 1, each linking to its list page | `✅` |
 | R36.2 | A premade list page shows its entries paged, each linking to its detail page | Page 2 of `jlpt-n5` shows the next entries. Clicking one opens its word page | `✅` |
-| R36.3 | "Copy to my lists" copies a premade list whole into a new device list (R17) | Copying `jlpt-n5` gives a device list with the same entries, in the same order | `⬜` |
+| R36.3 | "Copy to my lists" copies a premade list whole into a new device list (R17) | Copying `jlpt-n5` gives a device list with the same entries, in the same order | `🟡` |
 
 ### R37: Visual identity `✅`
 
