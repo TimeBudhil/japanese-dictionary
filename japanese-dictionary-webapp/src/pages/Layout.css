@@ -133,3 +133,19 @@ main {
     padding: var(--space-3) var(--space-5);
   }
 }
+
+/* Home shows only the seal, the search and the word of the day (R37.1): Enter searches, and the
+   search options appear in the bar after the first search. */
+.home button[type='submit'] {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.home .options {
+  display: none;
+}
