@@ -6,7 +6,7 @@
 
 **Covers:** R17.1, [R17.3: device-only storage], [R17.5: the 100-list cap], [R23.2: manage lists]
 
-**Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t11`)
+**Status:** `✅` verified (branch `phase/10-front-end-history-about-lists-import-export`)
 
 - [x] R17.1's criterion holds: a renamed list keeps its entries after a page reload.
 - [x] Deleting a list asks for confirmation, and cancelling keeps it.
