@@ -8,8 +8,8 @@
 
 **Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t03`)
 
-- [ ] A reload of a search results URL shows the same results.
-- [ ] Browser back and forward restore the earlier search.
-- [ ] Search runs on Enter only, not while typing.
-- [ ] The input node survives navigation between home, results and a detail page (same DOM node).
-- [ ] The page-level tests for the existing pages still pass.
+- [x] A reload of a search results URL shows the same results.
+- [x] Browser back and forward restore the earlier search.
+- [x] Search runs on Enter only, not while typing.
+- [x] The input node survives navigation between home, results and a detail page (same DOM node).
+- [x] The page-level tests for the existing pages still pass.

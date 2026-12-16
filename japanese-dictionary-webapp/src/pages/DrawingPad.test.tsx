@@ -43,7 +43,7 @@ describe('drawing pad (R21.3)', () => {
     drawPaths(canvas, nekoStrokePaths, CANVAS_SIZE / 109)
     await user.click(await screen.findByRole('button', { name: '猫' }, { timeout: 30000 }))
     expect(screen.getByLabelText(strings.searchLabel)).toHaveValue('猫')
-    expect(screen.queryByRole('status')).toHaveTextContent('')
+    expect(screen.queryByRole('heading', { name: strings.groupVocabulary })).not.toBeInTheDocument()
   }, 60000)
 
   it('opens and closes by keyboard, and has no axe violations', async () => {
