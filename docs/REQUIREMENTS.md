@@ -703,6 +703,9 @@ _None._
 - **D198:** The menu panel behaves like a tool popover: one open at a time, Esc and outside click close it, focus returns to its icon
 - **D199:** The results filter chips are the type selector's state: they set `types=` and rerun the search
 - **D200:** The four changes and the drawing-pad and picker spacing land in phase 18 as new tasks, not as a new phase
+- **D201:** The results filter chips are multi-select toggles, like the type selector's checkboxes; clicking an active chip turns it off, and no chip on means vocabulary + kanji
+- **D202:** The filter chips show on a search with no results, above the empty-state message (R20.6)
+- **D203:** The mobile kanji strip is one row of kanji characters, each a link to its kanji page, that scrolls sideways inside the strip, never the page
 
 ## Open Questions
 

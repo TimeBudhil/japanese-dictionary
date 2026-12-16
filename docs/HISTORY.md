@@ -1866,3 +1866,9 @@ Sections of `docs/HISTORY.md` itself (already at a standard path) and `docs/PLAN
 - **D198:** The menu panel behaves like a tool popover (one open at a time, Esc and outside click close, focus returns). Why: one interaction model for every overlay. Rejected: a panel that stays open until toggled.
 - **D199:** The results filter chips are the type selector's state: they set `types=` and rerun the search. Why: shareable URLs and correct paging. Rejected: a client-side filter of loaded groups (Names and Sentences would never appear, and paging breaks); one merged vocabulary-and-kanji list; treating it as a missing-kanji bug.
 - **D200:** The four changes and the drawing-pad and picker spacing land in phase 18 as new tasks, not as a new phase. Why: the user's choice; the phase is the front-end's finishing pass before it is containerized (06). Rejected: a new phase.
+
+## 2026-12-16: Decisions for phase 18 tasks (D201, D202, D203)
+
+- **D201:** Filter chips are multi-select toggles; an active chip clicked turns off; none on means vocabulary + kanji. Why: same model as the type selector they share state with. Rejected: single-select.
+- **D202:** The chips show on a search with no results, above the empty-state message. Why: widening to Names or Sentences is most useful when nothing matched. Rejected: hiding them.
+- **D203:** The mobile kanji strip is one row of kanji characters, each a link, scrolling sideways inside the strip. Why: compact; the meanings are on the kanji page. Rejected: wrapping rows, and wrapping with meanings.
