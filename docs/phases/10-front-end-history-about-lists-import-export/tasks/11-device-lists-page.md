@@ -8,9 +8,9 @@
 
 **Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t11`)
 
-- [ ] R17.1's criterion holds: a renamed list keeps its entries after a page reload.
-- [ ] Deleting a list asks for confirmation, and cancelling keeps it.
-- [ ] A 101st list is refused with a clear message.
-- [ ] With no lists, the page explains how to make one.
-- [ ] R17.3 holds: list creation, rename and deletion make no request to the services.
-- [ ] idb and the fake IndexedDB package are pinned by the app's exact-version and two-week-old rule.
+- [x] R17.1's criterion holds: a renamed list keeps its entries after a page reload.
+- [x] Deleting a list asks for confirmation, and cancelling keeps it.
+- [x] A 101st list is refused with a clear message.
+- [x] With no lists, the page explains how to make one.
+- [x] R17.3 holds: list creation, rename and deletion make no request to the services.
+- [x] idb and the fake IndexedDB package are pinned by the app's exact-version and two-week-old rule.
