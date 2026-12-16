@@ -291,3 +291,23 @@ export async function getPremadeList(slug: string, page: number, size?: number):
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return (await res.json()) as PremadePage
 }
+
+export type ExportFormat = 'csv' | 'tsv'
+
+/**
+ * Asks the services to build a list's export file (D171): the entry ids and the fields to write per
+ * entry type go in the body, the file comes back, and the services keep nothing (R17.3, R18.2).
+ */
+export async function exportList(
+  entries: { type: string; id: string }[],
+  format: ExportFormat,
+  fields: Record<string, string[]>,
+): Promise<Blob> {
+  const res = await fetch(new URL('/api/v1/lists/export', API_BASE), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ format, entries, fields }),
+  })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return res.blob()
+}

@@ -1,4 +1,5 @@
-import { render, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, vi } from 'vitest'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { openDB } from 'idb'
@@ -7,7 +8,8 @@ import { axe } from 'vitest-axe'
 import { App } from '../App'
 import { API_BASE } from '../config'
 import { strings } from '../strings'
-import { server } from '../test/server'
+import { DEFAULT_EXPORT_FIELDS } from '../lists/exportFields'
+import { exportRequests, server } from '../test/server'
 
 type Entry = { type: string; id: string }
 
@@ -130,5 +132,77 @@ describe('list page', () => {
   it('says so for a list that does not exist', async () => {
     renderAt('/lists/nope')
     expect(await screen.findByRole('alert')).toHaveTextContent(strings.listNotFound)
+  })
+
+  describe('export (R18.2, D171)', () => {
+    let saved: { name: string; blob: Blob; at: number }[]
+
+    beforeEach(() => {
+      saved = []
+      exportRequests.length = 0
+      const blobs = new Map<string, Blob>()
+      let n = 0
+      URL.createObjectURL = (blob: Blob | MediaSource) => {
+        const url = `blob:test/${n++}`
+        blobs.set(url, blob as Blob)
+        return url
+      }
+      URL.revokeObjectURL = () => undefined
+      vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+        saved.push({ name: this.download, blob: blobs.get(this.href)!, at: performance.now() })
+      })
+    })
+    afterEach(() => vi.restoreAllMocks())
+
+    it('the Export button posts the list and every offered field per type, and saves the returned CSV (F2.4)', async () => {
+      await seed('a', mixed)
+      const user = userEvent.setup()
+      const { container } = renderAt('/lists/a')
+      await screen.findAllByRole('listitem')
+      await user.click(screen.getByRole('button', { name: strings.exportCsv }))
+      await waitFor(() => expect(saved).toHaveLength(1))
+      expect(exportRequests).toEqual([{ format: 'csv', entries: mixed, fields: DEFAULT_EXPORT_FIELDS }])
+      expect(Object.keys(DEFAULT_EXPORT_FIELDS).sort()).toEqual(['kanji', 'name', 'sentence', 'vocabulary'])
+      expect(saved[0].name).toBe('Study.csv')
+      const bytes = new Uint8Array(await saved[0].blob.arrayBuffer())
+      expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf])
+      expect(new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes)).toBe('\uFEFFtype,id,word\r\nvocabulary,1358280,食べる\r\n')
+      expect(await axe(container)).toHaveNoViolations()
+    })
+
+    it('a TSV export asks for tsv and is saved as .tsv', async () => {
+      await seed('a', mixed)
+      const user = userEvent.setup()
+      renderAt('/lists/a')
+      await screen.findAllByRole('listitem')
+      await user.click(screen.getByRole('button', { name: strings.exportTsv }))
+      await waitFor(() => expect(saved).toHaveLength(1))
+      expect(exportRequests[0].format).toBe('tsv')
+      expect(saved[0].name).toBe('Study.tsv')
+    })
+
+    it('a failed export shows an error and saves nothing', async () => {
+      server.use(http.post(`${API_BASE}/api/v1/lists/export`, () => HttpResponse.json({ status: 400 }, { status: 400 })))
+      await seed('a', mixed)
+      const user = userEvent.setup()
+      renderAt('/lists/a')
+      await screen.findAllByRole('listitem')
+      await user.click(screen.getByRole('button', { name: strings.exportCsv }))
+      expect(await screen.findByRole('alert')).toHaveTextContent(strings.exportFailed)
+      expect(saved).toHaveLength(0)
+    })
+
+    it('a 1,000-entry list is downloaded in under 10 seconds from the click (N4.4)', async () => {
+      await seed('a', Array.from({ length: 1000 }, (_, i) => ({ type: 'vocabulary', id: String(1_000_000 + i) })))
+      const user = userEvent.setup()
+      renderAt('/lists/a')
+      await screen.findByText(strings.entryCount(1000))
+      const start = performance.now()
+      await user.click(screen.getByRole('button', { name: strings.exportCsv }))
+      await waitFor(() => expect(saved).toHaveLength(1))
+      expect(saved[0].at - start).toBeLessThan(10_000)
+      expect(exportRequests[0].entries).toHaveLength(1000)
+      expect((await saved[0].blob.text()).split('\r\n')).toHaveLength(1002)
+    })
   })
 })

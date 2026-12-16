@@ -8,8 +8,8 @@
 
 **Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t18`)
 
-- [ ] R18.2's criterion holds: the CSV has a BOM, a header row, Japanese text intact and one column per chosen field; the TSV matches.
-- [ ] An invalid request (unknown field, over 50,000 ids) returns a 400 problem detail.
-- [ ] A browser POST from the app origin passes CORS, and CSRF is off.
-- [ ] The list page has an Export button that downloads the file.
-- [ ] N4.4's criterion holds: a 1,000-entry list exports in under 10 seconds, from the click to the downloaded file.
+- [x] R18.2's criterion holds: the CSV has a BOM, a header row, Japanese text intact and one column per chosen field; the TSV matches.
+- [x] An invalid request (unknown field, over 50,000 ids) returns a 400 problem detail.
+- [x] A browser POST from the app origin passes CORS, and CSRF is off.
+- [x] The list page has an Export button that downloads the file.
+- [x] N4.4's criterion holds: a 1,000-entry list exports in under 10 seconds, from the click to the downloaded file.

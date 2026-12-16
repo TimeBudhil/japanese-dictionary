@@ -59,11 +59,18 @@ public class ListsService implements ListsApi {
 	private final VocabularyApi vocabulary;
 	private final KanjiApi kanji;
 	private final Clock clock;
+	private final ListExporter exporter;
 
-	public ListsService(VocabularyApi vocabulary, KanjiApi kanji, Clock clock) {
+	public ListsService(VocabularyApi vocabulary, KanjiApi kanji, Clock clock, ListExporter exporter) {
 		this.vocabulary = vocabulary;
 		this.kanji = kanji;
 		this.clock = clock;
+		this.exporter = exporter;
+	}
+
+	@Override
+	public byte[] export(baddee.japanese_dictionary_services.lists.ExportRequest request) {
+		return exporter.export(request);
 	}
 
 	/**

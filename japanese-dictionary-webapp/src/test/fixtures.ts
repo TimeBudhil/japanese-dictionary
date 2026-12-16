@@ -205,3 +205,6 @@ export const joyoGrade1Page = listPage(
   [{ character: '一', onyomi: ['イチ'], kunyomi: ['ひと.つ'], meanings: ['one'], strokeCount: 1, grade: 1, joyo: true, frequency: 2 }],
   0,
 )
+
+/** What `POST /api/v1/lists/export` returns for a CSV of the mixed list: a BOM, a header row, Japanese text (R18.2). */
+export const exportedCsv = '﻿type,id,word\r\nvocabulary,1358280,食べる\r\n'

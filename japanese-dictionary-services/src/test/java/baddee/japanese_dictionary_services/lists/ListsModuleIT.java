@@ -16,6 +16,15 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.nio.charset.StandardCharsets;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.Statement;
+import java.time.Duration;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -225,5 +234,92 @@ class ListsModuleIT extends IntegrationTest {
 				.andExpect(jsonPath("$.content", hasSize(4)))
 				.andExpect(jsonPath("$.page.number").value(1));
 		mockMvc.perform(get(BASE + "/jlpt-n5").param("size", "101")).andExpect(status().isBadRequest());
+	}
+
+	// Export (R18.2, D171): POST /api/v1/lists/export, stateless, UTF-8 with a BOM.
+
+	private static final String MIXED_EXPORT = """
+			{"format":"%s","entries":[
+			  {"type":"kanji","id":"猫"},
+			  {"type":"name","id":"5543705"},
+			  {"type":"vocabulary","id":"1358280"},
+			  {"type":"sentence","id":"170682"}],
+			 "fields":{"vocabulary":["word","furigana","meanings"],"kanji":["character","on","meanings"],
+			  "name":["writing","translation"],"sentence":["japanese","english"]}}""";
+
+	@Test
+	void aMixedListExportsAsCsvWithABomAHeaderAndJapaneseIntact() throws Exception {
+		byte[] file = mockMvc.perform(post(BASE + "/export").contentType(MediaType.APPLICATION_JSON)
+				.content(MIXED_EXPORT.formatted("csv")))
+				.andExpect(status().isOk())
+				.andExpect(content().contentTypeCompatibleWith("text/csv"))
+				.andReturn().getResponse().getContentAsByteArray();
+
+		assertThat(file).startsWith(0xEF, 0xBB, 0xBF);
+		String[] lines = new String(file, StandardCharsets.UTF_8).split("\r\n");
+		assertThat(lines[0]).isEqualTo("\uFEFFtype,id,word,furigana,meanings,character,on,writing,translation,japanese,english");
+		assertThat(lines).hasSize(5);
+		assertThat(lines[1]).startsWith("kanji,猫,,,cat,猫,ビョウ");
+		assertThat(lines[2]).startsWith("name,5543705,,,,,,田中,Tanaka");
+		assertThat(lines[3]).startsWith("vocabulary,1358280,食べる,食[た]べる,to eat");
+		assertThat(lines[4]).contains("最近の猫はネズミを食べない。");
+	}
+
+	@Test
+	void theTsvMatchesTheCsvWithTabs() throws Exception {
+		String tsv = mockMvc.perform(post(BASE + "/export").contentType(MediaType.APPLICATION_JSON)
+				.content(MIXED_EXPORT.formatted("tsv")))
+				.andExpect(status().isOk())
+				.andExpect(content().contentTypeCompatibleWith("text/tab-separated-values"))
+				.andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+
+		assertThat(tsv).startsWith("\uFEFFtype\tid\tword\tfurigana\tmeanings\tcharacter\ton\twriting\ttranslation\tjapanese\tenglish\r\n");
+		assertThat(tsv).contains("vocabulary\t1358280\t食べる\t食[た]べる\tto eat");
+	}
+
+	@Test
+	void anUnknownFieldIsA400ProblemDetail() throws Exception {
+		mockMvc.perform(post(BASE + "/export").contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"format":"csv","entries":[{"type":"vocabulary","id":"1358280"}],"fields":{"vocabulary":["word","bogus"]}}"""))
+				.andExpect(status().isBadRequest())
+				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+				.andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("bogus")));
+	}
+
+	@Test
+	void aBrowserPostFromTheAppOriginPassesCorsWithoutACsrfToken() throws Exception {
+		mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options(BASE + "/export")
+				.header("Origin", "http://localhost:5173").header("Access-Control-Request-Method", "POST")
+				.header("Access-Control-Request-Headers", "content-type"))
+				.andExpect(status().isOk());
+		mockMvc.perform(post(BASE + "/export").header("Origin", "http://localhost:5173")
+				.contentType(MediaType.APPLICATION_JSON).content(MIXED_EXPORT.formatted("csv")))
+				.andExpect(status().isOk())
+				.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+						.string("Access-Control-Allow-Origin", "http://localhost:5173"));
+	}
+
+	/** N4.4: 1,000 entries with every name field, built from the database, in under 10 s (the browser adds the download). */
+	@Test
+	void aThousandEntryListExportsInUnderTenSeconds() throws Exception {
+		try (Connection c = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(),
+				postgres.getPassword()); Statement st = c.createStatement()) {
+			st.execute("insert into name_entry (ent_seq, kanji, readings, name_types, translations, retired_at)"
+					+ " select 9100000 + g, array['名前' || g], array['なまえ'], array['given name or forename, gender not specified'],"
+					+ " array['Name ' || g], now() from generate_series(1, 1000) g on conflict do nothing");
+		}
+		String entries = IntStream.rangeClosed(1, 1000).mapToObj(i -> "{\"type\":\"name\",\"id\":\"" + (9100000 + i) + "\"}")
+				.collect(Collectors.joining(","));
+		String body = "{\"format\":\"csv\",\"entries\":[" + entries
+				+ "],\"fields\":{\"name\":[\"writing\",\"reading\",\"nameType\",\"translation\"]}}";
+
+		long start = System.nanoTime();
+		byte[] file = mockMvc.perform(post(BASE + "/export").contentType(MediaType.APPLICATION_JSON).content(body))
+				.andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+		Duration took = Duration.ofNanos(System.nanoTime() - start);
+
+		assertThat(new String(file, StandardCharsets.UTF_8).split("\r\n")).hasSize(1001);
+		assertThat(took).isLessThan(Duration.ofSeconds(10));
 	}
 }

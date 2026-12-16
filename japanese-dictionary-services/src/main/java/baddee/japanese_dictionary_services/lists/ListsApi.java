@@ -28,4 +28,12 @@ public interface ListsApi {
 	 * picked from the date alone with nothing stored (R10.1, D155). Empty if there are no common words.
 	 */
 	Optional<VocabCandidate> wordOfTheDay();
+
+	/**
+	 * The export file for these entries and fields, as bytes (UTF-8 with a BOM, header row), built from
+	 * the dictionary and stored nowhere (R18.2, D171).
+	 *
+	 * @throws InvalidExportException (400) for an unknown field, a type with entries but no fields, or an id that does not fit its type
+	 */
+	byte[] export(ExportRequest request);
 }

@@ -10,6 +10,7 @@ import {
   joyoGrade1Page,
   nekoKanji,
   nomuWord,
+  exportedCsv,
   premadeCatalogue,
   retiredWord,
   sakuraName,
@@ -43,6 +44,9 @@ const byCharacter = (raw: string) => [...raw].filter((c) => c !== ',')
 
 export const searchRequests: URL[] = []
 export const parseRequests: string[] = []
+
+/** Every body posted to the export endpoint, parsed. */
+export const exportRequests: { format: string; entries: { type: string; id: string }[]; fields: Record<string, string[]> }[] = []
 
 export const handlers = [
   batchHandler('/api/v1/vocabulary', 'ids', new Map([['1358280', taberuWord], ['1000040', retiredWord]]), byComma),
@@ -78,6 +82,15 @@ export const handlers = [
     const { text } = (await request.json()) as { text: string }
     parseRequests.push(text)
     return HttpResponse.json(text === '食べる' ? parseTaberu : parseWatashiWaGakusei)
+  }),
+  http.post(`${API_BASE}/api/v1/lists/export`, async ({ request }) => {
+    const body = (await request.json()) as (typeof exportRequests)[number]
+    exportRequests.push(body)
+    const rows = body.entries.map((e) => `${e.type},${e.id},x`).join('\r\n')
+    const text = body.entries.length > 4 ? `\uFEFFtype,id,word\r\n${rows}\r\n` : exportedCsv
+    return new HttpResponse(text, {
+      headers: { 'Content-Type': body.format === 'tsv' ? 'text/tab-separated-values;charset=UTF-8' : 'text/csv;charset=UTF-8' },
+    })
   }),
   http.get(`${API_BASE}/api/v1/sentences/:id`, ({ params }) => {
     if (params.id !== '170682') return HttpResponse.json({ status: 404 }, { status: 404 })
