@@ -58,7 +58,7 @@ export function EntryRow(props: RowProps) {
         <Link to={`/${props.type === 'vocabulary' ? 'word' : 'name'}/${entry.entSeq}`} state={{ from: `${pathname}${search}` }} lang="ja">
           {vocab?.segments ? <RubyText segments={vocab.segments} shown={vocab.furigana} /> : headword}
         </Link>
-        {entry.common && <span className="tag">{strings.commonTag}</span>}
+        {vocab?.entry.common && <span className="tag">{strings.commonTag}</span>}
         {entry.kanji.length > 0 && !showRuby && (
           <span lang="ja" className="entry-reading">
             {entry.readings[0]}
