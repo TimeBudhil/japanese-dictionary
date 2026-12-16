@@ -6,7 +6,7 @@
 
 **Covers:** R38.1 [drawing pad, radical picker], R38.3, R38.5, N4.1, R38.7 [drawing pad candidates]
 
-**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t07`)
+**Status:** `✅` verified (branch `phase/18-front-end-refinement`)
 
 - [x] Opening the drawing pad while the radical picker is open closes the picker, and each opens in the popover under the input.
 - [x] R38.3's criterion holds: picking 休 then 体 leaves 休体 in the input, the popover open, the drawing pad cleared and no request to `/api/v1/search`.
