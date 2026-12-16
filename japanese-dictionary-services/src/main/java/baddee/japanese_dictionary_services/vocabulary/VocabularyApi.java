@@ -22,15 +22,7 @@ public interface VocabularyApi {
 	List<VocabEntryDetail> findAllByEntSeq(List<Long> entSeqs);
 
 	/**
-	 * The best exact match of each form, in one call (D172): a form maps to the {@code ent_seq} of the
-	 * top-ranked active entry whose kanji writing or reading equals it ({@link MatchTier#EXACT}, common
-	 * first, then by id). A form with no exact match is absent. Repeated forms count once; blank forms
-	 * are ignored.
-	 */
-	java.util.Map<String, Long> findExactEntSeqs(java.util.Collection<String> forms);
-
-	/**
-	 * Like {@link #findExactEntSeqs} but returns <b>every</b> active entry (up to 10 per form) whose kanji
+	 * Returns <b>every</b> active entry (up to 10 per form) whose kanji
 	 * writing or reading equals the form, as full entries, in one batch call (D172). The caller chooses
 	 * among them, for example by reading. Per form the entries are ordered common first, then by id. A form
 	 * with no exact match is absent; blank forms are ignored.

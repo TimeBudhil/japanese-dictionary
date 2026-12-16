@@ -27,6 +27,14 @@ async function createList(user: ReturnType<typeof userEvent.setup>, name: string
 }
 
 describe('Lists page', () => {
+  it('links to the premade catalogue, in the empty state too, and the link opens it (R36.1)', async () => {
+    const user = userEvent.setup()
+    renderLists()
+    await screen.findByText(strings.noLists)
+    await user.click(screen.getByRole('link', { name: strings.browsePremade }))
+    expect(await screen.findByRole('link', { name: 'JLPT N5 words' })).toHaveAttribute('href', '/premade/jlpt-n5')
+  })
+
   it('explains how to make a list when there are none, and has no axe violations', async () => {
     const { container } = renderLists()
     expect(await screen.findByText(strings.noLists)).toBeInTheDocument()

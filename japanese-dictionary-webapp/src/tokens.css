@@ -39,6 +39,21 @@
   --space-7: 32px;
   --reading-width: 680px;
   --kanji-column: 220px;
+  --seal-home: 44px;
+  --seal-bar: 28px;
+  --bar-height: 56px;
+  --bar-search-width: 288px;
+  --home-search-width: 640px;
+  --home-search-max: 86vw;
+  --home-offset-top: 27vh;
+  --page-width: 1040px;
+  --home-page-width: 520px;
+  --side-column: 280px;
+  --headword-column: 200px;
+  --rule-strong: 2px;
+  /* The width below which the layouts collapse to one column. A media query cannot read a custom
+     property, so the @media lines in the stylesheets repeat this value. */
+  --breakpoint-narrow: 760px;
   --radius-tag: 2px;
   --radius-seal-bar: 3px;
   --radius-seal-home: 4px;

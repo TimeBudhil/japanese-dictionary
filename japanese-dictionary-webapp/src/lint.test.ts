@@ -57,6 +57,14 @@ describe('token lint rule (N4.6)', () => {
     }
   })
 
+  it('fails a px or rem size in a stylesheet, but not 0, a 1px border or a media query', async () => {
+    for (const css of ['a { width: 44px; }', 'a { margin: 0 auto; padding: 1.5rem; }', 'a { grid-template-columns: 1fr 280px; }']) {
+      expect((await lint(css, `${cwd}/src/pages/Bad.css`)).length, css).toBeGreaterThan(0)
+    }
+    const fine = 'a { margin: 0; border-bottom: 1px solid var(--rule); width: min(var(--w), 86%); }\n@media (max-width: 760px) {\n  a { color: red; }\n}\n'
+    expect(await lint(fine, `${cwd}/src/pages/Good.css`)).toHaveLength(0)
+  })
+
   it('allows var() uses and a stylesheet with no literal values', async () => {
     const messages = await lint(
       'a { color: var(--accent); transition: opacity var(--dur-popover); }',

@@ -1,54 +1,23 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ImportRefusedError, exportList, readImportFile, getKanjiByChars, getNamesByIds, getSentencesByIds, getWordsByIds } from '../api'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { ImportRefusedError, exportList, readImportFile } from '../api'
+import { describeEntries, entryKey, entryRoute } from '../lists/entries'
 import type { ExportFormat } from '../api'
 import { importFileProblem, MAX_IMPORT_ROWS } from '../lists/importCheck'
-import { matchRows, type RowIssue } from '../lists/importMatch'
+import { matchRows } from '../lists/importMatch'
 import { backFields, chosenFields, loadChoice, OFFERED_FIELDS, saveChoice, type FieldChoice, type Side } from '../lists/exportFields'
-import { addEntry, createListWithEntries, EntryLimitError, getList, ListLimitError, removeEntry, type DeviceList, type ListEntry } from '../lists/store'
+import { createListWithEntries, dismissImportReport, EntryLimitError, getList, ListLimitError, removeEntry, type DeviceList, type ListEntry } from '../lists/store'
 import { strings } from '../strings'
-
-/** What a finished import leaves for the list it made: the rows task 23's report shows (R19.2, R23.3). */
-export interface ImportLocationState {
-  imported: number
-  issues: RowIssue[]
-}
 
 /** List pages show 50 entries a page (D177). */
 export const PAGE_SIZE = 50
 
 type Row = { entry: ListEntry; to: string; label: string | null; gloss: string }
 
-const key = (e: ListEntry) => `${e.type}:${e.id}`
-
-function linkFor(e: ListEntry): string {
-  const id = encodeURIComponent(e.id)
-  return e.type === 'kanji' ? `/kanji/${id}` : e.type === 'name' ? `/name/${id}` : e.type === 'sentence' ? `/sentence/${id}` : `/word/${id}`
-}
-
-const join = (xs: string[]) => xs.join(strings.glossSeparator)
-
-/** One batch read per type, then each entry's label and gloss in list order; unknown ids come back unavailable (D177). */
 async function describe(entries: ListEntry[]): Promise<Row[]> {
-  const ofType = (t: string) => entries.filter((e) => e.type === t).map((e) => e.id)
-  const [words, kanji, names, sentences] = await Promise.all([
-    getWordsByIds(ofType('vocabulary').map(Number)),
-    getKanjiByChars(ofType('kanji')),
-    getNamesByIds(ofType('name').map(Number)),
-    getSentencesByIds(ofType('sentence').map(Number)),
-  ])
-  const found = new Map<string, { label: string; gloss: string }>()
-  for (const w of words) {
-    found.set(`vocabulary:${w.entSeq}`, { label: w.kanji[0] ?? w.readings[0], gloss: join(w.senses[0]?.glosses ?? []) })
-  }
-  for (const k of kanji) found.set(`kanji:${k.character}`, { label: k.character, gloss: join(k.meanings) })
-  for (const n of names) found.set(`name:${n.entSeq}`, { label: n.kanji[0] ?? n.readings[0], gloss: join(n.translations) })
-  for (const s of sentences) found.set(`sentence:${s.id}`, { label: s.japanese, gloss: s.english ?? '' })
-  return entries.map((entry) => {
-    const hit = found.get(key(entry))
-    return { entry, to: linkFor(entry), label: hit?.label ?? null, gloss: hit?.gloss ?? '' }
-  })
+  const described = await describeEntries(entries)
+  return entries.map((entry, i) => ({ entry, to: entryRoute(entry), label: described[i]?.label ?? null, gloss: described[i]?.gloss ?? '' }))
 }
 
 type State = { kind: 'loading' } | { kind: 'missing' } | { kind: 'error' } | { kind: 'ready'; list: DeviceList; rows: Row[] }
@@ -60,12 +29,9 @@ export function ListPage() {
   const pageNumber = Math.max(0, Number(params.get('page')) || 0)
   const [state, setState] = useState<State>({ kind: 'loading' })
   const [message, setMessage] = useState<string | null>(null)
-  const [type, setType] = useState('vocabulary')
-  const [entryId, setEntryId] = useState('')
   const [importNote, setImportNote] = useState<{ role: 'status' | 'alert'; text: string } | null>(null)
   const picker = useRef<HTMLInputElement>(null)
   const navigate = useNavigate()
-  const arrived = (useLocation().state as ImportLocationState | null) ?? null
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
   const matching = useRef<AbortController | null>(null)
   const [choice, setChoice] = useState<FieldChoice>(loadChoice)
@@ -90,21 +56,6 @@ export function ListPage() {
 
   async function reload() {
     setState(await load())
-  }
-
-  async function onAdd(e: FormEvent) {
-    e.preventDefault()
-    const value = entryId.trim()
-    if (!value) return
-    try {
-      const result = await addEntry(id, { type, id: value })
-      setMessage(result === 'exists' ? strings.entryAlreadyInList : null)
-      if (result === 'added') setEntryId('')
-    } catch (err) {
-      if (!(err instanceof EntryLimitError)) throw err
-      setMessage(strings.entryLimitReached)
-    }
-    await reload()
   }
 
   function onSide(type: string, field: string, side: Side) {
@@ -143,9 +94,8 @@ export function ListPage() {
         onProgress: (done, total) => setProgress({ done, total }),
       })
       if (entries.length === 0) return setImportNote({ role: 'status', text: strings.importNothingMatched })
-      const made = await createListWithEntries(file.name.replace(/\.[^.]*$/, ''), entries)
-      const state: ImportLocationState = { imported: made.entries.length, issues }
-      navigate(`/lists/${made.id}`, { state })
+      const made = await createListWithEntries(file.name.replace(/\.[^.]*$/, ''), entries, { imported: entries.length, issues })
+      navigate(`/lists/${made.id}`)
     } catch (err) {
       if (controller.signal.aborted) setImportNote({ role: 'status', text: strings.importCancelled })
       else if (err instanceof ListLimitError) setImportNote({ role: 'alert', text: strings.listLimitReached })
@@ -155,6 +105,11 @@ export function ListPage() {
       matching.current = null
       setProgress(null)
     }
+  }
+
+  async function dismissReport() {
+    await dismissImportReport(id)
+    await reload()
   }
 
   async function onRemove(entry: ListEntry) {
@@ -168,6 +123,7 @@ export function ListPage() {
   if (state.kind === 'error') return <p role="alert">{strings.error}</p>
 
   const { list, rows } = state
+  const arrived = list.importReport ?? null
   const totalPages = Math.max(1, Math.ceil(list.entries.length / PAGE_SIZE))
   const typesInList = Object.keys(OFFERED_FIELDS).filter((t) => list.entries.some((e) => e.type === t))
   const fields = chosenFields(choice, typesInList)
@@ -182,19 +138,6 @@ export function ListPage() {
       </p>
       <h2 id="list-heading">{list.name}</h2>
       <p>{strings.entryCount(list.entries.length)}</p>
-      <form onSubmit={(e) => void onAdd(e)}>
-        <label htmlFor="entry-type">{strings.entryTypeLabel}</label>
-        <select id="entry-type" value={type} onChange={(e) => setType(e.target.value)}>
-          {Object.entries(strings.entryTypes).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-        <label htmlFor="entry-id">{strings.entryIdLabel}</label>
-        <input id="entry-id" value={entryId} onChange={(e) => setEntryId(e.target.value)} />
-        <button type="submit">{strings.addEntry}</button>
-      </form>
       {list.entries.length === 0 ? (
         <p>{strings.exportEmpty}</p>
       ) : (
@@ -270,7 +213,14 @@ export function ListPage() {
           </button>
         </p>
       )}
-      {arrived && <p role="status">{strings.importDone(arrived.imported, arrived.issues.length)}</p>}
+      {arrived && (
+        <p>
+          <span role="status">{strings.importDone(arrived.imported, arrived.issues.length)}</span>{' '}
+          <button type="button" onClick={() => void dismissReport()}>
+            {strings.importReportDismiss}
+          </button>
+        </p>
+      )}
       {arrived && arrived.issues.length > 0 && (
         <section aria-labelledby="import-report-heading">
           <h3 id="import-report-heading">{strings.importReportHeading}</h3>
@@ -288,7 +238,7 @@ export function ListPage() {
       {message && <p role="alert">{message}</p>}
       <ul>
         {rows.map((r) => (
-          <li key={key(r.entry)}>
+          <li key={entryKey(r.entry)}>
             {r.label === null ? (
               <span>{strings.entryUnavailable}</span>
             ) : (

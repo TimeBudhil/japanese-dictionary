@@ -28,7 +28,7 @@
 .reading-column ul li > p {
   margin: var(--space-1) 0 0;
   padding-left: var(--space-4);
-  border-left: 2px solid var(--rule);
+  border-left: var(--rule-strong) solid var(--rule);
   font-size: var(--size-sentence);
 }
 
@@ -69,6 +69,7 @@
   border-bottom: 1px solid var(--rule);
 }
 
+/* The breakpoint mirrors --breakpoint-narrow in tokens.css. */
 @media (max-width: 760px) {
   .kanji-head {
     flex-direction: column;

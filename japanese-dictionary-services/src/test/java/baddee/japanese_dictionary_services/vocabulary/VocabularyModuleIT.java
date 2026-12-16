@@ -280,15 +280,6 @@ class VocabularyModuleIT extends IntegrationTest {
 				.collect(java.util.stream.Collectors.joining(","));
 	}
 
-	/** D172: one call exact-matches a set of forms; unknown forms are absent, retired/unknown never throw. */
-	@Test
-	void findExactEntSeqsMatchesEachFormInOneCall() {
-		java.util.Map<String, Long> found = vocabulary.findExactEntSeqs(List.of("猫", "食べる", "存在しない語"));
-		assertThat(found).containsEntry("猫", 1467640L).containsEntry("食べる", 1358280L)
-				.doesNotContainKey("存在しない語");
-		assertThat(vocabulary.findExactEntSeqs(List.of())).isEmpty();
-	}
-
 	/** One call returns every exact entry of each form, full, so the caller can pick by reading. */
 	@Test
 	void findExactEntriesReturnsFullEntriesPerForm() {

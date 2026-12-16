@@ -1801,3 +1801,8 @@ Sections of `docs/HISTORY.md` itself (already at a standard path) and `docs/PLAN
 - **D177:** Batch id-read endpoints. The user chose batch endpoints for now. Rejected: per-entry detail calls, 4 at a time.
 - **D178:** Restore offers Replace all or Merge after a confirm. The user asked for replace or merge after confirm. Rejected: replace only; merge only.
 - **D179:** idb for IndexedDB; tokens.css with an inline pre-paint script. Recommended: tiny wrapper, the list model stays ours; one editable token file (D167). Rejected: Dexie; hand-rolled IndexedDB; a TypeScript tokens object injected at runtime.
+
+## 2026-12-16: Amended R37.1 (R37.1)
+
+- **R37.1:** now: The home page shows the seal, one large centred search, the word of the day below it and an About link, and nothing else | criterion: At 1280 px the home page shows the seal, the search, the word of the day and an About link, and nothing else. The phase 10 review found R37.1 conflicts with task 05 and the phase doc, which ask for an About link on home; the user chose to keep the link, which also keeps R25.1's About page easy to reach.
+- **R37.1 old text:** The home page shows only the seal, one large centred search and the word of the day below it | criterion: At 1280 px the home page shows nothing else

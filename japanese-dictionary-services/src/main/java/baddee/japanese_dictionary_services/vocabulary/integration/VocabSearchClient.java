@@ -93,30 +93,6 @@ public class VocabSearchClient {
 	}
 
 	/**
-	 * The best exact match of each form, from one multi-search round trip: the first hit of each
-	 * form's ranked candidates when its tier is {@code EXACT}. A form with no exact match is absent.
-	 */
-	public java.util.Map<String, Long> findExactEntSeqs(java.util.Collection<String> forms) {
-		List<String> distinct = forms.stream().filter(f -> f != null && !f.isBlank()).map(String::strip).distinct()
-				.toList();
-		if (distinct.isEmpty()) {
-			return java.util.Map.of();
-		}
-		List<NativeQuery> requests = distinct.stream()
-				.map(form -> bestFirst(withTags(candidateQuery(form), List.of()), PageRequest.of(0, 1)))
-				.toList();
-		List<SearchHits<VocabDocument>> results = operations.multiSearch(requests, VocabDocument.class);
-		java.util.Map<String, Long> found = new java.util.LinkedHashMap<>();
-		for (int i = 0; i < distinct.size(); i++) {
-			String form = distinct.get(i);
-			results.get(i).getSearchHits().stream().findFirst().map(VocabSearchClient::toCandidate)
-					.filter(c -> c.tier() == MatchTier.EXACT)
-					.ifPresent(c -> found.put(form, c.entSeq()));
-		}
-		return found;
-	}
-
-	/**
 	 * Every exact match (up to 10) of each form, from one multi-search round trip, best first (score, common,
 	 * id). A form with no exact match is absent.
 	 */

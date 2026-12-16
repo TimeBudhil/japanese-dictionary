@@ -1,25 +1,23 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { getPremadeCatalogue, getPremadeList, getWord, type KanjiSummary, type PremadePage, type VocabCandidate } from '../api'
+import { getPremadeCatalogue, getPremadeList, type KanjiSummary, type PremadePage, type VocabCandidate } from '../api'
 import { createListWithEntries, EntryLimitError, ListLimitError, MAX_LISTS, getLists, type ListEntry } from '../lists/store'
+import { describeEntries, entryRoute } from '../lists/entries'
 import { strings } from '../strings'
 
-type Entry = { to: string; label: string; gloss: string }
+type Entry = { to: string; label: string | null; gloss: string }
 
-async function toEntry(item: VocabCandidate | KanjiSummary): Promise<Entry> {
-  if ('character' in item) {
-    return {
-      to: `/kanji/${encodeURIComponent(item.character)}`,
-      label: item.character,
-      gloss: item.meanings.join(strings.glossSeparator),
-    }
-  }
-  const word = await getWord(String(item.entSeq))
-  return {
-    to: `/word/${item.entSeq}`,
-    label: word.kanji[0] ?? word.readings[0],
-    gloss: word.senses[0]?.glosses.join(strings.glossSeparator) ?? '',
-  }
+function toListEntry(item: VocabCandidate | KanjiSummary): ListEntry {
+  return 'character' in item
+    ? { type: 'kanji', id: item.character }
+    : { type: 'vocabulary', id: String(item.entSeq) }
+}
+
+/** One page of premade entries, described with one batch read per type (D177). */
+async function describePage(items: (VocabCandidate | KanjiSummary)[]): Promise<Entry[]> {
+  const entries = items.map(toListEntry)
+  const described = await describeEntries(entries)
+  return entries.map((e, i) => ({ to: entryRoute(e), label: described[i]?.label ?? null, gloss: described[i]?.gloss ?? '' }))
 }
 
 const COPY_PAGE_SIZE = 100
@@ -29,12 +27,6 @@ type Copy =
   | { kind: 'running'; done: number; total: number }
   | { kind: 'done'; id: string }
   | { kind: 'failed'; message: string }
-
-function toListEntry(item: VocabCandidate | KanjiSummary): ListEntry {
-  return 'character' in item
-    ? { type: 'kanji', id: item.character }
-    : { type: 'vocabulary', id: String(item.entSeq) }
-}
 
 type State =
   | { kind: 'loading' }
@@ -80,7 +72,7 @@ export function PremadeListPage() {
     getPremadeList(slug, pageNumber)
       .then(async (data) => {
         if (!data) return { kind: 'missing' } as State
-        const entries = await Promise.all(data.content.map(toEntry))
+        const entries = await describePage(data.content)
         return { kind: 'ready', page: data.page, entries } as State
       })
       .then(
@@ -124,10 +116,16 @@ export function PremadeListPage() {
       <ul>
         {entries.map((e) => (
           <li key={e.to}>
-            <Link to={e.to} lang="ja">
-              {e.label}
-            </Link>{' '}
-            <span>{e.gloss}</span>
+            {e.label === null ? (
+              <span>{strings.entryUnavailable}</span>
+            ) : (
+              <>
+                <Link to={e.to} lang="ja">
+                  {e.label}
+                </Link>{' '}
+                <span>{e.gloss}</span>
+              </>
+            )}
           </li>
         ))}
       </ul>

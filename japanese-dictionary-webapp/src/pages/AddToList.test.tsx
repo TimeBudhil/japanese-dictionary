@@ -104,7 +104,7 @@ describe('Add to list on detail pages (R23.2)', () => {
     const user = userEvent.setup()
     await open(user, '/word/1464530')
     await user.click(await screen.findByRole('button', { name: strings.addToThisList }))
-    expect(await screen.findByRole('alert')).toHaveTextContent(strings.entryLimitReached)
+    expect(await screen.findByText(strings.entryLimitReached)).toHaveAttribute('role', 'alert')
     expect((await getLists())[0].entries).toHaveLength(50_000)
   })
 
@@ -114,7 +114,7 @@ describe('Add to list on detail pages (R23.2)', () => {
     await open(user, '/word/1464530')
     await user.type(screen.getByLabelText(strings.newListName), 'Extra')
     await user.click(screen.getByRole('button', { name: strings.createAndAdd }))
-    expect(await screen.findByRole('alert')).toHaveTextContent(strings.listLimitReached)
+    expect(await screen.findByText(strings.listLimitReached)).toHaveAttribute('role', 'alert')
   })
 
   it('has no axe violations with the picker open', async () => {

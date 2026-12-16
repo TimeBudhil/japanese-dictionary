@@ -61,6 +61,9 @@ export function ListsPage() {
   return (
     <section aria-labelledby="lists-heading">
       <h2 id="lists-heading">{strings.listsHeading}</h2>
+      <p>
+        <Link to="/premade">{strings.browsePremade}</Link>
+      </p>
       <form onSubmit={(e) => void onCreate(e)}>
         <label htmlFor="new-list-name">{strings.newListName}</label>
         <input id="new-list-name" value={newName} onChange={(e) => setNewName(e.target.value)} />

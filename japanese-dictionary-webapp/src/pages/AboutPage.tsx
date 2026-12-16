@@ -14,11 +14,16 @@ export function AboutPage() {
             <a href={s.href} rel="noreferrer">
               {s.licence}
             </a>
+            {'note' in s && <> {s.note}</>}
           </li>
         ))}
       </ul>
       <h3>{strings.aboutContactLabel}</h3>
-      <p>{strings.aboutContactValue}</p>
+      <p>
+        <a href={strings.aboutContactValue} rel="noreferrer">
+          {strings.aboutContactValue}
+        </a>
+      </p>
     </section>
   )
 }

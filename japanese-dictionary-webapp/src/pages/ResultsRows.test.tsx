@@ -1,11 +1,11 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { MemoryRouter } from 'react-router-dom'
 import { axe } from 'vitest-axe'
 import { App } from '../App'
 import { API_BASE } from '../config'
-import { searchBody, taberuBody } from '../test/fixtures'
+import { knownWord, searchBody, taberuBody } from '../test/fixtures'
 import { server } from '../test/server'
 
 const body = searchBody({
@@ -79,5 +79,35 @@ describe('results as two-column rows (R37.4)', () => {
     const row = (await screen.findByRole('link', { name: '食べる' })).closest('li')!
     await within(row).findByText('た', { selector: 'rt' })
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('fetches the furigana of a whole results page with one batch call (D177)', async () => {
+    const nums = Array.from({ length: 20 }, (_, i) => i + 1)
+    const many = searchBody({
+      ...taberuBody,
+      content: nums.map((n) => ({ type: 'vocabulary' as const, result: knownWord(n) })),
+    })
+    const requests: URL[] = []
+    server.use(
+      http.get(`${API_BASE}/api/v1/search`, () => HttpResponse.json(many)),
+      http.get(`${API_BASE}/api/v1/vocabulary`, ({ request }) => {
+        const url = new URL(request.url)
+        requests.push(url)
+        const ids = url.searchParams.get('ids')?.split(',') ?? []
+        return HttpResponse.json(ids.map((id) => knownWord(Number(id) - 2_000_000)))
+      }),
+      http.get(`${API_BASE}/api/v1/vocabulary/:id`, ({ request }) => {
+        requests.push(new URL(request.url))
+        return HttpResponse.json({ status: 500 }, { status: 500 })
+      }),
+    )
+    render(
+      <MemoryRouter initialEntries={['/search?q=taberu']}>
+        <App />
+      </MemoryRouter>,
+    )
+    await screen.findByRole('link', { name: '単語20' })
+    await waitFor(() => expect(requests).not.toHaveLength(0))
+    expect(requests.map((u) => u.pathname + (u.searchParams.has('ids') ? '?ids' : ''))).toEqual(['/api/v1/vocabulary?ids'])
   })
 })

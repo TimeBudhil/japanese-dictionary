@@ -31,10 +31,22 @@ describe('About page (R25.1)', () => {
     expect(within(item).getByRole('link', { name: /licen[cs]e|CC BY|MIT/i })).toHaveAttribute('href', href)
   })
 
-  it('shows contact information', () => {
+  it.each(['JMdict', 'JMnedict', 'KanjiDic2', 'RADKFILE'])('labels the EDRDG licence of %s as CC BY-SA 4.0', (name) => {
+    renderApp('/about')
+    const item = screen.getByText(name, { selector: 'strong' }).closest('li')!
+    expect(within(item).getByRole('link')).toHaveTextContent('EDRDG licence (CC BY-SA 4.0)')
+  })
+
+  it('notes that the KanjiCanvas patterns derive from KanjiVG (CC BY-SA 3.0)', () => {
+    renderApp('/about')
+    const item = screen.getByText('KanjiCanvas', { selector: 'strong' }).closest('li')!
+    expect(item).toHaveTextContent(/patterns derive from KanjiVG \(CC BY-SA 3\.0\)/)
+  })
+
+  it('shows contact information as a link to budhilthijm.com', () => {
     renderApp('/about')
     expect(screen.getByRole('heading', { name: 'Contact' })).toBeInTheDocument()
-    expect(screen.getByText(/contact information to be added/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'https://budhilthijm.com' })).toHaveAttribute('href', 'https://budhilthijm.com')
   })
 
   it('opens from the top bar and from home', async () => {
