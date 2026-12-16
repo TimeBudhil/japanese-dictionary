@@ -1,6 +1,12 @@
 /** Every UI string lives here (N4.5). The lint rule rejects UI literals elsewhere. */
 export const strings = {
   appTitle: 'Japanese Dictionary',
+  historyTitle: 'History',
+  historyKeep: 'Keep search history',
+  historyOff: 'Search history is off.',
+  historyEmpty: 'No searches yet.',
+  historyClear: 'Clear history',
+  historyListLabel: 'Past searches',
   searchLabel: 'Search the dictionary',
   searchButton: 'Search',
   searching: 'Searching…',
