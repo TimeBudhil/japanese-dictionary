@@ -1,11 +1,8 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { search, type SearchHit, type SearchResponse } from '../api'
-import { parseSearchInput, type Lang, type SearchParams, type SearchType } from '../searchQuery'
+import { paramsFromUrl, searchUrl } from '../searchQuery'
 import { strings } from '../strings'
-import { DrawingPad } from './DrawingPad'
-import { SearchFilters } from './SearchFilters'
-import { RadicalPicker } from './RadicalPicker'
 
 const LOADING_DELAY_MS = 1000
 
@@ -30,80 +27,46 @@ function hitText(hit: SearchHit): { headword: string; reading: string; gloss: st
   }
 }
 
-type State =
-  | { kind: 'idle' }
-  | { kind: 'loading'; slow: boolean }
-  | { kind: 'error' }
-  | { kind: 'done'; response: SearchResponse }
+type Outcome = { key: string; response: SearchResponse } | { key: string; error: true }
 
+/** Results of the search held in the URL (D173); the input itself lives in the layout. */
 export function SearchPage() {
-  const [query, setQuery] = useState('')
-  const [state, setState] = useState<State>({ kind: 'idle' })
-  const latest = useRef(0)
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const [padOpen, setPadOpen] = useState(false)
-  const padButton = useRef<HTMLButtonElement>(null)
-  const [types, setTypes] = useState<SearchType[]>([])
-  const [lang, setLang] = useState<Lang>('auto')
-  const submitted = useRef<SearchParams>({ q: '', types: [], tags: [], lang: 'auto' })
+  const [urlParams] = useSearchParams()
+  const navigate = useNavigate()
+  const key = urlParams.toString()
+  const [outcome, setOutcome] = useState<Outcome | null>(null)
+  const [slowKey, setSlowKey] = useState('')
 
-  useEffect(() => () => clearTimeout(timer.current), [])
-
-  async function run(params: SearchParams, page: number) {
-    const id = ++latest.current
-    clearTimeout(timer.current)
-    setState({ kind: 'loading', slow: false })
-    timer.current = setTimeout(() => {
-      if (id === latest.current) setState({ kind: 'loading', slow: true })
-    }, LOADING_DELAY_MS)
-    try {
-      const response = await search(params, page)
-      if (id === latest.current) setState({ kind: 'done', response })
-    } catch {
-      if (id === latest.current) setState({ kind: 'error' })
-    } finally {
-      if (id === latest.current) clearTimeout(timer.current)
-    }
-  }
-
-  function onSubmit(e: FormEvent) {
-    e.preventDefault()
-    const params = parseSearchInput(query, types, lang)
+  useEffect(() => {
+    const { params, page } = paramsFromUrl(new URLSearchParams(key))
     if (!params.q && params.tags.length === 0) return
-    submitted.current = params
-    void run(params, 0)
-  }
+    let live = true
+    const timer = setTimeout(() => live && setSlowKey(key), LOADING_DELAY_MS)
+    search(params, page)
+      .then((response) => live && setOutcome({ key, response }))
+      .catch(() => live && setOutcome({ key, error: true }))
+      .finally(() => clearTimeout(timer))
+    return () => {
+      live = false
+      clearTimeout(timer)
+    }
+  }, [key])
 
-  function searchAsEnglish() {
-    setLang('en')
-    submitted.current = { ...submitted.current, lang: 'en' }
-    void run(submitted.current, 0)
+  // A result belongs to the URL that asked for it; any other is stale and shows as loading.
+  const current = outcome?.key === key ? outcome : null
+
+  function go(page: number, lang?: 'en') {
+    const { params } = paramsFromUrl(urlParams)
+    void navigate(searchUrl(lang ? { ...params, lang } : params, page))
   }
 
   return (
     <>
-      <form onSubmit={onSubmit} role="search">
-        <label htmlFor="q">{strings.searchLabel}</label>
-        <input id="q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <button type="submit">{strings.searchButton}</button>
-        <button ref={padButton} type="button" aria-expanded={padOpen} onClick={() => setPadOpen((o) => !o)}>
-          {strings.drawButton}
-        </button>
-        <SearchFilters types={types} onTypes={setTypes} lang={lang} onLang={setLang} />
-        <RadicalPicker onPick={(c) => setQuery((q) => q + c)} />
-      </form>
-      {padOpen && (
-        <DrawingPad
-          onPick={(kanji) => setQuery((q) => q + kanji)}
-          onClose={() => {
-            setPadOpen(false)
-            padButton.current?.focus()
-          }}
-        />
+      <div role="status">{!current && slowKey === key ? strings.searching : ''}</div>
+      {current && 'error' in current && <p role="alert">{strings.error}</p>}
+      {current && 'response' in current && (
+        <Results response={current.response} onSearchAsEnglish={() => go(0, 'en')} onPage={(p) => go(p)} />
       )}
-      <div role="status">{state.kind === 'loading' && state.slow ? strings.searching : ''}</div>
-      {state.kind === 'error' && <p role="alert">{strings.error}</p>}
-      {state.kind === 'done' && <Results response={state.response} onSearchAsEnglish={searchAsEnglish} onPage={(p) => void run(submitted.current, p)} />}
     </>
   )
 }

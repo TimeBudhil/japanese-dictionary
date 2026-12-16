@@ -4,6 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Japanese Dictionary</title>
+    <script>
+      // Applies the saved theme and palette before first paint, so there is no flash (D179, R37.6, R37.7).
+      (function () {
+        var root = document.documentElement
+        var theme = null
+        var palette = null
+        try {
+          theme = localStorage.getItem('theme')
+          palette = localStorage.getItem('palette')
+        } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        }
+        root.setAttribute('data-theme', theme)
+        root.setAttribute('data-palette', palette === 'burgundy' ? 'burgundy' : 'crimson')
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

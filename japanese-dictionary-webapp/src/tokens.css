@@ -1,0 +1,101 @@
+/* The one token file (N4.6, D167, D179): colour, type, spacing and motion. Values come from
+   docs/VISUAL-IDENTITY.md and are tuned after implementation to pass N4.1. */
+
+:root {
+  --accent: #c8203c;
+  --tag: #a3182f;
+  --paper: #fffafa;
+  --ink: #3a2a2a;
+  --quiet: #8a7c7c;
+  --rule: #ecdede;
+  --popover: #ffffff;
+
+  --font: 'Hiragino Mincho ProN', 'Noto Serif JP', 'Yu Mincho', Georgia, serif;
+  --size-home-search: 40px;
+  --size-bar-search: 18px;
+  --size-headword: 64px;
+  --size-kanji: 150px;
+  --size-result-headword: 28px;
+  --size-side-kanji: 40px;
+  --size-sense: 16px;
+  --size-reading-sense: 18px;
+  --size-sentence: 17px;
+  --size-link: 14px;
+  --size-quiet: 13.5px;
+  --size-label: 12.5px;
+  --size-tag: 11.5px;
+  --size-ruby: 16px;
+  --weight-normal: 400;
+  --weight-label: 500;
+  --weight-tag: 600;
+  --label-spacing: 0.18em;
+
+  --space-1: 4px;
+  --space-2: 6px;
+  --space-3: 8px;
+  --space-4: 12px;
+  --space-5: 16px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --radius-tag: 2px;
+  --radius-seal-bar: 3px;
+  --radius-seal-home: 4px;
+
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --dur-glide: 420ms;
+  --dur-screen-out: 220ms;
+  --dur-screen-in: 300ms;
+  --dur-row: 240ms;
+  --dur-row-stagger: 25ms;
+  --dur-popover: 200ms;
+  --dur-theme: 350ms;
+  --dur-first-load: 600ms;
+}
+
+:root[data-theme="dark"] {
+  --paper: #1b1617;
+  --ink: #e6dcdc;
+  --quiet: #9a8d8d;
+  --rule: #3a2f30;
+  --popover: #252021;
+}
+
+/* No script: follow the system. The inline script in index.html always sets data-theme. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --paper: #1b1617;
+    --ink: #e6dcdc;
+    --quiet: #9a8d8d;
+    --rule: #3a2f30;
+    --popover: #252021;
+  }
+}
+
+:root[data-palette="burgundy"] {
+  --accent: #a3182f;
+  --tag: #a3182f;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-glide: 0ms;
+    --dur-screen-out: 0ms;
+    --dur-screen-in: 0ms;
+    --dur-row: 0ms;
+    --dur-row-stagger: 0ms;
+    --dur-popover: 0ms;
+    --dur-theme: 0ms;
+    --dur-first-load: 0ms;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+}
+
+a {
+  color: var(--accent);
+}

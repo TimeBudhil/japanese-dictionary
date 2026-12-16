@@ -6,7 +6,7 @@
 
 **Covers:** [R17.4: batch reads that return retired entries]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t02`)
 
 - [ ] Each of the four modules returns its entries for up to 100 ids, in the requested order.
 - [ ] R17.4's criterion holds at the API: a retired id is returned.

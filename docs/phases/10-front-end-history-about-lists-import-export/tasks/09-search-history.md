@@ -6,7 +6,7 @@
 
 **Covers:** R22.1
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t09`)
 
 - [ ] R22.1's criterion holds: past searches are listed newest first, and a repeat moves to the top rather than duplicating.
 - [ ] R22.1's criterion holds: no network request contains the history.

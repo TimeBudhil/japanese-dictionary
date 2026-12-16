@@ -6,7 +6,7 @@
 
 **Covers:** R36.1, R36.2
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/10-front-end-history-about-lists-import-export-t16`)
 
 - [ ] R36.1's criterion holds: the catalogue shows JLPT N5 and jōyō grade 1, each linking to its list page.
 - [ ] Lists are grouped by kind.
