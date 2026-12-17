@@ -38,12 +38,6 @@ const NONE = new Map<number, FuriganaSegment[]>()
 
 type VocabRowProps = { entry: VocabEntry; segments: FuriganaSegment[] | undefined; furigana: boolean; index: number }
 type NameRowProps = { entry: NameEntry }
-type RowProps = ({ type: 'vocabulary' } & VocabRowProps) | ({ type: 'name' } & NameRowProps)
-
-/** Dispatches to the vocabulary or name row; the two share one headword block (R37.4, R42.2). */
-export function EntryRow(props: RowProps) {
-  return props.type === 'vocabulary' ? <VocabRow {...props} /> : <NameRow {...props} />
-}
 
 /** Headword linking to its page, with the reading beside it unless ruby already shows it. */
 function Headword({ entry, to, ruby, readingShown, tag }: { entry: VocabEntry | NameEntry; to: string; ruby?: ReactNode; readingShown?: boolean; tag?: boolean }) {
@@ -64,7 +58,7 @@ function Headword({ entry, to, ruby, readingShown, tag }: { entry: VocabEntry | 
 }
 
 /** A vocabulary row: headword (with furigana when on) and numbered senses under part-of-speech labels. */
-function VocabRow({ entry, segments, furigana, index }: VocabRowProps) {
+export function VocabRow({ entry, segments, furigana, index }: VocabRowProps) {
   const style = { '--row-index': Math.min(index, 7) } as React.CSSProperties
   return (
     <li className="entry-row" style={style}>
@@ -82,7 +76,7 @@ function VocabRow({ entry, segments, furigana, index }: VocabRowProps) {
 }
 
 /** A name row: headword and its translations. */
-function NameRow({ entry }: NameRowProps) {
+export function NameRow({ entry }: NameRowProps) {
   return (
     <li className="entry-row">
       <Headword entry={entry} to={`/name/${entry.entSeq}`} />

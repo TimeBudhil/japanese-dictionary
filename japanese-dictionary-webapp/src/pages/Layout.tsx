@@ -84,15 +84,15 @@ export function Layout() {
     // In the menu panel a followed link closes it; in the bar there is nothing open to close.
     const onLink = host === 'menu' ? closeTool : undefined
     return (
-    <>
-      <NavLink className="btn-text" to="/history" onClick={onLink}>{strings.navHistory}</NavLink>
-      <NavLink className="btn-text" to="/lists" onClick={onLink}>{strings.navLists}</NavLink>
-      <NavLink className="btn-text" to="/about" onClick={onLink}>{strings.navAbout}</NavLink>
-      <div role="group" aria-label={strings.themeGroup}>
-        <ThemeToggle />
-        <PaletteButton open={isPaletteOpenIn(host)} onClick={togglePalette(host)} />
-      </div>
-    </>
+      <>
+        <NavLink className="btn-text" to="/history" onClick={onLink}>{strings.navHistory}</NavLink>
+        <NavLink className="btn-text" to="/lists" onClick={onLink}>{strings.navLists}</NavLink>
+        <NavLink className="btn-text" to="/about" onClick={onLink}>{strings.navAbout}</NavLink>
+        <div role="group" aria-label={strings.themeGroup}>
+          <ThemeToggle />
+          <PaletteButton open={isPaletteOpenIn(host)} onClick={togglePalette(host)} />
+        </div>
+      </>
     )
   }
 
