@@ -94,7 +94,7 @@
   --ink: #e6dcdc;
   --quiet: #9a8d8d;
   --rule: #3a2f30;
-  --popover: #252021;
+  --popover: #151011;
 }
 
 /* No script: follow the system. The inline script in index.html always sets data-theme. */
@@ -104,7 +104,7 @@
     --ink: #e6dcdc;
     --quiet: #9a8d8d;
     --rule: #3a2f30;
-    --popover: #252021;
+    --popover: #151011;
   }
 }
 
@@ -166,6 +166,16 @@
     --dur-first-load: 0ms;
     --dur-stroke: 0ms;
   }
+}
+
+/* Hides an element visually while keeping it focusable and read by screen readers. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 body {

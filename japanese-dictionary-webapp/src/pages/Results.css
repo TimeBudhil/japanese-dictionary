@@ -85,17 +85,22 @@
 
 /* Dark mode only: tag text in --ink, the palette's tag colour as the border, so small text stays
    readable (R37.7, D208). The second pair repeats the rule for a system-dark page with no data-theme. */
-:root[data-theme="dark"] .tag,
-:root[data-theme="dark"] .pos {
+:root[data-theme="dark"] .tag {
   color: var(--ink);
   border: 1px solid var(--tag);
 }
 
+:root[data-theme="dark"] .pos {
+  color: var(--ink);
+}
+
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .tag,
-  :root:not([data-theme]) .pos {
+  :root:not([data-theme]) .tag {
     color: var(--ink);
     border: 1px solid var(--tag);
+  }
+  :root:not([data-theme]) .pos {
+    color: var(--ink);
   }
 }
 

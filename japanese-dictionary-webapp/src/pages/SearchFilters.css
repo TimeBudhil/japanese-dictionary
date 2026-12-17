@@ -7,7 +7,7 @@
 
 .filter-label {
   display: block;
-  color: var(--ink);
+  color: var(--quiet);
   font-size: var(--size-label);
   font-weight: var(--weight-label);
   margin-block-end: var(--space-2);

@@ -72,8 +72,9 @@ describe('premade and restore controls (R45.2)', () => {
     const label = input.closest('label')!
     expect(label).toHaveClass('btn')
     expect(label).toHaveAttribute('for', 'restore-file')
-    expect(css).toMatch(/\.visually-hidden\s*{[^}]*clip-path:\s*inset\(50%\)/)
-    expect(css).not.toMatch(/\.visually-hidden\s*{[^}]*display:\s*none/)
+    const globalCss = readFileSync('src/tokens.css', 'utf8')
+    expect(globalCss).toMatch(/\.visually-hidden\s*{[^}]*clip-path:\s*inset\(50%\)/)
+    expect(globalCss).not.toMatch(/\.visually-hidden\s*{[^}]*display:\s*none/)
     expect(css).toMatch(/\.btn:focus-within\s*{[^}]*outline:[^;]*var\(--accent\)/)
   })
 
