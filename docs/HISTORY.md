@@ -1955,3 +1955,12 @@ Sections of `docs/HISTORY.md` itself (already at a standard path) and `docs/PLAN
   - New: "Below 760 px the popover spans the width, and ...".
   - Why: the code and the shared ToolPopover breakpoint are 760 px; "as now" meant that rule.
 - **VISUAL-IDENTITY:** the line "Crimson is the only colour, used for the seal, tags, links and kanji" was retired by the palette presets (R37.7); it now says the accent is the chosen palette, Crimson by default.
+
+## 2026-12-16: Phase 18 Front-end refinement archived (R37.3, R38–R45, N4.1, N4.2, N4.6)
+
+- **R-ids closed:** R37.3, R38–R45; checks N4.1, N4.2, N4.6
+- **Decisions:** D180–D216
+- **Built (26 tasks):** button styles; tags and crimson kanji; token lint and drawing-pad cleanup; per-type entries table and shared row; `selected` radical availability endpoint (R40); tool popover and options; tools in popovers; picker paging and stroke groups; radical grey-out; top bar layout and icon toggles; menu icon below 960 px; results filter chips; mobile kanji strip; nav links and menu panel; palette menu of six Wada combinations; active chip marking; wide radical picker; history and lists rows; premade and restore buttons; separate kanji request; real radical forms; one pager for both columns; options apply at once; visible grey-out and home options; inputs, About link and spacing; options popover restyle.
+- **Review and fix pass:** a two-axis review found 12 spec and 11 standards findings; all were fixed on `phase/18-review-fixes`. Tests: stable DrawingPad and ImportMatch tests (R42.3, 50/50 runs under load). Tokens: D215 light `--quiet` `#7a6d6d`; D216 dark `--popover` `#151011` (darker than the page, so every dark accent is at least 3:1); R39.4 reworded to 760 px. Styling: centred top-bar grid, no `.pos` border, swatch outline instead of shadow, `.visually-hidden` global, no "No results" flash, sentence breakdown row reads as one line (R35.2 styling). Refactors: `useToolPopover`, `Palette.tsx`, `TypeChips`, `useSearchColumns` and `useBreakdown`, `VocabRow` and `NameRow`, one radicals table, `useRadicalSearch`, `KanjiService` single query with `Predicate`.
+- **Visual sign-off:** the user ticked all visual checks on the preview.
+- **Branch:** phase/18-front-end-refinement, then phase/18-review-fixes

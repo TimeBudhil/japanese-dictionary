@@ -6,9 +6,9 @@ _Last updated: 2026-12-16_
 
 ## Next
 
-- **Phase 18: Front-end refinement:** `✅` built, not yet reviewed or archived. All 26 tasks are `✅`. It reaches main through a PR from `phase/18-front-end-refinement` opened before the review; the review runs on main after that PR merges. Closes R37.3, R38–R45 and checks N4.1, N4.2 and N4.6; decisions up to D214. See [PLAN.md § 18](PLAN.md#18-front-end-refinement) and [phase.md](phases/18-front-end-refinement/phase.md).
-- **Next action:** Run the phase review next: `/budhilthijm-skills:review-phase 18` (spec and standards; the phase folder is still live). Known items for the review: the DrawingPad and ImportMatch tests failed intermittently under load (R42.3 promised a stable DrawingPad test); stale Burgundy mentions may remain in docs; task 26 darkened light-mode `--quiet` from `#8a7c7c` to `#7a6d6d` for N4.1 contrast without a D-id. After the review: one fix pass, a re-review, archive phase 18, and update this file.
-- **After that:** 06 (containerized stack), then 13 (deployment) and 14 (production tuning), as before. Nothing runs in parallel.
+- **Phase 18: Front-end refinement:** `✅` done and archived to [HISTORY.md](HISTORY.md) (2026-12-16); its folder is deleted.
+- **Next action:** First run `/budhilthijm-skills:grill-requirements` to capture a new requirement the user reported: "sentence results should output vocabulary results; currently they do not" (searching with the Sentences type, or a sentence, should also show the vocabulary results; the grill pins the exact behaviour). Then phase 06 (containerized stack), which has no phase doc yet: run `/budhilthijm-skills:to-phase-doc 06` after the grill. See [PLAN.md § 06](PLAN.md#06-containerized-stack).
+- **After that:** 13 (deployment), then 14 (production tuning). Nothing runs in parallel.
 
 ## Open questions
 
@@ -47,4 +47,4 @@ Bump `_Last updated_` in each doc you change.
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
 | [flows/INDEX.md](flows/INDEX.md) | One line per flow (F-id, kind, file, purpose), or `_None._`; flows in `flows/<kind>-<slug>.md` |
 | [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md) | Principles, tokens, layout, how it was picked (≤ 60 lines). Only when it exists |
-| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Only `18-front-end-refinement/` exists: phase doc and 25 tasks, 23 done, 24 and 25 in progress |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. None exists now (phase 18 is archived; 06 has no phase doc yet) |
