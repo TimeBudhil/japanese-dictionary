@@ -1,6 +1,7 @@
 # Phase 18: Front-end refinement
 
-_Written 2026-12-16 · closes R38–R44 · checks N4.1, N4.2, N4.6 · decisions D84, D115, D162, D167, D170, D180, D181, D182, D183, D184, D185, D186, D187, D188, D189, D190, D191, D192, D193, D194, D195, D196, D197, D198, D199, D200, D201, D202, D203 · blocked by: 10 · status `🟡`_
+_Written 2026-12-16 · closes R38–R45 · checks N4.1, N4.2, N4.6 · decisions D84, D115, D162, D167, D170, D180, D181, D182, D183, D184, D185, D186, D187, D188, D189, D190, D191, D192, D193, D194, D195, D196, D197, D198, D199, D200, D201, D202, D203, D204, D205, D206, D207, D208, D209 · blocked by: 10 · status `🟡`_
+
 
 ## Problem Statement
 
@@ -11,6 +12,8 @@ Buttons render in the browser's default look. The options, the radical picker an
 Three tool icons at the right of the search input, on home and in the top bar, open tool popovers anchored under the input that overlay the page without moving it. The radical picker gets paging, stroke-count groups and grey-out of unavailable radicals, backed by a new `selected` parameter on `GET /api/v1/radicals`. Buttons, colours, tags and popover surfaces follow the focus prototype recorded in VISUAL-IDENTITY. Phase 10's leftovers are fixed.
 
 On inner pages at 960 px and wider the top bar becomes seal | centred search with its tool icons | links and icon toggles; Dark and Palette are Phosphor icon toggle buttons. Below 960 px the links and toggles collapse behind a menu icon whose panel behaves like a tool popover, so at 360 px the bar is one row. Filter chips above the results share state with the options popover's type selector, and below 760 px the kanji show as a strip above the vocabulary rows. Candidate and match buttons get a gap from the spacing tokens, and the drawing pad's candidates wrap into a grid. This re-checks R37.3, which waits on the new layout.
+
+Round 2 (D209, the user's review of the preview and a sample page): nav links become quiet `.btn-text` links with accent on hover and for the current page; the palette becomes a menu of six Wada combinations opened from the Palette icon; the radical picker popover widens to about 670 px with matches above and one radical row per stroke count; the active filter chip is marked; the History and Lists pages show rows like the search rows; and "Browse premade lists" and "Choose file" use `.btn`.
 
 ## User Stories
 
@@ -72,6 +75,18 @@ On inner pages at 960 px and wider the top bar becomes seal | centred search wit
 56. As a learner, I want the kanji column at the side on wider screens to stay as it is (R44.2, R37.4).
 57. As a learner, I want a gap between the candidate buttons in the drawing pad and the match buttons in the radical picker, so that I never hit the wrong kanji (R38.7, D200).
 58. As a learner at 360 px, I want the drawing pad's candidates to wrap into rows and columns that fill the popover width, so that ten candidates show in at least two rows (R38.7).
+59. As a learner, I want History, Lists and About in ink with no underline, turning accent when I hover and staying accent on the current page, so that the bar is quiet but shows where I am (R43.5, D204).
+60. As a learner, I want the Palette icon to open a menu of six colour combinations shown as swatches, with the current one marked, so that I can pick a look in one click (R43.2, R37.7, D205).
+61. As a learner, I want my palette choice to recolour the seal, links, kanji and tags and survive a reload, in both themes, with tags readable in dark mode (R37.7, D208, N4.1).
+62. As a learner, I want the palette menu to close with Esc or an outside click and to close when another popover opens, like the tool popovers (R43.2, R38.2).
+63. As a learner on a phone, I want the menu panel's five items stacked vertically and fully on screen at 800 px and 360 px (R43.3).
+64. As a learner, I want an active filter chip to look different from an inactive one in both themes, so that I can see which types are on (R44.3).
+65. As a learner on a desktop, I want the radical picker wider, with matches on top scrolling inside their own area, so that I don't hunt for matches (R39.4, D206).
+66. As a learner, I want the radicals below the matches as one row per stroke count with the number at the row's start and fixed-size cells, so that I can scan them (R39.4).
+67. As a learner below 960 px, I want the radicals area to scroll inside itself while the matches stay above, so that matches never scroll away (R39.4).
+68. As a learner, I want history and list entries as clean rows with rules, quiet times and counts, accent on hover and actions on the right, so that the pages match the results page (R45.1, D207).
+69. As a learner, I want "Browse premade lists" and "Choose file" styled as buttons, with the file picker still reachable by keyboard, so that no page shows a browser-default control (R45.2).
+70. As a learner, I want the About page to credit the Wada colour data and Sanzo Wada's book next to Phosphor (R25.1, R37.7).
 
 ## Implementation Decisions
 
@@ -94,6 +109,16 @@ On inner pages at 960 px and wider the top bar becomes seal | centred search wit
 - **Button spacing (D200, R38.7):** Candidate buttons in the drawing pad and match buttons in the radical picker are spaced with a gap from the spacing tokens (no values outside the token file, N4.6). The drawing pad's candidates become a wrapping grid that fills the popover width. These land in the existing tasks for the drawing pad and the radical picker, not a new one.
 - **Top bar re-check (R37.3):** R37.3 stays `🟡` until the R43 layout is built; it flips to `✅` once R43.1–R43.4 are verified.
 - **Flows:** the only flow step touching these requirements is F-step about opening Lists from the top bar (`user-build-and-export-a-list`, R37.3), which keeps holding with the links behind the menu icon below 960 px.
+- **Nav links (D204, R43.5):** In `Layout.tsx` the `NavLink`s take `.btn-text`; `Layout.css` drops the accent colour, hover underline and current-page border-bottom of `.bar nav a` and `.menu-panel a`: rest in `--ink`, `transition: color var(--dur-popover)`, accent on hover and on `[aria-current='page']` (sample option A). `.btn-text` in `buttons.css` already holds the hover rule; no new value outside the token file.
+- **Palette menu (D205, D208, R37.7, R43.2):** `ThemeToggle` keeps the Dark icon toggle; the Palette button becomes an icon button with `aria-expanded` that opens a `ToolPopover` (a fifth value `palette` in the layout's one-open state beside menu, drawing, radicals and options; Esc, outside click and focus return as for the menu). The popover lists six swatch buttons (two dots and the name), the current one `aria-pressed`, from one list of combinations shared with the token file. `tokens.css` replaces `[data-palette="burgundy"]` with one `[data-palette="<id>"]` block per combination (accent and tag) with the same accent and tag in both themes (D208), except Carmine Red's dark-mode accent `#b8343f` (3.07:1 on `#1b1617`; light stays `#a62c37`). In dark mode only (under `[data-theme="dark"]` and the system-dark media rule), `.tag` and part-of-speech labels render their text in `--ink` with `--tag` as the border. N4.1 records a dark-mode exception: accent links need 3:1, not 4.5:1. The saved `palette` id and the inline script in `index.html` accept the six ids and fall back to crimson (an old `burgundy` value falls back too). `ToolIcons.tsx` keeps `PaletteIcon`. `strings.ts` gains the combination names and the menu label.
+- **Menu panel defect (R43.3):** `.menu-panel` in `Layout.css` must stack its five items in a column and keep its edges inside the viewport at 800 px and 360 px (it is `right: 0` of `.menu` with `min-width: var(--menu-panel-width)`; the nav group inside it must not lay out in a row or overflow left). Built with the palette change since both edit this panel and `Layout.tsx`.
+- **Wide picker (D206, R39.4):** `RadicalPicker.tsx` splits into a matches area (top, `overflow-y: auto`, a max-height token) and a radicals area (below), both inside the popover. Radicals render as one row per stroke count: the stroke number at the row's start and a grid of fixed-size cells (a cell-size token). At 960 px and wider `ToolPopover` takes a width token of about 670 px for the radicals popover only (a modifier class in `ToolPopover.css` or `RadicalPicker.css`; the drawing pad and options keep `--popover-width`). Below 960 px the popover spans the width and the radicals area scrolls inside itself (max-height token) while the matches stay above. The stroke heading buttons from R39.2 stay in the matches area. Grey-out (task 09, R39.3) disables cells in this grid, so the layout lands first and 09 builds on it.
+- **Active chip (R44.3):** `.type-chips .btn[aria-pressed='true']` in `Results.css` gets an accent border and text (or accent fill); the pressed rule must differ from the hover rule and hold in both themes.
+- **History and Lists rows (D207, R45.1):** `HistoryPage.tsx` and `ListsPage.tsx` render `ul` rows without markers: a shared row style (class in a shared CSS file, spacing tokens, bottom `--rule`), main text as the link (ink, accent on row hover), time or entry count in `--quiet`, and Rename and Delete as `.btn-text` in an actions group at the right (`margin-left: auto`). The "Clear history" button stays `.btn-text`. The rename form row keeps working inside a row.
+- **Premade and restore controls (R45.2):** the "Browse premade lists" link in `ListsPage.tsx` gets `.btn`; in `BackupPanel.tsx` the restore input is visually hidden (`hidden` is not keyboard reachable in every browser, so use a visually-hidden class) behind a `.btn` label, with `:focus-within` on the label showing the focus ring. The input keeps its id, `accept` and `onChange`.
+- **About credit (R25.1):** `AboutPage.tsx` and `strings.ts` add the Wada colour data (mattdesl/dictionary-of-colour-combinations, MIT) and Sanzo Wada's book beside Phosphor's credit.
+- **Docs:** VISUAL-IDENTITY's colour line (accent presets Crimson and Burgundy) is rewritten for six combinations, and the top bar line for ink nav links.
+- **Superseded wording:** earlier bullets and stories naming Burgundy or a Palette toggle (stories 43 and 44, the Icon toggles bullet, the R43.2 check) are replaced by R37.7 and R43.2 as amended (D205).
 
 ## Testing Decisions
 
@@ -127,6 +152,15 @@ On inner pages at 960 px and wider the top bar becomes seal | centred search wit
   - R43.4: at 360 px the bar is one row and the page doesn't scroll sideways (manual, plus the 360 px e2e spec that exists).
   - R44.1: clicking Kanji sends `types=kanji`, the options popover shows Kanji selected, and loading the URL again shows the same view; no chip sends no `types=`.
   - R44.2: at 360 px searching 食べる puts the kanji strip above the first vocabulary row (order checked in the DOM; layout by hand).
+  - R43.5: no nav link has a text-decoration or border-bottom; hovering History changes its computed colour to the accent (a rule check on the stylesheet, since jsdom has no hover); on /lists the Lists link has `aria-current="page"` and the accent colour.
+  - R37.7: picking Antwarp Blue / Red Violet sets `data-palette` and survives a reload; a contrast test over the six combinations: accent and tag at least 4.5:1 on the light paper, and in dark mode the tag text is `--ink` (at least 4.5:1) with the tag colour as its border and the accent at least 3:1 on `#1b1617` (D208); an old `burgundy` value falls back to Crimson; the About page credits the Wada data (R25.1).
+  - R43.2: Dark flips `aria-pressed` and the theme; Palette has `aria-expanded`, opens six swatches with the current `aria-pressed`, closes on Esc and outside click, and opening another popover closes it; axe clean with it open.
+  - R43.3 (defect): at 800 px and 360 px the menu panel's five items are stacked and its edges are inside the viewport (manual, D189; DOM order and a column rule checked in a test).
+  - R44.3: with Kanji on, its chip's border colour is `--accent` and differs from the inactive chips, in light and dark.
+  - R39.4: at 1280 px the popover is about 670 px wide (manual); 化 + 木 shows the matches above the radicals; each stroke count starts a new row (DOM: one row element per stroke count); the matches and radicals areas are separate scroll containers (rule check; scrolling by hand).
+  - R45.1: no `li` on either page has a list marker; each row has a bottom rule; Rename and Delete are `.btn-text` in the row's actions group.
+  - R45.2: the premade link and the restore label have `.btn`; the file input is visually hidden but focusable; choosing a file through the label still imports (existing Backup tests).
+- **Fixtures (round 2):** a table of the six combinations with their accent and tag values for the contrast test (computed against `#fffcfb` and `#1b1617`); radical groups with several stroke counts and 化 + 木 matches (existing); history items and lists with entries (existing); a stubbed viewport at 800 px and 360 px for the menu panel, with `getBoundingClientRect` stubbed where jsdom has no layout; a small JSON backup file for the restore control.
 - **Acceptance for the phase:** On home and in the top bar, at 1280 px and 360 px, each tool popover overlays the page without moving it; picking 化 + 木 shows 休 under 6 and 体 under 7 with non-combining radicals greyed; no page shows a browser-default button; and the token lint fails on an inline style; at 960 px and wider the search is centred in the top bar; below 960 px the links sit behind the menu icon; and the filter chips and the type selector stay in sync. The layout part is checked by hand (D189).
 - **Prior art:** `RadicalPicker.test`, `DrawingPad.test`, `SearchFilters.test`, `topBar.test`, `theme.test` and `lint.test`; `KanjiModuleIT` and the kanji controller tests; axe usage from phase 10's page tests.
 
@@ -139,6 +173,7 @@ On inner pages at 960 px and wider the top bar becomes seal | centred search wit
 - A Playwright layout spec (D189).
 - Any change to radical search order or filters beyond using `strokes=` (R2.2 and R2.3 stay).
 - A native mobile front end: the menu icon is for the mobile web only (D197).
+- Any palette beyond the six combinations, or a palette that tints the paper (D205).
 - Changing search results ordering or the chips' counts: the chips only set `types=`.
 
 ## Further Notes

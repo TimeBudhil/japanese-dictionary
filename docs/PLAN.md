@@ -17,16 +17,16 @@ _Last updated: 2026-12-16_
 | 13 | Deployment | R15.2–R15.6, R13.2, R12.6 | N1.6, N1.7, N2.2, N2.3, N2.4, N2.6, N5.2 | 06 | `⬜` |
 | 14 | Production tuning | R12.7, R13.3 | N2.1, N5.1, N5.6 | 13 | `⬜` |
 | 17 | Sentences, lists, furigana, JLPT and basic web app | R4.1–R4.5, R8.1–R8.4, R9.1–R9.2, R10.1, R1.4, R14.2–R14.4, R14.7, R14.9, R20.1–R20.7, R21.1–R21.3, R24.1–R24.2, R26.1–R26.4, R27.1–R27.8, R28.1–R28.4, R29.1–R29.3 | N4.1, N4.2, N4.3, N4.5, N5.3, N5.4, N5.5 | none | `✅` |
-| 18 | Front-end refinement | R38–R44 | N4.1, N4.2, N4.6 | 10 | `🟡` |
+| 18 | Front-end refinement | R38–R45 | N4.1, N4.2, N4.6 | 10 | `🟡` |
 
 **Parallel:** 00–03, 10 and 17 are done, so 18 starts now. 06 waits for 18, then 13 and 14 run in order. Nothing runs in parallel.
 
 ## 18: Front-end refinement
 
-- **Closes:** R38 (search tool popovers: drawing pad, radical picker and options under the search input), R39 (radical picker matches: More, stroke groups, grey-out), R40 (`kanji` radical combination endpoint, was S1), R41 (prototype styling: buttons, paper, tags, popovers, crimson kanji), R42 (phase-10 leftovers: token lint, per-type table, DrawingPad test sleep), R43 (top bar and navigation: centred search, icon toggles, menu icon below 960 px), R44 (results type filter chips and the mobile kanji strip); R38.7 (spaced, wrapping candidate and match buttons) under R38; re-checks N4.1 and N4.2 on the popovers and N4.6's lint.
+- **Closes:** R38 (search tool popovers: drawing pad, radical picker and options under the search input), R39 (radical picker matches: More, stroke groups, grey-out), R40 (`kanji` radical combination endpoint, was S1), R41 (prototype styling: buttons, paper, tags, popovers, crimson kanji), R42 (phase-10 leftovers: token lint, per-type table, DrawingPad test sleep), R43 (top bar and navigation: centred search, icon toggles, menu icon below 960 px), R44 (results type filter chips and the mobile kanji strip, active-chip marking R44.3), R45 (history and lists pages as rows, R45.1–R45.2); R39.4 (wide picker popover, matches above, row per stroke count) under R39; R43.5 (nav links as ink `.btn-text`) under R43; the palette menu of six Wada combinations (R37.7, R43.2) and the Wada credit (R25.1); R38.7 (spaced, wrapping candidate and match buttons) under R38; re-checks N4.1 and N4.2 on the popovers and N4.6's lint.
 - **Why here:** The front-end should be finished before it is containerized and deployed, so 06 waits for it. R40 is its only backend work and R39.3 needs it. R37.1 (reworded, `🟡`) sits in frozen phase 10; R38.1 builds it, and it flips to `✅` with 18.
 - **Done when:** on home and in the top bar, at 1280 px and 360 px, each tool popover overlays the page without moving it; picking 化 + 木 shows 休 under 6 and 体 under 7 with non-combining radicals greyed; no page shows a browser-default button; the token lint fails on an inline style; at 960 px and wider the search is centred in the top bar; below 960 px the links sit behind the menu icon; the filter chips and the type selector stay in sync.
-- **Phase doc:** [phases/18-front-end-refinement/phase.md](phases/18-front-end-refinement/phase.md) · [13 tasks](phases/18-front-end-refinement/tasks/)
+- **Phase doc:** [phases/18-front-end-refinement/phase.md](phases/18-front-end-refinement/phase.md) · [19 tasks](phases/18-front-end-refinement/tasks/)
 
 ## 06: Containerized stack
 
