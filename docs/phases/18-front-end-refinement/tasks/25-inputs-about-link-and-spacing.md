@@ -8,7 +8,7 @@
 
 **Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t25`)
 
-- [ ] On /lists, a headless browser check finds the New list name input with no box border, a bottom rule, ink text, an accent rule on focus, and a non-zero gap from its label.
-- [ ] On home, a headless browser check finds the About link with no text-decoration and `--ink` colour at rest, and `--accent` on hover.
-- [ ] On a results page with several pages, a headless browser check finds a non-zero gap between each pager button and the "Page X of Y" text, and between the "Search as English" and "Furigana" links.
-- [ ] The lint passes (tokens only, no raw lengths or colours) and axe reports no violations on /lists, home and a results page.
+- [x] On /lists, a headless browser check finds the New list name input with no box border, a bottom rule, ink text, an accent rule on focus, and a non-zero gap from its label.
+- [x] On home, a headless browser check finds the About link with no text-decoration and `--ink` colour at rest, and `--accent` on hover.
+- [x] On a results page with several pages, a headless browser check finds a non-zero gap between each pager button and the "Page X of Y" text, and between the "Search as English" and "Furigana" links.
+- [x] The lint passes (tokens only, no raw lengths or colours) and axe reports no violations on /lists, home and a results page.
