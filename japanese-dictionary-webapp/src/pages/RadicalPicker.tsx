@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import {
   getRadicals,
   searchByRadicals,
@@ -18,10 +18,33 @@ export function RadicalPicker({ onPick }: { onPick: (kanji: string) => void }) {
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [failed, setFailed] = useState(false);
+  const loaded = useRef(false);
 
+  // Each selection change refetches the radicals with selected= to grey out dead ends (R39.3, D191).
+  // A failed refetch greys nothing; only a failed first load shows the error.
   useEffect(() => {
-    getRadicals().then(setGroups, () => setFailed(true));
-  }, []);
+    let current = true;
+    getRadicals(selected).then(
+      (g) => {
+        if (!current) return;
+        loaded.current = true;
+        setGroups(g);
+      },
+      () => {
+        if (!current) return;
+        if (!loaded.current) setFailed(true);
+        setGroups((prev) =>
+          prev.map((grp) => ({
+            ...grp,
+            radicals: grp.radicals.map((r) => ({ ...r, available: true })),
+          })),
+        );
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [selected]);
 
   useEffect(() => {
     if (selected.length === 0) return;
@@ -131,6 +154,9 @@ export function RadicalPicker({ onPick }: { onPick: (kanji: string) => void }) {
                   lang="ja"
                   aria-label={radicalName(r.character)}
                   aria-pressed={selected.includes(r.character)}
+                  disabled={
+                    r.available === false && !selected.includes(r.character)
+                  }
                   onClick={() => toggle(r.character)}
                 >
                   {radicalForm(r.character)}

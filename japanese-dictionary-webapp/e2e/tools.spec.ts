@@ -16,9 +16,11 @@ async function mockApi(page: Page) {
     const { pathname } = new URL(route.request().url())
     if (pathname === '/api/v1/lists/word-of-the-day') return route.fulfill(json({ entSeq: 1358280, tier: 'EXACT', common: true }))
     if (pathname === '/api/v1/radicals') {
+      const picked = new URL(route.request().url()).searchParams.getAll('selected')
+      const available = (c: string) => picked.length === 0 || picked.includes(c) || c === '木'
       return route.fulfill(json([
-        { strokeCount: 2, radicals: [{ character: '化', kanjiCount: 40 }] },
-        { strokeCount: 4, radicals: [{ character: '木', kanjiCount: 300 }] },
+        { strokeCount: 2, radicals: [{ character: '化', kanjiCount: 40, available: available('化') }] },
+        { strokeCount: 4, radicals: [{ character: '木', kanjiCount: 300, available: available('木') }] },
       ]))
     }
     if (pathname === '/api/v1/kanji') {
@@ -51,7 +53,7 @@ test('axe is clean with each popover open, and the candidates wrap into a grid',
   expect(await axeViolations(page)).toEqual([])
 
   await search.getByRole('button', { name: 'Radical picker' }).click()
-  await page.getByRole('button', { name: '化' }).click()
+  await page.getByRole('button', { name: '亻 (person)' }).click()
   await expect(page.getByRole('button', { name: '休' })).toBeVisible()
   expect(await axeViolations(page)).toEqual([])
 
