@@ -6,7 +6,7 @@
 
 **Covers:** R39.1, R39.2, R38.7 [picker match buttons]
 
-**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t08`)
+**Status:** `🔵` built, not verified (branch `phase/18-front-end-refinement`)
 
 - [ ] R39.1's criterion holds: selecting 口 shows 100 matches and More, clicking More appends the next 100, and More is gone on the last page.
 - [ ] R39.2's criterion holds: 化 + 木 shows 休 under 6 and 体 under 7, and clicking 7 sends `strokes=7`.

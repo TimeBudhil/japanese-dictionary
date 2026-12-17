@@ -379,7 +379,7 @@ _Front-end · D164, [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md)_
 | R37.7 | Palette presets Crimson and Burgundy; the choice is kept on the device (D167) | Picking Burgundy recolours the seal, links and tags, and survives a reload | `✅` |
 | R37.8 | Motion moves only `transform` and `opacity`, except the kanji stroke-order drawing (R21.2), which may move `stroke-dashoffset`; all motion is off under `prefers-reduced-motion`; an Enter that confirms an IME composition never searches (D186) | With reduced motion on, no animation runs. No animation outside KanjiPage's stroke drawing moves anything but `transform` or `opacity`. Enter during IME composition makes no request | `✅` |
 
-### R38: Search tool popovers `🟡`
+### R38: Search tool popovers `🔵`
 
 _Front-end · D180, D181, D184, D185, D187, D200_
 
@@ -391,7 +391,7 @@ _Front-end · D180, D181, D184, D185, D187, D200_
 | R38.4 | The options popover holds the type selector and the Auto \| Japanese \| English toggle (R20.7); the `<details>` in the search form is gone (D181) | Picking Names in the options popover then pressing Enter sends `types=names`. The search form has no `<details>` | `✅` |
 | R38.5 | Each tool icon is a button with an accessible name from `strings.ts` and `aria-expanded`; opening a popover moves focus into it; the radical picker stays the keyboard path (D115) | Keyboard only: open the radical picker, select 化 and 木, pick 休, press Esc. axe reports no violations with each popover open | `✅` |
 | R38.6 | The tool icons are Phosphor SVGs (MIT) copied inline, and the about page credits Phosphor with its licence (D187, R25.1) | The about page lists Phosphor with a link to its MIT licence. No icon is fetched over the network | `✅` |
-| R38.7 | Candidate and match buttons in the drawing pad and the radical picker are spaced with a gap from the spacing tokens, and the drawing pad's candidates wrap into a grid of rows and columns that fills the popover width (D200) | No two kanji buttons touch; at 360 px, 10 drawing-pad candidates show in at least 2 rows | `🟡` |
+| R38.7 | Candidate and match buttons in the drawing pad and the radical picker are spaced with a gap from the spacing tokens, and the drawing pad's candidates wrap into a grid of rows and columns that fills the popover width (D200) | No two kanji buttons touch; at 360 px, 10 drawing-pad candidates show in at least 2 rows | `🔵` |
 
 ### R39: Radical picker matches `🟡`
 
@@ -399,8 +399,8 @@ _Front-end · D183_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R39.1 | The radical picker loads matching kanji 100 at a time (R2.2, `size=100`), and a More button loads the next 100 until none are left (D183) | Selecting 口 shows 100 matches and a More button; clicking More shows the next 100. The button is gone on the last page | `🟡` |
-| R39.2 | Matches are grouped under stroke-count headings; clicking a heading shows only that stroke count through `strokes=` (R2.3), and clicking it again clears the filter (D183) | 化 + 木 shows 休 under 6 and 体 under 7. Clicking 7 sends `strokes=7` and shows only 体 | `🟡` |
+| R39.1 | The radical picker loads matching kanji 100 at a time (R2.2, `size=100`), and a More button loads the next 100 until none are left (D183) | Selecting 口 shows 100 matches and a More button; clicking More shows the next 100. The button is gone on the last page | `🔵` |
+| R39.2 | Matches are grouped under stroke-count headings; clicking a heading shows only that stroke count through `strokes=` (R2.3), and clicking it again clears the filter (D183) | 化 + 木 shows 休 under 6 and 体 under 7. Clicking 7 sends `strokes=7` and shows only 体 | `🔵` |
 | R39.3 | Radicals that can't combine with the current selection are greyed and can't be picked, from R40.1 (D183) | After picking 化, every radical R40.1 marks unavailable is greyed and disabled; clearing the selection enables them all | `⬜` |
 
 ### R40: Radical combination `✅`
