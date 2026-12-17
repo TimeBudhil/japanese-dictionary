@@ -379,7 +379,7 @@ _Front-end · D164, [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md)_
 | R37.7 | The palette offers six combinations, each an accent and tag pair, the same in both themes except Carmine Red's dark-mode accent #b8343f (D208): Crimson (the default, current values) plus five from Sanzo Wada's A Dictionary of Color Combinations: Diamine Green #1a7444 / Deep Lyons Blue #1c4286; Rosolanc Purple #b73f74 / Helvetia Blue #005b8d; Antwarp Blue #007190 / Red Violet #59256a; Ochre Red #ab544d / Deep Lyons Blue #1c4286; Carmine Red #a62c37 / Violet #4f4086. Burgundy is retired. In dark mode tags show their text in --ink with the tag colour as the border. The choice is kept on the device (D167, D205, D208) | Picking Antwarp Blue / Red Violet recolours the seal, links and kanji to #007190 and tags to #59256a, and survives a reload. Every combination's accent and tag meet 4.5:1 on the light paper; in dark mode the tag text is --ink (at least 4.5:1) and the accent is at least 3:1. The About page credits the Wada colour data (mattdesl/dictionary-of-colour-combinations, MIT) and Sanzo Wada's book | `✅` |
 | R37.8 | Motion moves only `transform` and `opacity`, except the kanji stroke-order drawing (R21.2), which may move `stroke-dashoffset`; all motion is off under `prefers-reduced-motion`; an Enter that confirms an IME composition never searches (D186) | With reduced motion on, no animation runs. No animation outside KanjiPage's stroke drawing moves anything but `transform` or `opacity`. Enter during IME composition makes no request | `✅` |
 
-### R38: Search tool popovers `🟡`
+### R38: Search tool popovers `✅`
 
 _Front-end · D180, D181, D184, D185, D187, D200_
 
@@ -392,7 +392,7 @@ _Front-end · D180, D181, D184, D185, D187, D200_
 | R38.5 | Each tool icon is a button with an accessible name from `strings.ts` and `aria-expanded`; opening a popover moves focus into it; the radical picker stays the keyboard path (D115) | Keyboard only: open the radical picker, select 化 and 木, pick 休, press Esc. axe reports no violations with each popover open | `✅` |
 | R38.6 | The tool icons are Phosphor SVGs (MIT) copied inline, and the about page credits Phosphor with its licence (D187, R25.1) | The about page lists Phosphor with a link to its MIT licence. No icon is fetched over the network | `✅` |
 | R38.7 | Candidate and match buttons in the drawing pad and the radical picker are spaced with a gap from the spacing tokens, and the drawing pad's candidates wrap into a grid of rows and columns that fills the popover width (D200) | No two kanji buttons touch; at 360 px, 10 drawing-pad candidates show in at least 2 rows | `✅` |
-| R38.8 | The options popover matches the filter chips: the types are `.btn` toggle buttons with `aria-pressed`, styled like the chips (R44.3) and multi-select (D201); the input language is a three-way segmented control (Auto \| Japanese \| English) with one option marked; the groups have quiet labels and no fieldset box (D214) | The popover shows no native checkbox, radio or fieldset border; the type buttons look like the chips, active ones accent-marked; picking English marks it and (on a results page) reruns the search (R38.4); keyboard: Tab reaches each control and Space or Enter toggles it; axe clean | `🟡` |
+| R38.8 | The options popover matches the filter chips: the types are `.btn` toggle buttons with `aria-pressed`, styled like the chips (R44.3) and multi-select (D201); the input language is a three-way segmented control (Auto \| Japanese \| English) with one option marked; the groups have quiet labels and no fieldset box (D214) | The popover shows no native checkbox, radio or fieldset border; the type buttons look like the chips, active ones accent-marked; picking English marks it and (on a results page) reruns the search (R38.4); keyboard: Tab reaches each control and Space or Enter toggles it; axe clean | `✅` |
 
 ### R39: Radical picker matches `✅`
 
@@ -415,7 +415,7 @@ _Module: `kanji` · was S1 (D183)_
 | R40.1 | `GET /api/v1/radicals?selected=` returns the same groups as R2.4, each radical marked available when the selection plus that radical still matches at least one active, non-bare kanji (D84) | `selected=化` marks 木 available and a radical that shares no kanji with 化 unavailable. With no `selected`, every radical with kanji is available | `✅` |
 | R40.2 | A `selected` radical that isn't a known radical returns 400 | `selected=x` returns a 400 ProblemDetail | `✅` |
 
-### R41: Prototype styling `🟡`
+### R41: Prototype styling `✅`
 
 _Front-end · D182, [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md)_
 
@@ -427,7 +427,7 @@ _Front-end · D182, [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md)_
 | R41.4 | Tool popovers use `--popover`, a rule border, a 4 px radius, the prototype's shadow and the 200 ms popover motion (D182) | An open popover's computed background is `--popover` and it has the border, radius and shadow. With reduced motion on, it opens with no animation | `✅` |
 | R41.5 | Kanji characters are in `--accent` wherever the prototype shows them: the results' kanji side column, the kanji page's character, and the kanji list on word and name pages (D182) | Each of those kanji renders in `--accent` in both palette presets | `✅` |
 | R41.6 | Text inputs outside the search box use the search's underline style (a bottom rule, no box, ink text, accent rule on focus) with spacing from their label; the home page's About link is a nav-style `.btn-text` (ink, accent on hover, no underline, R43.5); the results pager's buttons and its 'Page X of Y' text, and the results page's alternative-search and furigana links, are spaced with tokens (D213) | On /lists the New list name input has no box border and a bottom rule, with a gap from its label; the home About link has no underline and is ink until hovered; the pager buttons and its text don't touch; 'Search as English' and 'Furigana' have a gap | `✅` |
-| R41.7 | Text inputs show focus as an accent bottom rule of `--rule-strong` width instead of the browser's focus box, and the focus indicator stays visible (N4.1) | A focused New list name input has no outline box and a 2 px accent bottom rule | `🟡` |
+| R41.7 | Text inputs show focus as an accent bottom rule of `--rule-strong` width instead of the browser's focus box, and the focus indicator stays visible (N4.1) | A focused New list name input has no outline box and a 2 px accent bottom rule | `✅` |
 
 ### R42: Phase-10 leftovers `✅`
 
