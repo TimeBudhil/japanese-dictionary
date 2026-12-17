@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { axe } from 'vitest-axe'
 import { openDB } from 'idb'
 import { MemoryRouter } from 'react-router-dom'
 import { App } from '../App'
@@ -51,5 +53,42 @@ describe('History and Lists rows (R45.1, D207)', () => {
     expect(rule('.rows .row-meta')).toMatch(/color:\s*var\(--quiet\)/)
     expect(rule('.rows li:hover .row-main')).toMatch(/color:\s*var\(--accent\)/)
     expect(rule('.rows .row-actions')).toMatch(/margin-left:\s*auto/)
+  })
+})
+
+describe('premade and restore controls (R45.2)', () => {
+  it('Browse premade lists is a .btn link', async () => {
+    renderAt('/lists')
+    expect(await screen.findByRole('link', { name: strings.browsePremade })).toHaveClass('btn')
+  })
+
+  it('the restore control is a .btn label over a visually hidden, still focusable file input', async () => {
+    renderAt('/lists')
+    const input = (await screen.findByLabelText(strings.restoreFile)) as HTMLInputElement
+    expect(input).toHaveAttribute('id', 'restore-file')
+    expect(input).toHaveAttribute('accept', 'application/json,.json')
+    expect(input).not.toHaveAttribute('hidden')
+    expect(input).toHaveClass('visually-hidden')
+    const label = input.closest('label')!
+    expect(label).toHaveClass('btn')
+    expect(label).toHaveAttribute('for', 'restore-file')
+    expect(css).toMatch(/\.visually-hidden\s*{[^}]*clip-path:\s*inset\(50%\)/)
+    expect(css).not.toMatch(/\.visually-hidden\s*{[^}]*display:\s*none/)
+    expect(css).toMatch(/\.btn:focus-within\s*{[^}]*outline:[^;]*var\(--accent\)/)
+  })
+
+  it('Tab reaches the file input and the premade link has no underline', async () => {
+    const user = userEvent.setup()
+    renderAt('/lists')
+    const input = await screen.findByLabelText(strings.restoreFile)
+    for (let i = 0; i < 20 && document.activeElement !== input; i++) await user.tab()
+    expect(input).toHaveFocus()
+    expect(css).toMatch(/a\.btn\s*{[^}]*text-decoration:\s*none/)
+  })
+
+  it('the Lists page with both controls has no axe violations', async () => {
+    const { container } = renderAt('/lists')
+    await screen.findByLabelText(strings.restoreFile)
+    expect(await axe(container)).toHaveNoViolations()
   })
 })

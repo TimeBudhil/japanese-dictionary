@@ -63,8 +63,10 @@ export function BackupPanel({ onChanged }: { onChanged: () => void }) {
       <button className="btn" type="button" onClick={() => void onBackUp()}>
         {strings.backUp}
       </button>{' '}
-      <label htmlFor="restore-file">{strings.restoreFile}</label>
-      <input id="restore-file" type="file" accept="application/json,.json" onChange={(e) => void onFile(e)} />
+      <label className="btn" htmlFor="restore-file">
+        {strings.restoreFile}
+        <input className="visually-hidden" id="restore-file" type="file" accept="application/json,.json" onChange={(e) => void onFile(e)} />
+      </label>
       {message && <p role="alert">{message}</p>}
       {pending && (
         <div role="dialog" aria-labelledby="restore-heading">
