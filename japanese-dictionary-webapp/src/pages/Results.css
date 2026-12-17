@@ -18,6 +18,16 @@
 
 .results-pages {
   grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* "Search as English" and "Furigana" sit apart (R41.6). */
+.results-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
 }
 
 .entry-rows,
