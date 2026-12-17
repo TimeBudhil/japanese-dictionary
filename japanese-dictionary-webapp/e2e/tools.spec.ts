@@ -82,3 +82,47 @@ test('axe is clean with each popover open, and the candidates wrap into a grid',
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
 })
+
+// Phase 18 task 17: the wide radical picker (R39.4, D206).
+const manyGroups = Array.from({ length: 12 }, (_, i) => ({
+  strokeCount: i + 1,
+  radicals: Array.from({ length: 30 }, (_, j) => ({ character: String.fromCodePoint(0x4e00 + i * 30 + j), kanjiCount: 5 })),
+}))
+
+async function openPickerWithMatches(page: Page) {
+  await mockApi(page)
+  await page.route(`${API}/api/v1/radicals`, (route) => route.fulfill(json(manyGroups)))
+  await page.goto('/')
+  await page.getByRole('search').getByRole('button', { name: 'Radical picker' }).click()
+  await page.getByRole('group', { name: '1 stroke' }).getByRole('button').first().click()
+  await expect(page.getByRole('list', { name: 'Matching kanji' }).getByRole('button', { name: '休' })).toBeVisible()
+}
+
+test.describe('radical picker layout', () => {
+  test('at 1280 px the popover is about 670 px wide, matches above, one row per stroke count', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await openPickerWithMatches(page)
+    const box = (await page.getByRole('dialog').boundingBox())!
+    expect(Math.abs(box.width - 670)).toBeLessThanOrEqual(4)
+    const matches = (await page.locator('.radical-matches').boundingBox())!
+    const groups = (await page.locator('.radical-groups').boundingBox())!
+    expect(matches.y + matches.height).toBeLessThanOrEqual(groups.y)
+    const tops = await page.locator('.radical-groups [role=group]').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)))
+    expect(new Set(tops).size).toBe(tops.length)
+  })
+
+  test('at 360 px scrolling the radicals leaves the matches where they are', async ({ page }) => {
+    await openPickerWithMatches(page)
+    const dialog = (await page.getByRole('dialog').boundingBox())!
+    expect(dialog.width).toBeLessThanOrEqual(360)
+    const before = await page.getByRole('list', { name: 'Matching kanji' }).getByRole('button', { name: '休' }).boundingBox()
+    const scrolled = await page.locator('.radical-groups').evaluate((el) => {
+      el.scrollTop = el.scrollHeight
+      return { top: el.scrollTop, scrollable: el.scrollHeight > el.clientHeight }
+    })
+    expect(scrolled.scrollable).toBe(true)
+    expect(scrolled.top).toBeGreaterThan(0)
+    expect(await page.getByRole('list', { name: 'Matching kanji' }).getByRole('button', { name: '休' }).boundingBox()).toEqual(before)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  })
+})

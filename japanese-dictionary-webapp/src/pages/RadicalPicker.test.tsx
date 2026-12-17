@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -182,5 +183,44 @@ describe('radical picker (R21.1)', () => {
     await user.keyboard('{Enter}')
     expect(radical).toHaveAttribute('aria-pressed', 'true')
     expect(await axe(container)).toHaveNoViolations()
+  })
+})
+
+const pickerCss = readFileSync('src/pages/RadicalPicker.css', 'utf8')
+const popoverCss = readFileSync('src/pages/ToolPopover.css', 'utf8')
+const tokensCss = readFileSync('src/tokens.css', 'utf8')
+
+describe('wide radical picker layout (R39.4, D206)', () => {
+  it('puts the matches above the radicals, one row element per stroke count, number first', async () => {
+    useRadicalPages()
+    const user = userEvent.setup()
+    renderApp()
+    await user.click(screen.getByRole('button', { name: 'Radical picker' }))
+    await pick(user, '化')
+    await pick(user, '木')
+    const matches = await screen.findByRole('list', { name: 'Matching kanji' })
+    const rows = screen.getAllByRole('group')
+    expect(rows).toHaveLength(3)
+    for (const row of rows) {
+      expect(row.firstElementChild?.textContent).toMatch(/^\d+$/)
+      expect(row.firstElementChild).toHaveAttribute('aria-hidden', 'true')
+    }
+    const area = rows[0].parentElement as HTMLElement
+    expect(rows.every((r) => r.parentElement === area)).toBe(true)
+    expect(matches.closest('.radical-matches')).not.toBe(area)
+    expect(matches.compareDocumentPosition(area) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(matches.closest('.radical-matches')?.contains(area)).toBe(false)
+  })
+
+  it('makes the matches and the radicals separate scroll containers with token sizes', () => {
+    expect(pickerCss).toMatch(/\.radical-matches\s*{[^}]*max-height:\s*var\(--radical-matches-max-height\)[^}]*overflow-y:\s*auto/s)
+    expect(pickerCss).toMatch(/\.radical-groups\s*{[^}]*max-height:\s*var\(--radical-groups-max-height\)[^}]*overflow-y:\s*auto/s)
+    expect(pickerCss).toMatch(/grid-template-columns:\s*repeat\(auto-fill,\s*var\(--radical-cell-size\)\)/)
+    expect(pickerCss).toMatch(/\.radical-cell\s*{[^}]*width:\s*var\(--radical-cell-size\)/s)
+  })
+
+  it('widens the radicals popover only, from 960 px, to a token of about 670 px', () => {
+    expect(tokensCss).toMatch(/--popover-width-radicals:\s*670px/)
+    expect(popoverCss).toMatch(/@media \(min-width: 960px\)\s*{[^}]*:has\(\.radical-picker\)[^}]*width:\s*var\(--popover-width-radicals\)/s)
   })
 })
