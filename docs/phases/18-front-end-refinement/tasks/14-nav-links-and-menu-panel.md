@@ -6,12 +6,12 @@
 
 **Covers:** R43.5, R43.3 [panel defect]
 
-**Status:** `🔵` built, not verified (branch `phase/18-front-end-refinement`)
+**Status:** `✅` verified (branch `phase/18-front-end-refinement`)
 
 - [x] R43.5's criterion holds: no nav link has a text-decoration or border-bottom on hover or as the current page.
-- [ ] Hovering History changes its computed colour to the accent; on /lists the Lists link has `aria-current="page"` and the accent colour.
+- [x] Hovering History changes its computed colour to the accent; on /lists the Lists link has `aria-current="page"` and the accent colour.
 - [x] At 800 px and 360 px the menu panel's five items are stacked and its edges are inside the viewport (manual, D189).
 - [x] The links in the menu panel follow the same rules, and axe reports no violations with the menu open.
 - [x] VISUAL-IDENTITY's top bar line is updated, and the lint passes.
 
-_Unverified:_ Hovering History changes its computed colour to the accent: the hover rule is asserted in the CSS test and the current-page accent was read in a headless browser, but no browser hover was run.
+_Verified by the user on screen (hover fades to accent; current page accent), 2026-12-16._
