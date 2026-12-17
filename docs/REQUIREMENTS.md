@@ -302,7 +302,7 @@ _Front-end_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R25.1 | An about page credits every data source with its licence, plus contact information | It lists EDRDG (JMdict, JMnedict, KanjiDic2, RADKFILE), KanjiVG, Tatoeba, JmdictFurigana, OpenJLPT and KanjiCanvas, with licence links | `✅` |
+| R25.1 | An about page credits every data source with its licence, plus contact information; the Wada colour data (D205) is credited next to Phosphor | It lists EDRDG (JMdict, JMnedict, KanjiDic2, RADKFILE), KanjiVG, Tatoeba, JmdictFurigana, OpenJLPT and KanjiCanvas, with licence links, and credits the Wada colour data (mattdesl/dictionary-of-colour-combinations, MIT) and Sanzo Wada's book | `✅` |
 
 ### R26: Cross-links between pages `✅`
 
@@ -372,66 +372,104 @@ _Front-end · D164, [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md)_
 |----|-------------|----------------------|--------|
 | R37.1 | The home page shows the seal, one large centred search with its three tool icons (R38.1), the word of the day below it and an About link, and nothing else (D184) | At 1280 px the home page shows the seal, the search with its tool icons, the word of the day and an About link, and nothing else | `🟡` the tool icons aren't on home yet (R38.1) |
 | R37.2 | One search input moves between the home page and the top bar with the search glide, and is never remounted | Text typed on the home page is still in the top-bar input after searching, in the same DOM node | `✅` |
-| R37.3 | Every page but home has the top bar: the seal (goes home), the compact search, and History, Lists, About, Dark and Palette links | Each link opens its page or toggle. The seal opens the home page | `✅` |
+| R37.3 | Every page but home has the top bar, laid out as in R43: the seal (goes home), the compact search with its tool icons, History, Lists and About links, and the Dark and Palette toggles (R43.2) | Each link opens its page and each toggle switches. The seal opens the home page | `✅` |
 | R37.4 | Results show two-column rows (furigana headword, then numbered senses with part-of-speech labels) and a kanji side column; below 760 px they stack into one column | 食べる's row shows furigana and numbered senses. At 700 px wide there is one column | `✅` |
 | R37.5 | Word, kanji, name and sentence pages follow the layouts in VISUAL-IDENTITY.md | A word page has a 680 px reading column with a breadcrumb back to the results. A kanji page puts the character beside its label/value table | `✅` |
 | R37.6 | Dark mode follows `prefers-color-scheme` until the learner picks; the choice is kept on the device (D167) | A system set to dark opens dark. Picking light survives a reload | `✅` |
-| R37.7 | Palette presets Crimson and Burgundy; the choice is kept on the device (D167) | Picking Burgundy recolours the seal, links and tags, and survives a reload | `✅` |
+| R37.7 | The palette offers six combinations, each an accent and tag pair, the same in both themes except Carmine Red's dark-mode accent #b8343f (D208): Crimson (the default, current values) plus five from Sanzo Wada's A Dictionary of Color Combinations: Diamine Green #1a7444 / Deep Lyons Blue #1c4286; Rosolanc Purple #b73f74 / Helvetia Blue #005b8d; Antwarp Blue #007190 / Red Violet #59256a; Ochre Red #ab544d / Deep Lyons Blue #1c4286; Carmine Red #a62c37 / Violet #4f4086. Burgundy is retired. In dark mode tags show their text in --ink with the tag colour as the border. The choice is kept on the device (D167, D205, D208) | Picking Antwarp Blue / Red Violet recolours the seal, links and kanji to #007190 and tags to #59256a, and survives a reload. Every combination's accent and tag meet 4.5:1 on the light paper; in dark mode the tag text is --ink (at least 4.5:1) and the accent is at least 3:1. The About page credits the Wada colour data (mattdesl/dictionary-of-colour-combinations, MIT) and Sanzo Wada's book | `✅` |
 | R37.8 | Motion moves only `transform` and `opacity`, except the kanji stroke-order drawing (R21.2), which may move `stroke-dashoffset`; all motion is off under `prefers-reduced-motion`; an Enter that confirms an IME composition never searches (D186) | With reduced motion on, no animation runs. No animation outside KanjiPage's stroke drawing moves anything but `transform` or `opacity`. Enter during IME composition makes no request | `✅` |
 
-### R38: Search tool popovers `⬜`
+### R38: Search tool popovers `✅`
 
-_Front-end · D180, D181, D184, D185, D187_
-
-| ID | Requirement | Acceptance criterion | Status |
-|----|-------------|----------------------|--------|
-| R38.1 | Three tool icons sit at the right end of the search input, on home and in the top bar: drawing pad, radical picker and search options. Each opens its tool popover anchored below the input, overlaying the page without moving it; below 760 px the popover spans the width under the input (D180, D184) | At 1280 px and 360 px, opening each popover leaves every element beneath it in the same position, and the popover is fully on screen | `⬜` |
-| R38.2 | One tool popover is open at a time. A click outside it, Esc, or its icon again closes it, and focus returns to its icon (D180) | Opening the drawing pad while the radical picker is open closes the picker. A click on page text closes the popover. Esc returns focus to the drawing pad icon | `⬜` |
-| R38.3 | Picking a kanji in the radical picker or the drawing pad appends it to the search input and keeps the popover open; the drawing pad clears for the next kanji; no search runs until Enter (D185) | Picking 休 then 体 leaves 休体 in the input, the popover open, and no request to `/api/v1/search` | `⬜` |
-| R38.4 | The options popover holds the type selector and the Auto \| Japanese \| English toggle (R20.7); the `<details>` in the search form is gone (D181) | Picking Names in the options popover then pressing Enter sends `types=names`. The search form has no `<details>` | `⬜` |
-| R38.5 | Each tool icon is a button with an accessible name from `strings.ts` and `aria-expanded`; opening a popover moves focus into it; the radical picker stays the keyboard path (D115) | Keyboard only: open the radical picker, select 化 and 木, pick 休, press Esc. axe reports no violations with each popover open | `⬜` |
-| R38.6 | The tool icons are Phosphor SVGs (MIT) copied inline, and the about page credits Phosphor with its licence (D187, R25.1) | The about page lists Phosphor with a link to its MIT licence. No icon is fetched over the network | `⬜` |
-
-### R39: Radical picker matches `⬜`
-
-_Front-end · D183_
+_Front-end · D180, D181, D184, D185, D187, D200_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R39.1 | The radical picker loads matching kanji 100 at a time (R2.2, `size=100`), and a More button loads the next 100 until none are left (D183) | Selecting 口 shows 100 matches and a More button; clicking More shows the next 100. The button is gone on the last page | `⬜` |
-| R39.2 | Matches are grouped under stroke-count headings; clicking a heading shows only that stroke count through `strokes=` (R2.3), and clicking it again clears the filter (D183) | 化 + 木 shows 休 under 6 and 体 under 7. Clicking 7 sends `strokes=7` and shows only 体 | `⬜` |
-| R39.3 | Radicals that can't combine with the current selection are greyed and can't be picked, from R40.1 (D183) | After picking 化, every radical R40.1 marks unavailable is greyed and disabled; clearing the selection enables them all | `⬜` |
+| R38.1 | Three tool icons sit at the right end of the search input, on home and in the top bar: drawing pad, radical picker and search options. Each opens its tool popover anchored below the input, overlaying the page without moving it; below 760 px the popover spans the width under the input (D180, D184) | At 1280 px and 360 px, opening each popover leaves every element beneath it in the same position, and the popover is fully on screen | `✅` |
+| R38.2 | One tool popover is open at a time. A click outside it, Esc, or its icon again closes it, and focus returns to its icon (D180) | Opening the drawing pad while the radical picker is open closes the picker. A click on page text closes the popover. Esc returns focus to the drawing pad icon | `✅` |
+| R38.3 | Picking a kanji in the radical picker or the drawing pad appends it to the search input and keeps the popover open; the drawing pad clears for the next kanji; no search runs until Enter (D185) | Picking 休 then 体 leaves 休体 in the input, the popover open, and no request to `/api/v1/search` | `✅` |
+| R38.4 | The options popover holds the type selector and the Auto \| Japanese \| English toggle (R20.7); the `<details>` in the search form is gone (D181). On a results page, changing a type or the language reruns the search at once from page 1 (as the chips do, D199) and the popover stays open; on any other page the choice applies to the next search (D212) | On /search?q=sake, picking English in the options popover sends `lang=en` at once and the results change, without Enter; picking Names there sends `types=names` and the Names chip shows selected; on home, picking Names then pressing Enter sends `types=names` | `✅` |
+| R38.5 | Each tool icon is a button with an accessible name from `strings.ts` and `aria-expanded`; opening a popover moves focus into it; the radical picker stays the keyboard path (D115) | Keyboard only: open the radical picker, select 化 and 木, pick 休, press Esc. axe reports no violations with each popover open | `✅` |
+| R38.6 | The tool icons are Phosphor SVGs (MIT) copied inline, and the about page credits Phosphor with its licence (D187, R25.1) | The about page lists Phosphor with a link to its MIT licence. No icon is fetched over the network | `✅` |
+| R38.7 | Candidate and match buttons in the drawing pad and the radical picker are spaced with a gap from the spacing tokens, and the drawing pad's candidates wrap into a grid of rows and columns that fills the popover width (D200) | No two kanji buttons touch; at 360 px, 10 drawing-pad candidates show in at least 2 rows | `✅` |
+| R38.8 | The options popover matches the filter chips: the types are `.btn` toggle buttons with `aria-pressed`, styled like the chips (R44.3) and multi-select (D201); the input language is a three-way segmented control (Auto \| Japanese \| English) with one option marked; the groups have quiet labels and no fieldset box (D214) | The popover shows no native checkbox, radio or fieldset border; the type buttons look like the chips, active ones accent-marked; picking English marks it and (on a results page) reruns the search (R38.4); keyboard: Tab reaches each control and Space or Enter toggles it; axe clean | `✅` |
 
-### R40: Radical combination `⬜`
+### R39: Radical picker matches `✅`
+
+_Front-end · D183, D206, D211_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R39.1 | The radical picker loads matching kanji 100 at a time (R2.2, `size=100`), and a More button loads the next 100 until none are left (D183) | Selecting 口 shows 100 matches and a More button; clicking More shows the next 100. The button is gone on the last page | `✅` |
+| R39.2 | Matches are grouped under stroke-count headings; clicking a heading shows only that stroke count through `strokes=` (R2.3), and clicking it again clears the filter (D183) | 化 + 木 shows 休 under 6 and 体 under 7. Clicking 7 sends `strokes=7` and shows only 体 | `✅` |
+| R39.3 | Radicals that can't combine with the current selection are greyed and can't be picked, from R40.1 (D183) | After picking 化, every radical R40.1 marks unavailable is greyed and disabled; clearing the selection enables them all | `✅` |
+| R39.4 | On desktop the radical picker popover is wider, about 670 px (a token; two-thirds of the sampled width). The matches area sits on top and scrolls inside itself. Below it the radicals show as one row per stroke count, with the stroke number at the row's start and fixed-size cells in a grid; stroke counts never share a row. Below 960 px the popover spans the width as now, and the radicals area scrolls inside itself while the matches stay above (D206) | At 1280 px the popover is about 670 px wide; 化 + 木 shows its matches above the radicals; each stroke count starts a new row; scrolling the radicals never moves the matches area | `✅` |
+| R39.5 | The radical picker shows radkfile's stand-in characters as their real radical forms (亻 for 化, 氵 for 汁, 扌 for 扎, …), each with an accessible name giving the form and its meaning; the stand-in is still the value sent to the API and kept in the URL (D211) | The 2-stroke row shows 亻, not 化; picking 亻 and 木 shows 休 under 6 and 体 under 7, with requests sending `化`; the button's accessible name is '亻 (person)' | `✅` |
+
+### R40: Radical combination `✅`
 
 _Module: `kanji` · was S1 (D183)_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R40.1 | `GET /api/v1/radicals?selected=` returns the same groups as R2.4, each radical marked available when the selection plus that radical still matches at least one active, non-bare kanji (D84) | `selected=化` marks 木 available and a radical that shares no kanji with 化 unavailable. With no `selected`, every radical with kanji is available | `⬜` |
-| R40.2 | A `selected` radical that isn't a known radical returns 400 | `selected=x` returns a 400 ProblemDetail | `⬜` |
+| R40.1 | `GET /api/v1/radicals?selected=` returns the same groups as R2.4, each radical marked available when the selection plus that radical still matches at least one active, non-bare kanji (D84) | `selected=化` marks 木 available and a radical that shares no kanji with 化 unavailable. With no `selected`, every radical with kanji is available | `✅` |
+| R40.2 | A `selected` radical that isn't a known radical returns 400 | `selected=x` returns a 400 ProblemDetail | `✅` |
 
-### R41: Prototype styling `⬜`
+### R41: Prototype styling `✅`
 
 _Front-end · D182, [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md)_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R41.1 | No button uses the browser's default look: action buttons (Undo, Clear, Export, Import, Copy to my lists and the like) use the prototype's bordered style (rule border, 3 px radius, accent on hover), text buttons look like links, and tool icons are quiet and turn accent on hover or when open (D182) | A component test over every page finds no `<button>` without one of the three styles. Hovering an action button turns its border and text accent | `⬜` |
-| R41.2 | Colour tokens equal the focus prototype's, with paper `#fffafa` (D182) | Every colour in `tokens.css` equals VISUAL-IDENTITY's tokens for both themes | `⬜` |
-| R41.3 | Tags (common, JLPT) and part-of-speech labels use `--tag`, as in the prototype (D182) | 食べる's result row shows its common tag and POS labels in `--tag` | `⬜` |
-| R41.4 | Tool popovers use `--popover`, a rule border, a 4 px radius, the prototype's shadow and the 200 ms popover motion (D182) | An open popover's computed background is `--popover` and it has the border, radius and shadow. With reduced motion on, it opens with no animation | `⬜` |
-| R41.5 | Kanji characters are in `--accent` wherever the prototype shows them: the results' kanji side column, the kanji page's character, and the kanji list on word and name pages (D182) | Each of those kanji renders in `--accent` in both palette presets | `⬜` |
+| R41.1 | No button uses the browser's default look: action buttons (Undo, Clear, Export, Import, Copy to my lists and the like) use the prototype's bordered style (rule border, 3 px radius, accent on hover), text buttons look like links, and tool icons are quiet and turn accent on hover or when open (D182) | A component test over every page finds no `<button>` without one of the three styles. Hovering an action button turns its border and text accent | `✅` |
+| R41.2 | Colour tokens equal the focus prototype's, with paper `#fffcfb` (D182) | Every colour in `tokens.css` equals VISUAL-IDENTITY's tokens for both themes | `✅` |
+| R41.3 | Tags (the common tag) and part-of-speech labels use `--tag`, as in the prototype (D182) | 食べる's result row shows its common tag and POS labels in `--tag` | `✅` |
+| R41.4 | Tool popovers use `--popover`, a rule border, a 4 px radius, the prototype's shadow and the 200 ms popover motion (D182) | An open popover's computed background is `--popover` and it has the border, radius and shadow. With reduced motion on, it opens with no animation | `✅` |
+| R41.5 | Kanji characters are in `--accent` wherever the prototype shows them: the results' kanji side column, the kanji page's character, and the kanji list on word and name pages (D182) | Each of those kanji renders in `--accent` in both palette presets | `✅` |
+| R41.6 | Text inputs outside the search box use the search's underline style (a bottom rule, no box, ink text, accent rule on focus) with spacing from their label; the home page's About link is a nav-style `.btn-text` (ink, accent on hover, no underline, R43.5); the results pager's buttons and its 'Page X of Y' text, and the results page's alternative-search and furigana links, are spaced with tokens (D213) | On /lists the New list name input has no box border and a bottom rule, with a gap from its label; the home About link has no underline and is ink until hovered; the pager buttons and its text don't touch; 'Search as English' and 'Furigana' have a gap | `✅` |
+| R41.7 | Text inputs show focus as an accent bottom rule of `--rule-strong` width instead of the browser's focus box, and the focus indicator stays visible (N4.1) | A focused New list name input has no outline box and a 2 px accent bottom rule | `✅` |
 
-### R42: Phase-10 leftovers `⬜`
+### R42: Phase-10 leftovers `✅`
 
 _Front-end · D188_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R42.1 | The token lint (N4.6) also checks inline `style` values in `.tsx` and the lines inside `@media` blocks, and no component has an inline colour, border or size (DrawingPad's inline border moves to CSS) | Adding `style={{ border: '1px solid red' }}` to a component fails `npm run lint`. DrawingPad.tsx has no `style` prop except `touchAction` | `⬜` |
-| R42.2 | `src/lists/entries.ts` holds each entry type's route, fetch and key in one per-type table, with no other switch on type strings; VocabRow and NameRow share their row markup | Adding a fifth type needs one table entry in `entries.ts`. ResultRows.tsx has one row component used by both | `⬜` |
-| R42.3 | DrawingPad.test.tsx shows that no search ran without a fixed sleep | The test has no `setTimeout` or sleep, and 50 runs in a row are green | `⬜` |
+| R42.1 | The token lint (N4.6) also checks inline `style` values in `.tsx` and the lines inside `@media` blocks, and no component has an inline colour, border or size (DrawingPad's inline border moves to CSS) | Adding `style={{ border: '1px solid red' }}` to a component fails `npm run lint`. DrawingPad.tsx has no `style` prop except `touchAction` | `✅` |
+| R42.2 | `src/lists/entries.ts` holds each entry type's route, fetch and key in one per-type table, with no other switch on type strings; VocabRow and NameRow share their row markup | Adding a fifth type needs one table entry in `entries.ts`. ResultRows.tsx has one row component used by both | `✅` |
+| R42.3 | DrawingPad.test.tsx shows that no search ran without a fixed sleep | The test has no `setTimeout` or sleep, and 50 runs in a row are green | `✅` |
+
+### R43: Top bar and navigation `✅`
+
+_Front-end · D194, D195, D196, D197, D198, D204, D205_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R43.1 | At 960 px and wider, inner pages show the seal on the left, the search with its tool icons centred at a capped width (about 560 px), and History, Lists, About and the two toggles on the right (D194) | At 1280 px the search's centre is within 8 px of the viewport's centre, and the links and toggles sit right of it on one row | `✅` |
+| R43.2 | Dark stays a Phosphor icon toggle button with aria-pressed and an accessible name from strings.ts. Palette is a Phosphor icon button with aria-expanded that opens the palette menu, a tool popover (R38.2 rules: one open at a time, Esc, outside click) listing the six combinations (R37.7) as swatches, the current one marked aria-pressed; the choice is kept on the device (R37.6, R37.7) (D195, D205) | Pressing Dark flips its aria-pressed and the theme, and the choice survives a reload. Pressing Palette opens the palette menu with six swatches and aria-expanded true; picking one recolours the seal and links, marks it aria-pressed, and closes with Esc or an outside click | `✅` |
+| R43.3 | Below 960 px, History, Lists, About and the toggles collapse into a menu icon whose panel behaves like a tool popover (R38.2): opening it closes any open tool popover, it has `aria-expanded` and moves focus inside, and Esc, a click outside or choosing a link closes it with focus back on the icon (D196, D198) | At 800 px the links are hidden; the menu opens with all five; Esc returns focus to the menu icon; opening it while the radical picker is open closes the picker | `✅` |
+| R43.4 | In a mobile browser at 360 px the top bar is one row: the seal, a full-width search with its tool icons, and the menu icon (D197) | At 360 px the bar is a single row and the page has no horizontal scroll | `✅` |
+| R43.5 | History, Lists and About are `.btn-text` links that rest in `--ink` with no underline at any time. On hover the colour moves to `--accent` over `--dur-popover`, and the current page is `--accent` with `aria-current="page"` (D204) | No nav link has a text-decoration or border-bottom on hover or as the current page; hovering History changes its computed colour to the accent; on /lists the Lists link has `aria-current="page"` and the accent colour | `✅` |
+
+### R44: Results type filter `✅`
+
+_Front-end · D199_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R44.1 | Filter chips for Vocabulary, Kanji, Names and Sentences above the results share state with the options popover's type selector (R20.7, R38.4): a chip sets `types=` and reruns the search; no chip picked means vocabulary + kanji (D199) | Clicking Kanji sends `types=kanji`, the options popover shows Kanji selected, and reloading the URL shows the same view | `✅` |
+| R44.2 | Below 760 px the kanji show as a compact strip above the vocabulary rows instead of a column below them | At 360 px, searching 食べる shows the kanji strip above the first vocabulary row | `✅` |
+| R44.3 | An active filter chip is visibly marked: accent border and text, or an accent fill, distinct from an inactive chip in both themes | With Kanji on, its chip's computed border colour equals `--accent` and differs from the inactive chips | `✅` |
+| R44.4 | The results page requests its columns separately: the main column searches the selected types other than kanji; when kanji is selected (or by default), the kanji column makes its own `types=kanji` request. One pager drives both: page N shows the main column's page N and the kanji column's page N (20 kanji a page), the page count is the larger of the two, and a column with no entries on that page shows a short 'no more' line. There is no 'More kanji' link (D210) | Searching `af` shows its vocabulary and its first 20 kanji on page 1 and 'Page 1 of 2'; page 2 shows the remaining kanji and a 'no more vocabulary' line; with only Kanji selected, the main column shows the kanji, paged | `✅` |
+
+### R45: History and Lists pages `✅`
+
+_Front-end · D207_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R45.1 | The history and lists pages list their entries as rows: no bullets, rule separators, spacing tokens, the query or list name as the main text, quiet metadata (time, entry count) in `--quiet`, the main text turning accent on hover, and actions as `.btn-text` on the right (D207) | No `li` on either page shows a list marker; each row has a bottom rule; Rename and Delete are `.btn-text` at the row's right | `✅` |
+| R45.2 | "Browse premade lists" and the restore "Choose file" control use the `.btn` style (R41.1); the native file input is hidden behind a `.btn` label | Neither control shows the browser's default look; the file picker still opens from the keyboard and imports a file | `✅` |
 
 ## Stretch
 
@@ -466,6 +504,7 @@ _Front-end · D188_
 - **S29: Word-level JLPT source**: add a word-level JLPT source, once the service decides which list (its O3). _Why stretch:_ blocked on the service's choice of list; nobody waits on it.
 - **S37: Normalization endpoints and a converter page** (`normalization`, front-end): public HTTP endpoints for the APIs in R5, and a front-end page that converts era years, kanji numerals and romaji with them (was part of S2). _Why stretch:_ `search` only needs the Java API and already applies the conversions.
 - **S38: Keyboard shortcuts for the search tools** (front-end): for example `/` focuses the search and `r` opens the radical picker. _Why stretch:_ the tools are already reachable by Tab (R38.5).
+- **S39: JLPT tag on results** (front-end): a JLPT level tag beside the common tag on a result row, in `--tag` (dropped from R41.3). _Why stretch:_ the vocab API carries no JLPT field to show.
 
 ## Out-of-Scope
 
@@ -518,7 +557,7 @@ _Retired 2026-11-23: N3.1, N3.2 and N3.4 moved into S22; N3.3 moved to the front
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| N4.1 | WCAG 2.1 AA | Search, results and lists work keyboard-only. Contrast is ≥ 4.5:1. Japanese text has `lang="ja"`. No axe violations at AA | `✅` |
+| N4.1 | WCAG 2.1 AA, with one exception: in dark mode, palette accent links need 3:1, not 4.5:1 (D208) | Search, results and lists work keyboard-only. Contrast is at least 4.5:1, except dark-mode accent links at least 3:1 (D208). Japanese text has lang="ja". No axe violations at AA | `✅` |
 | N4.2 | Works on the latest two versions of Chrome, Firefox, Safari and Edge, from 360 px wide | A manual check at 360 px shows no horizontal scroll | `✅` |
 | N4.3 | Fast first load | The search page is interactive in < 3 s on a throttled 4G profile | `✅` |
 | N4.4 | Exporting is quick (was N3.3) | A 1,000-entry list exports in < 10 s, from the click to the downloaded file | `✅` |
@@ -662,7 +701,7 @@ _None._
 - **D179:** Device lists use the `idb` wrapper over IndexedDB; tokens live in one `tokens.css` of custom properties for both themes and both presets, an inline script in `index.html` applies the saved theme and palette before first paint, and a lint rule bans hex colours, font families and durations elsewhere (N4.6)
 - **D180:** The radical picker, drawing pad and search options open as tool popovers anchored below the search input, overlaying the page; one open at a time; a click outside, Esc or the icon closes it (amends D115's "beside the search box")
 - **D181:** The type selector and the Auto | Japanese | English toggle move from the search form's `<details>` into the options popover; `#tags` still work (R20.5, R20.7)
-- **D182:** Colours, buttons, tags and popover surfaces follow the focus prototype: paper back to `#fffafa` (reverts the neutral `#fafafa`), `--tag` on tags and POS, crimson kanji, and a shadow on tool popovers as the one exception to "no shadows"
+- **D182:** Colours, buttons, tags and popover surfaces follow the focus prototype: paper `#fffcfb` (the prototype's `#fffafa` read too pink on screen; replaces the neutral `#fafafa`), `--tag` on tags and POS, crimson kanji, and a shadow on tool popovers as the one exception to "no shadows"
 - **D183:** The radical picker loads matches 100 at a time with a More button, groups them by stroke count with headings that filter through `strokes=`, and greys out radicals that can't combine through `GET /api/v1/radicals?selected=` (S1 promoted to R40)
 - **D184:** The three tool icons show on home too, at the right end of the home search (amends R37.1)
 - **D185:** Picking a kanji in a tool popover appends it to the input and leaves the popover open; the drawing pad clears for the next kanji
@@ -674,6 +713,27 @@ _None._
 - **D191:** `GET /api/v1/radicals?selected=` keeps each radical's `kanjiCount` (alone) and adds an always-present `available` boolean; with no `selected`, `available` is `kanjiCount > 0`; selected radicals are available; same groups and order as R2.4
 - **D192:** Tool icons are Phosphor Light `PencilSimple` (drawing pad), `SquaresFour` (radical picker) and `SlidersHorizontal` (options), inline SVG coloured by `currentColor`
 - **D193:** Buttons: one base rule resets every `<button>` to inherit font and colour and drop the browser look; `.btn` (bordered action), `.btn-text` (link-like) and `.btn-icon` (tool icon) add the three styles; no Button component
+- **D194:** The top bar on inner pages is seal | centred search | links and toggles
+- **D195:** Dark and Palette are Phosphor icon toggle buttons with `aria-pressed`
+- **D196:** The top bar's links and toggles collapse into the menu below 960 px, not 760 px; page layout still switches at 760 px
+- **D197:** On mobile browsers, navigation is a menu icon with a collapsible panel (the mobile web only, not a native mobile front end)
+- **D198:** The menu panel behaves like a tool popover: one open at a time, Esc and outside click close it, focus returns to its icon
+- **D199:** The results filter chips are the type selector's state: they set `types=` and rerun the search
+- **D200:** The four changes and the drawing-pad and picker spacing land in phase 18 as new tasks, not as a new phase
+- **D201:** The results filter chips are multi-select toggles, like the type selector's checkboxes; clicking an active chip turns it off, and no chip on means vocabulary + kanji
+- **D202:** The filter chips show on a search with no results, above the empty-state message (R20.6)
+- **D203:** The mobile kanji strip is one row of kanji characters, each a link to its kanji page, that scrolls sideways inside the strip, never the page
+- **D204:** Nav links are `.btn-text` in ink with accent fading in on hover, and the current page in accent
+- **D205:** The palette is a menu of six Wada accent and tag pairs (Crimson plus five) opened from the Palette icon
+- **D206:** The radical picker is a wider popover (about 670 px) with matches above and one radical row per stroke count
+- **D207:** History and lists rows are a simpler form of the search rows, not cards
+- **D208:** The palette colours are the same in both themes, with one exception: Carmine Red's accent is #b8343f in dark mode (3.07:1 on #1b1617; light stays #a62c37), its tag unchanged. Only in dark mode, tags render their text in --ink with the palette's tag colour as the border, so small text stays readable. Accent links in dark mode get a recorded N4.1 exception: 3:1, not 4.5:1
+- **D209:** The second round of the user's feedback lands in phase 18 as new tasks, like D200
+- **D210:** The results page fetches the kanji column with its own `types=kanji` request, and one pager drives both columns (page count = the larger); D125's mixed ranking stays for the API
+- **D211:** The radical picker maps radkfile stand-ins to their real radical forms for display only, through one table in the front end; the API and stored data keep radkfile's characters
+- **D212:** Options popover changes apply at once on a results page and on the next search elsewhere
+- **D213:** Text inputs take the search box's underline style; disabled radicals drop to 25% opacity with no border and a not-allowed cursor
+- **D214:** The options popover reuses the chips' toggle style for types and a segmented control for language; text inputs show focus as a thicker accent rule
 
 ## Open Questions
 

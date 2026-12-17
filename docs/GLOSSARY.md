@@ -17,23 +17,29 @@ _Last updated: 2026-12-16_
 | drawing pad | Front-end tool: draw a kanji, KanjiCanvas lists candidates in the browser (R21.3) | handwriting search |
 | ent_seq | JMdict / JMnedict entry id; primary key of vocab and names | |
 | feed / spoke | Updater terms: one tracked upstream file / the module importing one source | |
+| filter chips | The Vocabulary, Kanji, Names and Sentences chips above results; same state as the type selector, they set `types=` (R44.1, D199) | tabs |
 | Front-end | The temporary React + TypeScript web app in `japanese-dictionary-webapp/` (D108); keeps user lists, history and import/export on the device | |
 | full load / snapshot | All feeds imported (~16 min) / its saved volumes (restore ~30 s) | |
 | headwords / exampleFor | X12's keyword arrays on `example-sentence`: each index word's headword / those marked `~` (Tatoeba's checked good example) | |
+| icon toggle | A Phosphor icon button with `aria-pressed`: Dark in the top bar, and the Palette button that opens the palette menu (R43.2, D195) | switch |
 | index words | `example_sentence.index_words`: a space-separated list of headwords, a loose link to vocab with no foreign key | |
 | input language | `lang=auto\|ja\|en` on search, romaji first in `auto`, and the search box's Auto \| Japanese \| English toggle (R7.7, D116) | |
 | JmdictFurigana | Furigana source (CC BY-SA), keyed by writing + reading, no `ent_seq` (D106) | |
 | kana alternative | A second kana spelling of romaji (zu → づ besides ず), tried only when the main spelling finds nothing (D120); in `KanaConversion`, `kana` is the main spelling and `alternatives` the rest | |
+| kanji strip | Below 760 px, the kanji shown as a compact strip above the vocabulary rows instead of the side column (R44.2) | |
 | `kanji` (module) | Kanji, radicals, radical search (Postgres only) | |
 | keb / reb | JMdict kanji writing / kana reading | |
 | `lists` (module) | Premade read-only lists, and word of the day | |
 | match tier | Ranking class: exact > deinflected > prefix > partial | |
+| menu icon | The top bar's control that collapses History, Lists, About and the toggles below 960 px (R43.3, D196) | hamburger |
+| menu panel | The panel the menu icon opens; it behaves like a tool popover (R43.3, D198) | drawer |
 | `names` (module) | Names, search by kanji, reading or translation (Postgres only) | |
 | `normalization` (module) | Romaji → kana, era years, numerals; public API `NormalizationApi` | |
 | old JLPT | `kanji.jlpt`: the old 1–4 scale, `oldJlpt` in the API | |
 | OpenJLPT | Word-level JLPT source (CC BY-SA 4.0), each word carries a `jmdict_id` (D111) | |
 | options popover | The tool popover holding the type selector and the Auto \| Japanese \| English toggle (R38.4) | search options, details |
-| palette preset | One of the accent colour choices, Crimson or Burgundy, kept on the device (R37.7, D167) | |
+| palette combination | One of six accent and tag colour pairs: Crimson (default) plus five from Wada's colour combinations; kept on the device (R37.7, D205) | palette preset, scheme |
+| palette menu | The tool popover the Palette icon opens, listing the six palette combinations as swatches (R43.2, D205) | |
 | `parsing` (module) | Input type, deinflection, sentence splitting; public API `ParsingApi` | |
 | premade list | A read-only list the dictionary service serves by slug, such as JLPT N5 or jōyō grade 1 (R8.1) | |
 | quoted input | ASCII in double quotes (`"date"`): always searched as English, never converted to kana (D116) | ambiguous input |
@@ -50,7 +56,7 @@ _Last updated: 2026-12-16_
 | token file | The one front-end file holding every colour, font, spacing and motion value, tuned after implementation (N4.6, D167) | |
 | tool icon | One of the three icons at the right end of the search input that opens a tool popover (R38.1) | |
 | tool popover | A panel anchored below the search input that overlays the page: the drawing pad, the radical picker or the options popover; one open at a time (R38, D180) | modal, dropdown |
-| top bar | The bar on every page but home: seal, compact search, and History, Lists, About, Dark, Palette links (R37.3) | |
+| top bar | The bar on every page but home: seal, centred search with tool icons, links and icon toggles; a menu icon below 960 px (R37.3, R43) | |
 | type #tag / filter #tag | `#words`, `#kanji`, `#names`, `#sentences` pick the search type; any other `#tag` filters by POS or misc code (D112) | |
 | Updater | `japanese-dictionary-updater-component`: scheduled import of upstream dictionary files; the only writer of Postgres + ES | |
 | User service | Future, Stretch: learner accounts (Cognito) and syncing lists across devices (D94) | |

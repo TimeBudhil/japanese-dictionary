@@ -6,11 +6,11 @@
 
 **Covers:** R40.1, R40.2
 
-**Status:** `⬜` ready
+**Status:** `✅` verified (branch `phase/18-front-end-refinement`)
 
-- [ ] A `@WebMvcTest` on RadicalController shows the `available` flag in the response and a 400 ProblemDetail for an unknown `selected`.
-- [ ] A `KanjiModuleIT` on seed data shows R40.1's criterion: with 化 selected, 木 is available and a radical sharing no kanji with 化 is not.
-- [ ] With no `selected`, every radical's `available` equals `kanjiCount > 0`.
-- [ ] Bare rows and retired kanji do not make a radical available.
-- [ ] R40.2's criterion holds: `selected=x` returns a 400 ProblemDetail.
-- [ ] `ApplicationModules.verify()` still passes.
+- [x] A `@WebMvcTest` on RadicalController shows the `available` flag in the response and a 400 ProblemDetail for an unknown `selected`.
+- [x] A `KanjiModuleIT` on seed data shows R40.1's criterion: with 化 selected, 木 is available and a radical sharing no kanji with 化 is not.
+- [x] With no `selected`, every radical's `available` equals `kanjiCount > 0`.
+- [x] Bare rows and retired kanji do not make a radical available.
+- [x] R40.2's criterion holds: `selected=x` returns a 400 ProblemDetail.
+- [x] `ApplicationModules.verify()` still passes.

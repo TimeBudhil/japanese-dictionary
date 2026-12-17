@@ -6,12 +6,33 @@
   max-width: var(--page-width);
 }
 
+.results-main {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.results-kanji {
+  grid-column: 2;
+  grid-row: 1;
+}
+
 .results-pages {
   grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* "Search as English" and "Furigana" sit apart (R41.6). */
+.results-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
 }
 
 .entry-rows,
-.results-kanji ul {
+.results-kanji ul,
+.results-kanji-main ul {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -47,14 +68,39 @@
   font-size: var(--size-sense);
 }
 
+.tag {
+  display: inline-block;
+  color: var(--tag);
+  font-size: var(--size-tag);
+  font-weight: var(--weight-tag);
+  border-radius: var(--radius-tag);
+}
+
 .pos {
   display: block;
-  color: var(--quiet);
+  color: var(--tag);
   font-size: var(--size-label);
   font-weight: var(--weight-label);
 }
 
+/* Dark mode only: tag text in --ink, the palette's tag colour as the border, so small text stays
+   readable (R37.7, D208). The second pair repeats the rule for a system-dark page with no data-theme. */
+:root[data-theme="dark"] .tag,
+:root[data-theme="dark"] .pos {
+  color: var(--ink);
+  border: 1px solid var(--tag);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .tag,
+  :root:not([data-theme]) .pos {
+    color: var(--ink);
+    border: 1px solid var(--tag);
+  }
+}
+
 .side-kanji {
+  color: var(--accent);
   font-size: var(--size-side-kanji);
 }
 
@@ -74,4 +120,41 @@
   .entry-row {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .results-main,
+  .results-kanji {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  /* The kanji become one strip above the rows: links only, scrolling inside itself (R44.2, D203). */
+  .results-kanji {
+    min-width: 0;
+  }
+
+  .results-kanji ul {
+    display: flex;
+    gap: var(--space-5);
+    overflow-x: auto;
+  }
+
+  .results-kanji li {
+    flex: none;
+  }
+
+  .kanji-meanings {
+    display: none;
+  }
+}
+
+.type-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-end: var(--space-4);
+}
+
+.no-more {
+  color: var(--quiet);
+  font-size: var(--size-quiet);
 }

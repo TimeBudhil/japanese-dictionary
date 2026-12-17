@@ -61,7 +61,7 @@ export function AddToList({ entry }: { entry: ListEntry }) {
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)}>
+      <button className="btn" type="button" onClick={() => setOpen(true)}>
         {strings.addToList}
       </button>
     )
@@ -80,7 +80,7 @@ export function AddToList({ entry }: { entry: ListEntry }) {
               </option>
             ))}
           </select>
-          <button type="button" disabled={!chosen} onClick={() => chosen && void save(chosen)}>
+          <button className="btn" type="button" disabled={!chosen} onClick={() => chosen && void save(chosen)}>
             {strings.addToThisList}
           </button>
         </div>
@@ -88,10 +88,10 @@ export function AddToList({ entry }: { entry: ListEntry }) {
       <form onSubmit={(e) => void onCreate(e)}>
         <label htmlFor="add-to-list-new">{strings.newListName}</label>
         <input id="add-to-list-new" value={newName} onChange={(e) => setNewName(e.target.value)} />
-        <button type="submit">{strings.createAndAdd}</button>
+        <button className="btn" type="submit">{strings.createAndAdd}</button>
       </form>
       {notice && <p role={notice.kind}>{notice.text}</p>}
-      <button type="button" onClick={() => setOpen(false)}>
+      <button className="btn" type="button" onClick={() => setOpen(false)}>
         {strings.closePicker}
       </button>
     </section>

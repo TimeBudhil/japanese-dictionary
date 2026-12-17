@@ -46,12 +46,7 @@ export function DrawingPad({ onPick, onClose }: { onPick: (kanji: string) => voi
   }
 
   return (
-    <section
-      aria-label={strings.drawTitle}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') onClose()
-      }}
-    >
+    <div>
       <p>{strings.drawHint}</p>
       {!ready && <p role="status">{strings.drawLoading}</p>}
       {ready && (
@@ -64,27 +59,31 @@ export function DrawingPad({ onPick, onClose }: { onPick: (kanji: string) => voi
         data-stroke-numbers="false"
         width={CANVAS_SIZE}
         height={CANVAS_SIZE}
-        style={{ border: '1px solid currentColor', touchAction: 'none' }}
+        className="drawing-pad-canvas"
+        style={{ touchAction: 'none' }}
         onMouseUp={recognize}
         onTouchEnd={recognize}
       />
       )}
       <div>
-        <button type="button" onClick={undo} disabled={!ready}>
+        <button className="btn" type="button" onClick={undo} disabled={!ready}>
           {strings.drawUndo}
         </button>
-        <button type="button" onClick={clear} disabled={!ready}>
+        <button className="btn" type="button" onClick={clear} disabled={!ready}>
           {strings.drawClear}
         </button>
-        <button type="button" onClick={onClose}>
+        <button className="btn" type="button" onClick={onClose}>
           {strings.drawClose}
         </button>
       </div>
       {candidates.length > 0 ? (
-        <ul aria-label={strings.drawCandidates}>
+        <ul className="kanji-grid" aria-label={strings.drawCandidates}>
           {candidates.map((c) => (
             <li key={c}>
-              <button type="button" lang="ja" onClick={() => onPick(c)}>
+              <button className="btn" type="button" lang="ja" onClick={() => {
+                  onPick(c)
+                  clear()
+                }}>
                 {c}
               </button>
             </li>
@@ -93,6 +92,6 @@ export function DrawingPad({ onPick, onClose }: { onPick: (kanji: string) => voi
       ) : (
         <p>{strings.drawNoCandidates}</p>
       )}
-    </section>
+    </div>
   )
 }

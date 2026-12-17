@@ -49,9 +49,15 @@ describe('theme before first paint (R37.6, D179)', () => {
   })
 
   it('applies a saved palette', () => {
+    localStorage.setItem('palette', 'antwarp')
+    runPrePaintScript(false)
+    expect(document.documentElement).toHaveAttribute('data-palette', 'antwarp')
+  })
+
+  it('falls back to crimson for an old burgundy', () => {
     localStorage.setItem('palette', 'burgundy')
     runPrePaintScript(false)
-    expect(document.documentElement).toHaveAttribute('data-palette', 'burgundy')
+    expect(document.documentElement).toHaveAttribute('data-palette', 'crimson')
   })
 
   it('falls back to crimson for an unknown saved palette', () => {
@@ -80,14 +86,15 @@ describe('Dark and Palette toggles', () => {
     expect(document.documentElement).toHaveAttribute('data-theme', 'light')
   })
 
-  it('picking Burgundy survives a reload', async () => {
+  it('picking Antwarp Blue survives a reload', async () => {
     runPrePaintScript(false)
     renderApp()
     await userEvent.click(screen.getByRole('button', { name: strings.paletteToggle }))
-    expect(document.documentElement).toHaveAttribute('data-palette', 'burgundy')
+    await userEvent.click(screen.getByRole('button', { name: strings.paletteNames.antwarp }))
+    expect(document.documentElement).toHaveAttribute('data-palette', 'antwarp')
     document.documentElement.removeAttribute('data-palette')
     runPrePaintScript(false)
-    expect(document.documentElement).toHaveAttribute('data-palette', 'burgundy')
+    expect(document.documentElement).toHaveAttribute('data-palette', 'antwarp')
   })
 
   it('has no axe violations', async () => {
@@ -98,20 +105,18 @@ describe('Dark and Palette toggles', () => {
 })
 
 describe('token file (D167, R37.7, R37.8)', () => {
-  it('holds the light colours of the visual identity', () => {
+  it('holds the light colours of the visual identity, paper #fffcfb (R41.2, D182)', () => {
     const root = block(tokensCss, ':root')
-    for (const v of ['#c8203c', '#a3182f', '#fafafa', '#3a2a2a', '#8a7c7c', '#ecdede', '#ffffff']) expect(root).toContain(v)
+    const light = { accent: '#c8203c', tag: '#a3182f', paper: '#fffcfb', ink: '#3a2a2a', quiet: '#7a6d6d', rule: '#ecdede', popover: '#ffffff' }
+    for (const [name, v] of Object.entries(light)) expect(root).toMatch(new RegExp(`--${name}:\\s*${v}\\b`))
   })
 
-  it('holds the dark colours', () => {
+  it('holds the dark colours (R41.2)', () => {
     const dark = block(tokensCss, '[data-theme="dark"]')
-    for (const v of ['#1b1617', '#e6dcdc', '#9a8d8d', '#3a2f30', '#252021']) expect(dark).toContain(v)
-  })
-
-  it('has a Burgundy preset that replaces the accent and the tag colour', () => {
-    const burgundy = block(tokensCss, '[data-palette="burgundy"]')
-    expect(burgundy).toMatch(/--accent:\s*#a3182f/)
-    expect(burgundy).toMatch(/--tag:/)
+    const colours = { paper: '#1b1617', ink: '#e6dcdc', quiet: '#9a8d8d', rule: '#3a2f30', popover: '#252021' }
+    for (const [name, v] of Object.entries(colours)) expect(dark).toMatch(new RegExp(`--${name}:\\s*${v}\\b`))
+    const system = tokensCss.slice(tokensCss.indexOf(':root:not([data-theme])'))
+    for (const v of Object.values(colours)) expect(system).toContain(v)
   })
 
   it('holds type, spacing and motion values', () => {

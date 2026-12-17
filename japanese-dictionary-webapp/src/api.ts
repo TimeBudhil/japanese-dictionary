@@ -182,6 +182,8 @@ export async function getSentencesForWord(word: string): Promise<SentenceSummary
 export interface Radical {
   character: string
   kanjiCount: number
+  /** False when the selection plus this radical matches no kanji (R40.1); absent means available. */
+  available?: boolean
 }
 
 export interface RadicalGroup {
@@ -189,20 +191,34 @@ export interface RadicalGroup {
   radicals: Radical[]
 }
 
-/** All radicals grouped by stroke count (R2.4). */
-export async function getRadicals(): Promise<RadicalGroup[]> {
-  const res = await fetch(new URL('/api/v1/radicals', API_BASE))
+/** All radicals grouped by stroke count (R2.4), each marked available for the selection (R40.1). */
+export async function getRadicals(selected: string[] = []): Promise<RadicalGroup[]> {
+  const url = new URL('/api/v1/radicals', API_BASE)
+  for (const r of selected) url.searchParams.append('selected', r)
+  const res = await fetch(url)
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return (await res.json()) as RadicalGroup[]
 }
 
-/** Kanji containing every given radical (R2.2). */
-export async function searchByRadicals(radicals: string[]): Promise<KanjiSummary[]> {
+/** One page of kanji containing every given radical, optionally of one stroke count (R2.2, R2.3, R39.1). */
+export interface RadicalMatchPage {
+  content: KanjiSummary[]
+  totalPages: number
+}
+
+export async function searchByRadicals(
+  radicals: string[],
+  options: { page?: number; size?: number; strokes?: number | null } = {},
+): Promise<RadicalMatchPage> {
   const url = new URL('/api/v1/kanji', API_BASE)
   for (const r of radicals) url.searchParams.append('radicals', r)
+  url.searchParams.set('size', String(options.size ?? 100))
+  url.searchParams.set('page', String(options.page ?? 0))
+  if (options.strokes) url.searchParams.set('strokes', String(options.strokes))
   const res = await fetch(url)
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  return ((await res.json()) as { content: KanjiSummary[] }).content
+  const body = (await res.json()) as { content: KanjiSummary[]; page: { totalPages: number } }
+  return { content: body.content, totalPages: body.page.totalPages }
 }
 
 /** The word of the day: a vocabulary candidate (entry id, match tier, common flag) (R10.1). */

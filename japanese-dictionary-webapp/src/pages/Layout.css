@@ -13,10 +13,22 @@
 }
 
 .top form {
+  position: relative;
+  display: flex;
+  align-items: center;
   transform-origin: top left;
 }
 
-.top label {
+.top form .btn-icon svg,
+.bar nav .btn-icon svg,
+.menu .btn-icon svg {
+  width: var(--size-tool-icon);
+  height: var(--size-tool-icon);
+  display: block;
+}
+
+/* Only the search box's own label is hidden; the options popover's labels stay visible (R38.4). */
+.top form > label {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -61,8 +73,13 @@
   font-size: var(--size-result-headword);
 }
 
-.home input[type='search'] {
+.home form {
   width: min(var(--home-search-width), var(--home-search-max));
+}
+
+.home input[type='search'] {
+  flex: 1;
+  min-width: 0;
   font-size: var(--size-home-search);
 }
 
@@ -82,46 +99,86 @@
 }
 
 .bar input[type='search'] {
-  width: var(--bar-search-width);
+  flex: 1;
+  min-width: 0;
   font-size: var(--size-bar-search);
 }
 
 .bar nav {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-5);
   margin-left: auto;
 }
 
-.bar nav a,
-.bar nav button {
-  font: inherit;
+/* Nav links: ink at rest, accent on hover and for the current page, never underlined (R43.5, D204).
+   a.btn-text outranks buttons.css's .btn-text colour and hover underline. */
+.bar nav a.btn-text,
+.menu-panel a.btn-text {
+  color: var(--ink);
+  text-decoration: none;
+  transition: color var(--dur-popover);
+}
+
+.bar nav a.btn-text:hover,
+.menu-panel a.btn-text:hover {
   color: var(--accent);
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
   text-decoration: none;
 }
 
-.bar nav a:hover,
-.bar nav button:hover {
-  text-decoration: underline;
+.bar nav a.btn-text[aria-current='page'],
+.menu-panel a.btn-text[aria-current='page'] {
+  color: var(--accent);
 }
 
-.bar nav a[aria-current='page'] {
+/* The home About link is a nav-style .btn-text too (R41.6, R43.5). */
+.home-about a.btn-text {
   color: var(--ink);
-  border-bottom: var(--rule-strong) solid var(--accent);
+  text-decoration: none;
+  transition: color var(--dur-popover);
+}
+
+.home-about a.btn-text:hover {
+  color: var(--accent);
+  text-decoration: none;
 }
 
 .bar nav [role='group'] {
   display: flex;
-  gap: var(--space-5);
+  align-items: center;
+  gap: var(--space-3);
 }
 
-.options {
-  font-size: var(--size-quiet);
-  color: var(--quiet);
+/* Below the bar breakpoint the nav group collapses into the menu icon's panel (D196). */
+.menu {
+  display: none;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.tool-popover.menu-panel {
+  left: auto;
+  right: 0;
+  width: auto;
+  min-width: var(--menu-panel-width);
+  max-width: calc(100vw - 2 * var(--space-5));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* The five items stack in one column (R43.3). */
+.menu-panel .menu-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.menu-panel [role='group'] {
+  display: flex;
+  gap: var(--space-3);
 }
 
 main {
@@ -135,8 +192,40 @@ main {
   text-align: center;
 }
 
+/* At the wide breakpoint and up the bar is seal | centred search capped at --bar-search-max | nav group; the
+   side columns are equal so the search sits on the viewport's centre (D194). The breakpoint
+   mirrors --breakpoint-bar in tokens.css. */
+@media (min-width: 960px) {
+  .top.bar {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, var(--bar-search-max)) 1fr;
+  }
+  .top.bar .seal {
+    justify-self: start;
+  }
+  .top.bar nav {
+    justify-self: end;
+  }
+}
+
+/* The breakpoint is one pixel under --breakpoint-bar in tokens.css, where the grid above takes over. */
+@media (max-width: 959px) {
+  .bar nav {
+    display: none;
+  }
+  .menu {
+    display: block;
+  }
+}
+
 /* The breakpoint mirrors --breakpoint-narrow in tokens.css. */
 @media (max-width: 760px) {
+  .top {
+    position: relative;
+  }
+  .top form {
+    position: static;
+  }
   .home input[type='search'] {
     font-size: var(--size-result-headword);
   }
@@ -145,10 +234,23 @@ main {
     height: auto;
     padding: var(--space-3) var(--space-5);
   }
+  .top.bar form {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  /* Enter searches, as on home: the Search button gives its width to the input at phone width (R43.4). */
+  .top.bar button[type='submit'] {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
-/* Home shows only the seal, the search and the word of the day (R37.1): Enter searches, and the
-   search options appear in the bar after the first search. */
+/* Home shows the seal, the search with its tool icons and the word of the day (R37.1): Enter searches. */
 .home button[type='submit'] {
   position: absolute;
   padding: 0;
@@ -159,6 +261,75 @@ main {
   clip-path: inset(50%);
 }
 
-.home .options {
-  display: none;
+.drawing-pad-canvas {
+  border: 1px solid currentColor;
+}
+
+/* Candidate and match buttons: a gap from the spacing tokens, wrapping into a grid that fills the
+   popover width (R38.7, D200). */
+.kanji-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--space-7), 1fr));
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kanji-grid button {
+  width: 100%;
+}
+
+/* The palette menu: six swatches in a column, two dots and the name each (D205). The dots read the
+   accent and tag of the swatch's own data-palette. */
+.tool-popover.palette-popover {
+  left: auto;
+  right: 0;
+  width: auto;
+  min-width: var(--menu-panel-width);
+  max-width: calc(100vw - 2 * var(--space-5));
+}
+
+.swatches {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.swatch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-button);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.swatch:hover,
+.swatch[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+
+.swatch[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.swatch-dot {
+  flex: none;
+  width: var(--size-swatch-dot);
+  height: var(--size-swatch-dot);
+  border-radius: 50%;
+}
+
+.swatch-accent {
+  background: var(--accent);
+}
+
+.swatch-tag {
+  background: var(--tag);
 }

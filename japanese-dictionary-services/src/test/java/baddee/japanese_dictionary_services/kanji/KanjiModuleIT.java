@@ -279,4 +279,66 @@ class KanjiModuleIT extends IntegrationTest {
 				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
 				.andExpect(jsonPath("$.status").value(400));
 	}
+
+	// Radical availability (R40, D191). Seed: 化 is in 休 and 体; 木 in 休 体 本 校; 日 only in 日 書.
+
+	private static final String RADICALS = "/api/v1/radicals";
+
+	@Test
+	void withNoSelectionAvailableEqualsHavingKanji() throws Exception {
+		mockMvc.perform(get(RADICALS))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[*].radicals[?(@.kanjiCount > 0)].available", everyItem(is(true))))
+				.andExpect(jsonPath("$[*].radicals[?(@.kanjiCount == 0)].available", everyItem(is(false))));
+	}
+
+	@Test
+	void selectedRadicalMakesOnlyCombiningRadicalsAvailable() throws Exception {
+		// 化 appears in 休 {化,木} and 体 {一,化,木}: 木 and 一 combine, 日 does not.
+		mockMvc.perform(get(RADICALS).param("selected", "化"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[*].radicals[?(@.character == '木')].available", contains(true)))
+				.andExpect(jsonPath("$[*].radicals[?(@.character == '一')].available", contains(true)))
+				.andExpect(jsonPath("$[*].radicals[?(@.character == '化')].available", contains(true)))
+				.andExpect(jsonPath("$[*].radicals[?(@.character == '日')].available", contains(false)))
+				.andExpect(jsonPath("$[*].radicals[?(@.character == '田')].available", contains(false)));
+		// 化 + 一 leaves only 体, which holds 木 too.
+		mockMvc.perform(get(RADICALS).param("selected", "化", "一"))
+				.andExpect(jsonPath("$[*].radicals[?(@.character == '木')].available", contains(true)))
+				.andExpect(jsonPath("$[*].radicals[?(@.character == '冖')].available", contains(false)));
+	}
+
+	@Test
+	void bareRowsAndRetiredKanjiDoNotMakeARadicalAvailable() throws Exception {
+		// 一 and 化 only share kanji that are active; a retired kanji holding 化 and 田 must not make 田 available,
+		// and the bare row ⺉ (codepoint null) holding 化 and 日 must not make 日 available.
+		try (Connection owner = DriverManager.getConnection(jdbcUrl, "dictionary_owner", "dictionary_owner");
+				Statement statement = owner.createStatement()) {
+			statement.executeUpdate("""
+					insert into kanji (character, codepoint, onyomi, kunyomi, nanori, meanings, frequency, retired_at)
+					values ('猯', '732f', '{}', '{}', '{}', '{}', 1, now())""");
+			statement.executeUpdate("insert into kanji_radical (kanji, radical) values ('猯', '化'), ('猯', '田'), ('⺉', '化'), ('⺉', '日')");
+			try {
+				mockMvc.perform(get(RADICALS).param("selected", "化"))
+						.andExpect(jsonPath("$[*].radicals[?(@.character == '田')].available", contains(false)))
+						.andExpect(jsonPath("$[*].radicals[?(@.character == '日')].available", contains(false)))
+						.andExpect(jsonPath("$[*].radicals[?(@.character == '木')].available", contains(true)));
+			}
+			finally {
+				statement.executeUpdate("delete from kanji_radical where kanji in ('猯') or (kanji = '⺉' and radical in ('化', '日'))");
+				statement.executeUpdate("delete from kanji where character = '猯'");
+			}
+		}
+		catch (SQLException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	@Test
+	void unknownSelectedRadicalIsA400ProblemDetail() throws Exception {
+		mockMvc.perform(get(RADICALS).param("selected", "x"))
+				.andExpect(status().isBadRequest())
+				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+				.andExpect(jsonPath("$.status").value(400));
+	}
 }

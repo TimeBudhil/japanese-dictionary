@@ -21,7 +21,7 @@ describe('search page', () => {
     searchRequests.length = 0
   })
 
-  it('sends nothing while typing, and one request to the API base on Enter', async () => {
+  it('sends nothing while typing, and one request per column to the API base on Enter', async () => {
     const user = userEvent.setup()
     renderApp()
     await user.type(screen.getByRole('searchbox'), 'taberu')
@@ -29,7 +29,7 @@ describe('search page', () => {
 
     await user.keyboard('{Enter}')
     expect(await screen.findByRole('heading', { name: 'Vocabulary' })).toBeInTheDocument()
-    expect(searchRequests).toHaveLength(1)
+    expect(searchRequests).toHaveLength(2)
     expect(searchRequests[0].origin).toBe('http://localhost:8080')
     expect(searchRequests[0].searchParams.get('q')).toBe('taberu')
   })
@@ -40,9 +40,8 @@ describe('search page', () => {
     await user.type(screen.getByRole('searchbox'), 'taberu{Enter}')
     await screen.findByRole('heading', { name: 'Vocabulary' })
     const groups = screen.getAllByRole('heading', { level: 2 }).filter((h) => h.textContent !== 'Word of the day')
-    expect(groups.map((g) => g.textContent)).toEqual(['Vocabulary', 'Kanji'])
-    const items = screen.getAllByRole('listitem')
-    expect(within(items[0]).getByRole('link', { name: '食べる' })).toHaveAttribute('lang', 'ja')
+    expect(groups.map((g) => g.textContent)).toEqual(['Kanji', 'Vocabulary'])
+    expect(screen.getByRole('link', { name: '食べる' })).toHaveAttribute('lang', 'ja')
   })
 
   it('links each result to its detail page', async () => {
@@ -50,8 +49,7 @@ describe('search page', () => {
     renderApp()
     await user.type(screen.getByRole('searchbox'), 'taberu{Enter}')
     await screen.findByRole('heading', { name: 'Vocabulary' })
-    const items = screen.getAllByRole('listitem')
-    expect(within(items[0]).getByRole('link', { name: '食べる' })).toHaveAttribute('href', '/word/1358280')
+    expect(screen.getByRole('link', { name: '食べる' })).toHaveAttribute('href', '/word/1358280')
     const kanjiItem = screen.getAllByRole('listitem').find((li) => li.textContent?.startsWith('食 '))
     expect(within(kanjiItem!).getByRole('link', { name: '食' })).toHaveAttribute('href', `/kanji/${encodeURIComponent('食')}`)
   })
@@ -119,6 +117,9 @@ describe('search page', () => {
     await user.tab()
     expect(screen.getByRole('searchbox')).toHaveFocus()
     await user.keyboard('taberu')
+    await user.tab() // the three tool icons come before the search button
+    await user.tab()
+    await user.tab()
     await user.tab()
     expect(screen.getByRole('button', { name: 'Search' })).toHaveFocus()
     await user.keyboard('{Enter}')

@@ -6,9 +6,9 @@ _Last updated: 2026-12-16_
 
 ## Next
 
-- **Phase 18: Front-end refinement:** `⬜`, blocked by nothing (10 is done). Closes R38–R42 and checks N4.1, N4.2 and N4.6. See [PLAN.md § 18](PLAN.md#18-front-end-refinement).
-- **Next action:** Implement phase 18: `/budhilthijm-skills:implement-phase 18`. Frontier tasks, all ready to start in parallel: [01](phases/18-front-end-refinement/tasks/01-button-styles.md), [02](phases/18-front-end-refinement/tasks/02-tags-and-crimson-kanji.md), [03](phases/18-front-end-refinement/tasks/03-lint-and-drawing-pad-cleanup.md), [04](phases/18-front-end-refinement/tasks/04-entries-table-and-shared-row.md) and [05](phases/18-front-end-refinement/tasks/05-radical-availability-endpoint.md). Then 06 → 07 → 08 → 09. Context: [phases/18-front-end-refinement/phase.md](phases/18-front-end-refinement/phase.md).
-- **After that:** 06 (containerized stack) waits for 18, then 13 (deployment) and 14 (production tuning) in order. Nothing runs in parallel.
+- **Phase 18: Front-end refinement:** `✅` built, not yet reviewed or archived. All 26 tasks are `✅`. It reaches main through a PR from `phase/18-front-end-refinement` opened before the review; the review runs on main after that PR merges. Closes R37.3, R38–R45 and checks N4.1, N4.2 and N4.6; decisions up to D214. See [PLAN.md § 18](PLAN.md#18-front-end-refinement) and [phase.md](phases/18-front-end-refinement/phase.md).
+- **Next action:** Run the phase review next: `/budhilthijm-skills:review-phase 18` (spec and standards; the phase folder is still live). Known items for the review: the DrawingPad and ImportMatch tests failed intermittently under load (R42.3 promised a stable DrawingPad test); stale Burgundy mentions may remain in docs; task 26 darkened light-mode `--quiet` from `#8a7c7c` to `#7a6d6d` for N4.1 contrast without a D-id. After the review: one fix pass, a re-review, archive phase 18, and update this file.
+- **After that:** 06 (containerized stack), then 13 (deployment) and 14 (production tuning), as before. Nothing runs in parallel.
 
 ## Open questions
 
@@ -47,4 +47,4 @@ Bump `_Last updated_` in each doc you change.
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
 | [flows/INDEX.md](flows/INDEX.md) | One line per flow (F-id, kind, file, purpose), or `_None._`; flows in `flows/<kind>-<slug>.md` |
 | [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md) | Principles, tokens, layout, how it was picked (≤ 60 lines). Only when it exists |
-| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Only `18-front-end-refinement/` exists: phase doc and 9 ready tasks |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Only `18-front-end-refinement/` exists: phase doc and 25 tasks, 23 done, 24 and 25 in progress |

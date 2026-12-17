@@ -2,14 +2,14 @@
 
 **What to build:** After each selection change the radical picker fetches the radicals with `selected=` and disables every radical marked unavailable. Selected radicals stay enabled so they can be deselected, and clearing the selection enables all. When the request fails, nothing is greyed and the picker keeps working.
 
-**Blocked by:** 05, 08
+**Blocked by:** 05, 08, 17, 21
 
 **Covers:** R39.3
 
-**Status:** `⬜` ready
+**Status:** `✅` verified (branch `phase/18-front-end-refinement`)
 
-- [ ] R39.3's criterion holds: after picking 化, every radical marked unavailable is greyed and disabled.
-- [ ] Selected radicals stay enabled and can be deselected.
-- [ ] Clearing the selection enables every radical.
-- [ ] A failed grey-out request greys nothing and the picker still works.
-- [ ] Each selection change sends one radicals request with `selected=`.
+- [x] R39.3's criterion holds: after picking 化, every radical marked unavailable is greyed and disabled.
+- [x] Selected radicals stay enabled and can be deselected.
+- [x] Clearing the selection enables every radical.
+- [x] A failed grey-out request greys nothing and the picker still works.
+- [x] Each selection change sends one radicals request with `selected=`.

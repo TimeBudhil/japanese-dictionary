@@ -4,9 +4,9 @@
 :root {
   --accent: #c8203c;
   --tag: #a3182f;
-  --paper: #fafafa;
+  --paper: #fffcfb;
   --ink: #3a2a2a;
-  --quiet: #8a7c7c;
+  --quiet: #7a6d6d;
   --rule: #ecdede;
   --popover: #ffffff;
 
@@ -42,7 +42,9 @@
   --seal-home: 44px;
   --seal-bar: 28px;
   --bar-height: 56px;
-  --bar-search-width: 288px;
+  /* The cap on the centred search in the top bar at the wide layout (D194). */
+  --bar-search-max: 560px;
+  --menu-panel-width: 200px;
   --home-search-width: 640px;
   --home-search-max: 86vw;
   --home-offset-top: 27vh;
@@ -54,9 +56,25 @@
   /* The width below which the layouts collapse to one column. A media query cannot read a custom
      property, so the @media lines in the stylesheets repeat this value. */
   --breakpoint-narrow: 760px;
+  /* The width at and above which the top bar centres its search (D194, D196); the @media in
+     Layout.css repeats this value. */
+  --breakpoint-bar: 960px;
   --radius-tag: 2px;
   --radius-seal-bar: 3px;
   --radius-seal-home: 4px;
+  --radius-button: 3px;
+  --radius-popover: 4px;
+  --popover-width: 380px;
+  --popover-max-height: 70vh;
+  /* The radical picker popover only, from --breakpoint-bar up (D206, R39.4). */
+  --popover-width-radicals: 670px;
+  --radical-matches-max-height: 160px;
+  --radical-groups-max-height: 40vh;
+  --radical-cell-size: 36px;
+  --size-tool-icon: 20px;
+  --size-swatch-dot: 18px;
+  /* The one shadow in the app: popovers only (VISUAL-IDENTITY). */
+  --shadow-popover: 0 4px 16px rgba(58, 42, 42, 0.14);
 
   --ease: cubic-bezier(.2, .8, .2, 1);
   --dur-glide: 420ms;
@@ -68,6 +86,7 @@
   --dur-theme: 350ms;
   --dur-first-load: 600ms;
   --dur-stroke: 600ms;
+  --opacity-disabled-radical: 0.25;
 }
 
 :root[data-theme="dark"] {
@@ -89,9 +108,50 @@
   }
 }
 
-:root[data-palette="burgundy"] {
-  --accent: #a3182f;
+/* Six accent and tag pairs (R37.7, D205, D208): Crimson plus five from Sanzo Wada's A Dictionary of
+   Color Combinations. One block per id, the same in both themes. The bare attribute selector also
+   serves the palette menu's swatches, which carry their own data-palette. */
+[data-palette="crimson"] {
+  --accent: #c8203c;
   --tag: #a3182f;
+}
+
+[data-palette="diamine"] {
+  --accent: #1a7444;
+  --tag: #1c4286;
+}
+
+[data-palette="rosolanc"] {
+  --accent: #b73f74;
+  --tag: #005b8d;
+}
+
+[data-palette="antwarp"] {
+  --accent: #007190;
+  --tag: #59256a;
+}
+
+[data-palette="ochre"] {
+  --accent: #ab544d;
+  --tag: #1c4286;
+}
+
+[data-palette="carmine"] {
+  --accent: #a62c37;
+  --tag: #4f4086;
+}
+
+/* The one theme exception: Carmine Red's dark accent, 3.07:1 on the dark paper (D208, N4.1). */
+:root[data-theme="dark"] [data-palette="carmine"],
+:root[data-theme="dark"][data-palette="carmine"] {
+  --accent: #b8343f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) [data-palette="carmine"],
+  :root:not([data-theme])[data-palette="carmine"] {
+    --accent: #b8343f;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,33 @@
+/* Text inputs outside the main search box take the search's underline look (R41.6, D213): a bottom
+   rule, no box, ink text, an accent rule on focus, and a token gap from the label. Checkboxes, radios
+   and the file input keep their own look. Values come from tokens.css (N4.6). */
+
+input:not([type]),
+input[type='text'] {
+  font: inherit;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  padding: var(--space-2) 0;
+  transition: border-color var(--dur-popover);
+}
+
+/* Focus is an accent bottom rule, --rule-strong thick, with no outline box (R41.7, N4.1). */
+input:not([type]):focus,
+input[type='text']:focus {
+  outline: none;
+  border-bottom: var(--rule-strong) solid var(--accent);
+  padding-bottom: calc(var(--space-2) - var(--rule-strong) + 1px);
+}
+
+label + input:not([type]),
+label + input[type='text'] {
+  margin-inline-start: var(--space-4);
+}
+
+input:not([type]) + .btn,
+input[type='text'] + .btn {
+  margin-inline-start: var(--space-4);
+}

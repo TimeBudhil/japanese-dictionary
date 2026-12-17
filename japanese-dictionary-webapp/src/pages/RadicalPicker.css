@@ -1,0 +1,66 @@
+/* A stroke-count heading spans the whole grid row (R39.2). */
+.kanji-grid-heading {
+  grid-column: 1 / -1;
+}
+
+/* Wide picker (R39.4, D206): matches on top and radicals below, each scrolling inside itself. */
+.radical-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.radical-matches {
+  max-height: var(--radical-matches-max-height);
+  overflow-y: auto;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: var(--space-4);
+}
+
+.radical-matches .kanji-grid {
+  margin-top: 0;
+}
+
+.radical-groups {
+  display: grid;
+  gap: var(--space-2);
+  max-height: var(--radical-groups-max-height);
+  overflow-y: auto;
+}
+
+/* One row per stroke count: the number first, then fixed-size cells in a grid. */
+.radical-groups [role='group'] {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.radical-groups [role='group'] > span {
+  flex: none;
+  min-width: var(--space-6);
+  padding-top: var(--space-3);
+  color: var(--quiet);
+  font-size: var(--size-link);
+  text-align: right;
+}
+
+.radical-cells {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--radical-cell-size));
+  gap: var(--space-2);
+}
+
+.radical-cell {
+  width: var(--radical-cell-size);
+  height: var(--radical-cell-size);
+  padding: 0;
+}
+
+/* A radical that can't combine with the selection is faint, borderless and not-allowed (R39.3, D213).
+   .btn.radical-cell outranks buttons.css's button:disabled. */
+.btn.radical-cell:disabled {
+  opacity: var(--opacity-disabled-radical);
+  border: 0;
+  cursor: not-allowed;
+}
