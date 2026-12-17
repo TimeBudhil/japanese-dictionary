@@ -6,7 +6,7 @@
 
 **Covers:** R38.4
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t23`)
 
 - [ ] On `/search?q=sake`, picking English in the options popover sends `lang=en` at once and the results change, without Enter (MSW test).
 - [ ] On `/search?q=sake`, picking Names in the popover sends `types=names`, the Names chip shows selected and the popover stays open (MSW test).
