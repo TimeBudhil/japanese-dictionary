@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { MemoryRouter } from 'react-router-dom'
@@ -17,7 +17,7 @@ const vocabHit = (i: number) => ({
   result: { entSeq: 2000 + i, common: true, kanji: [], readings: [`afu${i}`], senses: [{ glosses: [`word ${i}`], partsOfSpeech: [], miscTags: [] }] },
 })
 
-/** "af"-like data: 25 kanji and 29 words; a mixed ranking would put 20 kanji before the words. */
+/** "af"-like data: 25 kanji and 5 words; a mixed ranking would put 20 kanji before the words. */
 function afHandler() {
   return http.get(`${API_BASE}/api/v1/search`, ({ request }) => {
     searchRequests.push(new URL(request.url))
@@ -30,9 +30,9 @@ function afHandler() {
       const content = all.slice(page * 20, page * 20 + 20)
       return HttpResponse.json({ content, page: { size: 20, number: page, totalElements: 25, totalPages: 2 }, input })
     }
-    const all = Array.from({ length: 29 }, (_, i) => vocabHit(i))
+    const all = Array.from({ length: 5 }, (_, i) => vocabHit(i))
     const content = all.slice(page * 20, page * 20 + 20)
-    return HttpResponse.json({ content, page: { size: 20, number: page, totalElements: 29, totalPages: 2 }, input })
+    return HttpResponse.json({ content, page: { size: 20, number: page, totalElements: 5, totalPages: 1 }, input })
   })
 }
 
@@ -60,24 +60,40 @@ describe('kanji column on its own request (R44.4, D210)', () => {
     expect(types).toContain('vocabulary')
   })
 
-  it('keeps the same kanji column, without a new kanji request, on page 2', async () => {
+  it('shows Page 1 of 2, then the remaining kanji and a no-more-vocabulary line on page 2 (one pager)', async () => {
     const user = userEvent.setup()
     renderAt('/search?q=af')
     await screen.findByText('word 0')
     await within(await screen.findByRole('complementary')).findAllByRole('link')
-    const kanjiRequests = () => searchRequests.filter((u) => u.searchParams.get('types') === 'kanji').length
-    const before = kanjiRequests()
+    expect(await screen.findByText('Page 1 of 2')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Next' }))
-    expect(await screen.findByText('word 20')).toBeInTheDocument()
-    expect(within(screen.getByRole('complementary')).getAllByRole('link')).toHaveLength(21)
-    expect(kanjiRequests()).toBe(before)
+    expect(await screen.findByText('Page 2 of 2')).toBeInTheDocument()
+    expect(await screen.findByText('No more vocabulary')).toBeInTheDocument()
+    expect(screen.queryByText('word 0')).not.toBeInTheDocument()
+    await waitFor(() => expect(within(screen.getByRole('complementary')).getAllByRole('link')).toHaveLength(5))
+    expect(screen.queryByRole('link', { name: 'More kanji' })).not.toBeInTheDocument()
   })
 
-  it('links "more kanji" to the kanji-only search for the same query', async () => {
+  it('shows a no-more-kanji line when the kanji run out before the vocabulary', async () => {
+    const user = userEvent.setup()
+    server.use(
+      http.get(`${API_BASE}/api/v1/search`, ({ request }) => {
+        const u = new URL(request.url)
+        const page = Number(u.searchParams.get('page') ?? 0)
+        const input = { ...taberuBody.input, typed: 'af' }
+        if (u.searchParams.getAll('types').join() === 'kanji') {
+          const content = page === 0 ? [kanjiHit(0)] : []
+          return HttpResponse.json({ content, page: { size: 20, number: page, totalElements: 1, totalPages: 1 }, input })
+        }
+        const content = Array.from({ length: 3 }, (_, i) => vocabHit(page * 3 + i))
+        return HttpResponse.json({ content, page: { size: 20, number: page, totalElements: 6, totalPages: 2 }, input })
+      }),
+    )
     renderAt('/search?q=af')
-    const kanji = await screen.findByRole('complementary')
-    const more = await within(kanji).findByRole('link', { name: 'More kanji' })
-    expect(more).toHaveAttribute('href', '/search?q=af&types=kanji')
+    await screen.findByText('word 0')
+    await user.click(await screen.findByRole('button', { name: 'Next' }))
+    expect(await screen.findByText('word 3')).toBeInTheDocument()
+    expect(await screen.findByText('No more kanji')).toBeInTheDocument()
   })
 
   it('with only Kanji selected, pages the kanji in the main column and makes no side column', async () => {
@@ -101,7 +117,7 @@ describe('kanji column on its own request (R44.4, D210)', () => {
 
   it('asks for no kanji when kanji is not selected', async () => {
     renderAt('/search?q=af&types=names')
-    await screen.findByText('Page 1 of 2')
+    await screen.findByText('Page 1 of 1')
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
     expect(searchRequests.map((u) => u.searchParams.getAll('types').join(','))).toEqual(['names'])
   })

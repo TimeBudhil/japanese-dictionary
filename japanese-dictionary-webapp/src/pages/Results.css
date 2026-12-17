@@ -150,3 +150,8 @@
   color: var(--accent);
   font-weight: var(--weight-tag);
 }
+
+.no-more {
+  color: var(--quiet);
+  font-size: var(--size-quiet);
+}
