@@ -376,7 +376,7 @@ _Front-end · D164, [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md)_
 | R37.4 | Results show two-column rows (furigana headword, then numbered senses with part-of-speech labels) and a kanji side column; below 760 px they stack into one column | 食べる's row shows furigana and numbered senses. At 700 px wide there is one column | `✅` |
 | R37.5 | Word, kanji, name and sentence pages follow the layouts in VISUAL-IDENTITY.md | A word page has a 680 px reading column with a breadcrumb back to the results. A kanji page puts the character beside its label/value table | `✅` |
 | R37.6 | Dark mode follows `prefers-color-scheme` until the learner picks; the choice is kept on the device (D167) | A system set to dark opens dark. Picking light survives a reload | `✅` |
-| R37.7 | The palette offers six combinations, each an accent and tag pair, the same in both themes except Carmine Red's dark-mode accent #b8343f (D208): Crimson (the default, current values) plus five from Sanzo Wada's A Dictionary of Color Combinations: Diamine Green #1a7444 / Deep Lyons Blue #1c4286; Rosolanc Purple #b73f74 / Helvetia Blue #005b8d; Antwarp Blue #007190 / Red Violet #59256a; Ochre Red #ab544d / Deep Lyons Blue #1c4286; Carmine Red #a62c37 / Violet #4f4086. Burgundy is retired. In dark mode tags show their text in --ink with the tag colour as the border. The choice is kept on the device (D167, D205, D208) | Picking Antwarp Blue / Red Violet recolours the seal, links and kanji to #007190 and tags to #59256a, and survives a reload. Every combination's accent and tag meet 4.5:1 on the light paper; in dark mode the tag text is --ink (at least 4.5:1) and the accent is at least 3:1. The About page credits the Wada colour data (mattdesl/dictionary-of-colour-combinations, MIT) and Sanzo Wada's book | `⬜` |
+| R37.7 | The palette offers six combinations, each an accent and tag pair, the same in both themes except Carmine Red's dark-mode accent #b8343f (D208): Crimson (the default, current values) plus five from Sanzo Wada's A Dictionary of Color Combinations: Diamine Green #1a7444 / Deep Lyons Blue #1c4286; Rosolanc Purple #b73f74 / Helvetia Blue #005b8d; Antwarp Blue #007190 / Red Violet #59256a; Ochre Red #ab544d / Deep Lyons Blue #1c4286; Carmine Red #a62c37 / Violet #4f4086. Burgundy is retired. In dark mode tags show their text in --ink with the tag colour as the border. The choice is kept on the device (D167, D205, D208) | Picking Antwarp Blue / Red Violet recolours the seal, links and kanji to #007190 and tags to #59256a, and survives a reload. Every combination's accent and tag meet 4.5:1 on the light paper; in dark mode the tag text is --ink (at least 4.5:1) and the accent is at least 3:1. The About page credits the Wada colour data (mattdesl/dictionary-of-colour-combinations, MIT) and Sanzo Wada's book | `🟡` |
 | R37.8 | Motion moves only `transform` and `opacity`, except the kanji stroke-order drawing (R21.2), which may move `stroke-dashoffset`; all motion is off under `prefers-reduced-motion`; an Enter that confirms an IME composition never searches (D186) | With reduced motion on, no animation runs. No animation outside KanjiPage's stroke drawing moves anything but `transform` or `opacity`. Enter during IME composition makes no request | `✅` |
 
 ### R38: Search tool popovers `🔵`
@@ -548,11 +548,11 @@ _None._
 
 _Retired 2026-11-23: N3.1, N3.2 and N3.4 moved into S22; N3.3 moved to the front-end as N4.4._
 
-### N4: Front-end `✅`
+### N4: Front-end `🟡`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| N4.1 | WCAG 2.1 AA, with one exception: in dark mode, palette accent links need 3:1, not 4.5:1 (D208) | Search, results and lists work keyboard-only. Contrast is at least 4.5:1, except dark-mode accent links at least 3:1 (D208). Japanese text has lang="ja". No axe violations at AA | `✅` |
+| N4.1 | WCAG 2.1 AA, with one exception: in dark mode, palette accent links need 3:1, not 4.5:1 (D208) | Search, results and lists work keyboard-only. Contrast is at least 4.5:1, except dark-mode accent links at least 3:1 (D208). Japanese text has lang="ja". No axe violations at AA | `🟡` |
 | N4.2 | Works on the latest two versions of Chrome, Firefox, Safari and Edge, from 360 px wide | A manual check at 360 px shows no horizontal scroll | `✅` |
 | N4.3 | Fast first load | The search page is interactive in < 3 s on a throttled 4G profile | `✅` |
 | N4.4 | Exporting is quick (was N3.3) | A 1,000-entry list exports in < 10 s, from the click to the downloaded file | `✅` |

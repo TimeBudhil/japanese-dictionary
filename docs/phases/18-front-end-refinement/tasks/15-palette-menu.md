@@ -6,7 +6,7 @@
 
 **Covers:** R37.7, R43.2, R25.1, N4.1 [dark accent exception, D208]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t15`)
 
 - [ ] R43.2's criterion holds: Palette has `aria-expanded`, opens six swatches, the current one `aria-pressed`, and Esc or an outside click closes it; opening another popover closes it.
 - [ ] R37.7's criterion holds: picking Antwarp Blue / Red Violet recolours the seal, links and kanji to #007190 and tags to #59256a, and survives a reload; an old `burgundy` value gives Crimson.
