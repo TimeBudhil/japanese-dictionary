@@ -6,9 +6,11 @@
 
 **Covers:** R44.4, R41.1 [results pager buttons stay `.btn`]
 
-**Status:** `🔵` built, not verified (branch `phase/18-front-end-refinement`)
+**Status:** `✅` verified (branch `phase/18-front-end-refinement`)
 
-- [ ] With MSW data for "af" (more than 20 kanji, little vocabulary), page 1 shows the vocabulary and the first 20 kanji with 'Page 1 of 2', and page 2 shows the remaining kanji and a 'no more vocabulary' line.
-- [ ] With only Kanji selected, the main column shows the kanji, paged; no 'More kanji' link or string remains.
-- [ ] Axe reports no violations on the results page; the lint passes.
-- [ ] The results pager's previous and next buttons keep `.btn`.
+- [x] With MSW data for "af" (more than 20 kanji, little vocabulary), page 1 shows the vocabulary and the first 20 kanji with 'Page 1 of 2', and page 2 shows the remaining kanji and a 'no more vocabulary' line.
+- [x] With only Kanji selected, the main column shows the kanji, paged; no 'More kanji' link or string remains.
+- [x] Axe reports no violations on the results page; the lint passes.
+- [x] The results pager's previous and next buttons keep `.btn`.
+
+_Verified by the orchestrator on the phase tip: KanjiColumn.test.tsx (7 tests) and lint pass; no "More kanji" string remains._
