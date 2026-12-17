@@ -6,9 +6,9 @@ _Last updated: 2026-12-16_
 
 ## Next
 
-- **Phase 18: Front-end refinement:** `⬜`, blocked by nothing (10 is done). Closes R38–R42 and checks N4.1, N4.2 and N4.6. See [PLAN.md § 18](PLAN.md#18-front-end-refinement).
-- **Next action:** Implement phase 18: `/budhilthijm-skills:implement-phase 18`. Frontier tasks, all ready to start in parallel: [01](phases/18-front-end-refinement/tasks/01-button-styles.md), [02](phases/18-front-end-refinement/tasks/02-tags-and-crimson-kanji.md), [03](phases/18-front-end-refinement/tasks/03-lint-and-drawing-pad-cleanup.md), [04](phases/18-front-end-refinement/tasks/04-entries-table-and-shared-row.md) and [05](phases/18-front-end-refinement/tasks/05-radical-availability-endpoint.md). Then 06 → 07 → 08 → 09. Context: [phases/18-front-end-refinement/phase.md](phases/18-front-end-refinement/phase.md).
-- **After that:** 06 (containerized stack) waits for 18, then 13 (deployment) and 14 (production tuning) in order. Nothing runs in parallel.
+- **Phase 18: Front-end refinement:** `🟡`, on integration branch `phase/18-front-end-refinement` (not merged to main). 25 tasks: 23 are `✅`; [24](phases/18-front-end-refinement/tasks/24-visible-grey-out-and-home-options.md) (visible grey-out and home options popover) and [25](phases/18-front-end-refinement/tasks/25-inputs-about-link-and-spacing.md) (inputs, About link and spacing) are `🟡`, being built. Closes R37.3, R38–R45 and checks N4.1, N4.2 and N4.6; decisions up to D213. The preview runs from `.worktrees/preview` on port 5174, against a phase-branch backend on 8081. See [PLAN.md § 18](PLAN.md#18-front-end-refinement) and [phase.md](phases/18-front-end-refinement/phase.md).
+- **Next action:** Run the phase review next. Finish and land tasks 24 and 25 and get the user's on-screen check of them, then review phase 18 with `/budhilthijm-skills:review-phase 18` (spec and standards on `phase/18-front-end-refinement`). Known items for the review: the DrawingPad and ImportMatch tests failed intermittently under load (R42.3 promised a stable DrawingPad test), and stale Burgundy mentions may remain in docs. After the review: one fix pass, a re-review, archive, JUMPPOINT on the phase branch, and handover by push + PR (D169).
+- **After that:** 06 (containerized stack), then 13 (deployment) and 14 (production tuning), as before. Nothing runs in parallel.
 
 ## Open questions
 
@@ -47,4 +47,4 @@ Bump `_Last updated_` in each doc you change.
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
 | [flows/INDEX.md](flows/INDEX.md) | One line per flow (F-id, kind, file, purpose), or `_None._`; flows in `flows/<kind>-<slug>.md` |
 | [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md) | Principles, tokens, layout, how it was picked (≤ 60 lines). Only when it exists |
-| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Only `18-front-end-refinement/` exists: phase doc and 9 ready tasks |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Only `18-front-end-refinement/` exists: phase doc and 25 tasks, 23 done, 24 and 25 in progress |
