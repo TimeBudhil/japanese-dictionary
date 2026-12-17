@@ -21,7 +21,7 @@ _Last updated: 2026-12-16_
 ## Layout
 
 - Seal: crimson square with 辞 in paper colour; `44px`, centred above the search on home; `28px`, top-left of the `56px` top bar elsewhere; it goes home.
-- Top bar: at `960px` and wider, three parts on one `56px` row: the seal on the left, the search with its tool icons centred in the bar at up to `560px` (`--bar-search-max`), and History, Lists, About and the Dark and Palette icon toggles (`aria-pressed`) on the right. The `960px` breakpoint is `--breakpoint-bar`.
+- Top bar: at `960px` and wider, three parts on one `56px` row: the seal on the left, the search with its tool icons centred in the bar at up to `560px` (`--bar-search-max`), and History, Lists, About and the Dark and Palette icon toggles (`aria-pressed`) on the right. The links are `.btn-text` in ink, never underlined; they turn accent on hover (over `--dur-popover`) and for the current page. The `960px` breakpoint is `--breakpoint-bar`.
 - Home: search `min(640px, 86vw)` wide at `27vh`, word of the day in small type below, centred in a `520px` column.
 - Results: `1040px` max; main column of entry rows (`200px` headword column, then numbered senses with part-of-speech labels above each) and a `280px` kanji side column.
 - Word page: `680px` reading column; breadcrumb back to results; headword with furigana, tag and other forms, numbered senses, kanji, sentences as indented lines with a rule on the left.

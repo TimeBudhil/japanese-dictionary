@@ -44,3 +44,11 @@
     max-width: none;
   }
 }
+
+/* The radical picker popover is wider from 960 px (--breakpoint-bar); below it the popover spans
+   the width as above (D206, R39.4). */
+@media (min-width: 960px) {
+  .tool-popover:has(.radical-picker) {
+    width: var(--popover-width-radicals);
+  }
+}
