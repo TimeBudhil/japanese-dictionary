@@ -177,6 +177,7 @@ export const strings = {
   sealGlyph: '辞',
   homeLink: 'Dictionary home',
   navLabel: 'Main',
+  menuButton: 'Menu',
   navHistory: 'History',
   navLists: 'Lists',
   navAbout: 'About',

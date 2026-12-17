@@ -8,8 +8,8 @@
 
 **Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t11`)
 
-- [ ] R43.3's criterion holds: at 800 px the links are hidden and the menu opens with all five.
-- [ ] Esc returns focus to the menu icon, and so do an outside click and choosing a link.
-- [ ] Opening the menu while the radical picker is open closes the picker, and the reverse.
-- [ ] The menu icon has `aria-expanded`, and axe reports no violations with the menu open (N4.1).
-- [ ] R43.4's criterion holds: at 360 px the bar is one row and the page has no horizontal scroll (manual, D189).
+- [x] R43.3's criterion holds: at 800 px the links are hidden and the menu opens with all five.
+- [x] Esc returns focus to the menu icon, and so do an outside click and choosing a link.
+- [x] Opening the menu while the radical picker is open closes the picker, and the reverse.
+- [x] The menu icon has `aria-expanded`, and axe reports no violations with the menu open (N4.1).
+- [x] R43.4's criterion holds: at 360 px the bar is one row and the page has no horizontal scroll (manual, D189).
