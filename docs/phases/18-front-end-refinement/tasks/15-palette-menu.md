@@ -8,9 +8,9 @@
 
 **Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t15`)
 
-- [ ] R43.2's criterion holds: Palette has `aria-expanded`, opens six swatches, the current one `aria-pressed`, and Esc or an outside click closes it; opening another popover closes it.
-- [ ] R37.7's criterion holds: picking Antwarp Blue / Red Violet recolours the seal, links and kanji to #007190 and tags to #59256a, and survives a reload; an old `burgundy` value gives Crimson.
-- [ ] Contrast test: every accent and tag is at least 4.5:1 on `#fffcfb`; in dark mode tag text is `--ink` (at least 4.5:1) and every accent, with Carmine Red at `#b8343f`, is at least 3:1 on `#1b1617`.
-- [ ] In dark mode a tag shows its text in `--ink` with the palette tag colour as its border.
-- [ ] R25.1's criterion holds: the About page credits the Wada data and Sanzo Wada's book.
-- [ ] Axe reports no violations with the palette menu open; VISUAL-IDENTITY's colour line is updated.
+- [x] R43.2's criterion holds: Palette has `aria-expanded`, opens six swatches, the current one `aria-pressed`, and Esc or an outside click closes it; opening another popover closes it.
+- [x] R37.7's criterion holds: picking Antwarp Blue / Red Violet recolours the seal, links and kanji to #007190 and tags to #59256a, and survives a reload; an old `burgundy` value gives Crimson.
+- [x] Contrast test: every accent and tag is at least 4.5:1 on `#fffcfb`; in dark mode tag text is `--ink` (at least 4.5:1) and every accent, with Carmine Red at `#b8343f`, is at least 3:1 on `#1b1617`.
+- [x] In dark mode a tag shows its text in `--ink` with the palette tag colour as its border.
+- [x] R25.1's criterion holds: the About page credits the Wada data and Sanzo Wada's book.
+- [x] Axe reports no violations with the palette menu open; VISUAL-IDENTITY's colour line is updated.

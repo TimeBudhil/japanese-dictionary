@@ -72,6 +72,7 @@
   --radical-groups-max-height: 40vh;
   --radical-cell-size: 36px;
   --size-tool-icon: 20px;
+  --size-swatch-dot: 18px;
   /* The one shadow in the app: popovers only (VISUAL-IDENTITY). */
   --shadow-popover: 0 4px 16px rgba(58, 42, 42, 0.14);
 
@@ -106,9 +107,50 @@
   }
 }
 
-:root[data-palette="burgundy"] {
-  --accent: #a3182f;
+/* Six accent and tag pairs (R37.7, D205, D208): Crimson plus five from Sanzo Wada's A Dictionary of
+   Color Combinations. One block per id, the same in both themes. The bare attribute selector also
+   serves the palette menu's swatches, which carry their own data-palette. */
+[data-palette="crimson"] {
+  --accent: #c8203c;
   --tag: #a3182f;
+}
+
+[data-palette="diamine"] {
+  --accent: #1a7444;
+  --tag: #1c4286;
+}
+
+[data-palette="rosolanc"] {
+  --accent: #b73f74;
+  --tag: #005b8d;
+}
+
+[data-palette="antwarp"] {
+  --accent: #007190;
+  --tag: #59256a;
+}
+
+[data-palette="ochre"] {
+  --accent: #ab544d;
+  --tag: #1c4286;
+}
+
+[data-palette="carmine"] {
+  --accent: #a62c37;
+  --tag: #4f4086;
+}
+
+/* The one theme exception: Carmine Red's dark accent, 3.07:1 on the dark paper (D208, N4.1). */
+:root[data-theme="dark"] [data-palette="carmine"],
+:root[data-theme="dark"][data-palette="carmine"] {
+  --accent: #b8343f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) [data-palette="carmine"],
+  :root:not([data-theme])[data-palette="carmine"] {
+    --accent: #b8343f;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
