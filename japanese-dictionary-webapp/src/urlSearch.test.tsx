@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { act, render, screen, within } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
 import { App } from './App'
@@ -91,7 +91,7 @@ describe('search URL and layout route (D173)', () => {
     await user.type(input, 'taberu{Enter}')
     await screen.findByRole('heading', { name: 'Vocabulary' })
     expect(screen.getByRole('searchbox')).toBe(input)
-    await user.click(within(screen.getAllByRole('listitem')[0]).getByRole('link', { name: '食べる' }))
+    await user.click(screen.getByRole('link', { name: '食べる' }))
     expect(probe.where).toBe('/word/1358280')
     expect(screen.getByRole('searchbox')).toBe(input)
     expect(input).toHaveValue('taberu')
