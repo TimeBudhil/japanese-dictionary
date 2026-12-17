@@ -113,7 +113,7 @@ describe('token file (D167, R37.7, R37.8)', () => {
 
   it('holds the dark colours (R41.2)', () => {
     const dark = block(tokensCss, '[data-theme="dark"]')
-    const colours = { paper: '#1b1617', ink: '#e6dcdc', quiet: '#9a8d8d', rule: '#3a2f30', popover: '#252021' }
+    const colours = { paper: '#1b1617', ink: '#e6dcdc', quiet: '#9a8d8d', rule: '#3a2f30', popover: '#151011' }
     for (const [name, v] of Object.entries(colours)) expect(dark).toMatch(new RegExp(`--${name}:\\s*${v}\\b`))
     const system = tokensCss.slice(tokensCss.indexOf(':root:not([data-theme])'))
     for (const v of Object.values(colours)) expect(system).toContain(v)

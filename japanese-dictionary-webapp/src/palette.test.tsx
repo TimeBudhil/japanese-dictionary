@@ -182,6 +182,14 @@ describe('palette tokens (R37.7, D208, N4.1)', () => {
     expect(contrast(INK_DARK, DARK_PAPER)).toBeGreaterThanOrEqual(4.5)
   })
 
+  it.each(combos)('$name: dark accent is at least 3:1 on the dark popover, ink and quiet at least 4.5:1 (D216)', ({ darkAccent }) => {
+    const popover = rule(tokensCss, ':root[data-theme="dark"]').match(/--popover:\s*(#[0-9a-f]{6})/)![1]
+    expect(contrast(darkAccent, popover)).toBeGreaterThanOrEqual(3)
+    expect(contrast(INK_DARK, popover)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast('#9a8d8d', popover)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast('#7a6d6d', LIGHT_PAPER)).toBeGreaterThanOrEqual(4.5)
+  })
+
   it('renders tags and part-of-speech labels in --ink with the tag colour as border, in dark mode only', () => {
     const dark = rule(resultsCss, ':root[data-theme="dark"] .tag')
     expect(dark).toMatch(/color:\s*var\(--ink\)/)
