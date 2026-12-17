@@ -1,4 +1,4 @@
-/* Options popover: quiet group labels, chip-style type buttons and a segmented language control
+/* Options popover: small group labels (--ink: --quiet fails 4.5:1 on the popover, N4.1), chip-style type buttons and a segmented language control
    (R38.8, D214). Values come from tokens.css (N4.6). */
 .search-filters {
   display: grid;
@@ -7,7 +7,7 @@
 
 .filter-label {
   display: block;
-  color: var(--quiet);
+  color: var(--ink);
   font-size: var(--size-label);
   font-weight: var(--weight-label);
   margin-block-end: var(--space-2);

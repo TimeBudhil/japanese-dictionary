@@ -35,8 +35,8 @@ async function axeViolations(page: Page) {
 }
 
 const inputSizes = (page: Page) =>
-  // The inputs and their labels: a label clipped to 1 px hides its input even when the input has size.
-  page.getByRole('dialog').locator('input[type=checkbox], input[type=radio], label').evaluateAll((els) =>
+  // The type chips and the language labels (the radios themselves are visually hidden by design, R38.8).
+  page.getByRole('dialog').locator('.chip, .segmented label').evaluateAll((els) =>
     els.map((e) => { const r = e.getBoundingClientRect(); return { w: r.width, h: r.height } }))
 
 const seen: Record<string, { w: number; h: number }[]> = {}
@@ -44,14 +44,14 @@ const seen: Record<string, { w: number; h: number }[]> = {}
 test.use({ viewport: { width: 1280, height: 800 } })
 
 for (const [name, path] of [['home', '/'], ['results', '/search?q=sake']] as const) {
-  test(`options popover on ${name} shows its checkboxes and radios`, async ({ page }) => {
+  test(`options popover on ${name} shows its type chips and language options`, async ({ page }) => {
     await mockApi(page)
     await page.goto(path)
     await page.getByRole('search').getByRole('button', { name: 'Search options' }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
     const sizes = await inputSizes(page)
     seen[name] = sizes
-    expect(sizes).toHaveLength(14)
+    expect(sizes).toHaveLength(7)
     for (const s of sizes) {
       expect(s.w).toBeGreaterThan(2)
       expect(s.h).toBeGreaterThan(2)
