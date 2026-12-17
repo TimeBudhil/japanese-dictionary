@@ -6,7 +6,7 @@
 
 **Covers:** R44.4, R41.1 [results pager buttons]
 
-**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t20`)
+**Status:** `🔵` built, not verified (branch `phase/18-front-end-refinement`)
 
 - [x] R44.4's criterion holds: `af` shows its vocabulary on page 1 beside its kanji, and page 2 keeps the same kanji column.
 - [x] An MSW test with "af"-like data (many kanji, vocabulary behind them in a mixed ranking) shows vocabulary beside kanji on page 1.
