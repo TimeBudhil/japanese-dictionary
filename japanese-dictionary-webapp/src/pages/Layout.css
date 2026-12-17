@@ -140,7 +140,7 @@ main {
   text-align: center;
 }
 
-/* At 960px and wider the bar is seal | centred search capped at --bar-search-max | nav group; the
+/* At the wide breakpoint and up the bar is seal | centred search capped at --bar-search-max | nav group; the
    side columns are equal so the search sits on the viewport's centre (D194). The breakpoint
    mirrors --breakpoint-bar in tokens.css. */
 @media (min-width: 960px) {

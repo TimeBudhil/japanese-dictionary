@@ -183,6 +183,7 @@ describe('top bar layout and icon toggles (R43.1, R43.2, D194, D195)', () => {
   it('shows each toggle as an icon with no visible text, and Dark flips aria-pressed and the theme', async () => {
     const user = userEvent.setup()
     document.documentElement.removeAttribute('data-theme')
+    document.documentElement.removeAttribute('data-palette')
     renderApp('/about')
     const dark = screen.getByRole('button', { name: 'Dark' })
     const palette = screen.getByRole('button', { name: 'Palette' })
