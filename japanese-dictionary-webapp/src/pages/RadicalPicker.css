@@ -1,0 +1,4 @@
+/* A stroke-count heading spans the whole grid row (R39.2). */
+.kanji-grid-heading {
+  grid-column: 1 / -1;
+}

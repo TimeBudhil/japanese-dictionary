@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { MemoryRouter } from 'react-router-dom'
@@ -51,6 +51,107 @@ async function openAndPick(user: ReturnType<typeof userEvent.setup>) {
   await user.click(within(await screen.findByRole('group', { name: '4 strokes' })).getByRole('button', { name: '木' }))
 }
 
+const manyKanji = Array.from({ length: 230 }, (_, i) => kanji(String.fromCodePoint(0x4e00 + i), 3))
+
+function useRadicalPages() {
+  server.use(
+    http.get(`${API_BASE}/api/v1/radicals`, () =>
+      HttpResponse.json([
+        { strokeCount: 2, radicals: [{ character: '化', kanjiCount: 40 }] },
+        { strokeCount: 4, radicals: [{ character: '木', kanjiCount: 300 }] },
+        { strokeCount: 8, radicals: [{ character: '空', kanjiCount: 0 }] },
+      ]),
+    ),
+    http.get(`${API_BASE}/api/v1/kanji`, ({ request }) => {
+      const url = new URL(request.url)
+      radicalRequests.push(url)
+      const size = Number(url.searchParams.get('size') ?? 20)
+      const page = Number(url.searchParams.get('page') ?? 0)
+      const picked = url.searchParams.getAll('radicals')
+      const strokes = url.searchParams.get('strokes')
+      let all = manyKanji
+      if (picked.includes('木')) all = [kanji('休', 6), kanji('体', 7)]
+      if (picked.includes('空')) all = []
+      if (strokes) all = all.filter((k) => k.strokeCount === Number(strokes))
+      return HttpResponse.json({
+        content: all.slice(page * size, (page + 1) * size),
+        page: { size, number: page, totalElements: all.length, totalPages: Math.ceil(all.length / size) },
+      })
+    }),
+  )
+}
+
+async function pick(user: ReturnType<typeof userEvent.setup>, radical: string) {
+  await user.click(await screen.findByRole('button', { name: radical }))
+}
+
+describe('radical picker paging and stroke groups (R39.1, R39.2)', () => {
+  it('loads 100 at a time, More appends, and More is gone on the last page', async () => {
+    useRadicalPages()
+    const user = userEvent.setup()
+    renderApp()
+    await user.click(screen.getByRole('button', { name: 'Radical picker' }))
+    await pick(user, '化')
+    const list = await screen.findByRole('list', { name: 'Matching kanji' })
+    expect(radicalRequests.at(-1)?.searchParams.get('size')).toBe('100')
+    expect(within(list).getAllByRole('listitem').filter((li) => li.querySelector('[lang=ja]'))).toHaveLength(100)
+    await user.click(screen.getByRole('button', { name: 'More' }))
+    await waitFor(() => expect(within(list).getAllByRole('listitem').filter((li) => li.querySelector('[lang=ja]'))).toHaveLength(200))
+    expect(radicalRequests.at(-1)?.searchParams.get('page')).toBe('1')
+    await user.click(screen.getByRole('button', { name: 'More' }))
+    await waitFor(() => expect(within(list).getAllByRole('listitem').filter((li) => li.querySelector('[lang=ja]'))).toHaveLength(230))
+    expect(screen.queryByRole('button', { name: 'More' })).not.toBeInTheDocument()
+  })
+
+  it('groups under stroke headings; a heading sets strokes= and a second click clears it', async () => {
+    useRadicalPages()
+    const user = userEvent.setup()
+    renderApp()
+    await user.click(screen.getByRole('button', { name: 'Radical picker' }))
+    await pick(user, '化')
+    await pick(user, '木')
+    const list = await screen.findByRole('list', { name: 'Matching kanji' })
+    const six = within(list).getByRole('button', { name: '6 strokes' })
+    expect(six).toHaveClass('btn-text')
+    await user.click(within(list).getByRole('button', { name: '7 strokes' }))
+    await waitFor(() => expect(radicalRequests.at(-1)?.searchParams.get('strokes')).toBe('7'))
+    await user.click(await screen.findByRole('button', { name: '7 strokes' }))
+    await waitFor(() => expect(radicalRequests.at(-1)?.searchParams.get('strokes')).toBeNull())
+  })
+
+  it('resets paging and the stroke filter when the selection changes', async () => {
+    useRadicalPages()
+    const user = userEvent.setup()
+    renderApp()
+    await user.click(screen.getByRole('button', { name: 'Radical picker' }))
+    await pick(user, '化')
+    await user.click(await screen.findByRole('button', { name: '3 strokes' }))
+    await waitFor(() => expect(radicalRequests.at(-1)?.searchParams.get('strokes')).toBe('3'))
+    await user.click(await screen.findByRole('button', { name: 'More' }))
+    await pick(user, '木')
+    await waitFor(() => expect(radicalRequests.at(-1)?.searchParams.getAll('radicals')).toEqual(['化', '木']))
+    expect(radicalRequests.at(-1)?.searchParams.get('strokes')).toBeNull()
+    expect(radicalRequests.at(-1)?.searchParams.get('page')).toBe('0')
+  })
+
+  it('shows no matches area with nothing selected and "no matches" for an empty result', async () => {
+    useRadicalPages()
+    const user = userEvent.setup()
+    renderApp()
+    await user.click(screen.getByRole('button', { name: 'Radical picker' }))
+    await screen.findByRole('button', { name: '化' })
+    expect(screen.queryByRole('list', { name: 'Matching kanji' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/No kanji contain/)).not.toBeInTheDocument()
+    await pick(user, '化')
+    await screen.findByRole('list', { name: 'Matching kanji' })
+    await pick(user, '化')
+    expect(screen.queryByRole('list', { name: 'Matching kanji' })).not.toBeInTheDocument()
+    await pick(user, '空')
+    expect(await screen.findByText('No kanji contain all the picked radicals.')).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Matching kanji' })).not.toBeInTheDocument()
+  })
+})
+
 describe('radical picker (R21.1)', () => {
   it('lists radicals grouped by stroke count and shows 休 and 体 for 化 + 木', async () => {
     const user = userEvent.setup()
@@ -58,7 +159,7 @@ describe('radical picker (R21.1)', () => {
     await openAndPick(user)
     const results = await screen.findByRole('list', { name: 'Matching kanji' })
     const items = within(results).getAllByRole('button').map((b) => b.textContent)
-    expect(items).toEqual(['休', '体'])
+    expect(items).toEqual(['6 strokes', '休', '7 strokes', '体'])
     expect(radicalRequests.at(-1)?.searchParams.getAll('radicals')).toEqual(['化', '木'])
   })
 

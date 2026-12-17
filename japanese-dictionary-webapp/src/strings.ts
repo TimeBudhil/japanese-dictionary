@@ -74,6 +74,7 @@ export const strings = {
   radicalPickerButton: 'Radical picker',
   radicalPickerHeading: 'Pick radicals',
   radicalGroupLabel: (n: number) => `${n} stroke${n === 1 ? '' : 's'}`,
+  radicalMore: 'More',
   radicalResultsLabel: 'Matching kanji',
   radicalNoMatches: 'No kanji contain all the picked radicals.',
   wordOfTheDay: 'Word of the day',
