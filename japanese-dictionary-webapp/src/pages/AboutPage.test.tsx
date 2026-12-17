@@ -43,6 +43,14 @@ describe('About page (R25.1)', () => {
     expect(item).toHaveTextContent(/patterns derive from KanjiVG \(CC BY-SA 3\.0\)/)
   })
 
+  it('credits the Wada colour data (MIT) and Sanzo Wada\'s book (R25.1)', () => {
+    renderApp('/about')
+    const item = screen.getByText('mattdesl/dictionary-of-colour-combinations', { selector: 'strong' }).closest('li')!
+    expect(within(item).getByRole('link', { name: /MIT/ })).toHaveAttribute('href', 'https://opensource.org/licenses/MIT')
+    expect(item).toHaveTextContent('Sanzo Wada')
+    expect(item).toHaveTextContent('A Dictionary of Color Combinations')
+  })
+
   it('shows contact information as a link to budhilthijm.com', () => {
     renderApp('/about')
     expect(screen.getByRole('heading', { name: 'Contact' })).toBeInTheDocument()

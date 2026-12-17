@@ -104,6 +104,7 @@
 }
 
 .bar nav {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-5);
@@ -264,4 +265,58 @@ main {
 
 .kanji-grid button {
   width: 100%;
+}
+
+/* The palette menu: six swatches in a column, two dots and the name each (D205). The dots read the
+   accent and tag of the swatch's own data-palette. */
+.tool-popover.palette-popover {
+  left: auto;
+  right: 0;
+  width: auto;
+  min-width: var(--menu-panel-width);
+  max-width: calc(100vw - 2 * var(--space-5));
+}
+
+.swatches {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.swatch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-button);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.swatch:hover,
+.swatch[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+
+.swatch[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.swatch-dot {
+  flex: none;
+  width: var(--size-swatch-dot);
+  height: var(--size-swatch-dot);
+  border-radius: 50%;
+}
+
+.swatch-accent {
+  background: var(--accent);
+}
+
+.swatch-tag {
+  background: var(--tag);
 }

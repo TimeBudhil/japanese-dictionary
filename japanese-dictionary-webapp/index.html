@@ -18,7 +18,8 @@
           theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
         }
         root.setAttribute('data-theme', theme)
-        root.setAttribute('data-palette', palette === 'burgundy' ? 'burgundy' : 'crimson')
+        var palettes = ['crimson', 'diamine', 'rosolanc', 'antwarp', 'ochre', 'carmine']
+        root.setAttribute('data-palette', palettes.indexOf(palette) >= 0 ? palette : 'crimson')
       })()
     </script>
   </head>
