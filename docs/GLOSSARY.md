@@ -21,7 +21,7 @@ _Last updated: 2026-12-16_
 | Front-end | The temporary React + TypeScript web app in `japanese-dictionary-webapp/` (D108); keeps user lists, history and import/export on the device | |
 | full load / snapshot | All feeds imported (~16 min) / its saved volumes (restore ~30 s) | |
 | headwords / exampleFor | X12's keyword arrays on `example-sentence`: each index word's headword / those marked `~` (Tatoeba's checked good example) | |
-| icon toggle | A Phosphor icon button with `aria-pressed`: Dark and Palette in the top bar (R43.2, D195) | switch |
+| icon toggle | A Phosphor icon button with `aria-pressed`: Dark in the top bar, and the Palette button that opens the palette menu (R43.2, D195) | switch |
 | index words | `example_sentence.index_words`: a space-separated list of headwords, a loose link to vocab with no foreign key | |
 | input language | `lang=auto\|ja\|en` on search, romaji first in `auto`, and the search box's Auto \| Japanese \| English toggle (R7.7, D116) | |
 | JmdictFurigana | Furigana source (CC BY-SA), keyed by writing + reading, no `ent_seq` (D106) | |
@@ -38,7 +38,8 @@ _Last updated: 2026-12-16_
 | old JLPT | `kanji.jlpt`: the old 1–4 scale, `oldJlpt` in the API | |
 | OpenJLPT | Word-level JLPT source (CC BY-SA 4.0), each word carries a `jmdict_id` (D111) | |
 | options popover | The tool popover holding the type selector and the Auto \| Japanese \| English toggle (R38.4) | search options, details |
-| palette preset | One of the accent colour choices, Crimson or Burgundy, kept on the device (R37.7, D167) | |
+| palette combination | One of six accent and tag colour pairs: Crimson (default) plus five from Wada's colour combinations; kept on the device (R37.7, D205) | palette preset, scheme |
+| palette menu | The tool popover the Palette icon opens, listing the six palette combinations as swatches (R43.2, D205) | |
 | `parsing` (module) | Input type, deinflection, sentence splitting; public API `ParsingApi` | |
 | premade list | A read-only list the dictionary service serves by slug, such as JLPT N5 or jōyō grade 1 (R8.1) | |
 | quoted input | ASCII in double quotes (`"date"`): always searched as English, never converted to kana (D116) | ambiguous input |
