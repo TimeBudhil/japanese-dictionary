@@ -447,7 +447,7 @@ _Front-end · D194, D195, D196, D197, D198, D204, D205_
 | R43.4 | In a mobile browser at 360 px the top bar is one row: the seal, a full-width search with its tool icons, and the menu icon (D197) | At 360 px the bar is a single row and the page has no horizontal scroll | `✅` |
 | R43.5 | History, Lists and About are `.btn-text` links that rest in `--ink` with no underline at any time. On hover the colour moves to `--accent` over `--dur-popover`, and the current page is `--accent` with `aria-current="page"` (D204) | No nav link has a text-decoration or border-bottom on hover or as the current page; hovering History changes its computed colour to the accent; on /lists the Lists link has `aria-current="page"` and the accent colour | `🔵` |
 
-### R44: Results type filter `🟡`
+### R44: Results type filter `🔵`
 
 _Front-end · D199_
 
@@ -455,7 +455,7 @@ _Front-end · D199_
 |----|-------------|----------------------|--------|
 | R44.1 | Filter chips for Vocabulary, Kanji, Names and Sentences above the results share state with the options popover's type selector (R20.7, R38.4): a chip sets `types=` and reruns the search; no chip picked means vocabulary + kanji (D199) | Clicking Kanji sends `types=kanji`, the options popover shows Kanji selected, and reloading the URL shows the same view | `✅` |
 | R44.2 | Below 760 px the kanji show as a compact strip above the vocabulary rows instead of a column below them | At 360 px, searching 食べる shows the kanji strip above the first vocabulary row | `✅` |
-| R44.3 | An active filter chip is visibly marked: accent border and text, or an accent fill, distinct from an inactive chip in both themes | With Kanji on, its chip's computed border colour equals `--accent` and differs from the inactive chips | `🟡` |
+| R44.3 | An active filter chip is visibly marked: accent border and text, or an accent fill, distinct from an inactive chip in both themes | With Kanji on, its chip's computed border colour equals `--accent` and differs from the inactive chips | `🔵` |
 
 ### R45: History and Lists pages `🟡`
 

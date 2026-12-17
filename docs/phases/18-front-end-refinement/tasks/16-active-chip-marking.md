@@ -6,7 +6,7 @@
 
 **Covers:** R44.3
 
-**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t16`)
+**Status:** `🔵` built, not verified (branch `phase/18-front-end-refinement`)
 
 - [x] R44.3's criterion holds: with Kanji on, its chip's computed border colour equals `--accent` and differs from the inactive chips.
 - [ ] The marking holds in dark mode and in a second palette.
