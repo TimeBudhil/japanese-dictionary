@@ -413,13 +413,13 @@ _Module: `kanji` · was S1 (D183)_
 | R40.1 | `GET /api/v1/radicals?selected=` returns the same groups as R2.4, each radical marked available when the selection plus that radical still matches at least one active, non-bare kanji (D84) | `selected=化` marks 木 available and a radical that shares no kanji with 化 unavailable. With no `selected`, every radical with kanji is available | `✅` |
 | R40.2 | A `selected` radical that isn't a known radical returns 400 | `selected=x` returns a 400 ProblemDetail | `✅` |
 
-### R41: Prototype styling `✅`
+### R41: Prototype styling `🟡`
 
 _Front-end · D182, [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md)_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R41.1 | No button uses the browser's default look: action buttons (Undo, Clear, Export, Import, Copy to my lists and the like) use the prototype's bordered style (rule border, 3 px radius, accent on hover), text buttons look like links, and tool icons are quiet and turn accent on hover or when open (D182) | A component test over every page finds no `<button>` without one of the three styles. Hovering an action button turns its border and text accent | `✅` |
+| R41.1 | No button uses the browser's default look: action buttons (Undo, Clear, Export, Import, Copy to my lists and the like) use the prototype's bordered style (rule border, 3 px radius, accent on hover), text buttons look like links, and tool icons are quiet and turn accent on hover or when open (D182) | A component test over every page finds no `<button>` without one of the three styles. Hovering an action button turns its border and text accent | `🟡` |
 | R41.2 | Colour tokens equal the focus prototype's, with paper `#fffcfb` (D182) | Every colour in `tokens.css` equals VISUAL-IDENTITY's tokens for both themes | `✅` |
 | R41.3 | Tags (the common tag) and part-of-speech labels use `--tag`, as in the prototype (D182) | 食べる's result row shows its common tag and POS labels in `--tag` | `✅` |
 | R41.4 | Tool popovers use `--popover`, a rule border, a 4 px radius, the prototype's shadow and the 200 ms popover motion (D182) | An open popover's computed background is `--popover` and it has the border, radius and shadow. With reduced motion on, it opens with no animation | `✅` |
@@ -447,7 +447,7 @@ _Front-end · D194, D195, D196, D197, D198, D204, D205_
 | R43.4 | In a mobile browser at 360 px the top bar is one row: the seal, a full-width search with its tool icons, and the menu icon (D197) | At 360 px the bar is a single row and the page has no horizontal scroll | `✅` |
 | R43.5 | History, Lists and About are `.btn-text` links that rest in `--ink` with no underline at any time. On hover the colour moves to `--accent` over `--dur-popover`, and the current page is `--accent` with `aria-current="page"` (D204) | No nav link has a text-decoration or border-bottom on hover or as the current page; hovering History changes its computed colour to the accent; on /lists the Lists link has `aria-current="page"` and the accent colour | `✅` |
 
-### R44: Results type filter `🔵`
+### R44: Results type filter `🟡`
 
 _Front-end · D199_
 
@@ -456,15 +456,16 @@ _Front-end · D199_
 | R44.1 | Filter chips for Vocabulary, Kanji, Names and Sentences above the results share state with the options popover's type selector (R20.7, R38.4): a chip sets `types=` and reruns the search; no chip picked means vocabulary + kanji (D199) | Clicking Kanji sends `types=kanji`, the options popover shows Kanji selected, and reloading the URL shows the same view | `✅` |
 | R44.2 | Below 760 px the kanji show as a compact strip above the vocabulary rows instead of a column below them | At 360 px, searching 食べる shows the kanji strip above the first vocabulary row | `✅` |
 | R44.3 | An active filter chip is visibly marked: accent border and text, or an accent fill, distinct from an inactive chip in both themes | With Kanji on, its chip's computed border colour equals `--accent` and differs from the inactive chips | `🔵` |
+| R44.4 | The results page requests its columns separately: the main column searches the selected types other than kanji and is paged; when kanji is selected (or no chip, the default vocabulary + kanji), the kanji side column or strip makes its own `types=kanji` request for the first 20 kanji, with a 'more kanji' link to the kanji-only search, and doesn't change with the main column's page (D210) | Searching `af` shows its vocabulary on page 1 beside its kanji; going to page 2 keeps the same kanji column; the 'more kanji' link opens `types=kanji` for the same query; with only Kanji selected, the main column shows the kanji, paged | `🟡` |
 
-### R45: History and Lists pages `🟡`
+### R45: History and Lists pages `✅`
 
 _Front-end · D207_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R45.1 | The history and lists pages list their entries as rows: no bullets, rule separators, spacing tokens, the query or list name as the main text, quiet metadata (time, entry count) in `--quiet`, the main text turning accent on hover, and actions as `.btn-text` on the right (D207) | No `li` on either page shows a list marker; each row has a bottom rule; Rename and Delete are `.btn-text` at the row's right | `✅` |
-| R45.2 | "Browse premade lists" and the restore "Choose file" control use the `.btn` style (R41.1); the native file input is hidden behind a `.btn` label | Neither control shows the browser's default look; the file picker still opens from the keyboard and imports a file | `🟡` |
+| R45.2 | "Browse premade lists" and the restore "Choose file" control use the `.btn` style (R41.1); the native file input is hidden behind a `.btn` label | Neither control shows the browser's default look; the file picker still opens from the keyboard and imports a file | `✅` |
 
 ## Stretch
 
@@ -724,6 +725,7 @@ _None._
 - **D207:** History and lists rows are a simpler form of the search rows, not cards
 - **D208:** The palette colours are the same in both themes, with one exception: Carmine Red's accent is #b8343f in dark mode (3.07:1 on #1b1617; light stays #a62c37), its tag unchanged. Only in dark mode, tags render their text in --ink with the palette's tag colour as the border, so small text stays readable. Accent links in dark mode get a recorded N4.1 exception: 3:1, not 4.5:1
 - **D209:** The second round of the user's feedback lands in phase 18 as new tasks, like D200
+- **D210:** The results page fetches the kanji column with its own `types=kanji` request; the paged main column covers the other selected types; D125's mixed ranking stays for the API
 
 ## Open Questions
 

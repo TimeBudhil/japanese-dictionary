@@ -6,9 +6,9 @@
 
 **Covers:** R45.2
 
-**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t19`)
+**Status:** `✅` verified (branch `phase/18-front-end-refinement`)
 
-- [ ] R45.2's criterion holds: neither control shows the browser's default look.
-- [ ] The file picker opens from the keyboard.
-- [ ] Choosing a backup file through the label still imports it.
-- [ ] Axe reports no violations; the lint passes.
+- [x] R45.2's criterion holds: neither control shows the browser's default look.
+- [x] The file picker opens from the keyboard.
+- [x] Choosing a backup file through the label still imports it.
+- [x] Axe reports no violations; the lint passes.

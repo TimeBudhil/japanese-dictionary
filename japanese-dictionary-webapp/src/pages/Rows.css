@@ -35,3 +35,30 @@
   display: flex;
   gap: var(--space-3);
 }
+
+/* Premade link and restore label look like .btn (R45.2). The file input is clipped, not hidden,
+   so it stays in the tab order; the label shows the focus ring. */
+a.btn {
+  text-decoration: none;
+  display: inline-block;
+}
+
+label.btn {
+  display: inline-block;
+  cursor: pointer;
+  position: relative;
+}
+
+.btn:focus-within {
+  outline: var(--rule-strong) solid var(--accent);
+  outline-offset: var(--space-1);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
