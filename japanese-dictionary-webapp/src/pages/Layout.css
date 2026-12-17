@@ -198,7 +198,7 @@ main {
 @media (min-width: 960px) {
   .top.bar {
     display: grid;
-    grid-template-columns: 1fr minmax(0, var(--bar-search-max)) 1fr;
+    grid-template-columns: minmax(max-content, 1fr) minmax(0, var(--bar-search-max)) minmax(max-content, 1fr);
   }
   .top.bar .seal {
     justify-self: start;
@@ -316,7 +316,8 @@ main {
 }
 
 .swatch[aria-pressed='true'] {
-  box-shadow: inset 0 0 0 1px var(--accent);
+  outline: 1px solid var(--accent);
+  outline-offset: -2px;
 }
 
 .swatch-dot {

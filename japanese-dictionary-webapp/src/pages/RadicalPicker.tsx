@@ -1,83 +1,12 @@
-import { Fragment, useEffect, useRef, useState } from "react";
-import {
-  getRadicals,
-  searchByRadicals,
-  type KanjiSummary,
-  type RadicalGroup,
-} from "../api";
-import "./RadicalPicker.css";
-import { strings } from "../strings";
-import { radicalForm, radicalName } from "../radicalForms";
+import { Fragment } from 'react'
+import './RadicalPicker.css'
+import { strings } from '../strings'
+import { radicalForm, radicalName } from '../radicalForms'
+import { useRadicalSearch } from './useRadicalSearch'
 
 /** Radical picker (R21.1): pick radicals, see kanji containing all of them, click one to insert it. */
 export function RadicalPicker({ onPick }: { onPick: (kanji: string) => void }) {
-  const [groups, setGroups] = useState<RadicalGroup[]>([]);
-  const [selected, setSelected] = useState<string[]>([]);
-  const [results, setResults] = useState<KanjiSummary[]>([]);
-  const [strokes, setStrokes] = useState<number | null>(null);
-  const [page, setPage] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
-  const [failed, setFailed] = useState(false);
-  const loaded = useRef(false);
-
-  // Each selection change refetches the radicals with selected= to grey out dead ends (R39.3, D191).
-  // A failed refetch greys nothing; only a failed first load shows the error.
-  useEffect(() => {
-    let current = true;
-    getRadicals(selected).then(
-      (g) => {
-        if (!current) return;
-        loaded.current = true;
-        setGroups(g);
-      },
-      () => {
-        if (!current) return;
-        if (!loaded.current) setFailed(true);
-        setGroups((prev) =>
-          prev.map((grp) => ({
-            ...grp,
-            radicals: grp.radicals.map((r) => ({ ...r, available: true })),
-          })),
-        );
-      },
-    );
-    return () => {
-      current = false;
-    };
-  }, [selected]);
-
-  useEffect(() => {
-    if (selected.length === 0) return;
-    let current = true;
-    searchByRadicals(selected, { page, size: 100, strokes }).then(
-      (r) => {
-        if (!current) return;
-        setResults((prev) =>
-          page === 0 ? r.content : [...prev, ...r.content],
-        );
-        setTotalPages(r.totalPages);
-      },
-      () => current && setFailed(true),
-    );
-    return () => {
-      current = false;
-    };
-  }, [selected, strokes, page]);
-
-  function toggle(radical: string) {
-    setSelected((s) =>
-      s.includes(radical) ? s.filter((r) => r !== radical) : [...s, radical],
-    );
-    setStrokes(null);
-    setPage(0);
-    setResults([]);
-  }
-
-  function toggleStrokes(n: number) {
-    setStrokes((s) => (s === n ? null : n));
-    setPage(0);
-    setResults([]);
-  }
+  const { groups, selected, results, strokes, page, totalPages, failed, toggle, toggleStrokes, nextPage } = useRadicalSearch()
 
   return (
     <div className="radical-picker">
@@ -91,7 +20,7 @@ export function RadicalPicker({ onPick }: { onPick: (kanji: string) => void }) {
                 aria-label={strings.radicalResultsLabel}
               >
                 {results.map((k, i) => {
-                  const n = k.strokeCount;
+                  const n = k.strokeCount
                   return (
                     <Fragment key={k.character}>
                       {n !== null &&
@@ -118,14 +47,14 @@ export function RadicalPicker({ onPick }: { onPick: (kanji: string) => void }) {
                         </button>
                       </li>
                     </Fragment>
-                  );
+                  )
                 })}
               </ul>
               {page + 1 < totalPages && (
                 <button
                   className="btn"
                   type="button"
-                  onClick={() => setPage((p) => p + 1)}
+                  onClick={() => nextPage()}
                 >
                   {strings.radicalMore}
                 </button>
@@ -167,5 +96,5 @@ export function RadicalPicker({ onPick }: { onPick: (kanji: string) => void }) {
         ))}
       </div>
     </div>
-  );
+  )
 }

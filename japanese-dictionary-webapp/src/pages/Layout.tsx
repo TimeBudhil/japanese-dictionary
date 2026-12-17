@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { paramsFromUrl, parseSearchInput, searchUrl, type Lang, type SearchType } from '../searchQuery'
 import { recordSearch } from '../searchHistory'
 import { strings } from '../strings'
-import { PaletteMenu, ThemeToggle } from '../ThemeToggle'
+import { PaletteButton, PaletteMenu } from '../Palette'
+import { ThemeToggle } from '../ThemeToggle'
 import { DrawIcon, MenuIcon, OptionsIcon, RadicalsIcon } from '../ToolIcons'
 import './Layout.css'
 import { DrawingPad } from './DrawingPad'
@@ -11,9 +12,7 @@ import { RadicalPicker } from './RadicalPicker'
 import { glide } from './glide'
 import { SearchFilters } from './SearchFilters'
 import { ToolPopover } from './ToolPopover'
-
-type Tool = 'drawing' | 'radicals' | 'options' | 'menu' | 'palette'
-type PaletteHost = 'bar' | 'menu'
+import { useToolPopover, type IconTool, type PaletteHost } from './useToolPopover'
 
 /** One layout route holds the single search input for every page, never remounted (D173, R37.2). */
 export function Layout() {
@@ -23,11 +22,7 @@ export function Layout() {
   const [query, setQuery] = useState('')
   const [types, setTypes] = useState<SearchType[]>([])
   const [lang, setLang] = useState<Lang>('auto')
-  const [open, setOpen] = useState<Tool | null>(null)
-  // The Palette button sits in the nav (wide bar) and in the menu panel (narrow); its menu opens under whichever was pressed.
-  const [paletteHost, setPaletteHost] = useState<PaletteHost>('bar')
-  const paletteButton = useRef<HTMLElement | null>(null)
-  const icons = useRef<Record<Exclude<Tool, 'palette'>, HTMLButtonElement | null>>({ drawing: null, radicals: null, options: null, menu: null })
+  const { open, isPaletteOpenIn, close: closeTool, toggle, togglePalette, iconRef, form, menu, nav } = useToolPopover()
   const key = urlParams.toString()
   const onResults = pathname === '/search'
 
@@ -44,9 +39,6 @@ export function Layout() {
   }
 
   const home = pathname === '/'
-  const form = useRef<HTMLFormElement>(null)
-  const menu = useRef<HTMLDivElement>(null)
-  const nav = useRef<HTMLElement>(null)
   const lastRect = useRef<DOMRect | null>(null)
   const lastHome = useRef(home)
   const composing = useRef(false)
@@ -61,44 +53,6 @@ export function Layout() {
     lastRect.current = el.getBoundingClientRect()
   })
 
-  // Focus goes back to the icon that opened the tool; a palette opened from the menu panel returns to the menu icon.
-  const focusTool = useCallback(
-    (tool: Tool) => {
-      if (tool === 'palette') (paletteHost === 'menu' ? icons.current.menu : paletteButton.current)?.focus()
-      else icons.current[tool]?.focus()
-    },
-    [paletteHost],
-  )
-
-  // One popover is open at a time. A pointerdown outside the search form closes it; one inside the
-  // form (the input, the icons, the popover itself) does not (D190). The menu counts its own icon and
-  // panel as inside, and an outside click returns focus to its icon (D198). Esc closes it and returns focus.
-  useEffect(() => {
-    if (!open) return
-    const tool = open
-    function onPointerDown(e: PointerEvent) {
-      const inside = tool === 'menu' ? menu.current : tool === 'palette' ? (paletteHost === 'menu' ? menu.current : nav.current) : form.current
-      if (inside?.contains(e.target as Node)) return
-      setOpen(null)
-      // The click's default action then drops focus on the body; put it back on the icon unless it moved on purpose.
-      if (tool === 'menu' || tool === 'palette')
-        setTimeout(() => {
-          if (document.activeElement === document.body) focusTool(tool)
-        }, 0)
-    }
-    function onEscape(e: globalThis.KeyboardEvent) {
-      if (e.key !== 'Escape') return
-      setOpen(null)
-      focusTool(tool)
-    }
-    document.addEventListener('pointerdown', onPointerDown)
-    document.addEventListener('keydown', onEscape)
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown)
-      document.removeEventListener('keydown', onEscape)
-    }
-  }, [open, paletteHost, focusTool])
-
   // On a results page a type or language change reruns the search at once from page 1, as the chips do
   // (R38.4, D199, D212); the popover stays open. Elsewhere it only sets the state the next search uses.
   function applyFilters(next: { types?: SearchType[]; lang?: Lang }) {
@@ -111,45 +65,36 @@ export function Layout() {
     void navigate(searchUrl({ ...params, ...next }))
   }
 
-  function closeTool() {
-    const tool = open
-    setOpen(null)
-    if (tool) focusTool(tool)
-  }
-
-  function onPalette(host: PaletteHost) {
-    return (e: MouseEvent<HTMLButtonElement>) => {
-      paletteButton.current = e.currentTarget
-      setPaletteHost(host)
-      setOpen((o) => (o === 'palette' && paletteHost === host ? null : 'palette'))
-    }
-  }
-
-  function toolIcon(tool: Exclude<Tool, 'palette'>, label: string, icon: ReactNode) {
+  function toolIcon(tool: IconTool, label: string, icon: ReactNode) {
     return (
       <button
         className="btn-icon"
-        ref={(el) => {
-          icons.current[tool] = el
-        }}
+        ref={iconRef(tool)}
         type="button"
         aria-label={label}
         aria-expanded={open === tool}
-        onClick={() => setOpen((o) => (o === tool ? null : tool))}
+        onClick={() => toggle(tool)}
       >
         {icon}
       </button>
     )
   }
 
-  const links = (host: PaletteHost) => (
-    <>
-      <NavLink className="btn-text" to="/history">{strings.navHistory}</NavLink>
-      <NavLink className="btn-text" to="/lists">{strings.navLists}</NavLink>
-      <NavLink className="btn-text" to="/about">{strings.navAbout}</NavLink>
-      <ThemeToggle paletteOpen={open === 'palette' && paletteHost === host} onPalette={onPalette(host)} />
-    </>
-  )
+  const links = (host: PaletteHost) => {
+    // In the menu panel a followed link closes it; in the bar there is nothing open to close.
+    const onLink = host === 'menu' ? closeTool : undefined
+    return (
+      <>
+        <NavLink className="btn-text" to="/history" onClick={onLink}>{strings.navHistory}</NavLink>
+        <NavLink className="btn-text" to="/lists" onClick={onLink}>{strings.navLists}</NavLink>
+        <NavLink className="btn-text" to="/about" onClick={onLink}>{strings.navAbout}</NavLink>
+        <div role="group" aria-label={strings.themeGroup}>
+          <ThemeToggle />
+          <PaletteButton open={isPaletteOpenIn(host)} onClick={togglePalette(host)} />
+        </div>
+      </>
+    )
+  }
 
   function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -213,7 +158,7 @@ export function Layout() {
           <>
             <nav ref={nav} aria-label={strings.navLabel}>
               {links('bar')}
-              {open === 'palette' && paletteHost === 'bar' && (
+              {isPaletteOpenIn('bar') && (
                 <ToolPopover label={strings.paletteMenu} className="palette-popover">
                   <PaletteMenu onPicked={closeTool} />
                 </ToolPopover>
@@ -223,10 +168,10 @@ export function Layout() {
               {toolIcon('menu', strings.menuButton, <MenuIcon />)}
               {open === 'menu' && (
                 <ToolPopover label={strings.menuButton} className="menu-panel">
-                  <div className="menu-links" onClick={(e) => (e.target as HTMLElement).closest('a') && closeTool()}>{links('menu')}</div>
+                  <div className="menu-links">{links('menu')}</div>
                 </ToolPopover>
               )}
-              {open === 'palette' && paletteHost === 'menu' && (
+              {isPaletteOpenIn('menu') && (
                 <ToolPopover label={strings.paletteMenu} className="palette-popover menu-panel">
                   <PaletteMenu onPicked={closeTool} />
                 </ToolPopover>

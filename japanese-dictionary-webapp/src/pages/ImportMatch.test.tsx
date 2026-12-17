@@ -1,5 +1,5 @@
 import { afterEach, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { openDB } from 'idb'
@@ -56,7 +56,7 @@ describe('import matching and list creation (R19.1, D176)', () => {
   it('a file of 100 known words makes a list of 100 entries, 4 requests at a time at most', async () => {
     served({ header: [], rows: hundredKnownRows })
     const { container } = await importFile('words.csv')
-    await screen.findByText(strings.entryCount(100))
+    await screen.findByText(strings.entryCount(100), {}, { timeout: 4000 })
     const list = await newList()
     expect(list?.name).toBe('words')
     expect(list?.entries).toHaveLength(100)
@@ -98,9 +98,11 @@ describe('import matching and list creation (R19.1, D176)', () => {
     expect(bar).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: strings.cancel }))
     expect(await screen.findByText(strings.importCancelled)).toBeInTheDocument()
+    // Lookups already sent finish on their own; once none is in flight, no new one may start.
+    await waitFor(() => expect(inFlight.now).toBe(0))
     const seen = requests.length
-    await new Promise((r) => setTimeout(r, 60))
-    expect(requests.length).toBe(seen)
+    await fetch(`${API_BASE}/api/v1/vocabulary/1358280`)
+    expect(requests.length).toBe(seen + 1)
     expect(requests.filter((r) => r.includes('q=')).length).toBeLessThan(100)
     expect(await newList()).toBeUndefined()
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()

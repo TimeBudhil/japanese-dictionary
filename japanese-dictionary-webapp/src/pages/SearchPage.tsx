@@ -1,25 +1,21 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { parseText, search, type ParsedWord, type SearchResponse } from '../api'
+import { type ParsedWord, type SearchResponse } from '../api'
 import './Results.css'
 import { FuriganaToggle } from './Furigana'
-import { EntryRow, useResultFurigana } from './ResultRows'
-import { paramsFromUrl, searchUrl, type SearchParams, type SearchType } from '../searchQuery'
+import { NameRow, VocabRow, useResultFurigana } from './ResultRows'
+import { paramsFromUrl, searchUrl, type SearchType } from '../searchQuery'
 import { strings } from '../strings'
-import { typeOptions } from './SearchFilters'
+import { TypeChips } from './TypeChips'
+import { columnPlan, useSearchColumns } from './useSearchColumns'
+import { useBreakdown } from './useBreakdown'
 import { RubyText, fitToSurface } from './Furigana'
-
-const LOADING_DELAY_MS = 1000
-/** A parse slower than this is dropped, so the row stays hidden (D174). */
-const PARSE_TIMEOUT_MS = 3000
-
-type Breakdown = { key: string; words: ParsedWord[] }
 
 /** The words of a Japanese search, each with furigana and linked to its word page (R35.2, D165, D174). */
 function BreakdownRow({ words }: { words: ParsedWord[] }) {
   const { pathname, search } = useLocation()
   return (
-    <ul aria-label={strings.breakdownLabel} lang="ja">
+    <ul className="breakdown-row" aria-label={strings.breakdownLabel} lang="ja">
       {words.map((w, i) => {
         const text = <RubyText segments={fitToSurface(w.surface, w.furigana ?? [])} shown />
         return <li key={i}>{w.entSeq === null ? text : (
@@ -33,139 +29,49 @@ function BreakdownRow({ words }: { words: ParsedWord[] }) {
 }
 
 /** Multi-select type chips; they rebuild the URL, which the layout's type selector follows (R44.1, D199, D201). */
-function TypeChips({ onTypes }: { onTypes: (types: SearchType[]) => void }) {
-  const [urlParams] = useSearchParams()
-  const active = paramsFromUrl(urlParams).params.types
+function ResultTypeChips({ types, onTypes }: { types: SearchType[]; onTypes: (types: SearchType[]) => void }) {
   return (
     <div className="type-chips" role="group" aria-label={strings.typesLegend}>
-      {typeOptions.map(({ value, label }) => {
-        const on = active.includes(value)
-        return (
-          <button
-            key={value}
-            className="btn chip"
-            type="button"
-            aria-pressed={on}
-            onClick={() => onTypes(on ? active.filter((t) => t !== value) : [...active, value])}
-          >
-            {label}
-          </button>
-        )
-      })}
+      <TypeChips types={types} onTypes={onTypes} />
     </div>
   )
-}
-
-type Outcome = { key: string; response: SearchResponse } | { key: string; error: true }
-
-/**
- * The two requests behind a results page (R44.4, D210). The main column asks for the selected
- * types other than kanji, or vocabulary when none is picked; the kanji column asks for the first
- * kanji of the same query when kanji is selected or nothing is, and never for tags (D126).
- */
-function columnRequests(params: SearchParams) {
-  const rest = params.types.filter((t) => t !== 'kanji')
-  const kanjiOnly = params.types.length > 0 && rest.length === 0
-  const wantsKanji = params.tags.length === 0 && (params.types.length === 0 || params.types.includes('kanji'))
-  return {
-    main: { ...params, types: kanjiOnly ? params.types : rest.length > 0 ? rest : params.tags.length > 0 ? [] : ['vocabulary' as SearchType] },
-    kanji: wantsKanji && !kanjiOnly ? { ...params, types: ['kanji' as SearchType] } : null,
-  }
-}
-
-/** What the main column holds, for its 'no more' line (R44.4). */
-function mainLabel(types: SearchType[]) {
-  const only = types.length === 1 ? typeOptions.find((o) => o.value === types[0]) : undefined
-  return only ? only.label.toLowerCase() : strings.resultsLabel
 }
 
 /** Results of the search held in the URL (D173); the input itself lives in the layout. */
 export function SearchPage() {
   const [urlParams] = useSearchParams()
   const navigate = useNavigate()
-  const key = urlParams.toString()
-  const [outcome, setOutcome] = useState<Outcome | null>(null)
-  const [kanjiOutcome, setKanjiOutcome] = useState<{ key: string; response: SearchResponse } | null>(null)
-  const [slowKey, setSlowKey] = useState('')
-  const [breakdown, setBreakdown] = useState<Breakdown | null>(null)
-  const { params: urlSearchParams } = paramsFromUrl(urlParams)
-  const kanjiRequest = columnRequests(urlSearchParams).kanji
-  // One page drives both columns, so the kanji request is keyed on the page too (R44.4, D210).
-  const kanjiKey = kanjiRequest ? searchUrl(kanjiRequest, paramsFromUrl(urlParams).page) : ''
-
-  useEffect(() => {
-    const { params, page } = paramsFromUrl(new URLSearchParams(key))
-    if (!params.q && params.tags.length === 0) return
-    let live = true
-    const timer = setTimeout(() => live && setSlowKey(key), LOADING_DELAY_MS)
-    search(columnRequests(params).main, page)
-      .then((response) => live && setOutcome({ key, response }))
-      .catch(() => live && setOutcome({ key, error: true }))
-      .finally(() => clearTimeout(timer))
-    return () => {
-      live = false
-      clearTimeout(timer)
-    }
-  }, [key])
-
-  useEffect(() => {
-    if (!kanjiKey) return
-    const { params: request, page } = paramsFromUrl(new URLSearchParams(kanjiKey.slice('/search?'.length)))
-    let live = true
-    search(request, page)
-      .then((response) => live && setKanjiOutcome({ key: kanjiKey, response }))
-      .catch(() => undefined)
-    return () => {
-      live = false
-    }
-  }, [kanjiKey])
+  const { params, page } = paramsFromUrl(urlParams)
+  const plan = columnPlan(params)
+  const hasSearch = Boolean(params.q) || params.tags.length > 0
+  const { current, slow, kanji, kanjiSettled } = useSearchColumns(plan, page, hasSearch)
 
   // The parse starts once the search response reports Japanese input; a failed or slow parse just
   // leaves the row out, and never touches the results (D174).
-  const japaneseQuery =
-    outcome?.key === key && 'response' in outcome && outcome.response.input.inputType === 'japanese'
-      ? paramsFromUrl(new URLSearchParams(key)).params.q
-      : ''
-  useEffect(() => {
-    if (!japaneseQuery) return
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), PARSE_TIMEOUT_MS)
-    parseText(japaneseQuery, controller.signal)
-      .then((words) => setBreakdown({ key, words }))
-      .catch(() => undefined)
-      .finally(() => clearTimeout(timer))
-    return () => {
-      controller.abort()
-      clearTimeout(timer)
-    }
-  }, [japaneseQuery, key])
-  const row = breakdown?.key === key && japaneseQuery && breakdown.words.length >= 2 ? breakdown.words : null
+  const japanese = current && 'response' in current && current.response.input.inputType === 'japanese'
+  const row = useBreakdown(japanese ? params.q : '')
 
-  // A result belongs to the URL that asked for it; any other is stale and shows as loading.
-  const current = outcome?.key === key ? outcome : null
-
-  function go(page: number, lang?: 'en') {
-    const { params } = paramsFromUrl(urlParams)
-    void navigate(searchUrl(lang ? { ...params, lang } : params, page))
+  function go(toPage: number, lang?: 'en') {
+    void navigate(searchUrl(lang ? { ...params, lang } : params, toPage))
   }
 
   function setTypes(types: SearchType[]) {
-    const { params } = paramsFromUrl(urlParams)
     void navigate(searchUrl({ ...params, types }, 0))
   }
 
   return (
     <>
-      {current && 'response' in current && <TypeChips onTypes={setTypes} />}
+      {current && 'response' in current && <ResultTypeChips types={params.types} onTypes={setTypes} />}
       {row && <BreakdownRow words={row} />}
-      <div role="status">{!current && slowKey === key ? strings.searching : ''}</div>
+      <div role="status">{slow ? strings.searching : ''}</div>
       {current && 'error' in current && <p role="alert">{strings.error}</p>}
       {current && 'response' in current && (
         <Results
           response={current.response}
-          kanji={kanjiRequest && kanjiOutcome?.key === kanjiKey ? kanjiOutcome.response : null}
-          mainLabel={mainLabel(columnRequests(urlSearchParams).main.types)}
-          kanjiOnly={urlSearchParams.types.length > 0 && urlSearchParams.types.every((t) => t === 'kanji')}
+          kanji={kanji}
+          kanjiSettled={kanjiSettled}
+          mainLabel={plan.mainLabel}
+          kanjiOnly={plan.kanjiOnly}
           onSearchAsEnglish={() => go(0, 'en')}
           onPage={(p) => go(p)}
         />
@@ -179,6 +85,7 @@ function Results({
   kanji: kanjiResponse,
   mainLabel,
   kanjiOnly,
+  kanjiSettled,
   onPage,
   onSearchAsEnglish,
 }: {
@@ -186,6 +93,7 @@ function Results({
   kanji: SearchResponse | null
   mainLabel: string
   kanjiOnly: boolean
+  kanjiSettled: boolean
   onPage: (page: number) => void
   onSearchAsEnglish: () => void
 }) {
@@ -200,6 +108,8 @@ function Results({
   ) : null
   const kanjiHits = kanjiResponse?.content.filter((h) => h.type === 'kanji') ?? []
   if (content.length === 0 && page.totalElements === 0 && kanjiHits.length === 0) {
+    // The kanji column loads on its own; the empty state waits until it has settled too (R44.4).
+    if (!kanjiSettled) return null
     const tried = input.deinflected[0]
     return (
       <section>
@@ -253,7 +163,7 @@ function Results({
             <h2>{strings.groupVocabulary}</h2>
             <ul className="entry-rows">
               {vocab.map((hit, i) => (
-                <EntryRow type="vocabulary" key={hit.result.entSeq} entry={hit.result} segments={segments.get(hit.result.entSeq)} furigana={furigana} index={i} />
+                <VocabRow key={hit.result.entSeq} entry={hit.result} segments={segments.get(hit.result.entSeq)} furigana={furigana} index={i} />
               ))}
             </ul>
           </div>
@@ -263,7 +173,7 @@ function Results({
             <h2>{strings.groupNames}</h2>
             <ul className="entry-rows">
               {names.map((hit) => (
-                <EntryRow type="name" key={hit.result.entSeq} entry={hit.result} />
+                <NameRow key={hit.result.entSeq} entry={hit.result} />
               ))}
             </ul>
           </div>

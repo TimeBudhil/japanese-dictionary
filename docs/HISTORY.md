@@ -1945,3 +1945,22 @@ Sections of `docs/HISTORY.md` itself (already at a standard path) and `docs/PLAN
 - **R38.8:** added under R38 (`⬜`): the options popover matches the filter chips, with `.btn` toggle buttons for types, a segmented control for the input language, and no fieldset boxes. The user's 2026-12-16 check: the popover looked like a raw form next to the chips.
 - **R41.7:** added under R41 (`⬜`): text inputs show focus as an accent bottom rule of `--rule-strong` width instead of the browser's focus box. The blue box clashed with the underline inputs.
 - **D214:** The options popover reuses the chips' toggle style for types and a segmented control for language; text inputs show focus as a thicker accent rule. The user's 2026-12-16 check (the popover looked like a raw form next to the chips; the blue box clashed with the underline inputs). Rejected: keeping native controls.
+
+## 2026-12-16 — Phase 18 review fixes: styles and tokens
+
+- **D215:** added. Light `--quiet` went from `#8a7c7c` to `#7a6d6d` in task 26 for 4.5:1 contrast on the paper, with no decision recorded. Rejected: keeping `#8a7c7c` and exempting quiet text.
+- **D216:** added. Dark `--popover` goes from `#252021` to `#151011` so every palette's dark accent is at least 3:1 on it (they measured Crimson 2.85, Diamine 2.77, Antwarp 2.88, Carmine 2.32). Now Crimson 3.35, Diamine 3.25, Rosolanc 3.57, Antwarp 3.38, Ochre 3.69, Carmine 3.23; `--ink` 14.0, `--quiet` 5.9. Rejected: changing the accent colours.
+- **R39.4:** Behaviour reworded, status unchanged.
+  - Old: "Below 960 px the popover spans the width as now, and the radicals area scrolls inside itself while the matches stay above (D206)".
+  - New: "Below 760 px the popover spans the width, and ...".
+  - Why: the code and the shared ToolPopover breakpoint are 760 px; "as now" meant that rule.
+- **VISUAL-IDENTITY:** the line "Crimson is the only colour, used for the seal, tags, links and kanji" was retired by the palette presets (R37.7); it now says the accent is the chosen palette, Crimson by default.
+
+## 2026-12-16: Phase 18 Front-end refinement archived (R37.3, R38–R45, N4.1, N4.2, N4.6)
+
+- **R-ids closed:** R37.3, R38–R45; checks N4.1, N4.2, N4.6
+- **Decisions:** D180–D216
+- **Built (26 tasks):** button styles; tags and crimson kanji; token lint and drawing-pad cleanup; per-type entries table and shared row; `selected` radical availability endpoint (R40); tool popover and options; tools in popovers; picker paging and stroke groups; radical grey-out; top bar layout and icon toggles; menu icon below 960 px; results filter chips; mobile kanji strip; nav links and menu panel; palette menu of six Wada combinations; active chip marking; wide radical picker; history and lists rows; premade and restore buttons; separate kanji request; real radical forms; one pager for both columns; options apply at once; visible grey-out and home options; inputs, About link and spacing; options popover restyle.
+- **Review and fix pass:** a two-axis review found 12 spec and 11 standards findings; all were fixed on `phase/18-review-fixes`. Tests: stable DrawingPad and ImportMatch tests (R42.3, 50/50 runs under load). Tokens: D215 light `--quiet` `#7a6d6d`; D216 dark `--popover` `#151011` (darker than the page, so every dark accent is at least 3:1); R39.4 reworded to 760 px. Styling: centred top-bar grid, no `.pos` border, swatch outline instead of shadow, `.visually-hidden` global, no "No results" flash, sentence breakdown row reads as one line (R35.2 styling). Refactors: `useToolPopover`, `Palette.tsx`, `TypeChips`, `useSearchColumns` and `useBreakdown`, `VocabRow` and `NameRow`, one radicals table, `useRadicalSearch`, `KanjiService` single query with `Predicate`.
+- **Visual sign-off:** the user ticked all visual checks on the preview.
+- **Branch:** phase/18-front-end-refinement, then phase/18-review-fixes
