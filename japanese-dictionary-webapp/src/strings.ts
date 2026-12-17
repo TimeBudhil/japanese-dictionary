@@ -21,7 +21,8 @@ export const strings = {
   sentenceWords: 'Words',
   groupVocabulary: 'Vocabulary',
   groupKanji: 'Kanji',
-  moreKanji: 'More kanji',
+  noMore: (what: string) => `No more ${what}`,
+  resultsLabel: 'results',
   groupNames: 'Names',
   noResults: 'No results found.',
   searchedAs: (form: string, chain: string[], normalized: string) =>

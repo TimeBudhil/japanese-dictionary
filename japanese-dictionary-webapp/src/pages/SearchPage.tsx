@@ -73,6 +73,12 @@ function columnRequests(params: SearchParams) {
   }
 }
 
+/** What the main column holds, for its 'no more' line (R44.4). */
+function mainLabel(types: SearchType[]) {
+  const only = types.length === 1 ? typeOptions.find((o) => o.value === types[0]) : undefined
+  return only ? only.label.toLowerCase() : strings.resultsLabel
+}
+
 /** Results of the search held in the URL (D173); the input itself lives in the layout. */
 export function SearchPage() {
   const [urlParams] = useSearchParams()
@@ -84,8 +90,8 @@ export function SearchPage() {
   const [breakdown, setBreakdown] = useState<Breakdown | null>(null)
   const { params: urlSearchParams } = paramsFromUrl(urlParams)
   const kanjiRequest = columnRequests(urlSearchParams).kanji
-  // The kanji column depends on the query, not the page, so a page change leaves it alone.
-  const kanjiKey = kanjiRequest ? searchUrl(kanjiRequest) : ''
+  // One page drives both columns, so the kanji request is keyed on the page too (R44.4, D210).
+  const kanjiKey = kanjiRequest ? searchUrl(kanjiRequest, paramsFromUrl(urlParams).page) : ''
 
   useEffect(() => {
     const { params, page } = paramsFromUrl(new URLSearchParams(key))
@@ -104,9 +110,9 @@ export function SearchPage() {
 
   useEffect(() => {
     if (!kanjiKey) return
-    const { params: request } = paramsFromUrl(new URLSearchParams(kanjiKey.slice('/search?'.length)))
+    const { params: request, page } = paramsFromUrl(new URLSearchParams(kanjiKey.slice('/search?'.length)))
     let live = true
-    search(request)
+    search(request, page)
       .then((response) => live && setKanjiOutcome({ key: kanjiKey, response }))
       .catch(() => undefined)
     return () => {
@@ -158,7 +164,7 @@ export function SearchPage() {
         <Results
           response={current.response}
           kanji={kanjiRequest && kanjiOutcome?.key === kanjiKey ? kanjiOutcome.response : null}
-          moreKanji={kanjiRequest ? searchUrl({ ...urlSearchParams, types: ['kanji'] }) : null}
+          mainLabel={mainLabel(columnRequests(urlSearchParams).main.types)}
           kanjiOnly={urlSearchParams.types.length > 0 && urlSearchParams.types.every((t) => t === 'kanji')}
           onSearchAsEnglish={() => go(0, 'en')}
           onPage={(p) => go(p)}
@@ -171,14 +177,14 @@ export function SearchPage() {
 function Results({
   response,
   kanji: kanjiResponse,
-  moreKanji,
+  mainLabel,
   kanjiOnly,
   onPage,
   onSearchAsEnglish,
 }: {
   response: SearchResponse
   kanji: SearchResponse | null
-  moreKanji: string | null
+  mainLabel: string
   kanjiOnly: boolean
   onPage: (page: number) => void
   onSearchAsEnglish: () => void
@@ -192,7 +198,8 @@ function Results({
       {strings.searchAsEnglish}
     </button>
   ) : null
-  if (content.length === 0) {
+  const kanjiHits = kanjiResponse?.content.filter((h) => h.type === 'kanji') ?? []
+  if (content.length === 0 && page.totalElements === 0 && kanjiHits.length === 0) {
     const tried = input.deinflected[0]
     return (
       <section>
@@ -206,7 +213,9 @@ function Results({
   const vocab = content.filter((h) => h.type === 'vocabulary')
   const names = content.filter((h) => h.type === 'names')
   const mainKanji = kanjiOnly ? content.filter((h) => h.type === 'kanji') : []
-  const sideKanji = kanjiResponse?.content.filter((h) => h.type === 'kanji') ?? []
+  const sideKanji = kanjiHits
+  const pastEnd = page.number > 0
+  const totalPages = Math.max(page.totalPages, kanjiResponse?.page.totalPages ?? 0)
   const kanjiList = (hits: typeof mainKanji) => (
     <ul>
       {hits.map((hit) => (
@@ -221,13 +230,10 @@ function Results({
   )
   return (
     <section className="results">
-      {sideKanji.length > 0 && (
+      {(sideKanji.length > 0 || (kanjiResponse && pastEnd)) && (
         <aside className="results-kanji" aria-labelledby="kanji-heading">
           <h2 id="kanji-heading">{strings.groupKanji}</h2>
-          {kanjiList(sideKanji)}
-          {moreKanji && kanjiResponse && kanjiResponse.page.totalElements > sideKanji.length && (
-            <Link to={moreKanji}>{strings.moreKanji}</Link>
-          )}
+          {sideKanji.length > 0 ? kanjiList(sideKanji) : <p className="no-more">{strings.noMore(strings.groupKanji.toLowerCase())}</p>}
         </aside>
       )}
       <div className="results-main">
@@ -239,6 +245,7 @@ function Results({
             {kanjiList(mainKanji)}
           </div>
         )}
+        {content.length === 0 && pastEnd && <p className="no-more">{strings.noMore(mainLabel)}</p>}
         {vocab.length > 0 && (
           <div>
             <h2>{strings.groupVocabulary}</h2>
@@ -264,8 +271,8 @@ function Results({
         <button className="btn" type="button" disabled={page.number <= 0} onClick={() => onPage(page.number - 1)}>
           {strings.previousPage}
         </button>
-        <span>{strings.pageOf(page.number + 1, page.totalPages)}</span>
-        <button className="btn" type="button" disabled={page.number + 1 >= page.totalPages} onClick={() => onPage(page.number + 1)}>
+        <span>{strings.pageOf(page.number + 1, totalPages)}</span>
+        <button className="btn" type="button" disabled={page.number + 1 >= totalPages} onClick={() => onPage(page.number + 1)}>
           {strings.nextPage}
         </button>
       </nav>
