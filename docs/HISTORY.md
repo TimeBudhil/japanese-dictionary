@@ -1945,3 +1945,13 @@ Sections of `docs/HISTORY.md` itself (already at a standard path) and `docs/PLAN
 - **R38.8:** added under R38 (`⬜`): the options popover matches the filter chips, with `.btn` toggle buttons for types, a segmented control for the input language, and no fieldset boxes. The user's 2026-12-16 check: the popover looked like a raw form next to the chips.
 - **R41.7:** added under R41 (`⬜`): text inputs show focus as an accent bottom rule of `--rule-strong` width instead of the browser's focus box. The blue box clashed with the underline inputs.
 - **D214:** The options popover reuses the chips' toggle style for types and a segmented control for language; text inputs show focus as a thicker accent rule. The user's 2026-12-16 check (the popover looked like a raw form next to the chips; the blue box clashed with the underline inputs). Rejected: keeping native controls.
+
+## 2026-12-16 — Phase 18 review fixes: styles and tokens
+
+- **D215:** added. Light `--quiet` went from `#8a7c7c` to `#7a6d6d` in task 26 for 4.5:1 contrast on the paper, with no decision recorded. Rejected: keeping `#8a7c7c` and exempting quiet text.
+- **D216:** added. Dark `--popover` goes from `#252021` to `#151011` so every palette's dark accent is at least 3:1 on it (they measured Crimson 2.85, Diamine 2.77, Antwarp 2.88, Carmine 2.32). Now Crimson 3.35, Diamine 3.25, Rosolanc 3.57, Antwarp 3.38, Ochre 3.69, Carmine 3.23; `--ink` 14.0, `--quiet` 5.9. Rejected: changing the accent colours.
+- **R39.4:** Behaviour reworded, status unchanged.
+  - Old: "Below 960 px the popover spans the width as now, and the radicals area scrolls inside itself while the matches stay above (D206)".
+  - New: "Below 760 px the popover spans the width, and ...".
+  - Why: the code and the shared ToolPopover breakpoint are 760 px; "as now" meant that rule.
+- **VISUAL-IDENTITY:** the line "Crimson is the only colour, used for the seal, tags, links and kanji" was retired by the palette presets (R37.7); it now says the accent is the chosen palette, Crimson by default.
