@@ -163,6 +163,21 @@ function Results({
   const kanji = content.filter((h) => h.type === 'kanji')
   return (
     <section className="results">
+      {kanji.length > 0 && (
+        <aside className="results-kanji" aria-labelledby="kanji-heading">
+          <h2 id="kanji-heading">{strings.groupKanji}</h2>
+          <ul>
+            {kanji.map((hit) => (
+              <li key={hit.result.character}>
+                <Link to={`/kanji/${encodeURIComponent(hit.result.character)}`} state={{ from: `${pathname}${urlSearch}` }} lang="ja" className="side-kanji">
+                  {hit.result.character}
+                </Link>{' '}
+                <span className="kanji-meanings">{hit.result.meanings.join(strings.glossSeparator)}</span>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
       <div className="results-main">
         {asEnglish}
         <FuriganaToggle shown={furigana} onToggle={() => setFurigana((v) => !v)} />
@@ -187,21 +202,6 @@ function Results({
           </div>
         )}
       </div>
-      {kanji.length > 0 && (
-        <aside className="results-kanji" aria-labelledby="kanji-heading">
-          <h2 id="kanji-heading">{strings.groupKanji}</h2>
-          <ul>
-            {kanji.map((hit) => (
-              <li key={hit.result.character}>
-                <Link to={`/kanji/${encodeURIComponent(hit.result.character)}`} state={{ from: `${pathname}${urlSearch}` }} lang="ja" className="side-kanji">
-                  {hit.result.character}
-                </Link>{' '}
-                <span>{hit.result.meanings.join(strings.glossSeparator)}</span>
-              </li>
-            ))}
-          </ul>
-        </aside>
-      )}
       <nav className="results-pages">
         <button className="btn" type="button" disabled={page.number <= 0} onClick={() => onPage(page.number - 1)}>
           {strings.previousPage}
