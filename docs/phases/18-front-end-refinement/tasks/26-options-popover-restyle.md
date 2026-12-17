@@ -6,7 +6,7 @@
 
 **Covers:** R38.8, R41.7
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t26`)
 
 - [ ] A headless browser check on home and on a results page finds no visible native checkbox, radio or fieldset border in the options popover.
 - [ ] The type buttons carry the shared chip class and look like the filter chips (same border, radius and padding; active ones accent-marked); picking English marks it and, on a results page, reruns the search (R38.4).
