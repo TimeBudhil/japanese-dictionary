@@ -3,7 +3,8 @@ import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from
 import { paramsFromUrl, parseSearchInput, searchUrl, type Lang, type SearchType } from '../searchQuery'
 import { recordSearch } from '../searchHistory'
 import { strings } from '../strings'
-import { PaletteMenu, ThemeToggle } from '../ThemeToggle'
+import { PaletteButton, PaletteMenu } from '../Palette'
+import { ThemeToggle } from '../ThemeToggle'
 import { DrawIcon, MenuIcon, OptionsIcon, RadicalsIcon } from '../ToolIcons'
 import './Layout.css'
 import { DrawingPad } from './DrawingPad'
@@ -147,7 +148,10 @@ export function Layout() {
       <NavLink className="btn-text" to="/history">{strings.navHistory}</NavLink>
       <NavLink className="btn-text" to="/lists">{strings.navLists}</NavLink>
       <NavLink className="btn-text" to="/about">{strings.navAbout}</NavLink>
-      <ThemeToggle paletteOpen={open === 'palette' && paletteHost === host} onPalette={onPalette(host)} />
+      <div role="group" aria-label={strings.themeGroup}>
+        <ThemeToggle />
+        <PaletteButton open={open === 'palette' && paletteHost === host} onClick={onPalette(host)} />
+      </div>
     </>
   )
 
