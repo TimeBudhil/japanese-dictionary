@@ -1,67 +1,133 @@
-import { useEffect, useState } from 'react'
-import { getRadicals, searchByRadicals, type KanjiSummary, type RadicalGroup } from '../api'
-import { strings } from '../strings'
+import { Fragment, useEffect, useState } from "react";
+import {
+  getRadicals,
+  searchByRadicals,
+  type KanjiSummary,
+  type RadicalGroup,
+} from "../api";
+import "./RadicalPicker.css";
+import { strings } from "../strings";
 
 /** Radical picker (R21.1): pick radicals, see kanji containing all of them, click one to insert it. */
 export function RadicalPicker({ onPick }: { onPick: (kanji: string) => void }) {
-  const [groups, setGroups] = useState<RadicalGroup[]>([])
-  const [selected, setSelected] = useState<string[]>([])
-  const [results, setResults] = useState<KanjiSummary[]>([])
-  const [failed, setFailed] = useState(false)
+  const [groups, setGroups] = useState<RadicalGroup[]>([]);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [results, setResults] = useState<KanjiSummary[]>([]);
+  const [strokes, setStrokes] = useState<number | null>(null);
+  const [page, setPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    getRadicals().then(setGroups, () => setFailed(true))
-  }, [])
+    getRadicals().then(setGroups, () => setFailed(true));
+  }, []);
 
   useEffect(() => {
-    if (selected.length === 0) return
-    let current = true
-    searchByRadicals(selected).then(
-      (r) => current && setResults(r),
+    if (selected.length === 0) return;
+    let current = true;
+    searchByRadicals(selected, { page, size: 100, strokes }).then(
+      (r) => {
+        if (!current) return;
+        setResults((prev) =>
+          page === 0 ? r.content : [...prev, ...r.content],
+        );
+        setTotalPages(r.totalPages);
+      },
       () => current && setFailed(true),
-    )
+    );
     return () => {
-      current = false
-    }
-  }, [selected])
+      current = false;
+    };
+  }, [selected, strokes, page]);
 
   function toggle(radical: string) {
-    setSelected((s) => (s.includes(radical) ? s.filter((r) => r !== radical) : [...s, radical]))
+    setSelected((s) =>
+      s.includes(radical) ? s.filter((r) => r !== radical) : [...s, radical],
+    );
+    setStrokes(null);
+    setPage(0);
+    setResults([]);
+  }
+
+  function toggleStrokes(n: number) {
+    setStrokes((s) => (s === n ? null : n));
+    setPage(0);
+    setResults([]);
   }
 
   return (
-      <div>
-        {failed && <p role="alert">{strings.error}</p>}
-        {groups.map((g) => (
-          <div key={g.strokeCount} role="group" aria-label={strings.radicalGroupLabel(g.strokeCount)}>
-            <span aria-hidden="true">{g.strokeCount}</span>
-            {g.radicals.map((r) => (
-              <button className="btn"
-                key={r.character}
-                type="button"
-                lang="ja"
-                aria-pressed={selected.includes(r.character)}
-                onClick={() => toggle(r.character)}
-              >
-                {r.character}
-              </button>
-            ))}
-          </div>
-        ))}
-        {selected.length > 0 &&
-          (results.length > 0 ? (
-            <ul className="kanji-grid" aria-label={strings.radicalResultsLabel}>
-              {results.map((k) => (
-                <li key={k.character}>
-                  <button className="btn" type="button" lang="ja" onClick={() => onPick(k.character)}>
-                    {k.character}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p>{strings.radicalNoMatches}</p>
+    <div>
+      {failed && <p role="alert">{strings.error}</p>}
+      {groups.map((g) => (
+        <div
+          key={g.strokeCount}
+          role="group"
+          aria-label={strings.radicalGroupLabel(g.strokeCount)}
+        >
+          <span aria-hidden="true">{g.strokeCount}</span>
+          {g.radicals.map((r) => (
+            <button
+              className="btn"
+              key={r.character}
+              type="button"
+              lang="ja"
+              aria-pressed={selected.includes(r.character)}
+              onClick={() => toggle(r.character)}
+            >
+              {r.character}
+            </button>
           ))}
-      </div>
-  )
+        </div>
+      ))}
+      {selected.length > 0 &&
+        (results.length > 0 ? (
+          <>
+            <ul className="kanji-grid" aria-label={strings.radicalResultsLabel}>
+              {results.map((k, i) => {
+                const n = k.strokeCount;
+                return (
+                  <Fragment key={k.character}>
+                    {n !== null &&
+                      (i === 0 || results[i - 1].strokeCount !== n) && (
+                        <li className="kanji-grid-heading">
+                          <button
+                            className="btn-text"
+                            type="button"
+                            aria-pressed={strokes === n}
+                            onClick={() => toggleStrokes(n)}
+                          >
+                            {strings.radicalGroupLabel(n)}
+                          </button>
+                        </li>
+                      )}
+                    <li>
+                      <button
+                        className="btn"
+                        type="button"
+                        lang="ja"
+                        onClick={() => onPick(k.character)}
+                      >
+                        {k.character}
+                      </button>
+                    </li>
+                  </Fragment>
+                );
+              })}
+            </ul>
+            {page + 1 < totalPages && (
+              <button
+                className="btn"
+                type="button"
+                onClick={() => setPage((p) => p + 1)}
+              >
+                {strings.radicalMore}
+              </button>
+            )}
+          </>
+        ) : (
+          results.length === 0 &&
+          totalPages === 0 && <p>{strings.radicalNoMatches}</p>
+        ))}
+    </div>
+  );
 }
