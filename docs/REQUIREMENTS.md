@@ -464,7 +464,7 @@ _Front-end · D207_
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R45.1 | The history and lists pages list their entries as rows: no bullets, rule separators, spacing tokens, the query or list name as the main text, quiet metadata (time, entry count) in `--quiet`, the main text turning accent on hover, and actions as `.btn-text` on the right (D207) | No `li` on either page shows a list marker; each row has a bottom rule; Rename and Delete are `.btn-text` at the row's right | `✅` |
-| R45.2 | "Browse premade lists" and the restore "Choose file" control use the `.btn` style (R41.1); the native file input is hidden behind a `.btn` label | Neither control shows the browser's default look; the file picker still opens from the keyboard and imports a file | `⬜` |
+| R45.2 | "Browse premade lists" and the restore "Choose file" control use the `.btn` style (R41.1); the native file input is hidden behind a `.btn` label | Neither control shows the browser's default look; the file picker still opens from the keyboard and imports a file | `🟡` |
 
 ## Stretch
 
