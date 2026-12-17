@@ -70,7 +70,7 @@ describe('picking appends and keeps the popover open (R38.3, D185)', () => {
     const user = userEvent.setup()
     renderApp()
     await user.click(icon(strings.radicalPickerButton))
-    await user.click(await screen.findByRole('button', { name: '化' }))
+    await user.click(await screen.findByRole('button', { name: '亻 (person)' }))
     await user.click(screen.getByRole('button', { name: '木' }))
     await user.click(await screen.findByRole('button', { name: '休' }))
     await user.click(screen.getByRole('button', { name: '体' }))
@@ -97,7 +97,7 @@ describe('picking appends and keeps the popover open (R38.3, D185)', () => {
 })
 
 describe('keyboard path through the radical picker (R38.5, D115)', () => {
-  it('takes 化 and 木, picks 休, and Esc returns focus to the icon', async () => {
+  it('takes 亻 and 木, picks 休, and Esc returns focus to the icon', async () => {
     mockRadicals()
     const user = userEvent.setup()
     renderApp()
@@ -111,7 +111,7 @@ describe('keyboard path through the radical picker (R38.5, D115)', () => {
       expect(el).toHaveFocus()
       await user.keyboard('{Enter}')
     }
-    await press('化')
+    await press('亻 (person)')
     await press('木')
     await press('休')
     expect(screen.getByRole('searchbox')).toHaveValue('休')
@@ -138,7 +138,7 @@ describe('tool icons and failures (R38.1, N4.1)', () => {
     const user = userEvent.setup()
     const { container } = renderApp()
     await user.click(icon(strings.radicalPickerButton))
-    await user.click(await screen.findByRole('button', { name: '化' }))
+    await user.click(await screen.findByRole('button', { name: '亻 (person)' }))
     await screen.findByRole('list', { name: strings.radicalResultsLabel })
     expect(await axe(container)).toHaveNoViolations()
   })
@@ -172,7 +172,7 @@ describe('candidate and match spacing (R38.7, D200)', () => {
     const user = userEvent.setup()
     renderApp()
     await user.click(icon(strings.radicalPickerButton))
-    await user.click(await screen.findByRole('button', { name: '化' }))
+    await user.click(await screen.findByRole('button', { name: '亻 (person)' }))
     expect(await screen.findByRole('list', { name: strings.radicalResultsLabel })).toHaveClass('kanji-grid')
     await user.click(icon(strings.drawButton))
     const canvas = await screen.findByLabelText(strings.drawCanvas)

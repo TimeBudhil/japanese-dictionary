@@ -7,6 +7,7 @@ import {
 } from "../api";
 import "./RadicalPicker.css";
 import { strings } from "../strings";
+import { radicalForm, radicalName } from "../radicalForms";
 
 /** Radical picker (R21.1): pick radicals, see kanji containing all of them, click one to insert it. */
 export function RadicalPicker({ onPick }: { onPick: (kanji: string) => void }) {
@@ -128,10 +129,11 @@ export function RadicalPicker({ onPick }: { onPick: (kanji: string) => void }) {
                   key={r.character}
                   type="button"
                   lang="ja"
+                  aria-label={radicalName(r.character)}
                   aria-pressed={selected.includes(r.character)}
                   onClick={() => toggle(r.character)}
                 >
-                  {r.character}
+                  {radicalForm(r.character)}
                 </button>
               ))}
             </div>
