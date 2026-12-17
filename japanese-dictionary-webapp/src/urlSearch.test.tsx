@@ -52,9 +52,10 @@ describe('search URL and layout route (D173)', () => {
     expect(screen.getByRole('searchbox')).toHaveValue('taberu')
     await userEvent.click(screen.getByRole('button', { name: 'Search options' }))
     expect(screen.getByLabelText('Kanji/Radicals')).toBeChecked()
-    expect(searchRequests).toHaveLength(1)
+    // One request per column: vocabulary for the main column, kanji for the side column (D210).
+    expect(searchRequests.map((u) => u.searchParams.getAll('types').join())).toEqual(expect.arrayContaining(['vocabulary', 'kanji']))
+    expect(searchRequests).toHaveLength(2)
     expect(searchRequests[0].searchParams.get('q')).toBe('taberu')
-    expect(searchRequests[0].searchParams.getAll('types')).toEqual(['vocabulary', 'kanji'])
   })
 
   it('restores the earlier search on back and forward', async () => {

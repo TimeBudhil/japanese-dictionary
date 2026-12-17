@@ -21,7 +21,8 @@
 }
 
 .entry-rows,
-.results-kanji ul {
+.results-kanji ul,
+.results-kanji-main ul {
   list-style: none;
   margin: 0;
   padding: 0;

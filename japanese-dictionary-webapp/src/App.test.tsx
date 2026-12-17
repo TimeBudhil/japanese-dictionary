@@ -21,7 +21,7 @@ describe('search page', () => {
     searchRequests.length = 0
   })
 
-  it('sends nothing while typing, and one request to the API base on Enter', async () => {
+  it('sends nothing while typing, and one request per column to the API base on Enter', async () => {
     const user = userEvent.setup()
     renderApp()
     await user.type(screen.getByRole('searchbox'), 'taberu')
@@ -29,7 +29,7 @@ describe('search page', () => {
 
     await user.keyboard('{Enter}')
     expect(await screen.findByRole('heading', { name: 'Vocabulary' })).toBeInTheDocument()
-    expect(searchRequests).toHaveLength(1)
+    expect(searchRequests).toHaveLength(2)
     expect(searchRequests[0].origin).toBe('http://localhost:8080')
     expect(searchRequests[0].searchParams.get('q')).toBe('taberu')
   })

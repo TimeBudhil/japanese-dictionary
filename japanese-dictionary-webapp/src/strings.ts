@@ -21,6 +21,7 @@ export const strings = {
   sentenceWords: 'Words',
   groupVocabulary: 'Vocabulary',
   groupKanji: 'Kanji',
+  moreKanji: 'More kanji',
   groupNames: 'Names',
   noResults: 'No results found.',
   searchedAs: (form: string, chain: string[], normalized: string) =>

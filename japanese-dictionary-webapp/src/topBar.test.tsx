@@ -161,7 +161,7 @@ describe('IME composition (R37.8)', () => {
     await act(() => new Promise((r) => setTimeout(r, 10)))
     await user.keyboard('{Enter}')
     await screen.findByRole('heading', { name: 'Vocabulary' })
-    expect(searchRequests).toHaveLength(1)
+    expect(searchRequests).toHaveLength(2)
   })
 })
 
