@@ -6,7 +6,7 @@
 
 **Covers:** R41.6
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t25`)
 
 - [ ] On /lists, a headless browser check finds the New list name input with no box border, a bottom rule, ink text, an accent rule on focus, and a non-zero gap from its label.
 - [ ] On home, a headless browser check finds the About link with no text-decoration and `--ink` colour at rest, and `--accent` on hover.
