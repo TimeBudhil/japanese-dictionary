@@ -6,7 +6,7 @@
 
 **Covers:** R39.3
 
-**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t09`)
+**Status:** `✅` verified (branch `phase/18-front-end-refinement`)
 
 - [x] R39.3's criterion holds: after picking 化, every radical marked unavailable is greyed and disabled.
 - [x] Selected radicals stay enabled and can be deselected.

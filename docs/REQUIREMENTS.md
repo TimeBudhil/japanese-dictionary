@@ -393,7 +393,7 @@ _Front-end · D180, D181, D184, D185, D187, D200_
 | R38.6 | The tool icons are Phosphor SVGs (MIT) copied inline, and the about page credits Phosphor with its licence (D187, R25.1) | The about page lists Phosphor with a link to its MIT licence. No icon is fetched over the network | `✅` |
 | R38.7 | Candidate and match buttons in the drawing pad and the radical picker are spaced with a gap from the spacing tokens, and the drawing pad's candidates wrap into a grid of rows and columns that fills the popover width (D200) | No two kanji buttons touch; at 360 px, 10 drawing-pad candidates show in at least 2 rows | `✅` |
 
-### R39: Radical picker matches `🟡`
+### R39: Radical picker matches `✅`
 
 _Front-end · D183, D206, D211_
 
@@ -401,7 +401,7 @@ _Front-end · D183, D206, D211_
 |----|-------------|----------------------|--------|
 | R39.1 | The radical picker loads matching kanji 100 at a time (R2.2, `size=100`), and a More button loads the next 100 until none are left (D183) | Selecting 口 shows 100 matches and a More button; clicking More shows the next 100. The button is gone on the last page | `✅` |
 | R39.2 | Matches are grouped under stroke-count headings; clicking a heading shows only that stroke count through `strokes=` (R2.3), and clicking it again clears the filter (D183) | 化 + 木 shows 休 under 6 and 体 under 7. Clicking 7 sends `strokes=7` and shows only 体 | `✅` |
-| R39.3 | Radicals that can't combine with the current selection are greyed and can't be picked, from R40.1 (D183) | After picking 化, every radical R40.1 marks unavailable is greyed and disabled; clearing the selection enables them all | `🟡` |
+| R39.3 | Radicals that can't combine with the current selection are greyed and can't be picked, from R40.1 (D183) | After picking 化, every radical R40.1 marks unavailable is greyed and disabled; clearing the selection enables them all | `✅` |
 | R39.4 | On desktop the radical picker popover is wider, about 670 px (a token; two-thirds of the sampled width). The matches area sits on top and scrolls inside itself. Below it the radicals show as one row per stroke count, with the stroke number at the row's start and fixed-size cells in a grid; stroke counts never share a row. Below 960 px the popover spans the width as now, and the radicals area scrolls inside itself while the matches stay above (D206) | At 1280 px the popover is about 670 px wide; 化 + 木 shows its matches above the radicals; each stroke count starts a new row; scrolling the radicals never moves the matches area | `✅` |
 | R39.5 | The radical picker shows radkfile's stand-in characters as their real radical forms (亻 for 化, 氵 for 汁, 扌 for 扎, …), each with an accessible name giving the form and its meaning; the stand-in is still the value sent to the API and kept in the URL (D211) | The 2-stroke row shows 亻, not 化; picking 亻 and 木 shows 休 under 6 and 体 under 7, with requests sending `化`; the button's accessible name is '亻 (person)' | `✅` |
 
