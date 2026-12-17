@@ -27,7 +27,8 @@
   display: block;
 }
 
-.top label {
+/* Only the search box's own label is hidden; the options popover's labels stay visible (R38.4). */
+.top form > label {
   position: absolute;
   width: 1px;
   height: 1px;

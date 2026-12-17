@@ -86,6 +86,7 @@
   --dur-theme: 350ms;
   --dur-first-load: 600ms;
   --dur-stroke: 600ms;
+  --opacity-disabled-radical: 0.25;
 }
 
 :root[data-theme="dark"] {

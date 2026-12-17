@@ -6,9 +6,11 @@
 
 **Covers:** R39.3, R38.4
 
-**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t24`)
+**Status:** `🔵` built, not verified (branch `phase/18-front-end-refinement`)
 
-- [ ] On home, with the options popover open, a headless browser check finds every checkbox and radio with non-zero width and height.
-- [ ] After picking 亻 in the radical picker, a headless browser check finds a disabled radical whose computed opacity is 0.3 or lower, with no border and `cursor: not-allowed`.
+- [x] On home, with the options popover open, a headless browser check finds every checkbox and radio with non-zero width and height.
+- [x] After picking 亻 in the radical picker, a headless browser check finds a disabled radical whose computed opacity is 0.3 or lower, with no border and `cursor: not-allowed`.
 - [ ] The options popover on a results page looks the same as before (no regression), and the options popover on home matches it.
-- [ ] Axe reports no violations on home with the options popover open and on the picker with radicals greyed; the lint passes (tokens only).
+- [x] Axe reports no violations on home with the options popover open and on the picker with radicals greyed; the lint passes (tokens only).
+
+_Unverified:_ item 3's "same as before": the popover's labels were clipped on results pages too (the new e2e failed there before the fix), so no earlier look exists to compare; only home-equals-results (identical input and label sizes) was checked.
