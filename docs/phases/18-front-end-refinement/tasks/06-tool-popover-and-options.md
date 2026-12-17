@@ -1,5 +1,7 @@
 # 06: Tool popover, tool icons and options popover
 
+**Stale:** R38.4 changed, see HISTORY entry "2026-12-16: Amended R38.4, added D212 (R38.4, D212)". Reconcile this doc with it, then delete this line.
+
 **What to build:** A shared ToolPopover (D190) is owned by the layout, which holds which popover is open (none, drawing, radicals or options). Three Phosphor Light tool icons (D192), as `.btn-icon` buttons, sit at the right end of the search input on home and in the top bar (D184). The options popover holds the type selector and the Auto | Japanese | English toggle, and the `<details>` is gone (D181). The popover overlays the page under the input with the popover surface, spans the width under the input below 760 px, and closes on an outside pointerdown (except inside the search form) or Esc, with focus returning to its icon. The About page credits Phosphor with its MIT licence. VISUAL-IDENTITY's "no shadows" principle gets the popover exception and the shadow is added as a token.
 
 **Blocked by:** 01
