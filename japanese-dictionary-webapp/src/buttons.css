@@ -56,3 +56,8 @@ button:focus-visible {
 .btn-icon[aria-expanded='true'] {
   color: var(--accent);
 }
+
+/* A pressed toggle (Dark, Palette) reads as on. */
+.btn-icon[aria-pressed='true'] {
+  color: var(--accent);
+}

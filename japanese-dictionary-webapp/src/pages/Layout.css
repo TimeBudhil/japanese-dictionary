@@ -19,7 +19,8 @@
   transform-origin: top left;
 }
 
-.top form .btn-icon svg {
+.top form .btn-icon svg,
+.bar nav .btn-icon svg {
   width: var(--size-tool-icon);
   height: var(--size-tool-icon);
   display: block;
@@ -98,7 +99,6 @@
 .bar input[type='search'] {
   flex: 1;
   min-width: 0;
-  width: var(--bar-search-width);
   font-size: var(--size-bar-search);
 }
 
@@ -125,7 +125,8 @@
 
 .bar nav [role='group'] {
   display: flex;
-  gap: var(--space-5);
+  align-items: center;
+  gap: var(--space-3);
 }
 
 main {
@@ -137,6 +138,22 @@ main {
 .home + main {
   max-width: var(--home-page-width);
   text-align: center;
+}
+
+/* At the wide breakpoint and up the bar is seal | centred search capped at --bar-search-max | nav group; the
+   side columns are equal so the search sits on the viewport's centre (D194). The breakpoint
+   mirrors --breakpoint-bar in tokens.css. */
+@media (min-width: 960px) {
+  .top.bar {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, var(--bar-search-max)) 1fr;
+  }
+  .top.bar .seal {
+    justify-self: start;
+  }
+  .top.bar nav {
+    justify-self: end;
+  }
 }
 
 /* The breakpoint mirrors --breakpoint-narrow in tokens.css. */
