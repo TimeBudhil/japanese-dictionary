@@ -34,7 +34,7 @@ Left out: radkfile's other coded elements 乞, 禹 and 滴 (no display form give
 
 **Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t21`)
 
-- [ ] R39.5's criterion holds: the 2-stroke row shows 亻, not 化 (RTL test over the MSW radical fixtures).
-- [ ] Picking 亻 and 木 shows 休 under 6 and 体 under 7, and the MSW handler sees the request with `化` (not 亻) in its radicals.
-- [ ] The 亻 button's accessible name is '亻 (person)', and a selected radical is shown in its real form wherever the picker shows one; a radical not in the map renders unchanged.
-- [ ] Existing picker tests, axe on the open picker and the token lint stay green.
+- [x] R39.5's criterion holds: the 2-stroke row shows 亻, not 化 (RTL test over the MSW radical fixtures).
+- [x] Picking 亻 and 木 shows 休 under 6 and 体 under 7, and the MSW handler sees the request with `化` (not 亻) in its radicals.
+- [x] The 亻 button's accessible name is '亻 (person)', and a selected radical is shown in its real form wherever the picker shows one; a radical not in the map renders unchanged.
+- [x] Existing picker tests, axe on the open picker and the token lint stay green.
