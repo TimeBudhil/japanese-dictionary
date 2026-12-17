@@ -414,7 +414,7 @@ _Module: `kanji` · was S1 (D183)_
 | R40.1 | `GET /api/v1/radicals?selected=` returns the same groups as R2.4, each radical marked available when the selection plus that radical still matches at least one active, non-bare kanji (D84) | `selected=化` marks 木 available and a radical that shares no kanji with 化 unavailable. With no `selected`, every radical with kanji is available | `✅` |
 | R40.2 | A `selected` radical that isn't a known radical returns 400 | `selected=x` returns a 400 ProblemDetail | `✅` |
 
-### R41: Prototype styling `🔵`
+### R41: Prototype styling `🟡`
 
 _Front-end · D182, [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md)_
 
@@ -425,6 +425,7 @@ _Front-end · D182, [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md)_
 | R41.3 | Tags (the common tag) and part-of-speech labels use `--tag`, as in the prototype (D182) | 食べる's result row shows its common tag and POS labels in `--tag` | `✅` |
 | R41.4 | Tool popovers use `--popover`, a rule border, a 4 px radius, the prototype's shadow and the 200 ms popover motion (D182) | An open popover's computed background is `--popover` and it has the border, radius and shadow. With reduced motion on, it opens with no animation | `✅` |
 | R41.5 | Kanji characters are in `--accent` wherever the prototype shows them: the results' kanji side column, the kanji page's character, and the kanji list on word and name pages (D182) | Each of those kanji renders in `--accent` in both palette presets | `✅` |
+| R41.6 | Text inputs outside the search box use the search's underline style (a bottom rule, no box, ink text, accent rule on focus) with spacing from their label; the home page's About link is a nav-style `.btn-text` (ink, accent on hover, no underline, R43.5); the results pager's buttons and its 'Page X of Y' text, and the results page's alternative-search and furigana links, are spaced with tokens (D213) | On /lists the New list name input has no box border and a bottom rule, with a gap from its label; the home About link has no underline and is ink until hovered; the pager buttons and its text don't touch; 'Search as English' and 'Furigana' have a gap | `⬜` |
 
 ### R42: Phase-10 leftovers `✅`
 
@@ -729,6 +730,7 @@ _None._
 - **D210:** The results page fetches the kanji column with its own `types=kanji` request, and one pager drives both columns (page count = the larger); D125's mixed ranking stays for the API
 - **D211:** The radical picker maps radkfile stand-ins to their real radical forms for display only, through one table in the front end; the API and stored data keep radkfile's characters
 - **D212:** Options popover changes apply at once on a results page and on the next search elsewhere
+- **D213:** Text inputs take the search box's underline style; disabled radicals drop to 25% opacity with no border and a not-allowed cursor
 
 ## Open Questions
 
