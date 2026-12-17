@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 
-const resultsCss = readFileSync('src/pages/Results.css', 'utf8')
+const resultsCss = readFileSync('src/buttons.css', 'utf8')
 const tokensCss = readFileSync('src/tokens.css', 'utf8')
 
 function body(css: string, selector: string) {
@@ -10,7 +10,7 @@ function body(css: string, selector: string) {
 }
 
 describe('active filter chip marking (R44.3)', () => {
-  const pressed = () => body(resultsCss, ".type-chips .btn[aria-pressed='true']")
+  const pressed = () => body(resultsCss, ".chip[aria-pressed='true']")
 
   it('marks a pressed chip with the accent border and text, and a weight the hover state lacks', () => {
     expect(pressed()).toMatch(/border-color:\s*var\(--accent\)/)

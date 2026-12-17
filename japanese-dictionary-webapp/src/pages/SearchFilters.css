@@ -1,0 +1,66 @@
+/* Options popover: quiet group labels, chip-style type buttons and a segmented language control
+   (R38.8, D214). Values come from tokens.css (N4.6). */
+.search-filters {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.filter-label {
+  display: block;
+  color: var(--quiet);
+  font-size: var(--size-label);
+  font-weight: var(--weight-label);
+  margin-block-end: var(--space-2);
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.segmented {
+  display: inline-flex;
+}
+
+.segmented label {
+  position: relative;
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+  transition: border-color var(--dur-popover), color var(--dur-popover);
+}
+
+.segmented label + label {
+  margin-inline-start: -1px;
+}
+
+.segmented label:first-child {
+  border-start-start-radius: var(--radius-button);
+  border-end-start-radius: var(--radius-button);
+}
+
+.segmented label:last-child {
+  border-start-end-radius: var(--radius-button);
+  border-end-end-radius: var(--radius-button);
+}
+
+.segmented label:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* The picked option: accent border and text, heavier weight, above its neighbours' borders. */
+.segmented label:has(input:checked) {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: var(--weight-tag);
+  z-index: 1;
+}
+
+.segmented label:has(input:focus-visible) {
+  outline: var(--rule-strong) solid var(--accent);
+  outline-offset: var(--space-1);
+  z-index: 2;
+}

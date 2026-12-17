@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { MemoryRouter } from 'react-router-dom'
@@ -41,7 +41,7 @@ describe('results filter chips (R44.1)', () => {
     expect(searchRequests.at(-1)!.searchParams.getAll('types')).toEqual(['kanji'])
     expect(chip('Kanji/Radicals')).toHaveAttribute('aria-pressed', 'true')
     await user.click(screen.getByRole('button', { name: 'Search options' }))
-    expect(screen.getByRole('checkbox', { name: 'Kanji/Radicals' })).toBeChecked()
+    expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Kanji/Radicals' })).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('shows the same view when the URL is loaded again', async () => {
