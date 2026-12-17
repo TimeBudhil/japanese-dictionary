@@ -1,6 +1,6 @@
 # Phase 18: Front-end refinement
 
-_Written 2026-12-16 · closes R38–R45 · checks N4.1, N4.2, N4.6 · decisions D84, D115, D162, D167, D170, D180, D181, D182, D183, D184, D185, D186, D187, D188, D189, D190, D191, D192, D193, D194, D195, D196, D197, D198, D199, D200, D201, D202, D203, D204, D205, D206, D207, D208, D209, D210 · R44.4 · blocked by: 10 · status `🟡`_
+_Written 2026-12-16 · closes R38–R45 · checks N4.1, N4.2, N4.6 · decisions D84, D115, D162, D167, D170, D180, D181, D182, D183, D184, D185, D186, D187, D188, D189, D190, D191, D192, D193, D194, D195, D196, D197, D198, D199, D200, D201, D202, D203, D204, D205, D206, D207, D208, D209, D210, D211 · R44.4, R39.5 · blocked by: 10 · status `🟡`_
 
 
 ## Problem Statement
@@ -88,6 +88,7 @@ Round 2 (D209, the user's review of the preview and a sample page): nav links be
 69. As a learner, I want "Browse premade lists" and "Choose file" styled as buttons, with the file picker still reachable by keyboard, so that no page shows a browser-default control (R45.2).
 70. As a learner, I want the About page to credit the Wada colour data and Sanzo Wada's book next to Phosphor (R25.1, R37.7).
 71. As a learner searching a kanji-heavy query like `af`, I want its vocabulary on page 1 beside its kanji, and page 2 to leave the kanji column as it is, with a 'more kanji' link to the kanji-only search (R44.4, D210).
+72. As a learner looking for 亻 in the radical picker, I want to see the real radical forms, not radkfile's stand-in kanji such as 化, so that I can find the radical I mean (R39.5, D211).
 
 ## Implementation Decisions
 
@@ -119,6 +120,7 @@ Round 2 (D209, the user's review of the preview and a sample page): nav links be
 - **Premade and restore controls (R45.2):** the "Browse premade lists" link in `ListsPage.tsx` gets `.btn`; in `BackupPanel.tsx` the restore input is visually hidden (`hidden` is not keyboard reachable in every browser, so use a visually-hidden class) behind a `.btn` label, with `:focus-within` on the label showing the focus ring. The input keeps its id, `accept` and `onChange`.
 - **About credit (R25.1):** `AboutPage.tsx` and `strings.ts` add the Wada colour data (mattdesl/dictionary-of-colour-combinations, MIT) and Sanzo Wada's book beside Phosphor's credit.
 - **Separate kanji request (R44.4, D210):** `SearchPage.tsx` and its data fetching make two requests: the main column's, paged, with the selected types other than kanji, and the kanji column's own `types=kanji` request for the first 20 kanji, made when kanji is selected or no chip is picked. The kanji column or strip ignores `page` and ends with a 'more kanji' link to `/search?q=&types=kanji`. With only Kanji selected the main column shows the kanji, paged. The URL stays `/search?q=&types=&lang=&page=`; `page` pages the main column. The results pager's previous and next buttons get `.btn` (R41.1). The API keeps D125's mixed ranking.
+- **Real radical forms (R39.5, D211):** One module in the front end holds the display map (stand-in to real form and meaning). `RadicalPicker` shows the real form in each radical cell and in the selected-radical display, with an accessible name like '亻 (person)'. The value sent to the API and kept in the URL stays the stand-in; characters not in the map show as they are.
 - **Docs:** VISUAL-IDENTITY's colour line (accent presets Crimson and Burgundy) is rewritten for six combinations, and the top bar line for ink nav links.
 - **Superseded wording:** earlier bullets and stories naming Burgundy or a Palette toggle (stories 43 and 44, the Icon toggles bullet, the R43.2 check) are replaced by R37.7 and R43.2 as amended (D205).
 

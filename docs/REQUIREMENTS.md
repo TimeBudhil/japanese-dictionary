@@ -395,7 +395,7 @@ _Front-end · D180, D181, D184, D185, D187, D200_
 
 ### R39: Radical picker matches `🟡`
 
-_Front-end · D183, D206_
+_Front-end · D183, D206, D211_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
@@ -403,6 +403,7 @@ _Front-end · D183, D206_
 | R39.2 | Matches are grouped under stroke-count headings; clicking a heading shows only that stroke count through `strokes=` (R2.3), and clicking it again clears the filter (D183) | 化 + 木 shows 休 under 6 and 体 under 7. Clicking 7 sends `strokes=7` and shows only 体 | `🔵` |
 | R39.3 | Radicals that can't combine with the current selection are greyed and can't be picked, from R40.1 (D183) | After picking 化, every radical R40.1 marks unavailable is greyed and disabled; clearing the selection enables them all | `⬜` |
 | R39.4 | On desktop the radical picker popover is wider, about 670 px (a token; two-thirds of the sampled width). The matches area sits on top and scrolls inside itself. Below it the radicals show as one row per stroke count, with the stroke number at the row's start and fixed-size cells in a grid; stroke counts never share a row. Below 960 px the popover spans the width as now, and the radicals area scrolls inside itself while the matches stay above (D206) | At 1280 px the popover is about 670 px wide; 化 + 木 shows its matches above the radicals; each stroke count starts a new row; scrolling the radicals never moves the matches area | `✅` |
+| R39.5 | The radical picker shows radkfile's stand-in characters as their real radical forms (亻 for 化, 氵 for 汁, 扌 for 扎, …), each with an accessible name giving the form and its meaning; the stand-in is still the value sent to the API and kept in the URL (D211) | The 2-stroke row shows 亻, not 化; picking 亻 and 木 shows 休 under 6 and 体 under 7, with requests sending `化`; the button's accessible name is '亻 (person)' | `⬜` |
 
 ### R40: Radical combination `✅`
 
@@ -726,6 +727,7 @@ _None._
 - **D208:** The palette colours are the same in both themes, with one exception: Carmine Red's accent is #b8343f in dark mode (3.07:1 on #1b1617; light stays #a62c37), its tag unchanged. Only in dark mode, tags render their text in --ink with the palette's tag colour as the border, so small text stays readable. Accent links in dark mode get a recorded N4.1 exception: 3:1, not 4.5:1
 - **D209:** The second round of the user's feedback lands in phase 18 as new tasks, like D200
 - **D210:** The results page fetches the kanji column with its own `types=kanji` request; the paged main column covers the other selected types; D125's mixed ranking stays for the API
+- **D211:** The radical picker maps radkfile stand-ins to their real radical forms for display only, through one table in the front end; the API and stored data keep radkfile's characters
 
 ## Open Questions
 
