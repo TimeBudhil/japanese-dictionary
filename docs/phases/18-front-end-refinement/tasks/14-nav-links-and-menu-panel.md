@@ -6,7 +6,7 @@
 
 **Covers:** R43.5, R43.3 [panel defect]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t14`)
 
 - [ ] R43.5's criterion holds: no nav link has a text-decoration or border-bottom on hover or as the current page.
 - [ ] Hovering History changes its computed colour to the accent; on /lists the Lists link has `aria-current="page"` and the accent colour.
