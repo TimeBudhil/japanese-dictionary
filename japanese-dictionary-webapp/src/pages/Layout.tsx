@@ -110,9 +110,9 @@ export function Layout() {
 
   const links = (
     <>
-      <NavLink to="/history">{strings.navHistory}</NavLink>
-      <NavLink to="/lists">{strings.navLists}</NavLink>
-      <NavLink to="/about">{strings.navAbout}</NavLink>
+      <NavLink className="btn-text" to="/history">{strings.navHistory}</NavLink>
+      <NavLink className="btn-text" to="/lists">{strings.navLists}</NavLink>
+      <NavLink className="btn-text" to="/about">{strings.navAbout}</NavLink>
       <ThemeToggle />
     </>
   )
@@ -182,7 +182,7 @@ export function Layout() {
               {toolIcon('menu', strings.menuButton, <MenuIcon />)}
               {open === 'menu' && (
                 <ToolPopover label={strings.menuButton} className="menu-panel">
-                  <div onClick={(e) => (e.target as HTMLElement).closest('a') && closeTool()}>{links}</div>
+                  <div className="menu-links" onClick={(e) => (e.target as HTMLElement).closest('a') && closeTool()}>{links}</div>
                 </ToolPopover>
               )}
             </div>
