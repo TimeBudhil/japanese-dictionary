@@ -32,7 +32,7 @@ Left out: radkfile's other coded elements 乞, 禹 and 滴 (no display form give
 
 **Covers:** R39.5
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t21`)
 
 - [ ] R39.5's criterion holds: the 2-stroke row shows 亻, not 化 (RTL test over the MSW radical fixtures).
 - [ ] Picking 亻 and 木 shows 休 under 6 and 体 under 7, and the MSW handler sees the request with `化` (not 亻) in its radicals.
