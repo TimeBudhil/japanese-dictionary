@@ -58,7 +58,7 @@ for (const [name, path] of [['home', '/'], ['results', '/search?q=sake']] as con
     }
     await page.waitForTimeout(400) // the popover's fade-in (D182) would skew axe's contrast check
     expect(await axeViolations(page)).toEqual([])
-    if (name === 'home') await page.screenshot({ path: process.env.SHOT ?? 'home-options-after.png' })
+    if (name === 'home') await page.screenshot({ path: process.env.SHOT ?? 'test-results/home-options-after.png' })
   })
 }
 
