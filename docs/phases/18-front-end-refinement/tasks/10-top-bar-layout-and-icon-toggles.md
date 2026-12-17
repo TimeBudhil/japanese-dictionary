@@ -8,9 +8,9 @@
 
 **Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t10`)
 
-- [ ] R43.1's criterion holds: at 1280 px the search's centre is within 8 px of the viewport's centre, and the links and toggles sit right of it on one row (manual, D189).
-- [ ] R43.2's criterion holds: Dark flips `aria-pressed` and the theme and survives a reload; Palette recolours to Burgundy.
-- [ ] Each icon toggle has an accessible name from `strings.ts`.
-- [ ] R37.3's criterion holds: each link opens its page, each toggle switches, and the seal opens home.
-- [ ] The 560 px cap and the 960 px breakpoint are tokens, and the lint passes.
-- [ ] VISUAL-IDENTITY's top bar line describes the new layout.
+- [x] R43.1's criterion holds: at 1280 px the search's centre is within 8 px of the viewport's centre, and the links and toggles sit right of it on one row (manual, D189).
+- [x] R43.2's criterion holds: Dark flips `aria-pressed` and the theme and survives a reload; Palette recolours to Burgundy.
+- [x] Each icon toggle has an accessible name from `strings.ts`.
+- [x] R37.3's criterion holds: each link opens its page, each toggle switches, and the seal opens home.
+- [x] The 560 px cap and the 960 px breakpoint are tokens, and the lint passes.
+- [x] VISUAL-IDENTITY's top bar line describes the new layout.
