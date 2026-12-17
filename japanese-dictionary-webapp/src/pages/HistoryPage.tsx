@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { clearHistory, getHistory, historyEnabled, setHistoryEnabled } from '../searchHistory'
 import { parseSearchInput, searchUrl } from '../searchQuery'
 import { strings } from '../strings'
+import './Rows.css'
 
 export function HistoryPage() {
   const [items, setItems] = useState(getHistory)
@@ -38,10 +39,10 @@ export function HistoryPage() {
           >
             {strings.historyClear}
           </button>
-          <ul aria-label={strings.historyListLabel}>
+          <ul className="rows" aria-label={strings.historyListLabel}>
             {items.map((q) => (
               <li key={q}>
-                <Link to={searchUrl(parseSearchInput(q, [], 'auto'))}>{q}</Link>
+                <Link className="row-main" to={searchUrl(parseSearchInput(q, [], 'auto'))}>{q}</Link>
               </li>
             ))}
           </ul>
