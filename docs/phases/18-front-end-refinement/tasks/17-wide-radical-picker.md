@@ -2,7 +2,7 @@
 
 **What to build:** On desktop (960 px and wider) the radical picker popover is about 670 px wide, a width token used for this popover only (D206). The matches area sits on top and scrolls inside itself (max-height token). Below it the radicals show as one row per stroke count, with the stroke number at the row's start and fixed-size cells (cell-size token) in a grid; stroke counts never share a row. Below 960 px the popover spans the width as now and the radicals area scrolls inside itself while the matches stay above. Built before task 09, which greys out cells in this grid.
 
-**Blocked by:** 08
+**Blocked by:** None (can start immediately). Task 08's code is on the phase branch; the user verifies 08 and 17 together after this task lands, because 08's picker was too hard to test in its old layout.
 
 **Covers:** R39.4
 
