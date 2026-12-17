@@ -6,7 +6,7 @@
 
 **Covers:** R43.3, R43.4, N4.2 [top bar at 360 px]
 
-**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t11`)
+**Status:** `✅` verified (branch `phase/18-front-end-refinement`)
 
 - [x] R43.3's criterion holds: at 800 px the links are hidden and the menu opens with all five.
 - [x] Esc returns focus to the menu icon, and so do an outside click and choosing a link.
