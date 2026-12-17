@@ -6,10 +6,10 @@
 
 **Covers:** R45.1
 
-**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t18`)
+**Status:** `✅` verified (branch `phase/18-front-end-refinement`)
 
-- [ ] No `li` on either page shows a list marker.
-- [ ] Each row has a bottom rule.
-- [ ] Rename and Delete are `.btn-text` at the row's right.
-- [ ] Metadata is in `--quiet` and the main text turns accent on hover.
-- [ ] Renaming and deleting a list still work; axe reports no violations.
+- [x] No `li` on either page shows a list marker.
+- [x] Each row has a bottom rule.
+- [x] Rename and Delete are `.btn-text` at the row's right.
+- [x] Metadata is in `--quiet` and the main text turns accent on hover.
+- [x] Renaming and deleting a list still work; axe reports no violations.
