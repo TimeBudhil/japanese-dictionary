@@ -6,7 +6,7 @@
 
 **Covers:** R43.1, R43.2, R37.3
 
-**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t10`)
+**Status:** `✅` verified (branch `phase/18-front-end-refinement`)
 
 - [x] R43.1's criterion holds: at 1280 px the search's centre is within 8 px of the viewport's centre, and the links and toggles sit right of it on one row (manual, D189).
 - [x] R43.2's criterion holds: Dark flips `aria-pressed` and the theme and survives a reload; Palette recolours to Burgundy.
