@@ -434,25 +434,25 @@ _Front-end · D188_
 | R42.2 | `src/lists/entries.ts` holds each entry type's route, fetch and key in one per-type table, with no other switch on type strings; VocabRow and NameRow share their row markup | Adding a fifth type needs one table entry in `entries.ts`. ResultRows.tsx has one row component used by both | `✅` |
 | R42.3 | DrawingPad.test.tsx shows that no search ran without a fixed sleep | The test has no `setTimeout` or sleep, and 50 runs in a row are green | `✅` |
 
-### R43: Top bar and navigation `⬜`
+### R43: Top bar and navigation `🟡`
 
 _Front-end · D194, D195, D196, D197, D198_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R43.1 | At 960 px and wider, inner pages show the seal on the left, the search with its tool icons centred at a capped width (about 560 px), and History, Lists, About and the two toggles on the right (D194) | At 1280 px the search's centre is within 8 px of the viewport's centre, and the links and toggles sit right of it on one row | `⬜` |
-| R43.2 | Dark and Palette are Phosphor icon toggle buttons, each with `aria-pressed` and an accessible name from `strings.ts`: Dark switches light and dark, Palette switches Crimson and Burgundy; the choice is kept on the device (R37.6, R37.7) (D195) | Pressing Dark flips its `aria-pressed` and the theme, and the choice survives a reload; pressing Palette recolours the seal and links to Burgundy | `⬜` |
+| R43.1 | At 960 px and wider, inner pages show the seal on the left, the search with its tool icons centred at a capped width (about 560 px), and History, Lists, About and the two toggles on the right (D194) | At 1280 px the search's centre is within 8 px of the viewport's centre, and the links and toggles sit right of it on one row | `🟡` |
+| R43.2 | Dark and Palette are Phosphor icon toggle buttons, each with `aria-pressed` and an accessible name from `strings.ts`: Dark switches light and dark, Palette switches Crimson and Burgundy; the choice is kept on the device (R37.6, R37.7) (D195) | Pressing Dark flips its `aria-pressed` and the theme, and the choice survives a reload; pressing Palette recolours the seal and links to Burgundy | `🟡` |
 | R43.3 | Below 960 px, History, Lists, About and the toggles collapse into a menu icon whose panel behaves like a tool popover (R38.2): opening it closes any open tool popover, it has `aria-expanded` and moves focus inside, and Esc, a click outside or choosing a link closes it with focus back on the icon (D196, D198) | At 800 px the links are hidden; the menu opens with all five; Esc returns focus to the menu icon; opening it while the radical picker is open closes the picker | `⬜` |
 | R43.4 | In a mobile browser at 360 px the top bar is one row: the seal, a full-width search with its tool icons, and the menu icon (D197) | At 360 px the bar is a single row and the page has no horizontal scroll | `⬜` |
 
-### R44: Results type filter `🟡`
+### R44: Results type filter `🔵`
 
 _Front-end · D199_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R44.1 | Filter chips for Vocabulary, Kanji, Names and Sentences above the results share state with the options popover's type selector (R20.7, R38.4): a chip sets `types=` and reruns the search; no chip picked means vocabulary + kanji (D199) | Clicking Kanji sends `types=kanji`, the options popover shows Kanji selected, and reloading the URL shows the same view | `✅` |
-| R44.2 | Below 760 px the kanji show as a compact strip above the vocabulary rows instead of a column below them | At 360 px, searching 食べる shows the kanji strip above the first vocabulary row | `⬜` |
+| R44.2 | Below 760 px the kanji show as a compact strip above the vocabulary rows instead of a column below them | At 360 px, searching 食べる shows the kanji strip above the first vocabulary row | `🔵` |
 
 ## Stretch
 

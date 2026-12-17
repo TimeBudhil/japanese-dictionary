@@ -6,6 +6,16 @@
   max-width: var(--page-width);
 }
 
+.results-main {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.results-kanji {
+  grid-column: 2;
+  grid-row: 1;
+}
+
 .results-pages {
   grid-column: 1 / -1;
 }
@@ -82,6 +92,31 @@
 
   .entry-row {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .results-main,
+  .results-kanji {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  /* The kanji become one strip above the rows: links only, scrolling inside itself (R44.2, D203). */
+  .results-kanji {
+    min-width: 0;
+  }
+
+  .results-kanji ul {
+    display: flex;
+    gap: var(--space-5);
+    overflow-x: auto;
+  }
+
+  .results-kanji li {
+    flex: none;
+  }
+
+  .kanji-meanings {
+    display: none;
   }
 }
 
