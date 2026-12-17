@@ -56,3 +56,11 @@
   height: var(--radical-cell-size);
   padding: 0;
 }
+
+/* A radical that can't combine with the selection is faint, borderless and not-allowed (R39.3, D213).
+   .btn.radical-cell outranks buttons.css's button:disabled. */
+.btn.radical-cell:disabled {
+  opacity: var(--opacity-disabled-radical);
+  border: 0;
+  cursor: not-allowed;
+}
