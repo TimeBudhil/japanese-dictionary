@@ -66,6 +66,11 @@
   --radius-popover: 4px;
   --popover-width: 380px;
   --popover-max-height: 70vh;
+  /* The radical picker popover only, from --breakpoint-bar up (D206, R39.4). */
+  --popover-width-radicals: 670px;
+  --radical-matches-max-height: 160px;
+  --radical-groups-max-height: 40vh;
+  --radical-cell-size: 36px;
   --size-tool-icon: 20px;
   /* The one shadow in the app: popovers only (VISUAL-IDENTITY). */
   --shadow-popover: 0 4px 16px rgba(58, 42, 42, 0.14);
