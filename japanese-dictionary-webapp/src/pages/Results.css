@@ -163,3 +163,19 @@
   color: var(--quiet);
   font-size: var(--size-quiet);
 }
+
+/* The search's words on one line, in order; wraps only when too long for the width (R35.2, N4.2). */
+.breakdown-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-4);
+  list-style: none;
+  margin: 0 0 var(--space-5);
+  padding: 0;
+}
+
+.breakdown-row li {
+  margin: 0;
+  padding: 0;
+}
