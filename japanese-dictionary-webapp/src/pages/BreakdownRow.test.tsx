@@ -39,6 +39,14 @@ describe('breakdown row (R35.2, D165, D174)', () => {
     expect(await screen.findByText('student')).toBeInTheDocument()
   })
 
+  it('lays the words out side by side as one sentence, via the breakdown class (R35.2)', async () => {
+    renderApp('/search?q=%E7%A7%81%E3%81%AF%E5%AD%A6%E7%94%9F%E3%81%A7%E3%81%99')
+    const row = await screen.findByRole('list', { name: 'Words in your search' })
+    expect(row).toHaveClass('breakdown-row')
+    expect(row).toHaveAttribute('lang', 'ja')
+    expect(within(row).getAllByRole('listitem')).toHaveLength(4)
+  })
+
   it('opens a word from the row with a breadcrumb that returns to the search (R37.5)', async () => {
     const user = userEvent.setup()
     server.use(

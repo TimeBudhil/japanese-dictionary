@@ -19,7 +19,7 @@ type Breakdown = { key: string; words: ParsedWord[] }
 function BreakdownRow({ words }: { words: ParsedWord[] }) {
   const { pathname, search } = useLocation()
   return (
-    <ul aria-label={strings.breakdownLabel} lang="ja">
+    <ul className="breakdown-row" aria-label={strings.breakdownLabel} lang="ja">
       {words.map((w, i) => {
         const text = <RubyText segments={fitToSurface(w.surface, w.furigana ?? [])} shown />
         return <li key={i}>{w.entSeq === null ? text : (
