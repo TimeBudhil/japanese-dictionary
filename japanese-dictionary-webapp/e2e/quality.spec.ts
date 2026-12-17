@@ -105,7 +105,7 @@ test.describe('N4.2: no horizontal scroll at 360 px', () => {
   }
 })
 
-// R37.4: two columns on a wide screen, one column at 700 px.
+// R37.4: two columns on a wide screen, one column at 700 px; below 760 px the kanji strip sits above the rows (R44.2).
 for (const [width, columns] of [[1000, 2], [700, 1]] as const) {
   test(`R37.4: results rows have ${columns} column(s) at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
@@ -116,7 +116,7 @@ for (const [width, columns] of [[1000, 2], [700, 1]] as const) {
     expect(count).toBe(columns)
     const side = await page.locator('.results-kanji').boundingBox()
     const row = await page.locator('.entry-row').first().boundingBox()
-    if (columns === 1) expect(side!.y).toBeGreaterThan(row!.y)
+    if (columns === 1) expect(side!.y + side!.height).toBeLessThanOrEqual(row!.y + 1)
     else expect(side!.x).toBeGreaterThan(row!.x + row!.width - 1)
   })
 }
