@@ -14,4 +14,6 @@
 - [ ] The results pager's previous and next buttons use `.btn` and show no browser-default look.
 - [x] Axe reports no violations on the results page; the lint passes.
 
+_Amended 2026-12-16:_ R44.4 was amended (D210): one pager now drives both columns and the 'More kanji' link is gone. Task 22 changes the pager; task 20 stays as built.
+
 _Unverified:_ the pager buttons carry the `.btn` class (asserted in KanjiColumn.test.tsx), but jsdom cannot show that no browser-default look remains; a manual look at the results pager is still needed.
