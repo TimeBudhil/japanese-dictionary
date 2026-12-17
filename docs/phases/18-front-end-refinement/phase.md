@@ -1,6 +1,6 @@
 # Phase 18: Front-end refinement
 
-_Written 2026-12-16 · closes R38–R45 · checks N4.1, N4.2, N4.6 · decisions D84, D115, D162, D167, D170, D180, D181, D182, D183, D184, D185, D186, D187, D188, D189, D190, D191, D192, D193, D194, D195, D196, D197, D198, D199, D200, D201, D202, D203, D204, D205, D206, D207, D208, D209, D210, D211, D212, D213 · R44.4, R39.5, R38.4, R41.6 · blocked by: 10 · status `🔵`_
+_Written 2026-12-16 · closes R38–R45 · checks N4.1, N4.2, N4.6 · decisions D84, D115, D162, D167, D170, D180, D181, D182, D183, D184, D185, D186, D187, D188, D189, D190, D191, D192, D193, D194, D195, D196, D197, D198, D199, D200, D201, D202, D203, D204, D205, D206, D207, D208, D209, D210, D211, D212, D213, D214 · R44.4, R39.5, R38.4, R41.6, R38.8, R41.7 · blocked by: 10 · status `🟡`_
 
 
 ## Problem Statement
@@ -124,6 +124,7 @@ Round 2 (D209, the user's review of the preview and a sample page): nav links be
 - **Options apply at once (R38.4, D212, task 23):** In `Layout.tsx`, on `/search` the options popover's `onTypes` and `onLang` navigate with the new params and page 0 (the chips do the same, D199) and the popover stays open; elsewhere they set Layout state for the next search as now. Chips and popover stay in sync through the URL.
 - **Visible grey-out and options on home (R39.3, R38.4, D213, task 24):** The home page's large-search CSS no longer collapses the options popover's checkboxes and radios, so its "Search in" and "Input language" fieldsets show as on results pages. Disabled radical cells get 25% opacity, no border and `cursor: not-allowed`.
 - **Inputs, About link and spacing (R41.6, D213, task 25):** Text inputs outside the search box (New list name and the like) take the search's underline style with a token gap from their label. The home About link becomes a `.btn-text` (R43.5). The pager's buttons and its "Page X of Y" text, and the "Search as English" and "Furigana" links, are spaced with tokens.
+- **Options popover restyle (R38.8, R41.7, D214, task 26):** In `SearchFilters.tsx` the types become `.btn` toggle buttons with `aria-pressed`, sharing one chip-style class with the results filter chips (R44.3, D201); the input language is a segmented control (a radiogroup of buttons with `aria-checked`); groups get quiet labels and no fieldset box. Text inputs show focus as a `--rule-strong` accent bottom rule in `inputs.css` instead of the browser's focus box.
 - **Real radical forms (R39.5, D211):** One module in the front end holds the display map (stand-in to real form and meaning). `RadicalPicker` shows the real form in each radical cell and in the selected-radical display, with an accessible name like '亻 (person)'. The value sent to the API and kept in the URL stays the stand-in; characters not in the map show as they are.
 - **Docs:** VISUAL-IDENTITY's colour line (accent presets Crimson and Burgundy) is rewritten for six combinations, and the top bar line for ink nav links.
 - **Superseded wording:** earlier bullets and stories naming Burgundy or a Palette toggle (stories 43 and 44, the Icon toggles bullet, the R43.2 check) are replaced by R37.7 and R43.2 as amended (D205).

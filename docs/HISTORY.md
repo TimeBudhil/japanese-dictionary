@@ -1939,3 +1939,9 @@ Sections of `docs/HISTORY.md` itself (already at a standard path) and `docs/PLAN
 - **R41.6:** added under R41 (`⬜`): text inputs outside the search box use the search's underline style, the home About link is a `.btn-text`, and the pager and the alternative-search and furigana links are spaced with tokens. The user's 2026-12-16 check found inputs and the About link looked default and the pager and links touched. Task 25.
 - **D213:** Text inputs take the search box's underline style; disabled radicals drop to 25% opacity with no border and a not-allowed cursor. The user's 2026-12-16 check: inputs and the About link looked default, and the grey-out was too faint to notice. Rejected: boxed inputs (no other field is boxed), and keeping the faint grey-out.
 - **R39.3, R38.4:** criteria unchanged; task 24 fixes the faint grey-out and the empty options popover on home (large-search CSS collapsed the checkboxes and radios).
+
+## 2026-12-16: User's check: options popover and input focus (R38.8, R41.7, D214)
+
+- **R38.8:** added under R38 (`⬜`): the options popover matches the filter chips, with `.btn` toggle buttons for types, a segmented control for the input language, and no fieldset boxes. The user's 2026-12-16 check: the popover looked like a raw form next to the chips.
+- **R41.7:** added under R41 (`⬜`): text inputs show focus as an accent bottom rule of `--rule-strong` width instead of the browser's focus box. The blue box clashed with the underline inputs.
+- **D214:** The options popover reuses the chips' toggle style for types and a segmented control for language; text inputs show focus as a thicker accent rule. The user's 2026-12-16 check (the popover looked like a raw form next to the chips; the blue box clashed with the underline inputs). Rejected: keeping native controls.
