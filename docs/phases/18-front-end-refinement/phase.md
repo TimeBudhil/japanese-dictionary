@@ -1,6 +1,6 @@
 # Phase 18: Front-end refinement
 
-_Written 2026-12-16 · closes R38–R45 · checks N4.1, N4.2, N4.6 · decisions D84, D115, D162, D167, D170, D180, D181, D182, D183, D184, D185, D186, D187, D188, D189, D190, D191, D192, D193, D194, D195, D196, D197, D198, D199, D200, D201, D202, D203, D204, D205, D206, D207, D208, D209, D210, D211, D212, D213 · R44.4, R39.5, R38.4, R41.6 · blocked by: 10 · status `🟡`_
+_Written 2026-12-16 · closes R38–R45 · checks N4.1, N4.2, N4.6 · decisions D84, D115, D162, D167, D170, D180, D181, D182, D183, D184, D185, D186, D187, D188, D189, D190, D191, D192, D193, D194, D195, D196, D197, D198, D199, D200, D201, D202, D203, D204, D205, D206, D207, D208, D209, D210, D211, D212, D213 · R44.4, R39.5, R38.4, R41.6 · blocked by: 10 · status `🔵`_
 
 
 ## Problem Statement
