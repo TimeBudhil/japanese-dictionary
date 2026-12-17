@@ -6,7 +6,7 @@
 
 **Covers:** R44.4, R41.1 [results pager buttons stay `.btn`]
 
-**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t22`)
+**Status:** `🔵` built, not verified (branch `phase/18-front-end-refinement`)
 
 - [ ] With MSW data for "af" (more than 20 kanji, little vocabulary), page 1 shows the vocabulary and the first 20 kanji with 'Page 1 of 2', and page 2 shows the remaining kanji and a 'no more vocabulary' line.
 - [ ] With only Kanji selected, the main column shows the kanji, paged; no 'More kanji' link or string remains.
