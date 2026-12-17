@@ -2,7 +2,7 @@
 
 **What to build:** After each selection change the radical picker fetches the radicals with `selected=` and disables every radical marked unavailable. Selected radicals stay enabled so they can be deselected, and clearing the selection enables all. When the request fails, nothing is greyed and the picker keeps working.
 
-**Blocked by:** 05, 08
+**Blocked by:** 05, 08, 17
 
 **Covers:** R39.3
 
