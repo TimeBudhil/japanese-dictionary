@@ -8,8 +8,8 @@
 
 **Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t26`)
 
-- [ ] A headless browser check on home and on a results page finds no visible native checkbox, radio or fieldset border in the options popover.
-- [ ] The type buttons carry the shared chip class and look like the filter chips (same border, radius and padding; active ones accent-marked); picking English marks it and, on a results page, reruns the search (R38.4).
-- [ ] Keyboard only: Tab reaches each type button and the language control, and Space or Enter toggles or picks; tasks 06 and 23's tests still pass.
-- [ ] axe reports no violations with the popover open, on home and on a results page.
-- [ ] A headless browser check finds a focused New list name input on /lists with no outline box and a 2 px accent bottom rule, and the lint passes (tokens only).
+- [x] A headless browser check on home and on a results page finds no visible native checkbox, radio or fieldset border in the options popover.
+- [x] The type buttons carry the shared chip class and look like the filter chips (same border, radius and padding; active ones accent-marked); picking English marks it and, on a results page, reruns the search (R38.4).
+- [x] Keyboard only: Tab reaches each type button and the language control, and Space or Enter toggles or picks; tasks 06 and 23's tests still pass.
+- [x] axe reports no violations with the popover open, on home and on a results page.
+- [x] A headless browser check finds a focused New list name input on /lists with no outline box and a 2 px accent bottom rule, and the lint passes (tokens only).

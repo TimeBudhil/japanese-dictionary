@@ -27,7 +27,7 @@ test('home shows only the seal, the search and the word of the day; the input gl
       .filter((e) => e.matches('a, button, input, summary, nav, h2'))
       .map((e) => (e.getAttribute('aria-label') || e.textContent || e.tagName).trim()),
   )
-  expect(visible).toEqual(['Dictionary home', 'INPUT', 'Word of the day', '食べる', 'About'])
+  expect(visible).toEqual(['Dictionary home', 'INPUT', 'Draw a kanji', 'Radical picker', 'Search options', 'Word of the day', '食べる', 'About'])
 
   const input = page.getByRole('searchbox')
   const box = await input.boundingBox()
