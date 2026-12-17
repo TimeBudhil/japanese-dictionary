@@ -6,7 +6,7 @@
 
 **Covers:** R45.1
 
-**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t18`)
+**Status:** `✅` verified (branch `phase/18-front-end-refinement`)
 
 - [x] No `li` on either page shows a list marker.
 - [x] Each row has a bottom rule.
