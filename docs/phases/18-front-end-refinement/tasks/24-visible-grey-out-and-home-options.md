@@ -6,7 +6,7 @@
 
 **Covers:** R39.3, R38.4
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t24`)
 
 - [ ] On home, with the options popover open, a headless browser check finds every checkbox and radio with non-zero width and height.
 - [ ] After picking 亻 in the radical picker, a headless browser check finds a disabled radical whose computed opacity is 0.3 or lower, with no border and `cursor: not-allowed`.
