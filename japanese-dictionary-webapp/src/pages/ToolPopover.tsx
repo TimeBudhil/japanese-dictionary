@@ -5,7 +5,7 @@ const FOCUSABLE = 'button:not(:disabled), input:not(:disabled), canvas[tabindex]
 
 /** A tool's popover: overlays the page under the search input, never moves it (D180, R38.1). The
     layout owns which one is open; focus moves into it when it opens. */
-export function ToolPopover({ label, children }: { label: string; children: ReactNode }) {
+export function ToolPopover({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   const root = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = root.current
@@ -14,7 +14,7 @@ export function ToolPopover({ label, children }: { label: string; children: Reac
     if (!el.contains(document.activeElement)) (el.querySelector<HTMLElement>(FOCUSABLE) ?? el).focus()
   }, [])
   return (
-    <div ref={root} className="tool-popover" role="dialog" aria-label={label} tabIndex={-1}>
+    <div ref={root} className={className ? `tool-popover ${className}` : 'tool-popover'} role="dialog" aria-label={label} tabIndex={-1}>
       {children}
     </div>
   )

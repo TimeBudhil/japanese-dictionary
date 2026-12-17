@@ -20,7 +20,8 @@
 }
 
 .top form .btn-icon svg,
-.bar nav .btn-icon svg {
+.bar nav .btn-icon svg,
+.menu .btn-icon svg {
   width: var(--size-tool-icon);
   height: var(--size-tool-icon);
   display: block;
@@ -129,6 +130,33 @@
   gap: var(--space-3);
 }
 
+/* Below the bar breakpoint the nav group collapses into the menu icon's panel (D196). */
+.menu {
+  display: none;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.menu-panel {
+  left: auto;
+  right: 0;
+  width: auto;
+  min-width: var(--menu-panel-width);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.menu-panel a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.menu-panel [role='group'] {
+  display: flex;
+  gap: var(--space-3);
+}
+
 main {
   margin: var(--space-6) auto;
   max-width: var(--page-width);
@@ -156,6 +184,16 @@ main {
   }
 }
 
+/* The breakpoint is one pixel under --breakpoint-bar in tokens.css, where the grid above takes over. */
+@media (max-width: 959px) {
+  .bar nav {
+    display: none;
+  }
+  .menu {
+    display: block;
+  }
+}
+
 /* The breakpoint mirrors --breakpoint-narrow in tokens.css. */
 @media (max-width: 760px) {
   .top {
@@ -175,6 +213,16 @@ main {
   .top.bar form {
     flex: 1 1 0;
     min-width: 0;
+  }
+  /* Enter searches, as on home: the Search button gives its width to the input at phone width (R43.4). */
+  .top.bar button[type='submit'] {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 

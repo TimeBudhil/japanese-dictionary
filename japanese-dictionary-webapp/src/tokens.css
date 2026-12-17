@@ -44,6 +44,7 @@
   --bar-height: 56px;
   /* The cap on the centred search in the top bar at the wide layout (D194). */
   --bar-search-max: 560px;
+  --menu-panel-width: 200px;
   --home-search-width: 640px;
   --home-search-max: 86vw;
   --home-offset-top: 27vh;

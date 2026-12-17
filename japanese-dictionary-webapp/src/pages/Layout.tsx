@@ -4,7 +4,7 @@ import { paramsFromUrl, parseSearchInput, searchUrl, type Lang, type SearchType 
 import { recordSearch } from '../searchHistory'
 import { strings } from '../strings'
 import { ThemeToggle } from '../ThemeToggle'
-import { DrawIcon, OptionsIcon, RadicalsIcon } from '../ToolIcons'
+import { DrawIcon, MenuIcon, OptionsIcon, RadicalsIcon } from '../ToolIcons'
 import './Layout.css'
 import { DrawingPad } from './DrawingPad'
 import { RadicalPicker } from './RadicalPicker'
@@ -12,7 +12,7 @@ import { glide } from './glide'
 import { SearchFilters } from './SearchFilters'
 import { ToolPopover } from './ToolPopover'
 
-type Tool = 'drawing' | 'radicals' | 'options'
+type Tool = 'drawing' | 'radicals' | 'options' | 'menu'
 
 /** One layout route holds the single search input for every page, never remounted (D173, R37.2). */
 export function Layout() {
@@ -23,7 +23,7 @@ export function Layout() {
   const [types, setTypes] = useState<SearchType[]>([])
   const [lang, setLang] = useState<Lang>('auto')
   const [open, setOpen] = useState<Tool | null>(null)
-  const icons = useRef<Record<Tool, HTMLButtonElement | null>>({ drawing: null, radicals: null, options: null })
+  const icons = useRef<Record<Tool, HTMLButtonElement | null>>({ drawing: null, radicals: null, options: null, menu: null })
   const key = urlParams.toString()
   const onResults = pathname === '/search'
 
@@ -41,6 +41,7 @@ export function Layout() {
 
   const home = pathname === '/'
   const form = useRef<HTMLFormElement>(null)
+  const menu = useRef<HTMLDivElement>(null)
   const lastRect = useRef<DOMRect | null>(null)
   const lastHome = useRef(home)
   const composing = useRef(false)
@@ -56,12 +57,20 @@ export function Layout() {
   })
 
   // One popover is open at a time. A pointerdown outside the search form closes it; one inside the
-  // form (the input, the icons, the popover itself) does not (D190). Esc closes it and returns focus.
+  // form (the input, the icons, the popover itself) does not (D190). The menu counts its own icon and
+  // panel as inside, and an outside click returns focus to its icon (D198). Esc closes it and returns focus.
   useEffect(() => {
     if (!open) return
     const tool = open
     function onPointerDown(e: PointerEvent) {
-      if (!form.current?.contains(e.target as Node)) setOpen(null)
+      const inside = tool === 'menu' ? menu.current : form.current
+      if (inside?.contains(e.target as Node)) return
+      setOpen(null)
+      // The click's default action then drops focus on the body; put it back on the icon unless it moved on purpose.
+      if (tool === 'menu')
+        setTimeout(() => {
+          if (document.activeElement === document.body) icons.current.menu?.focus()
+        }, 0)
     }
     function onEscape(e: globalThis.KeyboardEvent) {
       if (e.key !== 'Escape') return
@@ -98,6 +107,15 @@ export function Layout() {
       </button>
     )
   }
+
+  const links = (
+    <>
+      <NavLink to="/history">{strings.navHistory}</NavLink>
+      <NavLink to="/lists">{strings.navLists}</NavLink>
+      <NavLink to="/about">{strings.navAbout}</NavLink>
+      <ThemeToggle />
+    </>
+  )
 
   function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -158,12 +176,17 @@ export function Layout() {
           )}
         </form>
         {!home && (
-          <nav aria-label={strings.navLabel}>
-            <NavLink to="/history">{strings.navHistory}</NavLink>
-            <NavLink to="/lists">{strings.navLists}</NavLink>
-            <NavLink to="/about">{strings.navAbout}</NavLink>
-            <ThemeToggle />
-          </nav>
+          <>
+            <nav aria-label={strings.navLabel}>{links}</nav>
+            <div ref={menu} className="menu">
+              {toolIcon('menu', strings.menuButton, <MenuIcon />)}
+              {open === 'menu' && (
+                <ToolPopover label={strings.menuButton} className="menu-panel">
+                  <div onClick={(e) => (e.target as HTMLElement).closest('a') && closeTool()}>{links}</div>
+                </ToolPopover>
+              )}
+            </div>
+          </>
         )}
       </header>
       <main>
