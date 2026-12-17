@@ -182,6 +182,8 @@ export async function getSentencesForWord(word: string): Promise<SentenceSummary
 export interface Radical {
   character: string
   kanjiCount: number
+  /** False when the selection plus this radical matches no kanji (R40.1); absent means available. */
+  available?: boolean
 }
 
 export interface RadicalGroup {
@@ -189,9 +191,11 @@ export interface RadicalGroup {
   radicals: Radical[]
 }
 
-/** All radicals grouped by stroke count (R2.4). */
-export async function getRadicals(): Promise<RadicalGroup[]> {
-  const res = await fetch(new URL('/api/v1/radicals', API_BASE))
+/** All radicals grouped by stroke count (R2.4), each marked available for the selection (R40.1). */
+export async function getRadicals(selected: string[] = []): Promise<RadicalGroup[]> {
+  const url = new URL('/api/v1/radicals', API_BASE)
+  for (const r of selected) url.searchParams.append('selected', r)
+  const res = await fetch(url)
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return (await res.json()) as RadicalGroup[]
 }

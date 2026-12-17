@@ -16,9 +16,11 @@ async function mockApi(page: Page) {
     const { pathname } = new URL(route.request().url())
     if (pathname === '/api/v1/lists/word-of-the-day') return route.fulfill(json({ entSeq: 1358280, tier: 'EXACT', common: true }))
     if (pathname === '/api/v1/radicals') {
+      const picked = new URL(route.request().url()).searchParams.getAll('selected')
+      const available = (c: string) => picked.length === 0 || picked.includes(c) || c === '木'
       return route.fulfill(json([
-        { strokeCount: 2, radicals: [{ character: '化', kanjiCount: 40 }] },
-        { strokeCount: 4, radicals: [{ character: '木', kanjiCount: 300 }] },
+        { strokeCount: 2, radicals: [{ character: '化', kanjiCount: 40, available: available('化') }] },
+        { strokeCount: 4, radicals: [{ character: '木', kanjiCount: 300, available: available('木') }] },
       ]))
     }
     if (pathname === '/api/v1/kanji') {
@@ -51,7 +53,7 @@ test('axe is clean with each popover open, and the candidates wrap into a grid',
   expect(await axeViolations(page)).toEqual([])
 
   await search.getByRole('button', { name: 'Radical picker' }).click()
-  await page.getByRole('button', { name: '化' }).click()
+  await page.getByRole('button', { name: '亻 (person)' }).click()
   await expect(page.getByRole('button', { name: '休' })).toBeVisible()
   expect(await axeViolations(page)).toEqual([])
 
@@ -86,12 +88,12 @@ test('axe is clean with each popover open, and the candidates wrap into a grid',
 // Phase 18 task 17: the wide radical picker (R39.4, D206).
 const manyGroups = Array.from({ length: 12 }, (_, i) => ({
   strokeCount: i + 1,
-  radicals: Array.from({ length: 30 }, (_, j) => ({ character: String.fromCodePoint(0x4e00 + i * 30 + j), kanjiCount: 5 })),
+  radicals: Array.from({ length: 30 }, (_, j) => ({ character: String.fromCodePoint(0x4e00 + i * 30 + j), kanjiCount: 5, available: true })),
 }))
 
 async function openPickerWithMatches(page: Page) {
   await mockApi(page)
-  await page.route(`${API}/api/v1/radicals`, (route) => route.fulfill(json(manyGroups)))
+  await page.route((url) => url.origin === API && url.pathname === '/api/v1/radicals', (route) => route.fulfill(json(manyGroups)))
   await page.goto('/')
   await page.getByRole('search').getByRole('button', { name: 'Radical picker' }).click()
   await page.getByRole('group', { name: '1 stroke' }).getByRole('button').first().click()

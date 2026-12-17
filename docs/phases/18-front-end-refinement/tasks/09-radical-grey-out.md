@@ -8,8 +8,8 @@
 
 **Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t09`)
 
-- [ ] R39.3's criterion holds: after picking 化, every radical marked unavailable is greyed and disabled.
-- [ ] Selected radicals stay enabled and can be deselected.
-- [ ] Clearing the selection enables every radical.
-- [ ] A failed grey-out request greys nothing and the picker still works.
-- [ ] Each selection change sends one radicals request with `selected=`.
+- [x] R39.3's criterion holds: after picking 化, every radical marked unavailable is greyed and disabled.
+- [x] Selected radicals stay enabled and can be deselected.
+- [x] Clearing the selection enables every radical.
+- [x] A failed grey-out request greys nothing and the picker still works.
+- [x] Each selection change sends one radicals request with `selected=`.

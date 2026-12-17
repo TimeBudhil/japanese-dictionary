@@ -252,3 +252,103 @@ describe('wide radical picker layout (R39.4, D206)', () => {
     expect(popoverCss).toMatch(/@media \(min-width: 960px\)\s*{[^}]*:has\(\.radical-picker\)[^}]*width:\s*var\(--popover-width-radicals\)/s)
   })
 })
+
+describe('radical grey-out (R39.3, R40.1, D191)', () => {
+  const greyRequests: URL[] = []
+
+  // The API marks 木 and 化 available with 化 selected and 空 (and 口) unavailable.
+  function useGreyOut(fail = false) {
+    greyRequests.length = 0
+    server.use(
+      http.get(`${API_BASE}/api/v1/radicals`, ({ request }) => {
+        const url = new URL(request.url)
+        greyRequests.push(url)
+        const selected = url.searchParams.getAll('selected')
+        if (fail && selected.length > 0) return new HttpResponse(null, { status: 500 })
+        const avail = (c: string) => selected.length === 0 || selected.includes(c) || c === '木'
+        return HttpResponse.json([
+          { strokeCount: 2, radicals: [{ character: '化', kanjiCount: 40, available: avail('化') }] },
+          {
+            strokeCount: 4,
+            radicals: [
+              { character: '木', kanjiCount: 300, available: avail('木') },
+              { character: '口', kanjiCount: 200, available: avail('口') },
+            ],
+          },
+          { strokeCount: 8, radicals: [{ character: '空', kanjiCount: 5, available: avail('空') }] },
+        ])
+      }),
+    )
+  }
+
+  async function open(user: ReturnType<typeof userEvent.setup>) {
+    await user.click(screen.getByRole('button', { name: 'Radical picker' }))
+    await screen.findByRole('button', { name: '亻 (person)' })
+  }
+
+  it('greys and disables unavailable radicals after picking 化, keeps the selected one enabled, and clearing enables all', async () => {
+    useGreyOut()
+    const user = userEvent.setup()
+    renderApp()
+    await open(user)
+    for (const name of ['亻 (person)', '木', '口', '空']) expect(screen.getByRole('button', { name })).toBeEnabled()
+
+    await user.click(screen.getByRole('button', { name: '亻 (person)' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: '口' })).toBeDisabled())
+    expect(screen.getByRole('button', { name: '空' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '木' })).toBeEnabled()
+    const person = screen.getByRole('button', { name: '亻 (person)' })
+    expect(person).toBeEnabled()
+
+    await user.click(person)
+    expect(person).toHaveAttribute('aria-pressed', 'false')
+    await waitFor(() => expect(screen.getByRole('button', { name: '口' })).toBeEnabled())
+    expect(screen.getByRole('button', { name: '空' })).toBeEnabled()
+  })
+
+  it('keeps a selected radical enabled even when the API marks it unavailable', async () => {
+    useGreyOut()
+    const user = userEvent.setup()
+    renderApp()
+    await open(user)
+    await user.click(screen.getByRole('button', { name: '口' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: '亻 (person)' })).toBeDisabled())
+    await user.click(screen.getByRole('button', { name: '木' }))
+    await waitFor(() => expect(greyRequests.at(-1)?.searchParams.getAll('selected')).toEqual(['口', '木']))
+    await waitFor(() => expect(screen.getByRole('button', { name: '空' })).toBeDisabled())
+    expect(screen.getByRole('button', { name: '口' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: '口' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('sends one radicals request per selection change with selected= as the stand-ins', async () => {
+    useGreyOut()
+    const user = userEvent.setup()
+    renderApp()
+    await open(user)
+    expect(greyRequests).toHaveLength(1)
+    expect(greyRequests[0].searchParams.getAll('selected')).toEqual([])
+    await user.click(screen.getByRole('button', { name: '亻 (person)' }))
+    await waitFor(() => expect(greyRequests).toHaveLength(2))
+    expect(greyRequests[1].searchParams.getAll('selected')).toEqual(['化'])
+    await user.click(screen.getByRole('button', { name: '木' }))
+    await waitFor(() => expect(greyRequests).toHaveLength(3))
+    expect(greyRequests[2].searchParams.getAll('selected')).toEqual(['化', '木'])
+    await user.click(screen.getByRole('button', { name: '亻 (person)' }))
+    await waitFor(() => expect(greyRequests).toHaveLength(4))
+    expect(greyRequests[3].searchParams.getAll('selected')).toEqual(['木'])
+  })
+
+  it('greys nothing and keeps working when the grey-out request fails', async () => {
+    useGreyOut(true)
+    const user = userEvent.setup()
+    renderApp()
+    await open(user)
+    await user.click(screen.getByRole('button', { name: '亻 (person)' }))
+    await waitFor(() => expect(greyRequests).toHaveLength(2))
+    for (const name of ['亻 (person)', '木', '口', '空']) expect(screen.getByRole('button', { name })).toBeEnabled()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '木' }))
+    expect(screen.getByRole('button', { name: '木' })).toHaveAttribute('aria-pressed', 'true')
+    expect(await screen.findByRole('list', { name: 'Matching kanji' })).toBeInTheDocument()
+  })
+})
