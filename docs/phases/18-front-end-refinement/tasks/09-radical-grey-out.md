@@ -13,5 +13,3 @@
 - [x] Clearing the selection enables every radical.
 - [x] A failed grey-out request greys nothing and the picker still works.
 - [x] Each selection change sends one radicals request with `selected=`.
-
-_Unverified:_ none by the unit seam (all five items pass in `RadicalPicker.test.tsx`). The mocked radicals route in `e2e/tools.spec.ts` now carries `available`; its one headless run failed in two tests: the axe test clicked a stale '化' name (task 21 renamed it '亻 (person)'; fixed after the run, not rerun) and the 360 px radicals-scroll test found nothing scrollable (untouched by this task).

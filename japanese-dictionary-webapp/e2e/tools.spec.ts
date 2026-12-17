@@ -88,12 +88,12 @@ test('axe is clean with each popover open, and the candidates wrap into a grid',
 // Phase 18 task 17: the wide radical picker (R39.4, D206).
 const manyGroups = Array.from({ length: 12 }, (_, i) => ({
   strokeCount: i + 1,
-  radicals: Array.from({ length: 30 }, (_, j) => ({ character: String.fromCodePoint(0x4e00 + i * 30 + j), kanjiCount: 5 })),
+  radicals: Array.from({ length: 30 }, (_, j) => ({ character: String.fromCodePoint(0x4e00 + i * 30 + j), kanjiCount: 5, available: true })),
 }))
 
 async function openPickerWithMatches(page: Page) {
   await mockApi(page)
-  await page.route(`${API}/api/v1/radicals`, (route) => route.fulfill(json(manyGroups)))
+  await page.route((url) => url.origin === API && url.pathname === '/api/v1/radicals', (route) => route.fulfill(json(manyGroups)))
   await page.goto('/')
   await page.getByRole('search').getByRole('button', { name: 'Radical picker' }).click()
   await page.getByRole('group', { name: '1 stroke' }).getByRole('button').first().click()
