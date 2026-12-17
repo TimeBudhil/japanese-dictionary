@@ -11,13 +11,15 @@ input[type='text'] {
   border-bottom: 1px solid var(--rule);
   border-radius: 0;
   padding: var(--space-2) 0;
-  outline-offset: var(--space-1);
   transition: border-color var(--dur-popover);
 }
 
+/* Focus is an accent bottom rule, --rule-strong thick, with no outline box (R41.7, N4.1). */
 input:not([type]):focus,
 input[type='text']:focus {
-  border-bottom-color: var(--accent);
+  outline: none;
+  border-bottom: var(--rule-strong) solid var(--accent);
+  padding-bottom: calc(var(--space-2) - var(--rule-strong) + 1px);
 }
 
 label + input:not([type]),

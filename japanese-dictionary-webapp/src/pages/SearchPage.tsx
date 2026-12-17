@@ -43,7 +43,7 @@ function TypeChips({ onTypes }: { onTypes: (types: SearchType[]) => void }) {
         return (
           <button
             key={value}
-            className="btn"
+            className="btn chip"
             type="button"
             aria-pressed={on}
             onClick={() => onTypes(on ? active.filter((t) => t !== value) : [...active, value])}

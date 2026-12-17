@@ -61,3 +61,11 @@ button:focus-visible {
 .btn-icon[aria-pressed='true'] {
   color: var(--accent);
 }
+
+/* A toggle chip: the results filter chips and the options popover's types share it (R44.3, R38.8).
+   Accent border and text, heavier than hover, when pressed. */
+.chip[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: var(--weight-tag);
+}

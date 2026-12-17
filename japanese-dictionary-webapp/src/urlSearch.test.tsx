@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
 import { App } from './App'
@@ -35,7 +35,7 @@ describe('search URL and layout route (D173)', () => {
     renderApp('/')
     await user.type(screen.getByRole('searchbox'), 'taberu')
     await user.click(screen.getByRole('button', { name: 'Search options' }))
-    await user.click(screen.getByLabelText('Names'))
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Names' }))
     await user.click(screen.getByLabelText('English'))
     await user.keyboard('{Enter}')
     await screen.findByRole('heading', { name: 'Vocabulary' })
@@ -51,7 +51,7 @@ describe('search URL and layout route (D173)', () => {
     expect(await screen.findByRole('heading', { name: 'Vocabulary' })).toBeInTheDocument()
     expect(screen.getByRole('searchbox')).toHaveValue('taberu')
     await userEvent.click(screen.getByRole('button', { name: 'Search options' }))
-    expect(screen.getByLabelText('Kanji/Radicals')).toBeChecked()
+    expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Kanji/Radicals' })).toHaveAttribute('aria-pressed', 'true')
     // One request per column: vocabulary for the main column, kanji for the side column (D210).
     expect(searchRequests.map((u) => u.searchParams.getAll('types').join())).toEqual(expect.arrayContaining(['vocabulary', 'kanji']))
     expect(searchRequests).toHaveLength(2)
