@@ -16,3 +16,5 @@
 - [x] N4.2: the user checks at 360 px that there is no horizontal scroll and the popover spans the width under the input (manual, D189).
 
 _Verified by the user on screen at 360 px, 2026-12-16 (D189)._ The e2e 360 px spec (`e2e/quality.spec.ts`) now opens each of the three popovers on home and on the search-results top bar at 360x740 and asserts no horizontal page scroll, the popover's edges inside the viewport, below the input, at least 340 px wide, and nothing clipped inside it. Before the fix the popover took the form's width (about 270-310 px) and clipped the 300 px drawing canvas; at 360 px it now anchors to the header (Layout.css, ToolPopover.css). Screenshot: `/private/tmp/claude-501/-Users-budhilscomputer-repos-japanese-dictionary/d109716e-35f7-4546-823d-b80ffda9ae65/scratchpad/after/search-Draw.png`.
+
+_Note (2026-12-16): R38.4 was amended (D212): on a results page the options popover now applies at once. Task 23 builds that; this task stays as built._
