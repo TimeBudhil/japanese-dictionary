@@ -6,11 +6,13 @@
 
 **Covers:** R39.1, R39.2, R38.7 [picker match buttons]
 
-**Status:** `🔵` built, not verified (branch `phase/18-front-end-refinement`)
+**Status:** `✅` verified (branch `phase/18-front-end-refinement`)
 
-- [ ] R39.1's criterion holds: selecting 口 shows 100 matches and More, clicking More appends the next 100, and More is gone on the last page.
-- [ ] R39.2's criterion holds: 化 + 木 shows 休 under 6 and 体 under 7, and clicking 7 sends `strokes=7`.
-- [ ] Clicking the active heading again clears the stroke filter.
-- [ ] Changing the selection resets paging to the first page and clears the stroke filter.
-- [ ] Nothing selected shows no matches area, and an empty result shows "no matches".
-- [ ] R38.7's criterion holds for the picker: no two match buttons touch.
+- [x] R39.1's criterion holds: selecting 口 shows 100 matches and More, clicking More appends the next 100, and More is gone on the last page.
+- [x] R39.2's criterion holds: 化 + 木 shows 休 under 6 and 体 under 7, and clicking 7 sends `strokes=7`.
+- [x] Clicking the active heading again clears the stroke filter.
+- [x] Changing the selection resets paging to the first page and clears the stroke filter.
+- [x] Nothing selected shows no matches area, and an empty result shows "no matches".
+- [x] R38.7's criterion holds for the picker: no two match buttons touch.
+
+_Verified by the user on screen after task 21 (亻 + 木, stroke filter and reset, More paging, empty states, spacing), 2026-12-16; RadicalPicker.test.tsx passes._
