@@ -53,6 +53,7 @@ button:focus-visible {
 }
 
 .btn-icon:hover,
-.btn-icon[aria-expanded='true'] {
+.btn-icon[aria-expanded='true'],
+.btn-icon[aria-pressed='true'] {
   color: var(--accent);
 }

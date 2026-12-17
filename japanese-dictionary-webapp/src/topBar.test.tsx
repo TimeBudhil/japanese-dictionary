@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { axe } from 'vitest-axe'
+import { readFileSync } from 'node:fs'
 import { App } from './App'
 import { searchRequests } from './test/server'
 
@@ -161,5 +162,49 @@ describe('IME composition (R37.8)', () => {
     await user.keyboard('{Enter}')
     await screen.findByRole('heading', { name: 'Vocabulary' })
     expect(searchRequests).toHaveLength(1)
+  })
+})
+
+describe('top bar layout and icon toggles (R43.1, R43.2, D194, D195)', () => {
+  const tokens = readFileSync('src/tokens.css', 'utf8')
+  const layoutCss = readFileSync('src/pages/Layout.css', 'utf8')
+
+  it('orders the seal, the search form and the nav group, with the toggles inside the nav', () => {
+    renderApp('/about')
+    const bar = screen.getByRole('banner')
+    const [seal, form, nav] = Array.from(bar.children)
+    expect(seal).toBe(within(bar).getByRole('link', { name: 'Dictionary home' }))
+    expect(form).toBe(within(bar).getByRole('search'))
+    expect(nav).toBe(within(bar).getByRole('navigation'))
+    expect(within(nav as HTMLElement).getByRole('button', { name: 'Dark' })).toBeInTheDocument()
+    expect(within(nav as HTMLElement).getByRole('button', { name: 'Palette' })).toBeInTheDocument()
+  })
+
+  it('shows each toggle as an icon with no visible text, and Dark flips aria-pressed and the theme', async () => {
+    const user = userEvent.setup()
+    document.documentElement.removeAttribute('data-theme')
+    renderApp('/about')
+    const dark = screen.getByRole('button', { name: 'Dark' })
+    const palette = screen.getByRole('button', { name: 'Palette' })
+    for (const b of [dark, palette]) {
+      expect(b.querySelector('svg')).not.toBeNull()
+      expect(b.textContent).toBe('')
+    }
+    expect(dark).toHaveAttribute('aria-pressed', 'false')
+    await user.click(dark)
+    expect(dark).toHaveAttribute('aria-pressed', 'true')
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
+    expect(palette).toHaveAttribute('aria-pressed', 'false')
+    await user.click(palette)
+    expect(palette).toHaveAttribute('aria-pressed', 'true')
+    expect(document.documentElement).toHaveAttribute('data-palette', 'burgundy')
+  })
+
+  it('keeps the 560 px cap and the 960 px breakpoint in tokens, mirrored by the media query', () => {
+    expect(tokens).toMatch(/--bar-search-max:\s*560px/)
+    expect(tokens).toMatch(/--breakpoint-bar:\s*960px/)
+    expect(tokens).not.toContain('--bar-search-width')
+    expect(layoutCss).toContain('@media (min-width: 960px)')
+    expect(layoutCss).toContain('var(--bar-search-max)')
   })
 })

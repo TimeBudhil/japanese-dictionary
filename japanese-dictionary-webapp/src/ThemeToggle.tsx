@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { strings } from './strings'
+import { MoonIcon, PaletteIcon } from './ToolIcons'
 
 function save(key: string, value: string) {
   try {
@@ -31,11 +32,11 @@ export function ThemeToggle() {
 
   return (
     <div role="group" aria-label={strings.themeGroup}>
-      <button className="btn-text" type="button" aria-pressed={theme === 'dark'} onClick={toggleTheme}>
-        {strings.themeToggle}
+      <button className="btn-icon" type="button" aria-label={strings.themeToggle} aria-pressed={theme === 'dark'} onClick={toggleTheme}>
+        <MoonIcon />
       </button>
-      <button className="btn-text" type="button" aria-pressed={palette === 'burgundy'} onClick={togglePalette}>
-        {strings.paletteToggle}
+      <button className="btn-icon" type="button" aria-label={strings.paletteToggle} aria-pressed={palette === 'burgundy'} onClick={togglePalette}>
+        <PaletteIcon />
       </button>
     </div>
   )

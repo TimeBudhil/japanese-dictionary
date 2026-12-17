@@ -42,7 +42,8 @@
   --seal-home: 44px;
   --seal-bar: 28px;
   --bar-height: 56px;
-  --bar-search-width: 288px;
+  /* The cap on the centred search in the top bar at the wide layout (D194). */
+  --bar-search-max: 560px;
   --home-search-width: 640px;
   --home-search-max: 86vw;
   --home-offset-top: 27vh;
@@ -54,6 +55,9 @@
   /* The width below which the layouts collapse to one column. A media query cannot read a custom
      property, so the @media lines in the stylesheets repeat this value. */
   --breakpoint-narrow: 760px;
+  /* The width at and above which the top bar centres its search (D194, D196); the @media in
+     Layout.css repeats this value. */
+  --breakpoint-bar: 960px;
   --radius-tag: 2px;
   --radius-seal-bar: 3px;
   --radius-seal-home: 4px;
