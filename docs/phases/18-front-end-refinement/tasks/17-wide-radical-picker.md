@@ -8,7 +8,7 @@ _Note: the picker paging work is already on the phase branch; the user verifies 
 
 **Covers:** R39.4
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t17`)
 
 - [ ] R39.4's criterion holds: at 1280 px the popover is about 670 px wide (manual, D189).
 - [ ] 化 + 木 shows its matches above the radicals.
