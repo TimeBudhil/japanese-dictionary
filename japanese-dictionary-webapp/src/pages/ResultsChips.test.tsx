@@ -23,13 +23,13 @@ describe('results filter chips (R44.1)', () => {
     searchRequests.length = 0
   })
 
-  it('shows no chip pressed and sends no types for a plain search', async () => {
+  it('shows no chip pressed and asks the main column for vocabulary and the kanji column for kanji', async () => {
     renderAt('/search?q=taberu')
     await screen.findByRole('heading', { name: 'Vocabulary' })
     for (const name of ['Vocabulary', 'Kanji/Radicals', 'Names', 'Sentences']) {
       expect(chip(name)).toHaveAttribute('aria-pressed', 'false')
     }
-    expect(searchRequests[0].searchParams.has('types')).toBe(false)
+    expect(searchRequests.map((u) => u.searchParams.getAll('types').join()).sort()).toEqual(['kanji', 'vocabulary'])
   })
 
   it('clicking Kanji sends types=kanji and the options popover shows Kanji selected', async () => {
@@ -57,11 +57,11 @@ describe('results filter chips (R44.1)', () => {
     await screen.findByRole('heading', { name: 'Vocabulary' })
     await user.click(chip('Names'))
     await screen.findByRole('heading', { name: 'Vocabulary' })
-    expect(searchRequests.at(-1)!.searchParams.getAll('types')).toEqual(['kanji', 'names'])
+    expect(searchRequests.map((u) => u.searchParams.getAll('types').join()).slice(-2).sort()).toEqual(['kanji', 'names'])
     await user.click(chip('Kanji/Radicals'))
     await user.click(chip('Names'))
     await screen.findByRole('heading', { name: 'Vocabulary' })
-    expect(searchRequests.at(-1)!.searchParams.has('types')).toBe(false)
+    expect(searchRequests.map((u) => u.searchParams.getAll('types').join()).slice(-2).sort()).toEqual(['kanji', 'vocabulary'])
   })
 
   it('shows the chips above the empty-state message when nothing is found', async () => {

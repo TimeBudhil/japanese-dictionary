@@ -4,7 +4,7 @@ import { parseText, search, type ParsedWord, type SearchResponse } from '../api'
 import './Results.css'
 import { FuriganaToggle } from './Furigana'
 import { EntryRow, useResultFurigana } from './ResultRows'
-import { paramsFromUrl, searchUrl, type SearchType } from '../searchQuery'
+import { paramsFromUrl, searchUrl, type SearchParams, type SearchType } from '../searchQuery'
 import { strings } from '../strings'
 import { typeOptions } from './SearchFilters'
 import { RubyText, fitToSurface } from './Furigana'
@@ -58,21 +58,41 @@ function TypeChips({ onTypes }: { onTypes: (types: SearchType[]) => void }) {
 
 type Outcome = { key: string; response: SearchResponse } | { key: string; error: true }
 
+/**
+ * The two requests behind a results page (R44.4, D210). The main column asks for the selected
+ * types other than kanji, or vocabulary when none is picked; the kanji column asks for the first
+ * kanji of the same query when kanji is selected or nothing is, and never for tags (D126).
+ */
+function columnRequests(params: SearchParams) {
+  const rest = params.types.filter((t) => t !== 'kanji')
+  const kanjiOnly = params.types.length > 0 && rest.length === 0
+  const wantsKanji = params.tags.length === 0 && (params.types.length === 0 || params.types.includes('kanji'))
+  return {
+    main: { ...params, types: kanjiOnly ? params.types : rest.length > 0 ? rest : params.tags.length > 0 ? [] : ['vocabulary' as SearchType] },
+    kanji: wantsKanji && !kanjiOnly ? { ...params, types: ['kanji' as SearchType] } : null,
+  }
+}
+
 /** Results of the search held in the URL (D173); the input itself lives in the layout. */
 export function SearchPage() {
   const [urlParams] = useSearchParams()
   const navigate = useNavigate()
   const key = urlParams.toString()
   const [outcome, setOutcome] = useState<Outcome | null>(null)
+  const [kanjiOutcome, setKanjiOutcome] = useState<{ key: string; response: SearchResponse } | null>(null)
   const [slowKey, setSlowKey] = useState('')
   const [breakdown, setBreakdown] = useState<Breakdown | null>(null)
+  const { params: urlSearchParams } = paramsFromUrl(urlParams)
+  const kanjiRequest = columnRequests(urlSearchParams).kanji
+  // The kanji column depends on the query, not the page, so a page change leaves it alone.
+  const kanjiKey = kanjiRequest ? searchUrl(kanjiRequest) : ''
 
   useEffect(() => {
     const { params, page } = paramsFromUrl(new URLSearchParams(key))
     if (!params.q && params.tags.length === 0) return
     let live = true
     const timer = setTimeout(() => live && setSlowKey(key), LOADING_DELAY_MS)
-    search(params, page)
+    search(columnRequests(params).main, page)
       .then((response) => live && setOutcome({ key, response }))
       .catch(() => live && setOutcome({ key, error: true }))
       .finally(() => clearTimeout(timer))
@@ -81,6 +101,18 @@ export function SearchPage() {
       clearTimeout(timer)
     }
   }, [key])
+
+  useEffect(() => {
+    if (!kanjiKey) return
+    const { params: request } = paramsFromUrl(new URLSearchParams(kanjiKey.slice('/search?'.length)))
+    let live = true
+    search(request)
+      .then((response) => live && setKanjiOutcome({ key: kanjiKey, response }))
+      .catch(() => undefined)
+    return () => {
+      live = false
+    }
+  }, [kanjiKey])
 
   // The parse starts once the search response reports Japanese input; a failed or slow parse just
   // leaves the row out, and never touches the results (D174).
@@ -123,7 +155,14 @@ export function SearchPage() {
       <div role="status">{!current && slowKey === key ? strings.searching : ''}</div>
       {current && 'error' in current && <p role="alert">{strings.error}</p>}
       {current && 'response' in current && (
-        <Results response={current.response} onSearchAsEnglish={() => go(0, 'en')} onPage={(p) => go(p)} />
+        <Results
+          response={current.response}
+          kanji={kanjiRequest && kanjiOutcome?.key === kanjiKey ? kanjiOutcome.response : null}
+          moreKanji={kanjiRequest ? searchUrl({ ...urlSearchParams, types: ['kanji'] }) : null}
+          kanjiOnly={urlSearchParams.types.length > 0 && urlSearchParams.types.every((t) => t === 'kanji')}
+          onSearchAsEnglish={() => go(0, 'en')}
+          onPage={(p) => go(p)}
+        />
       )}
     </>
   )
@@ -131,10 +170,16 @@ export function SearchPage() {
 
 function Results({
   response,
+  kanji: kanjiResponse,
+  moreKanji,
+  kanjiOnly,
   onPage,
   onSearchAsEnglish,
 }: {
   response: SearchResponse
+  kanji: SearchResponse | null
+  moreKanji: string | null
+  kanjiOnly: boolean
   onPage: (page: number) => void
   onSearchAsEnglish: () => void
 }) {
@@ -160,27 +205,40 @@ function Results({
   }
   const vocab = content.filter((h) => h.type === 'vocabulary')
   const names = content.filter((h) => h.type === 'names')
-  const kanji = content.filter((h) => h.type === 'kanji')
+  const mainKanji = kanjiOnly ? content.filter((h) => h.type === 'kanji') : []
+  const sideKanji = kanjiResponse?.content.filter((h) => h.type === 'kanji') ?? []
+  const kanjiList = (hits: typeof mainKanji) => (
+    <ul>
+      {hits.map((hit) => (
+        <li key={hit.result.character}>
+          <Link to={`/kanji/${encodeURIComponent(hit.result.character)}`} state={{ from: `${pathname}${urlSearch}` }} lang="ja" className="side-kanji">
+            {hit.result.character}
+          </Link>{' '}
+          <span className="kanji-meanings">{hit.result.meanings.join(strings.glossSeparator)}</span>
+        </li>
+      ))}
+    </ul>
+  )
   return (
     <section className="results">
-      {kanji.length > 0 && (
+      {sideKanji.length > 0 && (
         <aside className="results-kanji" aria-labelledby="kanji-heading">
           <h2 id="kanji-heading">{strings.groupKanji}</h2>
-          <ul>
-            {kanji.map((hit) => (
-              <li key={hit.result.character}>
-                <Link to={`/kanji/${encodeURIComponent(hit.result.character)}`} state={{ from: `${pathname}${urlSearch}` }} lang="ja" className="side-kanji">
-                  {hit.result.character}
-                </Link>{' '}
-                <span className="kanji-meanings">{hit.result.meanings.join(strings.glossSeparator)}</span>
-              </li>
-            ))}
-          </ul>
+          {kanjiList(sideKanji)}
+          {moreKanji && kanjiResponse && kanjiResponse.page.totalElements > sideKanji.length && (
+            <Link to={moreKanji}>{strings.moreKanji}</Link>
+          )}
         </aside>
       )}
       <div className="results-main">
         {asEnglish}
         <FuriganaToggle shown={furigana} onToggle={() => setFurigana((v) => !v)} />
+        {mainKanji.length > 0 && (
+          <div className="results-kanji-main">
+            <h2>{strings.groupKanji}</h2>
+            {kanjiList(mainKanji)}
+          </div>
+        )}
         {vocab.length > 0 && (
           <div>
             <h2>{strings.groupVocabulary}</h2>
