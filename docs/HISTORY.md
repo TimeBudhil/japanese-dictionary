@@ -1914,3 +1914,9 @@ Sections of `docs/HISTORY.md` itself (already at a standard path) and `docs/PLAN
 - **R44.4:** added under R44 (`⬜`): the results page requests its columns separately; the kanji column makes its own `types=kanji` request for the first 20 kanji with a 'more kanji' link, and doesn't change with the main column's page.
 - **D210:** The results page fetches the kanji column with its own `types=kanji` request; the paged main column covers the other selected types; D125's mixed ranking stays for the API. Why: the page's layout splits kanji into their own column, so a mixed page left vocabulary on page 2 for kanji-heavy queries like "af" (20 kanji on page 1). Bug found by the user on 2026-12-16. Rejected: per-type paging in the API (amends D125 and R7.1, bigger); ranking vocabulary above kanji (long vocabulary lists would still push kanji off the page).
 - **Task 20:** written for phase 18, covers R44.4 and R41.1 (results pager buttons).
+
+## 2026-12-16: Phase 18 R39.5, D211, task 21 (R39.5, D211)
+
+- **R39.5:** added under R39 (`⬜`): the radical picker shows radkfile's stand-in characters as their real radical forms (亻 for 化, 氵 for 汁, 扌 for 扎, …), each with an accessible name giving the form and its meaning; the stand-in is still the value sent to the API and kept in the URL (D211).
+- **D211:** The radical picker maps radkfile stand-ins to their real radical forms for display only, through one table in the front end; the API and stored data keep radkfile's characters. Why: the user looked for 亻 in the picker and couldn't find it (2026-12-16). Rejected: keeping the stand-ins (learners look for 亻, not 化); changing the API or data (the updater imports radkfile as is, and the change is display-only).
+- **Task 21:** written for phase 18, covers R39.5; task 09 is now blocked by 21 too. The map lists the 19 stand-ins confirmed from RADKFILE's own coded element lines; 乞, 禹 and 滴 are left out.
