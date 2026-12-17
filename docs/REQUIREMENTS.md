@@ -402,7 +402,7 @@ _Front-end · D183, D206_
 | R39.1 | The radical picker loads matching kanji 100 at a time (R2.2, `size=100`), and a More button loads the next 100 until none are left (D183) | Selecting 口 shows 100 matches and a More button; clicking More shows the next 100. The button is gone on the last page | `🔵` |
 | R39.2 | Matches are grouped under stroke-count headings; clicking a heading shows only that stroke count through `strokes=` (R2.3), and clicking it again clears the filter (D183) | 化 + 木 shows 休 under 6 and 体 under 7. Clicking 7 sends `strokes=7` and shows only 体 | `🔵` |
 | R39.3 | Radicals that can't combine with the current selection are greyed and can't be picked, from R40.1 (D183) | After picking 化, every radical R40.1 marks unavailable is greyed and disabled; clearing the selection enables them all | `⬜` |
-| R39.4 | On desktop the radical picker popover is wider, about 670 px (a token; two-thirds of the sampled width). The matches area sits on top and scrolls inside itself. Below it the radicals show as one row per stroke count, with the stroke number at the row's start and fixed-size cells in a grid; stroke counts never share a row. Below 960 px the popover spans the width as now, and the radicals area scrolls inside itself while the matches stay above (D206) | At 1280 px the popover is about 670 px wide; 化 + 木 shows its matches above the radicals; each stroke count starts a new row; scrolling the radicals never moves the matches area | `⬜` |
+| R39.4 | On desktop the radical picker popover is wider, about 670 px (a token; two-thirds of the sampled width). The matches area sits on top and scrolls inside itself. Below it the radicals show as one row per stroke count, with the stroke number at the row's start and fixed-size cells in a grid; stroke counts never share a row. Below 960 px the popover spans the width as now, and the radicals area scrolls inside itself while the matches stay above (D206) | At 1280 px the popover is about 670 px wide; 化 + 木 shows its matches above the radicals; each stroke count starts a new row; scrolling the radicals never moves the matches area | `🟡` |
 
 ### R40: Radical combination `✅`
 
@@ -454,17 +454,17 @@ _Front-end · D199_
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R44.1 | Filter chips for Vocabulary, Kanji, Names and Sentences above the results share state with the options popover's type selector (R20.7, R38.4): a chip sets `types=` and reruns the search; no chip picked means vocabulary + kanji (D199) | Clicking Kanji sends `types=kanji`, the options popover shows Kanji selected, and reloading the URL shows the same view | `✅` |
-| R44.2 | Below 760 px the kanji show as a compact strip above the vocabulary rows instead of a column below them | At 360 px, searching 食べる shows the kanji strip above the first vocabulary row | `🔵` |
-| R44.3 | An active filter chip is visibly marked: accent border and text, or an accent fill, distinct from an inactive chip in both themes | With Kanji on, its chip's computed border colour equals `--accent` and differs from the inactive chips | `⬜` |
+| R44.2 | Below 760 px the kanji show as a compact strip above the vocabulary rows instead of a column below them | At 360 px, searching 食べる shows the kanji strip above the first vocabulary row | `✅` |
+| R44.3 | An active filter chip is visibly marked: accent border and text, or an accent fill, distinct from an inactive chip in both themes | With Kanji on, its chip's computed border colour equals `--accent` and differs from the inactive chips | `🟡` |
 
-### R45: History and Lists pages `⬜`
+### R45: History and Lists pages `🟡`
 
 _Front-end · D207_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R45.1 | The history and lists pages list their entries as rows: no bullets, rule separators, spacing tokens, the query or list name as the main text, quiet metadata (time, entry count) in `--quiet`, the main text turning accent on hover, and actions as `.btn-text` on the right (D207) | No `li` on either page shows a list marker; each row has a bottom rule; Rename and Delete are `.btn-text` at the row's right | `⬜` |
-| R45.2 | "Browse premade lists" and the restore "Choose file" control use the `.btn` style (R41.1); the native file input is hidden behind a `.btn` label | Neither control shows the browser's default look; the file picker still opens from the keyboard and imports a file | `⬜` |
+| R45.1 | The history and lists pages list their entries as rows: no bullets, rule separators, spacing tokens, the query or list name as the main text, quiet metadata (time, entry count) in `--quiet`, the main text turning accent on hover, and actions as `.btn-text` on the right (D207) | No `li` on either page shows a list marker; each row has a bottom rule; Rename and Delete are `.btn-text` at the row's right | `✅` |
+| R45.2 | "Browse premade lists" and the restore "Choose file" control use the `.btn` style (R41.1); the native file input is hidden behind a `.btn` label | Neither control shows the browser's default look; the file picker still opens from the keyboard and imports a file | `🟡` |
 
 ## Stretch
 

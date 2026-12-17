@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { createList, deleteList, getLists, ListLimitError, renameList, type DeviceList } from '../lists/store'
 import { BackupPanel } from './BackupPanel'
 import { strings } from '../strings'
+import './Rows.css'
 
 /** Device lists: create, rename, delete with confirmation (R17.1, R17.5). */
 export function ListsPage() {
@@ -73,7 +74,7 @@ export function ListsPage() {
       <BackupPanel onChanged={() => void refresh()} />
       {lists && lists.length === 0 && <p>{strings.noLists}</p>}
       {lists && lists.length > 0 && (
-        <ul>
+        <ul className="rows">
           {lists.map((l) => (
             <li key={l.id}>
               {renaming?.id === l.id ? (
@@ -88,13 +89,16 @@ export function ListsPage() {
                 </form>
               ) : (
                 <>
-                  <Link to={`/lists/${l.id}`}>{l.name}</Link> <span>{strings.entryCount(l.entries.length)}</span>{' '}
-                  <button className="btn-text" type="button" aria-label={strings.renameList(l.name)} onClick={() => setRenaming({ id: l.id, name: l.name })}>
-                    {strings.rename}
-                  </button>{' '}
-                  <button className="btn-text" type="button" aria-label={strings.deleteList(l.name)} onClick={() => setDeleting(l)}>
-                    {strings.delete}
-                  </button>
+                  <Link className="row-main" to={`/lists/${l.id}`}>{l.name}</Link>
+                  <span className="row-meta">{strings.entryCount(l.entries.length)}</span>
+                  <span className="row-actions">
+                    <button className="btn-text" type="button" aria-label={strings.renameList(l.name)} onClick={() => setRenaming({ id: l.id, name: l.name })}>
+                      {strings.rename}
+                    </button>
+                    <button className="btn-text" type="button" aria-label={strings.deleteList(l.name)} onClick={() => setDeleting(l)}>
+                      {strings.delete}
+                    </button>
+                  </span>
                 </>
               )}
             </li>
