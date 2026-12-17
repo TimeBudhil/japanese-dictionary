@@ -8,7 +8,7 @@
 
 **Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t23`)
 
-- [ ] On `/search?q=sake`, picking English in the options popover sends `lang=en` at once and the results change, without Enter (MSW test).
-- [ ] On `/search?q=sake`, picking Names in the popover sends `types=names`, the Names chip shows selected and the popover stays open (MSW test).
-- [ ] On home, picking Names then pressing Enter sends `types=names` (MSW test).
-- [ ] Axe reports no violations on the results page with the popover open; the lint passes.
+- [x] On `/search?q=sake`, picking English in the options popover sends `lang=en` at once and the results change, without Enter (MSW test).
+- [x] On `/search?q=sake`, picking Names in the popover sends `types=names`, the Names chip shows selected and the popover stays open (MSW test).
+- [x] On home, picking Names then pressing Enter sends `types=names` (MSW test).
+- [x] Axe reports no violations on the results page with the popover open; the lint passes.
