@@ -99,6 +99,18 @@ export function Layout() {
     }
   }, [open, paletteHost, focusTool])
 
+  // On a results page a type or language change reruns the search at once from page 1, as the chips do
+  // (R38.4, D199, D212); the popover stays open. Elsewhere it only sets the state the next search uses.
+  function applyFilters(next: { types?: SearchType[]; lang?: Lang }) {
+    if (!onResults) {
+      if (next.types) setTypes(next.types)
+      if (next.lang) setLang(next.lang)
+      return
+    }
+    const { params } = paramsFromUrl(urlParams)
+    void navigate(searchUrl({ ...params, ...next }))
+  }
+
   function closeTool() {
     const tool = open
     setOpen(null)
@@ -193,7 +205,7 @@ export function Layout() {
           )}
           {open === 'options' && (
             <ToolPopover label={strings.optionsTitle}>
-              <SearchFilters types={types} onTypes={setTypes} lang={lang} onLang={setLang} />
+              <SearchFilters types={types} onTypes={(t) => applyFilters({ types: t })} lang={lang} onLang={(l) => applyFilters({ lang: l })} />
             </ToolPopover>
           )}
         </form>

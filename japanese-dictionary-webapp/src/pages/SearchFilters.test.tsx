@@ -106,6 +106,50 @@ describe('search box filters', () => {
     expect(screen.getByRole('radio', { name: 'Japanese' })).toBeChecked()
   })
 
+  it('on a results page, picking English reruns the search at once without Enter (R38.4)', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/search?q=sake']}>
+        <App />
+      </MemoryRouter>,
+    )
+    await screen.findByRole('heading', { name: 'Vocabulary' })
+    const before = searchRequests.length
+    await openOptions(user)
+    await user.click(screen.getByRole('radio', { name: 'English' }))
+    await vi.waitFor(() => expect(searchRequests.length).toBeGreaterThan(before))
+    expect(searchRequests.at(-1)?.searchParams.get('lang')).toBe('en')
+    expect(searchRequests.at(-1)?.searchParams.get('q')).toBe('sake')
+  })
+
+  it('on a results page, picking Names sends types=names, selects the chip and keeps the popover open (R38.4)', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/search?q=sake']}>
+        <App />
+      </MemoryRouter>,
+    )
+    await screen.findByRole('heading', { name: 'Vocabulary' })
+    await openOptions(user)
+    await user.click(screen.getByRole('checkbox', { name: 'Names' }))
+    await vi.waitFor(() => expect(searchRequests.at(-1)?.searchParams.getAll('types')).toEqual(['names']))
+    expect(screen.getByRole('button', { name: 'Names' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Search options' })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('checkbox', { name: 'Names' })).toBeChecked()
+  })
+
+  it('has no accessibility violations with the options popover open on results', async () => {
+    const user = userEvent.setup()
+    const { container } = render(
+      <MemoryRouter initialEntries={['/search?q=sake']}>
+        <App />
+      </MemoryRouter>,
+    )
+    await screen.findByRole('heading', { name: 'Vocabulary' })
+    await openOptions(user)
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
   it('has no accessibility violations', async () => {
     const user = userEvent.setup()
     const { container } = renderApp()
