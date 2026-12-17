@@ -240,7 +240,7 @@ export function Layout() {
         <Outlet />
         {home && (
           <p className="home-about">
-            <Link to="/about">{strings.navAbout}</Link>
+            <Link className="btn-text" to="/about">{strings.navAbout}</Link>
           </p>
         )}
       </main>

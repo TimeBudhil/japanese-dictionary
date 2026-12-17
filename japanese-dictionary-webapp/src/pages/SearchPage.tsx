@@ -237,8 +237,10 @@ function Results({
         </aside>
       )}
       <div className="results-main">
-        {asEnglish}
-        <FuriganaToggle shown={furigana} onToggle={() => setFurigana((v) => !v)} />
+        <div className="results-tools">
+          {asEnglish}
+          <FuriganaToggle shown={furigana} onToggle={() => setFurigana((v) => !v)} />
+        </div>
         {mainKanji.length > 0 && (
           <div className="results-kanji-main">
             <h2>{strings.groupKanji}</h2>
