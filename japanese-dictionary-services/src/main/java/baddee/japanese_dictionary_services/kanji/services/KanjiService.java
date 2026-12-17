@@ -3,6 +3,7 @@ package baddee.japanese_dictionary_services.kanji.services;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
@@ -169,23 +171,28 @@ public class KanjiService implements KanjiApi {
 	@Override
 	public List<RadicalGroup> findRadicalGroups(Collection<String> selected) {
 		Set<String> distinct = new LinkedHashSet<>(selected);
-		Set<String> combinable = null;
+		List<RadicalCount> counts = repository.findAllRadicalCounts();
 		if (!distinct.isEmpty()) {
-			if (repository.countExistingRadicals(distinct) != distinct.size()) {
-				String unknown = distinct.stream()
-						.filter(radical -> repository.countExistingRadicals(List.of(radical)) == 0)
-						.findFirst().orElseThrow();
-				throw new UnknownRadicalException(unknown);
-			}
-			combinable = new java.util.HashSet<>(repository.findRadicalsCombinableWith(distinct, distinct.size()));
+			Set<String> existing = counts.stream().map(RadicalCount::character).collect(Collectors.toSet());
+			distinct.stream().filter(radical -> !existing.contains(radical)).findFirst()
+					.ifPresent(unknown -> {
+						throw new UnknownRadicalException(unknown);
+					});
 		}
-		Set<String> available = combinable;
+		// With nothing selected a radical is available when any kanji uses it; otherwise when it combines with the selection.
+		Predicate<RadicalCount> available;
+		if (distinct.isEmpty()) {
+			available = row -> row.kanjiCount() > 0;
+		} else {
+			Set<String> combinable = new HashSet<>(repository.findRadicalsCombinableWith(distinct, distinct.size()));
+			available = row -> combinable.contains(row.character());
+		}
 		// The query is ordered by stroke count, so groups come out fewest strokes first.
 		Map<Integer, List<RadicalGroup.Radical>> byStrokes = new LinkedHashMap<>();
-		for (RadicalCount row : repository.findAllRadicalCounts()) {
+		for (RadicalCount row : counts) {
 			byStrokes.computeIfAbsent(row.strokeCount(), strokes -> new ArrayList<>())
 					.add(new RadicalGroup.Radical(row.character(), row.kanjiCount(),
-							available == null ? row.kanjiCount() > 0 : available.contains(row.character())));
+							available.test(row)));
 		}
 		// Sorted here, not in SQL: the database's collation order differs between environments.
 		return byStrokes.entrySet().stream()
