@@ -6,7 +6,7 @@
 
 **Covers:** R44.2
 
-**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t13`)
+**Status:** `🔵` built, not verified (branch `phase/18-front-end-refinement`)
 
 - [x] R44.2's criterion holds: at 360 px, searching 食べる shows the kanji strip above the first vocabulary row (manual for layout, D189).
 - [x] Each kanji in the strip links to its kanji page.
