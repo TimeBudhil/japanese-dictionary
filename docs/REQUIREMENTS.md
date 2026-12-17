@@ -296,13 +296,13 @@ _Front-end_
 | R24.1 | Furigana above kanji on word and sentence pages (R9), with an on/off toggle | Toggling hides and shows the readings | `✅` |
 | R24.2 | Word of the day on the home page (R10) | The home page shows the day's word | `✅` |
 
-### R25: About page `🟡`
+### R25: About page `✅`
 
 _Front-end_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R25.1 | An about page credits every data source with its licence, plus contact information; the Wada colour data (D205) is credited next to Phosphor | It lists EDRDG (JMdict, JMnedict, KanjiDic2, RADKFILE), KanjiVG, Tatoeba, JmdictFurigana, OpenJLPT and KanjiCanvas, with licence links, and credits the Wada colour data (mattdesl/dictionary-of-colour-combinations, MIT) and Sanzo Wada's book | `🟡` Wada credit missing |
+| R25.1 | An about page credits every data source with its licence, plus contact information; the Wada colour data (D205) is credited next to Phosphor | It lists EDRDG (JMdict, JMnedict, KanjiDic2, RADKFILE), KanjiVG, Tatoeba, JmdictFurigana, OpenJLPT and KanjiCanvas, with licence links, and credits the Wada colour data (mattdesl/dictionary-of-colour-combinations, MIT) and Sanzo Wada's book | `✅` |
 
 ### R26: Cross-links between pages `✅`
 
@@ -376,7 +376,7 @@ _Front-end · D164, [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md)_
 | R37.4 | Results show two-column rows (furigana headword, then numbered senses with part-of-speech labels) and a kanji side column; below 760 px they stack into one column | 食べる's row shows furigana and numbered senses. At 700 px wide there is one column | `✅` |
 | R37.5 | Word, kanji, name and sentence pages follow the layouts in VISUAL-IDENTITY.md | A word page has a 680 px reading column with a breadcrumb back to the results. A kanji page puts the character beside its label/value table | `✅` |
 | R37.6 | Dark mode follows `prefers-color-scheme` until the learner picks; the choice is kept on the device (D167) | A system set to dark opens dark. Picking light survives a reload | `✅` |
-| R37.7 | The palette offers six combinations, each an accent and tag pair, the same in both themes except Carmine Red's dark-mode accent #b8343f (D208): Crimson (the default, current values) plus five from Sanzo Wada's A Dictionary of Color Combinations: Diamine Green #1a7444 / Deep Lyons Blue #1c4286; Rosolanc Purple #b73f74 / Helvetia Blue #005b8d; Antwarp Blue #007190 / Red Violet #59256a; Ochre Red #ab544d / Deep Lyons Blue #1c4286; Carmine Red #a62c37 / Violet #4f4086. Burgundy is retired. In dark mode tags show their text in --ink with the tag colour as the border. The choice is kept on the device (D167, D205, D208) | Picking Antwarp Blue / Red Violet recolours the seal, links and kanji to #007190 and tags to #59256a, and survives a reload. Every combination's accent and tag meet 4.5:1 on the light paper; in dark mode the tag text is --ink (at least 4.5:1) and the accent is at least 3:1. The About page credits the Wada colour data (mattdesl/dictionary-of-colour-combinations, MIT) and Sanzo Wada's book | `🟡` |
+| R37.7 | The palette offers six combinations, each an accent and tag pair, the same in both themes except Carmine Red's dark-mode accent #b8343f (D208): Crimson (the default, current values) plus five from Sanzo Wada's A Dictionary of Color Combinations: Diamine Green #1a7444 / Deep Lyons Blue #1c4286; Rosolanc Purple #b73f74 / Helvetia Blue #005b8d; Antwarp Blue #007190 / Red Violet #59256a; Ochre Red #ab544d / Deep Lyons Blue #1c4286; Carmine Red #a62c37 / Violet #4f4086. Burgundy is retired. In dark mode tags show their text in --ink with the tag colour as the border. The choice is kept on the device (D167, D205, D208) | Picking Antwarp Blue / Red Violet recolours the seal, links and kanji to #007190 and tags to #59256a, and survives a reload. Every combination's accent and tag meet 4.5:1 on the light paper; in dark mode the tag text is --ink (at least 4.5:1) and the accent is at least 3:1. The About page credits the Wada colour data (mattdesl/dictionary-of-colour-combinations, MIT) and Sanzo Wada's book | `✅` |
 | R37.8 | Motion moves only `transform` and `opacity`, except the kanji stroke-order drawing (R21.2), which may move `stroke-dashoffset`; all motion is off under `prefers-reduced-motion`; an Enter that confirms an IME composition never searches (D186) | With reduced motion on, no animation runs. No animation outside KanjiPage's stroke drawing moves anything but `transform` or `opacity`. Enter during IME composition makes no request | `✅` |
 
 ### R38: Search tool popovers `🔵`
@@ -435,14 +435,14 @@ _Front-end · D188_
 | R42.2 | `src/lists/entries.ts` holds each entry type's route, fetch and key in one per-type table, with no other switch on type strings; VocabRow and NameRow share their row markup | Adding a fifth type needs one table entry in `entries.ts`. ResultRows.tsx has one row component used by both | `✅` |
 | R42.3 | DrawingPad.test.tsx shows that no search ran without a fixed sleep | The test has no `setTimeout` or sleep, and 50 runs in a row are green | `✅` |
 
-### R43: Top bar and navigation `🟡`
+### R43: Top bar and navigation `✅`
 
 _Front-end · D194, D195, D196, D197, D198, D204, D205_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R43.1 | At 960 px and wider, inner pages show the seal on the left, the search with its tool icons centred at a capped width (about 560 px), and History, Lists, About and the two toggles on the right (D194) | At 1280 px the search's centre is within 8 px of the viewport's centre, and the links and toggles sit right of it on one row | `✅` |
-| R43.2 | Dark stays a Phosphor icon toggle button with aria-pressed and an accessible name from strings.ts. Palette is a Phosphor icon button with aria-expanded that opens the palette menu, a tool popover (R38.2 rules: one open at a time, Esc, outside click) listing the six combinations (R37.7) as swatches, the current one marked aria-pressed; the choice is kept on the device (R37.6, R37.7) (D195, D205) | Pressing Dark flips its aria-pressed and the theme, and the choice survives a reload. Pressing Palette opens the palette menu with six swatches and aria-expanded true; picking one recolours the seal and links, marks it aria-pressed, and closes with Esc or an outside click | `🟡` palette menu not built |
+| R43.2 | Dark stays a Phosphor icon toggle button with aria-pressed and an accessible name from strings.ts. Palette is a Phosphor icon button with aria-expanded that opens the palette menu, a tool popover (R38.2 rules: one open at a time, Esc, outside click) listing the six combinations (R37.7) as swatches, the current one marked aria-pressed; the choice is kept on the device (R37.6, R37.7) (D195, D205) | Pressing Dark flips its aria-pressed and the theme, and the choice survives a reload. Pressing Palette opens the palette menu with six swatches and aria-expanded true; picking one recolours the seal and links, marks it aria-pressed, and closes with Esc or an outside click | `✅` |
 | R43.3 | Below 960 px, History, Lists, About and the toggles collapse into a menu icon whose panel behaves like a tool popover (R38.2): opening it closes any open tool popover, it has `aria-expanded` and moves focus inside, and Esc, a click outside or choosing a link closes it with focus back on the icon (D196, D198) | At 800 px the links are hidden; the menu opens with all five; Esc returns focus to the menu icon; opening it while the radical picker is open closes the picker | `✅` |
 | R43.4 | In a mobile browser at 360 px the top bar is one row: the seal, a full-width search with its tool icons, and the menu icon (D197) | At 360 px the bar is a single row and the page has no horizontal scroll | `✅` |
 | R43.5 | History, Lists and About are `.btn-text` links that rest in `--ink` with no underline at any time. On hover the colour moves to `--accent` over `--dur-popover`, and the current page is `--accent` with `aria-current="page"` (D204) | No nav link has a text-decoration or border-bottom on hover or as the current page; hovering History changes its computed colour to the accent; on /lists the Lists link has `aria-current="page"` and the accent colour | `✅` |
@@ -549,11 +549,11 @@ _None._
 
 _Retired 2026-11-23: N3.1, N3.2 and N3.4 moved into S22; N3.3 moved to the front-end as N4.4._
 
-### N4: Front-end `🟡`
+### N4: Front-end `✅`
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| N4.1 | WCAG 2.1 AA, with one exception: in dark mode, palette accent links need 3:1, not 4.5:1 (D208) | Search, results and lists work keyboard-only. Contrast is at least 4.5:1, except dark-mode accent links at least 3:1 (D208). Japanese text has lang="ja". No axe violations at AA | `🟡` |
+| N4.1 | WCAG 2.1 AA, with one exception: in dark mode, palette accent links need 3:1, not 4.5:1 (D208) | Search, results and lists work keyboard-only. Contrast is at least 4.5:1, except dark-mode accent links at least 3:1 (D208). Japanese text has lang="ja". No axe violations at AA | `✅` |
 | N4.2 | Works on the latest two versions of Chrome, Firefox, Safari and Edge, from 360 px wide | A manual check at 360 px shows no horizontal scroll | `✅` |
 | N4.3 | Fast first load | The search page is interactive in < 3 s on a throttled 4G profile | `✅` |
 | N4.4 | Exporting is quick (was N3.3) | A 1,000-entry list exports in < 10 s, from the click to the downloaded file | `✅` |

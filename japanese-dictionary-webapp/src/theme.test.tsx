@@ -49,9 +49,15 @@ describe('theme before first paint (R37.6, D179)', () => {
   })
 
   it('applies a saved palette', () => {
+    localStorage.setItem('palette', 'antwarp')
+    runPrePaintScript(false)
+    expect(document.documentElement).toHaveAttribute('data-palette', 'antwarp')
+  })
+
+  it('falls back to crimson for an old burgundy', () => {
     localStorage.setItem('palette', 'burgundy')
     runPrePaintScript(false)
-    expect(document.documentElement).toHaveAttribute('data-palette', 'burgundy')
+    expect(document.documentElement).toHaveAttribute('data-palette', 'crimson')
   })
 
   it('falls back to crimson for an unknown saved palette', () => {
@@ -80,14 +86,15 @@ describe('Dark and Palette toggles', () => {
     expect(document.documentElement).toHaveAttribute('data-theme', 'light')
   })
 
-  it('picking Burgundy survives a reload', async () => {
+  it('picking Antwarp Blue survives a reload', async () => {
     runPrePaintScript(false)
     renderApp()
     await userEvent.click(screen.getByRole('button', { name: strings.paletteToggle }))
-    expect(document.documentElement).toHaveAttribute('data-palette', 'burgundy')
+    await userEvent.click(screen.getByRole('button', { name: strings.paletteNames.antwarp }))
+    expect(document.documentElement).toHaveAttribute('data-palette', 'antwarp')
     document.documentElement.removeAttribute('data-palette')
     runPrePaintScript(false)
-    expect(document.documentElement).toHaveAttribute('data-palette', 'burgundy')
+    expect(document.documentElement).toHaveAttribute('data-palette', 'antwarp')
   })
 
   it('has no axe violations', async () => {
@@ -110,12 +117,6 @@ describe('token file (D167, R37.7, R37.8)', () => {
     for (const [name, v] of Object.entries(colours)) expect(dark).toMatch(new RegExp(`--${name}:\\s*${v}\\b`))
     const system = tokensCss.slice(tokensCss.indexOf(':root:not([data-theme])'))
     for (const v of Object.values(colours)) expect(system).toContain(v)
-  })
-
-  it('has a Burgundy preset that replaces the accent and the tag colour', () => {
-    const burgundy = block(tokensCss, '[data-palette="burgundy"]')
-    expect(burgundy).toMatch(/--accent:\s*#a3182f/)
-    expect(burgundy).toMatch(/--tag:/)
   })
 
   it('holds type, spacing and motion values', () => {

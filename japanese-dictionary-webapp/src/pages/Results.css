@@ -73,6 +73,22 @@
   font-weight: var(--weight-label);
 }
 
+/* Dark mode only: tag text in --ink, the palette's tag colour as the border, so small text stays
+   readable (R37.7, D208). The second pair repeats the rule for a system-dark page with no data-theme. */
+:root[data-theme="dark"] .tag,
+:root[data-theme="dark"] .pos {
+  color: var(--ink);
+  border: 1px solid var(--tag);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .tag,
+  :root:not([data-theme]) .pos {
+    color: var(--ink);
+    border: 1px solid var(--tag);
+  }
+}
+
 .side-kanji {
   color: var(--accent);
   font-size: var(--size-side-kanji);

@@ -74,11 +74,11 @@ describe('tags and part-of-speech labels in --tag (R41.3)', () => {
 })
 
 describe('crimson kanji (R41.5)', () => {
-  it.each(['crimson', 'burgundy'])('colours the side column, kanji page and word and name pages with --accent in %s', async (preset) => {
+  it.each(['crimson', 'antwarp'])('colours the side column, kanji page and word and name pages with --accent in %s', async (preset) => {
     document.documentElement.setAttribute('data-palette', preset)
     // the preset decides what --accent is; the kanji only ever read --accent
     expect(tokens).toMatch(/--accent:\s*#c8203c/)
-    expect(tokens).toMatch(/:root\[data-palette="burgundy"\]\s*\{\s*--accent:\s*#a3182f/)
+    expect(tokens).toMatch(/\[data-palette="antwarp"\]\s*\{\s*--accent:\s*#007190/)
 
     server.use(
       http.get(`${API_BASE}/api/v1/search`, () => HttpResponse.json(resultsBody)),

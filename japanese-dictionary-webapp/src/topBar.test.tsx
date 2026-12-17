@@ -82,7 +82,8 @@ describe('top bar (R37.3)', () => {
     await user.click(screen.getByRole('button', { name: 'Dark' }))
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
     await user.click(screen.getByRole('button', { name: 'Palette' }))
-    expect(document.documentElement).toHaveAttribute('data-palette', 'burgundy')
+    await user.click(screen.getByRole('button', { name: 'Diamine Green' }))
+    expect(document.documentElement).toHaveAttribute('data-palette', 'diamine')
   })
 })
 
@@ -195,10 +196,9 @@ describe('top bar layout and icon toggles (R43.1, R43.2, D194, D195)', () => {
     await user.click(dark)
     expect(dark).toHaveAttribute('aria-pressed', 'true')
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
-    expect(palette).toHaveAttribute('aria-pressed', 'false')
+    expect(palette).toHaveAttribute('aria-expanded', 'false')
     await user.click(palette)
-    expect(palette).toHaveAttribute('aria-pressed', 'true')
-    expect(document.documentElement).toHaveAttribute('data-palette', 'burgundy')
+    expect(palette).toHaveAttribute('aria-expanded', 'true')
   })
 
   it('keeps the 560 px cap and the 960 px breakpoint in tokens, mirrored by the media query', () => {
