@@ -6,7 +6,7 @@
 
 **Covers:** R45.2
 
-**Status:** `🟡` in progress (branch `phase/18-front-end-refinement-t19`)
+**Status:** `✅` verified (branch `phase/18-front-end-refinement`)
 
 - [x] R45.2's criterion holds: neither control shows the browser's default look.
 - [x] The file picker opens from the keyboard.
