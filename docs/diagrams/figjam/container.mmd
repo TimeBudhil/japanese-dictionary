@@ -1,0 +1,26 @@
+flowchart LR
+    user(["User [Person]: Searches words, kanji, names, sentences"])
+    admin(["Operator [Person]: Triggers data updates"])
+
+    subgraph system["Japanese dictionary"]
+        webapp["Webapp [React + TypeScript + Vite]: Search UI, study lists, import and export"]
+        idb[("Browser storage [IndexedDB]: Device lists, history, theme")]
+        api["Dictionary services API [Spring Boot, :8080]: Read-only search and lookup API"]
+        updater["Updater [Spring Boot, admin :8081 in compose]: Downloads feeds, loads data, runs on cron"]
+        pg[("Postgres [PostgreSQL 16]: Dictionary data")]
+        es[("Elasticsearch [9.4.8 + kuromoji + ICU]: Search indexes")]
+    end
+
+    sources["Open dictionary sources [External]: JMdict, JMnedict, KANJIDIC2, RADKFILE, KanjiVG, Tatoeba examples, JmdictFurigana, OpenJLPT"]
+    cognito["AWS Cognito [External, prod only]: Admin token validation"]
+
+    user -->|"uses, browser"| webapp
+    webapp -->|"reads and writes"| idb
+    webapp -->|"REST/JSON over HTTP"| api
+    api -->|"JDBC, read-only role"| pg
+    api -->|"HTTP, search queries"| es
+    admin -->|"REST + Bearer token"| updater
+    updater -->|"validates JWT, prod"| cognito
+    updater -->|"HTTPS download of feeds"| sources
+    updater -->|"JDBC + Flyway, writes"| pg
+    updater -->|"HTTP, indexes documents"| es

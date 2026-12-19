@@ -1,0 +1,45 @@
+flowchart LR
+    user(["Learner [Person]: Searches, reads entries, keeps lists"])
+
+    subgraph webapp["Webapp [Container: Vite + React + TypeScript SPA]"]
+        direction TB
+        shell["App shell and routing [main.tsx, App.tsx, Layout]: Mounts router, route table, search bar, nav"]
+        search["Search [SearchPage, useSearchColumns, searchQuery]: Query parsing, filters, result columns"]
+        detail["Entry detail pages [WordPage, KanjiPage, NamePage, SentencePage]: Show one entry and its related data"]
+        home["Home and premade lists [WordOfTheDay, PremadeCatalogue, PremadeListPage]: Word of the day, curated lists"]
+        input["Input tools [DrawingPad, RadicalPicker, useRadicalSearch]: Draw or pick radicals to find a kanji"]
+        kc["KanjiCanvas recogniser [vendor/kanjicanvas]: In-browser handwriting recognition"]
+        furi["Result rows and furigana [ResultRows, Furigana, useBreakdown]: Entry rows, ruby text, sentence breakdown"]
+        lists["My lists UI [ListsPage, ListPage, AddToList, BackupPanel]: Manage lists, import, export, backup"]
+        listlogic["List logic [lists/entries, importMatch, importCheck, backup]: Import matching, export fields, backup file"]
+        store["List store [lists/store.ts, idb]: Device lists in IndexedDB"]
+        prefs["Device preferences [searchHistory, ThemeToggle, Palette, backupSafeguards]: History, theme, palette, backup reminder"]
+        api["API client [api.ts, config.ts]: Typed fetch calls to services"]
+        strs["UI strings [strings.ts]: All UI text in one place"]
+    end
+
+    backend["Services API [External: japanese-dictionary-services]: Search, entries, parse, lists, import and export"]
+    browser[("Browser storage [IndexedDB, localStorage]: On-device data")]
+
+    user -->|"uses"| shell
+    shell -->|"routes to"| search
+    shell -->|"routes to"| detail
+    shell -->|"routes to"| home
+    shell -->|"routes to"| lists
+    shell -->|"hosts"| input
+    shell -->|"records searches"| prefs
+    input -->|"loads on first use"| kc
+    search -->|"renders hits"| furi
+    detail -->|"renders rows"| furi
+    search -->|"search, parse"| api
+    detail -->|"get entry"| api
+    home -->|"catalogue, word of the day"| api
+    input -->|"radical lookups"| api
+    furi -->|"furigana, sentences"| api
+    lists -->|"read and write lists"| listlogic
+    listlogic -->|"persist"| store
+    listlogic -->|"match, describe, export"| api
+    store -->|"reads and writes"| browser
+    prefs -->|"reads and writes"| browser
+    api -->|"HTTP /api/v1 JSON"| backend
+    strs -.->|"text used by all UI"| shell

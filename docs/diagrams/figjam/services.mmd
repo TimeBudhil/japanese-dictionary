@@ -1,0 +1,61 @@
+flowchart LR
+    webapp["Webapp [Browser SPA]: Calls /api/v1 over HTTP"]
+    updater["Updater [Separate application]: Writes dictionary data"]
+    pg[("Postgres [Database]: Dictionary tables, read-only role")]
+    es[("Elasticsearch [Search index]: Vocabulary and sentence indexes")]
+
+    subgraph svc["japanese-dictionary-services [Spring Boot]"]
+        direction TB
+        cross["Cross-cutting config [Spring Security, Filter]: Root deny-all chain, RequestIdFilter, error handler"]
+        searchc["Search module [Spring REST + service]: Unified search, input reading, ranking"]
+        vocab["Vocabulary module [Spring REST + service]: Entry lookup and search"]
+        kanji["Kanji and Radicals module [Spring REST + service]: Kanji detail, filters, radical search"]
+        names["Names module [Spring REST + service]: Name lookup and search"]
+        sent["Sentences module [Spring REST + service]: Example sentences with segments"]
+        parse["Parsing module [Spring REST + service]: Sentence splitting, deinflection"]
+        norm["Normalization module [Service]: Romaji, kana, era and kanji numerals"]
+        lists["Lists module [Spring REST + service]: Lists, word of the day, import and export"]
+        vsc["Vocabulary search client [Spring Data Elasticsearch]: Queries the vocabulary index"]
+        ssc["Sentence search client [Spring Data Elasticsearch]: Queries the sentence index"]
+        repos["Repositories [Spring Data JPA]: Vocabulary, kanji, names, sentences"]
+        aop["Module logging aspects [Spring AOP]: Per-module call logging"]
+    end
+
+    webapp -->|"HTTP JSON"| searchc
+    webapp -->|"HTTP JSON"| vocab
+    webapp -->|"HTTP JSON"| kanji
+    webapp -->|"HTTP JSON"| names
+    webapp -->|"HTTP JSON"| sent
+    webapp -->|"HTTP JSON"| parse
+    webapp -->|"HTTP JSON, multipart"| lists
+
+    cross -.->|"filters every request"| searchc
+
+    searchc -->|"VocabularyApi"| vocab
+    searchc -->|"KanjiApi"| kanji
+    searchc -->|"NamesApi"| names
+    searchc -->|"SentencesApi"| sent
+    searchc -->|"ParsingApi"| parse
+    searchc -->|"NormalizationApi"| norm
+    lists -->|"VocabularyApi"| vocab
+    lists -->|"KanjiApi"| kanji
+    lists -->|"NamesApi, export"| names
+    lists -->|"SentencesApi, export"| sent
+    parse -->|"VocabularyApi"| vocab
+    parse -->|"NormalizationApi"| norm
+    kanji -->|"NormalizationApi"| norm
+    sent -->|"ParsingApi"| parse
+
+    vocab --> vsc
+    sent --> ssc
+    vocab --> repos
+    kanji --> repos
+    names --> repos
+    sent --> repos
+    vocab -.-> aop
+
+    repos -->|"JDBC, read-only"| pg
+    vsc -->|"HTTP"| es
+    ssc -->|"HTTP"| es
+    updater -.->|"writes"| pg
+    updater -.->|"writes"| es

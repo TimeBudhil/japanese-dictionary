@@ -1,0 +1,73 @@
+flowchart LR
+    admin(["Admin caller [Bearer JWT]: curl or tooling"])
+    idp["AWS Cognito [Identity provider]: Issues admin JWTs in prod"]
+    edrdg["EDRDG FTP [HTTP download]: JMdict, JMnedict, KANJIDIC2, RADKFILE, examples.utf"]
+    gh["GitHub [HTTP download]: KanjiVG release, JmdictFurigana release, OpenJLPT pinned commit"]
+
+    subgraph updater["Updater container [Spring Boot]"]
+        direction LR
+
+        subgraph hub["Hub (shared)"]
+            trigger["Triggers [Spring scheduling]: UpdateScheduler, StartupUpdateRunner"]
+            api["Admin API [Spring MVC and Security]: UpdateController, SecurityConfig"]
+            versioning["Source versioning [JPA]: SourceVersionService, content hash"]
+            guard["RetirementGuard [Spring bean]: Decides which dropped entries to retire"]
+            helpers["Helpers [Utility]: Hashing, Batches, XmlStreams"]
+        end
+
+        subgraph spokes["Spokes (DataSourceModule per feed)"]
+            jmdict["JMdict spoke [Module + StAX parser]: Words, readings, senses"]
+            jmnedict["JMnedict spoke [Module + StAX parser]: Names"]
+            kanji["Kanji spoke [Module + 3 sub-sources]: KANJIDIC2, RADKFILE, KanjiVG"]
+            tatoeba["Tatoeba spoke [Module + parser]: Example sentences"]
+            furigana["Furigana spoke [Module + JDBC store]: Furigana segments"]
+            jlpt["JLPT spoke [Module + parser]: Sets vocab_entry.jlpt"]
+        end
+
+        flyway["Schema migrations [Flyway]: db/migration V1 to V8"]
+    end
+
+    pg[("Postgres [Database]: Dictionary tables and source_version")]
+    es[("Elasticsearch [Search index]: vocab and example sentence indexes")]
+
+    admin -->|"POST or GET /admin/updates"| api
+    api -.->|"validates JWT"| idp
+    api -->|"run in background"| trigger
+    trigger -->|"cron or startup: run every module"| jmdict
+    trigger --> jmnedict
+    trigger --> kanji
+    trigger --> tatoeba
+    trigger --> furigana
+    trigger --> jlpt
+
+    jmdict -->|"download"| edrdg
+    jmnedict -->|"download"| edrdg
+    tatoeba -->|"download"| edrdg
+    kanji -->|"download"| edrdg
+    kanji -->|"download"| gh
+    furigana -->|"download"| gh
+    jlpt -->|"download"| gh
+
+    jmdict -->|"hash check and mark"| versioning
+    jmnedict --> versioning
+    kanji --> versioning
+    tatoeba --> versioning
+    furigana --> versioning
+    jlpt --> versioning
+    jmdict -->|"retire missing"| guard
+    jmnedict --> guard
+    kanji --> guard
+    tatoeba --> guard
+    furigana --> guard
+    jmdict -.->|"uses"| helpers
+
+    versioning -->|"source_version rows"| pg
+    jmdict -->|"upsert entries"| pg
+    jmnedict -->|"upsert names"| pg
+    kanji -->|"upsert kanji, radicals, strokes"| pg
+    tatoeba -->|"upsert sentences"| pg
+    furigana -->|"replace segments"| pg
+    jlpt -->|"UPDATE jlpt level"| pg
+    jmdict -->|"index and delete docs"| es
+    tatoeba -->|"index and delete docs"| es
+    flyway -->|"migrates on startup"| pg
