@@ -1,6 +1,6 @@
 # japanese-dictionary-services: Glossary
 
-_Last updated: 2026-12-16_
+_Last updated: 2026-12-25_
 
 ## Terms
 
@@ -9,7 +9,7 @@ _Last updated: 2026-12-16_
 | assumed word class | The word class a deinflection candidate is taken to have (`WordClass`, carrying its JMdict POS tag), so `search` can match it to vocabulary (D119) | |
 | available radical | A radical that, added to the current selection, still matches at least one kanji; others are greyed in the radical picker (R39.3, R40.1) | |
 | bare row | A `kanji` row with only KanjiVG stroke paths (radical forms such as ⺉); `codepoint IS NULL` identifies them | |
-| breakdown row | The first row of search results for Japanese input that splits into several words: each word with furigana, linked to its word page (R35.2) | |
+| breakdown row | The first row of search results for Japanese input that splits into several words: each word with furigana; the results below are the selected word's (R35.2, R35.3, D218) | |
 | candidate | A hit a module returns to `search` before ranking | |
 | deinflection chain | The named steps from an inflected form back to its dictionary form (potential + negative + past) (D110) | |
 | device list | A learner's own list, kept in the browser (IndexedDB) on the device; a premade list is copied into one (R17, R36.3) | |
@@ -18,6 +18,7 @@ _Last updated: 2026-12-16_
 | ent_seq | JMdict / JMnedict entry id; primary key of vocab and names | |
 | feed / spoke | Updater terms: one tracked upstream file / the module importing one source | |
 | filter chips | The Vocabulary, Kanji, Names and Sentences chips above results; same state as the type selector, they set `types=` (R44.1, D199) | tabs |
+| example search patterns | Clickable sample searches, shown when the search box is searched empty, each showing one kind of input the search accepts (R20.10) | |
 | Front-end | The temporary React + TypeScript web app in `japanese-dictionary-webapp/` (D108); keeps user lists, history and import/export on the device | |
 | full load / snapshot | All feeds imported (~16 min) / its saved volumes (restore ~30 s) | |
 | headwords / exampleFor | X12's keyword arrays on `example-sentence`: each index word's headword / those marked `~` (Tatoeba's checked good example) | |
@@ -45,10 +46,12 @@ _Last updated: 2026-12-16_
 | quoted input | ASCII in double quotes (`"date"`): always searched as English, never converted to kana (D116) | ambiguous input |
 | radical picker | Front-end tool: pick radicals, see kanji containing all of them, grouped by stroke count, click one to insert it (R21.1, R39) | kanji selector |
 | RADKFILE stand-in | A radical written as a kanji containing it (犯 for 犭); returned as stored | |
+| reader | The part of the app that opens an EPUB, looks up its words and saves them to device lists (R46) | |
 | retired entry | An entry whose key left upstream: its row is kept (with `retired_at`), its ES document deleted, so it is gone from search but still returned by id (D131) | deleted, archived |
 | seal | The crimson 辞 square that is the app's logo; it goes home (R37.3, D164) | hanko, logo |
 | `search` (module) | Orchestrator: normalize, parse, call modules, rank | |
 | seed / empty mode | How the dev stack starts: small seed data, or empty for a full load | |
+| selected word | The word of the breakdown row whose results are shown; the first one by default (R35.3) | |
 | sense / gloss | One meaning of an entry / one English translation in it | |
 | sentence breakdown | Splitting Japanese text into its words, each with dictionary form, reading and `ent_seq`, by `POST /api/v1/parse` (R35, D165) | |
 | `sentences` (module) | Example sentences (Postgres + ES) | |

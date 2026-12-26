@@ -1,6 +1,6 @@
 # japanese-dictionary-services: Requirements
 
-_Last updated: 2026-12-16_
+_Last updated: 2026-12-25_
 
 ## Summary
 
@@ -245,7 +245,7 @@ _Front-end · moved from the user service_
 | R19.2 | Rows that match no entry, or more than one, are reported, not silently dropped | The import report lists each unmatched or ambiguous row with its line number | `✅` |
 | R19.3 | Files over 50 MB or 50,000 rows, or of the wrong format, are rejected before any lookups (D168) | A 60 MB file shows a reason and makes no API calls | `✅` |
 
-### R20: Search and entry pages `✅`
+### R20: Search and entry pages `🟡`
 
 _Front-end_
 
@@ -258,8 +258,11 @@ _Front-end_
 | R20.5 | `#words`, `#kanji`, `#names` and `#sentences` in the search box set `types=`. Any other `#tag` is sent as `tags=` (R7.5) (D112) | `食べる #sentences` sends `q=食べる&types=sentences`. `#slang やば` sends `q=やば&tags=slang` | `✅` |
 | R20.6 | An empty result explains how the input was read (R7.6) and suggests other types or spellings | `tabenakatta` with no results shows "searched 食べる (negative + past) from たべなかった" | `✅` |
 | R20.7 | The search box has a type selector (Vocabulary, Kanji/Radicals, Names, Sentences; none picked shows vocabulary + kanji), an Auto \| Japanese \| English toggle sent as `lang` (R7.7), and buttons for the drawing pad (R21.3) and the radical picker (R21.1) (D112, D115, D116) | Picking Names sends `types=names`. Picking English sends `lang=en`. A converted romaji search offers a one-click "search as English" | `✅` |
+| R20.8 | A results-per-page control on the results page offers 10, 20, 50 and 100 (default 20). It applies to every column, goes back to page 1, is kept in the URL and is remembered on the device (D219) | Picking 50 sends `size=50` and shows page 1. A new search after a reload still uses 50. A shared link opens with its own size. An unsupported size in the URL falls back to 20 | `⬜` |
+| R20.9 | Sentence hits are shown on the results page in their own Sentences group: Japanese text and English translation, each linked to its sentence page | `食べる` with Sentences picked lists sentences, not an empty page. With Sentences and Vocabulary picked, every hit on a page is shown under its type's heading | `⬜` |
+| R20.10 | Searching with an empty search box opens a page of example search patterns, like jisho, each saying what it demonstrates; clicking one runs that search. They cover at least English, romaji, an inflected form, a whole sentence and a `#tag`. They are not on the home page or a results page (D223) | Pressing Enter with an empty search box shows the examples and makes no search request. Clicking `食べられなかった` opens its results, with that text in the search box | `⬜` |
 
-### R21: Kanji tools `✅`
+### R21: Kanji tools `🟡`
 
 _Front-end_
 
@@ -267,7 +270,11 @@ _Front-end_
 |----|-------------|----------------------|--------|
 | R21.1 | A radical picker, opened from a button beside the search box and grouped by stroke count (R2.4), runs a radical search (R2.2). Clicking a result inserts it into the search box (D115) | Picking 化 and 木 shows 休 and 体. Clicking 休 puts it in the search box, with no search until Enter | `✅` |
 | R21.2 | Kanji pages show the stroke order from the KanjiVG paths | The strokes draw in order | `✅` |
-| R21.3 | A drawing pad, opened from a button beside the search box, recognizes a drawn kanji in the browser with KanjiCanvas and lists candidates. Clicking one inserts it into the search box. No request is sent while drawing (was S3) (D114, D115) | Drawing 猫 lists 猫 among the first 10 candidates. Drawing makes no network request | `✅` |
+| R21.3 | A drawing pad, opened from a button beside the search box, recognizes a drawn kanji in the browser with KanjiCanvas and lists candidates. Clicking one inserts it into the search box. No request is sent while drawing (was S3) (D114, D115) | Drawing 猫 lists 猫 among the first 10 candidates. Drawing makes no network request | `🟡` the user reports that complex kanji fail; see R21.4–R21.7 |
+| R21.4 | The drawing pad still finds a kanji when the learner draws a few strokes too many or runs some together | On simulated drawings of jōyō kanji of 6–20 strokes, the right kanji is in the first 10 candidates for at least 85% with two extra strokes, and at least 80% with three strokes merged. The user draws 5 kanji that failed before and finds each one | `⬜` |
+| R21.5 | Recognition never freezes drawing | While drawing a 15-stroke kanji, no main-thread task from recognition runs longer than 50 ms | `⬜` |
+| R21.6 | The recognizer's reference data has the right strokes for every jōyō kanji it covers | Each one, drawn cleanly with its KanjiVG strokes, is in its first 10 candidates, including 臨, 衛 and 敢 | `⬜` |
+| R21.7 | Candidates always match what is on the canvas | A stroke released outside the canvas updates the candidates. Undoing the last remaining stroke empties the list | `⬜` |
 
 ### R22: Search history on the device `✅`
 
@@ -304,7 +311,7 @@ _Front-end_
 |----|-------------|----------------------|--------|
 | R25.1 | An about page credits every data source with its licence, plus contact information; the Wada colour data (D205) is credited next to Phosphor | It lists EDRDG (JMdict, JMnedict, KanjiDic2, RADKFILE), KanjiVG, Tatoeba, JmdictFurigana, OpenJLPT and KanjiCanvas, with licence links, and credits the Wada colour data (mattdesl/dictionary-of-colour-combinations, MIT) and Sanzo Wada's book | `✅` |
 
-### R26: Cross-links between pages `✅`
+### R26: Cross-links between pages `🟡`
 
 _Front-end_
 
@@ -313,7 +320,7 @@ _Front-end_
 | R26.1 | A word page lists each kanji in its writing, linked to the kanji page | 日本語 links 日, 本 and 語 | `✅` |
 | R26.2 | A kanji page lists common words that use it (R1.5) | 猫's page lists 猫 | `✅` |
 | R26.3 | A name page links each kanji in its writings | 田中 links 田 and 中 | `✅` |
-| R26.4 | A sentence page links each of its words to the word page (R4.5) | Clicking 食べ in seed sentence 170682 opens 食べる | `✅` |
+| R26.4 | A sentence page links each of its words to the results of searching that word, not to one chosen entry (R4.5, D218) | Clicking 食べ in seed sentence 170682 opens the results for 食べる | `🟡` words link to a single word page today |
 
 ### R27: Retire entries removed upstream `✅`
 
@@ -345,14 +352,15 @@ _Front-end_
 | R29.2 | Parse and store JMdict `<field>` (subject) and `<dial>` (dialect) tags on `Sense`, like misc, with order columns; re-import. | _None stated._ | `✅` |
 | R29.3 | Index each vocab sense's POS and misc codes on the `vocab` ES document, for the service's `tags=` filter; re-import. Built in the service's phase 03 task 05. | _None stated._ | `✅` |
 
-### R35: Sentence breakdown `✅`
+### R35: Sentence breakdown `🟡`
 
 _Modules: `parsing` (endpoint) and front-end_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R35.1 | `POST /api/v1/parse` takes Japanese text in the request body and returns its words in order (R6.3, D118), each with its surface, dictionary form, reading and the vocab `ent_seq` when one matches (as R4.5). The app sets no length limit (D165) | 私は学生です returns 私 / は / 学生 / です, and 学生 carries an `ent_seq`. A 2,000-character text returns 200 | `✅` |
-| R35.2 | When the search input is Japanese and splits into more than one word, the results open with a breakdown row: each word with furigana, linked to its word page (D165) | Searching 私は学生です shows the row, and clicking 学生 opens its word page. Searching 食べる shows no row | `✅` |
+| R35.2 | When the search input is Japanese and splits into more than one word, the parsed sentence shows as a breakdown row between the search box and the results: large text, furigana above, each word underlined separately. The search box keeps the whole sentence (D218) | Searching 私は学生です shows 私 / は / 学生 / です as four separately underlined words above the results, and the search box still holds 私は学生です. Searching 食べる shows no row | `🟡` the row shows, but its words aren't underlined separately |
+| R35.3 | One word of the breakdown row is selected at a time, the first by default, and is visibly marked. Everything below the row is what searching that word alone gives: its list of vocabulary results and its kanji, not the whole sentence's. Clicking another word selects it and replaces the results, without leaving the page. An inflected word is searched by its dictionary form (D218) | Searching 私は学生です marks 私 and shows its results. Clicking 学生 marks it and shows the same vocabulary and kanji (学 and 生, not 私) as searching 学生; no word page opens and the row stays. In a sentence with 食べました, clicking it shows the results for 食べる | `⬜` |
 
 ### R36: Premade list pages `✅`
 
@@ -451,7 +459,7 @@ _Front-end · D194, D195, D196, D197, D198, D204, D205_
 | R43.4 | In a mobile browser at 360 px the top bar is one row: the seal, a full-width search with its tool icons, and the menu icon (D197) | At 360 px the bar is a single row and the page has no horizontal scroll | `✅` |
 | R43.5 | History, Lists and About are `.btn-text` links that rest in `--ink` with no underline at any time. On hover the colour moves to `--accent` over `--dur-popover`, and the current page is `--accent` with `aria-current="page"` (D204) | No nav link has a text-decoration or border-bottom on hover or as the current page; hovering History changes its computed colour to the accent; on /lists the Lists link has `aria-current="page"` and the accent colour | `✅` |
 
-### R44: Results type filter `✅`
+### R44: Results type filter `🟡`
 
 _Front-end · D199_
 
@@ -460,7 +468,7 @@ _Front-end · D199_
 | R44.1 | Filter chips for Vocabulary, Kanji, Names and Sentences above the results share state with the options popover's type selector (R20.7, R38.4): a chip sets `types=` and reruns the search; no chip picked means vocabulary + kanji (D199) | Clicking Kanji sends `types=kanji`, the options popover shows Kanji selected, and reloading the URL shows the same view | `✅` |
 | R44.2 | Below 760 px the kanji show as a compact strip above the vocabulary rows instead of a column below them | At 360 px, searching 食べる shows the kanji strip above the first vocabulary row | `✅` |
 | R44.3 | An active filter chip is visibly marked: accent border and text, or an accent fill, distinct from an inactive chip in both themes | With Kanji on, its chip's computed border colour equals `--accent` and differs from the inactive chips | `✅` |
-| R44.4 | The results page requests its columns separately: the main column searches the selected types other than kanji; when kanji is selected (or by default), the kanji column makes its own `types=kanji` request. One pager drives both: page N shows the main column's page N and the kanji column's page N (20 kanji a page), the page count is the larger of the two, and a column with no entries on that page shows a short 'no more' line. There is no 'More kanji' link (D210) | Searching `af` shows its vocabulary and its first 20 kanji on page 1 and 'Page 1 of 2'; page 2 shows the remaining kanji and a 'no more vocabulary' line; with only Kanji selected, the main column shows the kanji, paged | `✅` |
+| R44.4 | The results page requests its columns separately: the main column searches the selected types other than kanji; when kanji is selected (or by default), the kanji column makes its own `types=kanji` request. One pager drives both: page N shows the main column's page N and the kanji column's page N (both at the page size of R20.8), the page count is the larger of the two, and a column with no entries on that page shows a short 'no more' line. There is no 'More kanji' link (D210) | Searching `af` shows its vocabulary and its first 20 kanji on page 1 at the default size and 'Page 1 of 2'; page 2 shows the remaining kanji and a 'no more vocabulary' line; with only Kanji selected, the main column shows the kanji, paged | `🟡` the page size is fixed at 20 (R20.8) |
 
 ### R45: History and Lists pages `✅`
 
@@ -471,12 +479,26 @@ _Front-end · D207_
 | R45.1 | The history and lists pages list their entries as rows: no bullets, rule separators, spacing tokens, the query or list name as the main text, quiet metadata (time, entry count) in `--quiet`, the main text turning accent on hover, and actions as `.btn-text` on the right (D207) | No `li` on either page shows a list marker; each row has a bottom rule; Rename and Delete are `.btn-text` at the row's right | `✅` |
 | R45.2 | "Browse premade lists" and the restore "Choose file" control use the `.btn` style (R41.1); the native file input is hidden behind a `.btn` label | Neither control shows the browser's default look; the file picker still opens from the keyboard and imports a file | `✅` |
 
+### R46: Reader `⬜`
+
+_New services module (name open, O24) and front-end · D220, D221 · its look and exact functions are settled by a prototype (O24)_
+
+| ID | Requirement | Acceptance criterion | Status |
+|----|-------------|----------------------|--------|
+| R46.1 | Open an EPUB and read its text in the app | A Japanese EPUB opens with its chapters in order and its text selectable | `⬜` |
+| R46.2 | _Retired 2026-12-25: moved to Stretch as S41 (D224)._ | — | `⬜` |
+| R46.3 | Look up a word in the text without leaving the reader | Picking 食べた in an open book shows the entry for 食べる, and the reading position doesn't move | `⬜` |
+| R46.4 | Save a looked-up word to a device list (R17) from the reader | The saved word is in the chosen list after a page reload | `⬜` |
+| R46.5 | The service converts an uploaded file and keeps nothing; the book and the reading position stay in the browser (D220) | After a conversion the services hold no copy of the file or its text. Reopening the app offers the book at its last position | `⬜` |
+| R46.6 | A file that can't be read is refused with a reason: a copy-protected EPUB, a damaged file, or any other format, PDF included (D224) | Opening a PDF says that only EPUB is supported, and no book is added | `⬜` |
+| R46.7 | The learner sees the books kept in the browser, and can add and remove them | A removed book is gone from the list after a reload, and its file and reading position are no longer in browser storage. Words saved from it stay in their lists | `⬜` |
+
 ## Stretch
 
 - **S1:** _Retired 2026-12-16: moved to In-Scope as R40 (D183)._
 - **S2:** _Retired 2026-12-16: parsing endpoint moved to In-Scope as R35 (D165); converter page moved to S37._
 - **S3:** _Retired 2026-12-05: moved to In-Scope as R21.3 (D114)._
-- **S4: OCR from image** (new module `ocr`): photo → text → `search`. _Why stretch:_ it needs an OCR engine or a paid service.
+- **S4: OCR from image** (new services module `ocr`, plus its page): the learner uploads an image, opened from the menu or the top bar, and gets text to copy and search. Words are selected as in the breakdown row (R35.3), with vocabulary and kanji results in a side panel. Engines are prototyped before one is picked. _Why stretch:_ wanted in scope, but how it works is still to be thought through.
 - **S5: Slang dataset** (`lists`, plus a new updater spoke). _Why stretch:_ there is no openly licensed source yet (U12).
 - **S6: Kanji mastery map** (front-end, or the user service): a grid of the kanji a user knows, possibly from Anki data. _Why stretch:_ it depends on user data.
 - **S7: Pitch accent, frequency, grammar points, audio** (`vocabulary`). _Why stretch:_ there is no sourced data yet (`written_reports/Archived/`).
@@ -493,8 +515,8 @@ _Front-end · D207_
 - **S18: Offline mode** in the mobile app: a downloadable SQLite copy of the dictionary. _Why stretch:_ too large for a browser, and the data export needs design.
 - **S19: Onboarding tour and preferences page** (front-end). _Why stretch:_ not needed to search.
 - **S20: OCR and mastery-map UIs** (front-end) for S4 and S6. Handwriting input moved to R21.3.
-- **S21: Immersion resource recommendations** by level (front-end). _Why stretch:_ there is no source yet.
-- **S22: Accounts and list sync** (user service, was R16): learners sign in with Cognito (email + password) and their device lists sync to the user service. Spring Boot + Postgres, in its own database and login, never touching dictionary tables. When it's built, these come with it: every endpoint requires a valid access token; a user can delete their account and all its data; a user sees only their own lists; data is encrypted in transit and at rest (was N3.1); daily backups are kept 7 days (was N3.2); it has integration tests (was N3.4). Sign-in screens come with it (was R23.1). _Why stretch:_ local lists cover one device.
+- **S21: User profile and primary source recommendations** (front-end): assess the learner's Japanese level, then recommend books, anime and other primary sources for it. Possible level data: an optional vocabulary check when first opening the app, imported Anki data, and in-app spaced repetition (no such feature exists). _Why stretch:_ wanted in scope, but how it works and which data it uses are undecided; the user is thinking it through, and it is not to be prototyped. There is no recommendation source yet.
+- **S22: Accounts and list sync** (user service, was R16): learners sign in with Cognito (email + password) and their device lists sync to the user service. Spring Boot + Postgres, in its own database and login, never touching dictionary tables. When it's built, these come with it: every endpoint requires a valid access token; a user can delete their account and all its data; a user sees only their own lists; data is encrypted in transit and at rest (was N3.1); daily backups are kept 7 days (was N3.2); it has integration tests (was N3.4). Sign-in screens come with it (was R23.1). _Why stretch:_ wanted in scope (sign-in and sign-up), but how it works is still to be thought through; local lists cover one device.
 - **S23: Did-you-mean spelling suggestions** (`search`): fuzzy suggestions when nothing matches. _Why stretch:_ R7.6 already explains an empty result.
 - **S24: Japanese UI language** (front-end). The UI strings are kept in one file so it can be added later. _Why stretch:_ the dictionary data is English glosses.
 - **S25: Local ES security** (`xpack.security.enabled=true`) so the dictionary service gets a read-only ES user locally too. _Why stretch:_ production keys already enforce it (R15.4).
@@ -505,6 +527,8 @@ _Front-end · D207_
 - **S37: Normalization endpoints and a converter page** (`normalization`, front-end): public HTTP endpoints for the APIs in R5, and a front-end page that converts era years, kanji numerals and romaji with them (was part of S2). _Why stretch:_ `search` only needs the Java API and already applies the conversions.
 - **S38: Keyboard shortcuts for the search tools** (front-end): for example `/` focuses the search and `r` opens the radical picker. _Why stretch:_ the tools are already reachable by Tab (R38.5).
 - **S39: JLPT tag on results** (front-end): a JLPT level tag beside the common tag on a result row, in `--tag` (dropped from R41.3). _Why stretch:_ the vocab API carries no JLPT field to show.
+- **S40: Scanned PDFs in the reader** (reader, `ocr`): pages with no text layer go through OCR, so lookup works on them. _Why stretch:_ it needs S4 and S41 first.
+- **S41: PDFs with a text layer in the reader** (reader; was R46.2): its logic is decoupled from EPUB's (D221). _Why stretch:_ the reader starts with EPUB only; PDF text can come out in the wrong order (vertical text above all), with furigana mixed in.
 
 ## Out-of-Scope
 
@@ -736,11 +760,22 @@ _None._
 - **D214:** The options popover reuses the chips' toggle style for types and a segmented control for language; text inputs show focus as a thicker accent rule
 - **D215:** Light `--quiet` is `#7a6d6d`, darkened from `#8a7c7c` so quiet text passes 4.5:1 (N4.1)
 - **D216:** Dark `--popover` is `#151011`, darker than the page, so every palette's dark accent is at least 3:1 on it (R37.7, N4.1, D208)
+- **D217:** The next phase holds the drawing pad fix, results per page, example search patterns, the sentence word picker, the Sentences results fix and the reader; it comes before phase 06
+- **D218:** Breakdown row words select what is searched instead of linking to word pages; the first word is selected by default, and the whole sentence stays in the search box. Words on sentence pages open that word's results too (amends D165, D174)
+- **D219:** The results-per-page control sits on the results page; the choice is kept in the URL and on the device
+- **D220:** The reader's file conversion is stateless: the service keeps no file or text; books and reading positions live in the browser
+- **D221:** PDF and EPUB intake share one services module, with their logic decoupled
+- **D222:** The menu, the sentence word picker and the reader are prototyped before the next phase is built
+- **D223:** Example search patterns show on their own page, opened by an empty search; the home page stays as it was
+- **D224:** The reader opens EPUB only at first; PDFs are Stretch (S40, S41)
 
 ## Open Questions
 
 - **O4:** Deployment: hosting shape (Fargate + Elastic Cloud, or one box with Compose), hosted ES (must speak 9.x), CI/CD, tracing, and the final budget (tentative $100–200/month) (advice: decide with the updater): after every application runs in a container. It affects R15, N5.1, N5.6 and U15.
 - **O16:** Observability design (N2.4, N2.6; U16 is decided): OpenTelemetry vs Elastic APM, log shipping, JSON logs, dashboards: needs its own design session, with the updater.
 - **O19:** Rate limit numbers for N5.2: decide at deploy time (O4).
+- **O22:** Does a dropdown menu (Search as the default and home page, History, Lists, About) replace today's navigation, and on which pages and widths? The user decides from a prototype; it affects R37.1, R37.3 and R43.
+- **O23:** How does the sentence word picker look and behave (R35.2, R35.3), for example for particles and words with no entry? It works like jisho but is styled like the rest of this app (VISUAL-IDENTITY.md). The user decides from a prototype.
+- **O24:** Reader: its look, its exact functions, adding and removing books, the file size limit, vertical text, and the module name (`fileio` or `fileintake`). The user decides from a prototype; it blocks the final wording of R46.
 
 _None open._

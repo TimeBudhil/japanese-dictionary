@@ -2,17 +2,27 @@
 
 Read this first, every session. It points to the rest; read only what the task needs.
 
-_Last updated: 2026-12-16_
+_Last updated: 2026-12-25_
 
 ## Next
 
-- **Phase 18: Front-end refinement:** `✅` done and archived to [HISTORY.md](HISTORY.md) (2026-12-16); its folder is deleted.
-- **Next action:** First run `/budhilthijm-skills:grill-requirements` to capture a new requirement the user reported: "sentence results should output vocabulary results; currently they do not" (searching with the Sentences type, or a sentence, should also show the vocabulary results; the grill pins the exact behaviour). Then phase 06 (containerized stack), which has no phase doc yet: run `/budhilthijm-skills:to-phase-doc 06` after the grill. See [PLAN.md § 06](PLAN.md#06-containerized-stack).
-- **After that:** 13 (deployment), then 14 (production tuning). Nothing runs in parallel.
+- **The next phase (D217), not yet in PLAN:** no number, phase doc or tasks yet; it comes before phase 06 and is blocked by O22, O23 and O24.
+- **Phase 06: Containerized stack:** `⬜`, waits for the new phase (D217). Closes R15.1. See [PLAN.md § 06](PLAN.md#06-containerized-stack).
+- **Next action:** prototyping: build three prototypes before the next phase (D222), in this order (the order is an AI-generated suggestion):
+  1. Sentence word picker (O23; R35.2, R35.3), works like jisho, styled like the current app: `/budhilthijm-skills:prototype sentence word picker (O23; R35.2, R35.3): works like jisho, styled like the current app`
+  2. Dropdown menu (O22): `/budhilthijm-skills:prototype dropdown menu (O22): Search as default and home page, History, Lists, About`
+  3. Reader, EPUB only (O24; R46): `/budhilthijm-skills:prototype reader, EPUB only (O24; R46), including adding and removing books`
+- **Alternatives (AI-generated suggestions):**
+  - Settle an open question without a prototype: `/budhilthijm-skills:amend O23 <answer>`
+  - Sketch the three in greyscale first: `/budhilthijm-skills:wireframe sentence word picker, dropdown menu, EPUB reader`
+  - Start phase 06 ahead of the new phase (changes D217): `/budhilthijm-skills:amend D217 phase 06 goes first`
+- **After that:** record each pick with `/budhilthijm-skills:amend`, then add the new phase with `/budhilthijm-skills:to-plan` (D217). Then 06, 13 and 14 run in order; nothing runs in parallel.
 
 ## Open questions
 
-None blocking.
+- [O22](REQUIREMENTS.md#open-questions): does a dropdown menu replace today's navigation, and where?
+- [O23](REQUIREMENTS.md#open-questions): how the sentence word picker looks and behaves.
+- [O24](REQUIREMENTS.md#open-questions): the reader's look, functions, limits and module name.
 
 ## Read rules
 
@@ -47,4 +57,4 @@ Bump `_Last updated_` in each doc you change.
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
 | [flows/INDEX.md](flows/INDEX.md) | One line per flow (F-id, kind, file, purpose), or `_None._`; flows in `flows/<kind>-<slug>.md` |
 | [VISUAL-IDENTITY.md](VISUAL-IDENTITY.md) | Principles, tokens, layout, how it was picked (≤ 60 lines). Only when it exists |
-| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. None exists now (phase 18 is archived; 06 has no phase doc yet) |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. None exists now (phase 18 is archived; the new phase and 06 have no phase doc yet) |
